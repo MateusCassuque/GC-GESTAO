@@ -4,7 +4,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { useUserStore } from "@/store"
 import { signOut } from "next-auth/react"
 import Link from "next/link"
-import { LogIn, LogOut, PowerCircleIcon, Settings2, User } from "lucide-react"
+import { LogIn, LogOut, Menu, PowerCircleIcon, Settings2, User } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useState } from "react"
 import { Tema } from "../shared"
@@ -26,7 +26,7 @@ export const DropMenu: React.FC = () => {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="rounded-full">
             <Avatar>
-              <AvatarImage src={currentUser?.image ? currentUser.image : "/images/favicon4.png"} alt="AvatarLogo" />
+              <AvatarImage src={currentUser?.image ? currentUser.image : "/placeholder.png"} alt="AvatarLogo" />
               <AvatarFallback>FLA</AvatarFallback>
             </Avatar>
           </Button>
@@ -99,5 +99,25 @@ export const DropMenu: React.FC = () => {
         </DropdownMenuContent>
       </DropdownMenu>
     </div >
+  )
+}
+
+export default function Topbar() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur md:px-6">
+
+        <span className="text-sm font-medium">Dashboard</span>
+
+        <div className="flex items-center gap-4">
+          <DropMenu />
+
+        </div>
+      </header>
+
+      {/* <MobileSidebar open={open} onClose={() => setOpen(false)} /> */}
+    </>
   )
 }

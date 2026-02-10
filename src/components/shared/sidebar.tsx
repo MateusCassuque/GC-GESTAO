@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { sidebarItems } from "@/lib/constantes"
 import { useState, useTransition } from "react"
 import { Progress } from "../ui/progress"
+import Image from "next/image"
 
 
 
@@ -30,11 +31,19 @@ export function Sidebar({ role, }: { role: string }) {
       initial={{ x: -100, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 100 }}
-      className="hidden md:flex flex-col w-64 p-4"
+      className="hidden md:flex flex-col w-52 p-4"
     >
-      <div className="mb-8 mt-4 px-4">
-        <h1 className="text-2xl font-bold text-orange-500">FreelaAO</h1>
+      <div className="px-4 flex flex-col items-center justify-center border-b mb-1">
+        <Image
+          alt={"Logotipo do GC"}
+          src={'/placeholder.png'}
+          width={200}
+          height={200}
+          className={``}
+        />
+        {/* <h1 className="text-2xl font-bold text-primary">GC-Gestão</h1> */}
       </div>
+
       <nav className="space-y-2 mb-10">
         {(sidebarItems[role as keyof typeof sidebarItems] || []).map((item) => (
           <Link
@@ -44,8 +53,8 @@ export function Sidebar({ role, }: { role: string }) {
               handleCount(50)
             })}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-4 py-3 transition-all hover:bg-gray-100",
-              pathname === item.href ? "bg-orange-50 text-orange-600" : "text-gray-600"
+              "flex items-center  gap-3 rounded-lg px-4 py-2 transition-all hover:bg-gray-100",
+              pathname === item.href ? "bg-blue-100 text-primary" : "text-gray-600"
             )}
           >
             <item.icon className="h-5 w-5" />

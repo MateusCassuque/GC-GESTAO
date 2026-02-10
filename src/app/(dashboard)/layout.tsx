@@ -3,6 +3,7 @@
 import { TabNavigation } from "@/components"
 import { DropMenu } from "@/components/layout"
 import { BackButton } from "@/components/layout/backButton"
+import Topbar from "@/components/layout/dropButton"
 import { Sidebar } from "@/components/shared"
 import { useUserStore } from "@/store"
 import { usePathname } from "next/navigation"
@@ -32,12 +33,14 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
 
 
         {/* Drop dawn Menu fixed right */}
-        <div className="fixed z-50 top-4 right-4">
-          <DropMenu />
+        <div className="fixed z-50 top-0 right-0 sm:w-[85.6%] not-sm:w-full">
+          <Topbar />
         </div>
 
         <div className="border-l w-full min-h-screen scroll-auto">
-          {children}
+          <div className="mt-20">
+            {children}
+          </div>
         </div>
 
         {notNavigation ? <div className="sm:hidden"><BackButton /></div> :

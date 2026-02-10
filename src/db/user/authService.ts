@@ -7,51 +7,51 @@ import { auth } from '@/lib/auth'
 import { prisma } from "@/lib/prisma"
 import { CriptPassword } from "@/lib/criptPass"
 
-export async function mapUserToAuth(user: any): Promise<Omit<IUserAuth, 'password'> | Error> {
-  const pessoa = user.Profile?.[0]
-  const identidade = pessoa?.identidades?.[0]
-  const address = pessoa?.Address?.[0]
+// export async function mapUserToAuth(user: any): Promise<Omit<IUserAuth, 'password'> | Error> {
+//   const pessoa = user.Profile?.[0]
+//   const identidade = pessoa?.identidades?.[0]
+//   const address = pessoa?.Address?.[0]
 
-  return {
-    id: user.id,
-    role: user.role,
-    status: user.status,
-    name: user.name,
-    email: user.email,
-    balance: user.balance,
-    image: user.image,
-    // password: user.password,
-    emailVerified: user.emailVerified,
-    createdAt: user.createdAt,
-    updatedAt: user.updatedAt,
+//   return {
+//     id: user.id,
+//     role: user.role,
+//     status: user.status,
+//     name: user.name,
+//     email: user.email,
+//     balance: user.balance,
+//     image: user.image,
+//     // password: user.password,
+//     emailVerified: user.emailVerified,
+//     createdAt: user.createdAt,
+//     updatedAt: user.updatedAt,
 
-    pessoa: pessoa && {
-      id: pessoa.id,
-      nome: pessoa.nome,
-      Apelido: pessoa.Apelido,
-      genero: pessoa.genero,
-      pais: pessoa.pais,
-      telefone: pessoa.telefone,
-      bio: pessoa.bio,
+//     pessoa: pessoa && {
+//       id: pessoa.id,
+//       nome: pessoa.nome,
+//       Apelido: pessoa.Apelido,
+//       genero: pessoa.genero,
+//       pais: pessoa.pais,
+//       telefone: pessoa.telefone,
+//       bio: pessoa.bio,
 
-      identidade: identidade && {
-        id: identidade.id,
-        numero: identidade.numero,
-        tipo: identidade.tipo,
-      },
+//       identidade: identidade && {
+//         id: identidade.id,
+//         numero: identidade.numero,
+//         tipo: identidade.tipo,
+//       },
 
-      address: address && {
-        id: address.id,
-        rua: address.rua,
-        bairro: address.bairro,
-        comuna: address.comuna,
-        municipio: address.municipio,
-        provincia: address.provincia,
-        pais: address.pais,
-      },
-    },
-  }
-}
+//       address: address && {
+//         id: address.id,
+//         rua: address.rua,
+//         bairro: address.bairro,
+//         comuna: address.comuna,
+//         municipio: address.municipio,
+//         provincia: address.provincia,
+//         pais: address.pais,
+//       },
+//     },
+//   }
+// }
 
 export async function getAuthenticatedEmail(): Promise<string> {
   const session = await auth()
@@ -71,12 +71,7 @@ export async function authLoad(): Promise<Omit<IUserAuth, 'password'> | Error> {
     const user = await prisma.user.findUnique({
       where: { email },
       include: {
-        Profile: {
-          include: {
-            identidades: true,
-            Address: true,
-          },
-        },
+        store: true,
       },
     })
 
@@ -86,12 +81,12 @@ export async function authLoad(): Promise<Omit<IUserAuth, 'password'> | Error> {
     // console.table(user.Profile)
 
     revalidatePath("/")
-    const response = await mapUserToAuth(user)
+    // const response = user
 
     // console.log('Auth User:')
     // console.table(response)
 
-    return response
+    return user
   } catch (error) {
     return new Error(
       (error as Error).message || "Erro ao autenticar usuário"
@@ -111,7 +106,7 @@ export async function login(user: Omit<userlogin, 'id'>): Promise<IUser | Error>
       return new Error('Conta não existe.')
     }
 
-    const passwordHash = CriptPassword(user.password)
+    const passwordHash = CriptPassword(user?.password || '')
     if (userFinded.password !== passwordHash) {
       return new Error('Palavra-passe errada.')
     }

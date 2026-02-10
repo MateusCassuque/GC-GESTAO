@@ -9,8 +9,8 @@ import { auth } from "@/lib/auth"
 
 
 export const metadata = {
-  title: 'Freela AO — Freelancers de Angola',
-  description: 'Encontre e contrate freelancers talentosos em Angola. Participe do Freela AO e conecte-se com oportunidades reais.',
+  title: 'GC-Gestão',
+  description: 'Loja online com delivery e painel de gestão adiministrativo.',
 }
 
 

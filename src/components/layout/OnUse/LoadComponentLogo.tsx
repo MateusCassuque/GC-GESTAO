@@ -5,7 +5,7 @@ export const LogoLoading: React.FC = () => {
     <div className="min-h-screen w-full overflow-hidden flex items-center justify-center animate-in">
       <Image
         alt={"Logotipo do Freela AO"}
-        src={'/images/freela.png'}
+        src={'/placeholder.png'}
         width={200}
         height={200}
         className={`animate-pulse`}

@@ -95,8 +95,11 @@ export default function CadastroForm() {
                 icon={UserPlus}
                 placeholder="Selecione o seu perfil"
                 options={[
-                  { value: "FREELANCER", label: "Freelancer" },
-                  { value: "CLIENTE", label: "Cliente" },
+                  { value: "ADMIN", label: "ADMIN" },
+                  { value: "STORE_OWNER", label: "STORE_OWNER" },
+                  { value: "STORE_STAFF", label: "STORE_STAFF" },
+                  { value: "DELIVERY", label: "DELIVERY" },
+                  { value: "CUSTOMER", label: "CUSTOMER" },
                 ]}
                 value={field.value}
                 onChange={field.onChange}

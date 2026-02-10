@@ -48,7 +48,7 @@ export function TabNavigation({ role }: { role: string }) {
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                   className="flex flex-col items-center"
                 >
-                  <Icon size={26} />
+                  <Icon size={20} />
                   <span className="text-xs">{tab.label}</span>
                 </motion.div>
 

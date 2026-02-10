@@ -3,6 +3,7 @@
 import { useUserStore } from "@/store"
 import { LogoLoading } from "@/components/layout"
 import AdminDashboard from "@/components/admin/dashboard"
+import DashboardComponent from "./component/dashboard"
 
 export default function HomePageProfile() {
   const { currentUser, loading } = useUserStore()
@@ -15,7 +16,7 @@ export default function HomePageProfile() {
         : (
           <>
             {currentUser?.role == 'ADMIN' ? (
-              <AdminDashboard />
+              <DashboardComponent/>
 
             ) : currentUser?.role == 'STORE_OWNER' ? (
               <p>custumer Page</p>
