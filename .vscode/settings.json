@@ -1,0 +1,9 @@
+{
+  "WillLuke.nextjs.addTypesOnSave": true,
+  "WillLuke.nextjs.hasPrompted": true,
+  "workbench.tree.indent": 4,
+  "editor.formatOnSave": true,
+  "editor.tabSize": 4,
+  "files.autoSaveWhenNoErrors": true,
+  "files.autoSaveWorkspaceFilesOnly": true
+}

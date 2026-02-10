@@ -1,0 +1,33 @@
+"use client"
+import { toast } from "@/components/ui/use-toast"
+import { CheckCircle, XCircle, Info } from "lucide-react"
+
+type ToastType = "success" | "error" | "info"
+
+export const showToast = (title: string, description?: string, type: ToastType = "info") => {
+  let icon
+  let variant: "default" | "destructive" = "default"
+
+  switch (type) {
+    case "success":
+      icon = <CheckCircle className="text-green-500 w-5 h-5 mr-2" />
+      break
+    case "error":
+      icon = <XCircle className="text-red-500 w-5 h-5 mr-2" />
+      variant = "destructive"
+      break
+    default:
+      icon = <Info className="text-blue-500 w-5 h-5 mr-2" />
+  }
+
+  toast({
+    title: (
+      <div className="flex items-center">
+        {icon}
+        <span>{title}</span>
+      </div>
+    ),
+    description,
+    variant,
+  })
+}

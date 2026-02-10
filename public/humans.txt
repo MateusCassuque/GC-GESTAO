@@ -1,0 +1,11 @@
+/* APP */
+name:Freelancer Angola
+version: 1.6.2
+
+/* TEAM */
+Developer: Mateus Cassuque
+Website: https://mateuscassuque.vercel.app
+From: Angola
+
+/* THANKS */
+Build withe Next.js, Tailwind, Shadcn

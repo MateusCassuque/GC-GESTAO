@@ -1,0 +1,103 @@
+'use client'
+import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { useUserStore } from "@/store"
+import { signOut } from "next-auth/react"
+import Link from "next/link"
+import { LogIn, LogOut, PowerCircleIcon, Settings2, User } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useState } from "react"
+import { Tema } from "../shared"
+import NotificationBell from "../notification/NotificationBell"
+import { ReloadButton } from "./reload-button"
+
+
+export const DropMenu: React.FC = () => {
+  const { currentUser } = useUserStore()
+
+
+  return (
+    <div className="flex items-center gap-4">
+      <NotificationBell />
+      <ReloadButton/>
+
+      {/* Avatar Dropdown */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="rounded-full">
+            <Avatar>
+              <AvatarImage src={currentUser?.image ? currentUser.image : "/images/favicon4.png"} alt="AvatarLogo" />
+              <AvatarFallback>FLA</AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="bg-background">
+
+          {currentUser?.id && (
+            <>
+              <DropdownMenuLabel>Conta</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {/* <DropdownMenuItem>Settings</DropdownMenuItem> */}
+              <Link href={`/perfil`} className="hover:text-primary">
+                <DropdownMenuItem>
+                  <div className="flex">
+                    <User className="w-4 h-4 mr-2 text-primary" />
+                    {currentUser.name ? currentUser.name : 'Perfil'}
+                  </div>
+                </DropdownMenuItem>
+              </Link>
+
+              <Link href={`/settings`} className="hover:text-primary">
+                <DropdownMenuItem>
+                  <div className="flex">
+                    <Settings2 className="w-4 h-4 mr-2 text-primary" />
+                    Definições de usuário
+                  </div>
+                </DropdownMenuItem>
+              </Link>
+
+              {(currentUser.role == 'FREELANCER' && currentUser.pessoa?.id) && (
+                <Link href={`/settings/skills`} className="hover:text-primary">
+                  <DropdownMenuItem>
+                    <div className="flex">
+                      <PowerCircleIcon className="w-4 h-4 mr-2 text-primary" />
+                      Definições de Abilidades
+                    </div>
+                  </DropdownMenuItem>
+                </Link>
+              )}
+
+              <DropdownMenuSeparator />
+            </>
+          )}
+          <DropdownMenuLabel>Sistema</DropdownMenuLabel>
+          <DropdownMenuItem><Tema isMobile /> </DropdownMenuItem>
+          {currentUser?.id
+            ?
+            <DropdownMenuItem asChild>
+              <Link
+                href={'/#'}
+                className="flex items-center w-full text-muted-foreground hover:text-primary transition-colors font-medium"
+                onClick={(e) => {
+                  e.preventDefault()
+                  signOut()
+                }}>
+                <LogOut size={20} className="mr-3 text-primary" />
+                Sair
+              </Link>
+            </DropdownMenuItem>
+            :
+            <DropdownMenuItem asChild>
+              <Link
+                href={'/entrar'}
+                className="flex items-center w-full text-muted-foreground hover:text-primary transition-colors font-medium">
+                <LogIn size={20} className="mr-3 text-primary" />
+                Entrar
+              </Link>
+            </DropdownMenuItem>
+          }
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div >
+  )
+}

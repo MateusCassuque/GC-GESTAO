@@ -1,0 +1,322 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider     = "postgresql"
+  relationMode = "prisma"
+  // url          = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STORE_OWNER
+  STORE_STAFF
+  DELIVERY
+  CUSTOMER
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  password      String?
+  emailVerified DateTime?
+  image         String?
+  role          UserRole   @default(CUSTOMER)
+  status        UserStatus @default(ACTIVO)
+  balance       Int        @default(0)
+
+  storeId String?
+
+  accounts Account[]
+  sessions Session[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Notification Notification[]
+
+  store      Store?     @relation(fields: [storeId], references: [id])
+  deliveries Delivery[]
+
+  @@index([storeId])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Store {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean @default(true)
+
+  users    User[]
+  products Product[]
+  orders   Order[]
+
+  createdAt DateTime @default(now())
+
+  balances Balance[]
+
+  transactions Transaction[]
+
+  expenses Expense[]
+
+  productCategories ProductCategory[]
+}
+
+model ProductCategory {
+  id       String  @id @default(cuid())
+  storeId  String
+  name     String
+  isActive Boolean @default(true)
+
+  store    Store     @relation(fields: [storeId], references: [id])
+  products Product[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([storeId, name])
+}
+
+model Product {
+  id       String  @id @default(cuid())
+  name     String
+  price    Float
+  stock    Int
+  isActive Boolean @default(true)
+
+  storeId String
+  store   Store  @relation(fields: [storeId], references: [id])
+
+  categoryId String?
+  createdAt  DateTime @default(now())
+
+  orderItems OrderItem[]
+  category   ProductCategory? @relation(fields: [categoryId], references: [id])
+
+  @@index([storeId])
+  @@index([categoryId])
+}
+
+enum OrderStatus {
+  PENDENTE
+  CONFIRMADA
+  EM_PREPARACAO
+  PRONTA
+  EM_ENTREGA
+  ENTREGUE
+  CANCELADA
+}
+
+model Order {
+  id         String      @id @default(cuid())
+  storeId    String
+  customerId String?
+  status     OrderStatus @default(PENDENTE)
+  total      Float
+
+  transactions Transaction[]
+
+  store    Store       @relation(fields: [storeId], references: [id])
+  items    OrderItem[]
+  delivery Delivery?
+
+  createdAt DateTime @default(now())
+
+  @@index([storeId])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Float
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+enum DeliveryStatus {
+  ATRIBUIDA
+  EM_ENTREGA
+  ENTREGUE
+}
+
+model Delivery {
+  id            String         @id @default(cuid())
+  orderId       String         @unique
+  deliveryManId String
+  status        DeliveryStatus @default(ATRIBUIDA)
+
+  order       Order @relation(fields: [orderId], references: [id])
+  deliveryMan User  @relation(fields: [deliveryManId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([deliveryManId])
+}
+
+model Balance {
+  id      String @id @default(cuid())
+  storeId String @unique
+  amount  Float  @default(0)
+
+  store Store @relation(fields: [storeId], references: [id])
+
+  updatedAt DateTime @updatedAt
+}
+
+enum TransactionType {
+  ENTRADA
+  SAIDA
+}
+
+enum TransactionCategory {
+  VENDA
+  COMISSAO
+  ENTREGA
+  DESPESA
+  AJUSTE
+}
+
+model Transaction {
+  id          String              @id @default(cuid())
+  storeId     String
+  type        TransactionType
+  category    TransactionCategory
+  amount      Float
+  description String?
+
+  orderId String?
+  order   Order?  @relation(fields: [orderId], references: [id])
+
+  store Store @relation(fields: [storeId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@index([storeId])
+}
+
+enum ExpenseCategory {
+  ALUGUEL
+  SALARIO
+  INTERNET
+  LUZ
+  AGUA
+  TRANSPORTE
+  OUTROS
+}
+
+model Expense {
+  id       String          @id @default(cuid())
+  storeId  String
+  category ExpenseCategory
+  amount   Float
+  note     String?
+
+  store Store @relation(fields: [storeId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([storeId])
+}
+
+enum UserStatus {
+  ACTIVO
+  BLOQUEADO
+  BANIDO
+}
+
+enum CreditType {
+  PURCHASE
+  USAGE
+  BONUS
+  ADMIN
+  TOPUP
+  ADJUSTMENT
+}
+
+model Notification {
+  id         String  @id @default(uuid())
+  title      String?
+  link       String?
+  message    String
+  read       Boolean @default(false)
+  categoryid String?
+  projetoid  String?
+  jobid      String?
+  propostaid String?
+  userid     String?
+
+  user User? @relation(fields: [userid], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryid])
+  @@index([jobid])
+  @@index([projetoid])
+  @@index([propostaid])
+  @@index([userid])
+}
+
+model ContratoAtividade {
+  id         Int    @id @default(autoincrement())
+  contratoid String
+
+  tipo      String // assinatura, atualização, etapa concluída, etc.
+  descricao String
+  createdAt DateTime @default(now())
+
+  @@index([contratoid])
+}
+
+enum PaymentMethod {
+  EXPRESS
+  TRANSFERENCIA
+}
