@@ -42,7 +42,7 @@ export const AuthForm = ({ login }: IAuthProps) => {
         <div className="flex items-center justify-center w-full m-0 p-0">
           <Image
             alt={"Logotipo do Freela AO"}
-            src={'/images/freela.png'}
+            src={'/placeholder.png'}
             width={pandingLogin ? 200 : 100}
             height={pandingLogin ? 200 : 100}
             className={`${pandingLogin ? "animate-pulse" : undefined}`}

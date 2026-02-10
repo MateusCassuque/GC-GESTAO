@@ -12,10 +12,10 @@ type State = {
   list: INotification[]
   loading: boolean,
   unreadCount: number
-  setList: (userId: string, isfreela: boolean, categoryId?: string) => void
-  setAdminList: (user:IUserAuth) => void
   add: (n: INotification) => void
   markRead: (id: string) => void
+  setAdminList: (user:IUserAuth) => void
+  setList: (userId: string, storeId?: string) => void
   markAllRead: (notifications: INotification[]) => void
 }
 
@@ -33,8 +33,8 @@ export const useNotificationStore = create<State>((set, get) => ({
     unread > 0 ? setAppBadge(unread) : clearAppBadge()
   },
 
-  setList: async (userId, isfreela, categoryId) => {
-    const notifications = await getUserNotifications(userId, isfreela, categoryId)
+  setList: async (userId, storeId) => {
+    const notifications = await getUserNotifications(userId, storeId)
 
     const unread = notifications.filter(i => !i.read).length
 

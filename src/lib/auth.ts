@@ -8,6 +8,7 @@ import { PrismaAdapter } from "@next-auth/prisma-adapter"
 
 import { login } from "@/db/user/authService"
 import { prisma } from "./prisma"
+import { UserRole, UserStatus } from "@prisma/client"
 
 const AuthAdapter = PrismaAdapter(prisma)
 
@@ -86,8 +87,8 @@ export const {
     session: async ({ session, token }) => {
       if (session.user) {
         session.user.id = token.id as string
-        session.user.role = token.role as "ADMIN" | "FREELANCER" | "CLIENTE"
-        session.user.status = token.status as 'ACTIVO' | 'BLOQUEADO' | 'BANIDO'
+        session.user.role = token.role as UserRole
+        session.user.status = token.status as UserStatus
       }
       return session
     }

@@ -7,7 +7,6 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { usePropostaStore } from '@/store'
 import { CreditCardIcon, Loader2, Send } from 'lucide-react'
 import Link from 'next/link'
 
@@ -21,7 +20,6 @@ interface ConfirmJobModalProps {
 }
 
 export function ConfirmJobModal({ open, onClose, projectTitle, budget, balance, onConfirm }: ConfirmJobModalProps) {
-  const { loading } = usePropostaStore()
   const commission = Math.round(budget * 0.1)
   const balanceAfter = balance - commission
 
@@ -88,11 +86,10 @@ export function ConfirmJobModal({ open, onClose, projectTitle, budget, balance, 
             </Button>
 
             <Button
-              disabled={insufficient || loading}
               onClick={onConfirm}
             >
               Confirmar e avançar
-              {loading ? <Loader2 className='animate-spin' /> : <Send />}
+              {false ? <Loader2 className='animate-spin' /> : <Send />}
             </Button>
           </div>
         </div>

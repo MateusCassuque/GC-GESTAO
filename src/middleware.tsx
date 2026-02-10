@@ -14,8 +14,8 @@ export default async function middleware(request: NextRequest) {
     const publicPaths = [
       // '/',
       // '/start',
-      // '/entrar',
-      // '/cadastrar',
+      '/entrar',
+      '/cadastrar',
       // '/test',
       '/terms-and-privacy',
       // '/about',

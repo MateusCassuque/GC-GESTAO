@@ -3,23 +3,21 @@ import { useNotificationStore } from '@/store/notificationStore'
 import { Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import NotificationDropdown from './NotificationDropdown'
-import { useCategoryStore, useUserStore } from '@/store'
+import { useUserStore } from '@/store'
 
 export default function NotificationBell() {
   const { unreadCount, setList, setAdminList } = useNotificationStore()
-  const { userSkills } = useCategoryStore()
   const [open, setOpen] = useState(false)
 
   const { currentUser } = useUserStore()
-  const categoryId = currentUser?.role == 'FREELANCER' && userSkills.length ? userSkills[0].skill.categoryId : undefined
 
   const handleOnClose = (value: boolean) => {
     setOpen(value)
   }
 
   useEffect(() => {
-    currentUser?.role == 'ADMIN' ? setAdminList(currentUser) : setList(currentUser?.id || '', categoryId ? true : false, categoryId)
-  }, [currentUser, setList, categoryId, userSkills])
+    currentUser?.role == 'ADMIN' ? setAdminList(currentUser) : setList(currentUser?.id || '')
+  }, [currentUser, setList])
 
   return (
     <div className="relative">

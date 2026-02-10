@@ -56,7 +56,7 @@ export const DropMenu: React.FC = () => {
                 </DropdownMenuItem>
               </Link>
 
-              {(currentUser.role == 'FREELANCER' && currentUser.pessoa?.id) && (
+              {/* {(currentUser.role == 'FREELANCER' && currentUser.pessoa?.id) && (
                 <Link href={`/settings/skills`} className="hover:text-primary">
                   <DropdownMenuItem>
                     <div className="flex">
@@ -65,7 +65,7 @@ export const DropMenu: React.FC = () => {
                     </div>
                   </DropdownMenuItem>
                 </Link>
-              )}
+              )} */}
 
               <DropdownMenuSeparator />
             </>

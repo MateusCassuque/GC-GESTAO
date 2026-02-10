@@ -1,16 +1,13 @@
 
 export interface INotification {
   id: string
-  message: string
+  link: string | null
   read: boolean
-  userId?: string | null
   title: string | null
-  link?: string | null
-
-  propostaid?: string | null
-  categoryid?: string | null
-  projetoid?: string | null
-  jobid?: string | null
-
+  message: string
+  
   createdAt: Date
+  
+  storeId: string | null
+  userid: string | null
 }
