@@ -9,7 +9,7 @@ import { prisma } from '@/lib/prisma'
 /**
  * Criar produto
  */
-export async function createProduct(data: { storeId: string, name: string, price: number, stock: number }) {
+export async function createProduct(data: { storeId: string, name: string, price: number, stock: number, categoryId: string }) {
     const { storeId, name, price, stock } = data
 
     if (stock < 0) throw new Error('Stock inválido')
@@ -21,6 +21,7 @@ export async function createProduct(data: { storeId: string, name: string, price
             name,
             price,
             stock,
+            categoryId,
             isActive: true
         }
     })
@@ -156,6 +157,19 @@ export async function getLowStockProducts(storeId: string, threshold = 5) {
         },
         orderBy: {
             stock: 'asc'
+        }
+    })
+}
+
+/**
+ * Filtrar por categóri
+ */
+export async function listProductsByCategory(storeId: string, categoryId: string) {
+    return prisma.product.findMany({
+        where: {
+            storeId,
+            categoryId,
+            isActive: true
         }
     })
 }

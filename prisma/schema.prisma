@@ -6,7 +6,7 @@ generator client {
 datasource db {
   provider     = "postgresql"
   relationMode = "prisma"
-  url          = env("DATABASE_URL")
+  // url          = env("DATABASE_URL")
 }
 
 enum UserRole {
@@ -27,8 +27,7 @@ model User {
   role          UserRole   @default(CUSTOMER)
   status        UserStatus @default(ACTIVO)
   balance       Int        @default(0)
-
-  storeId String?
+  storeId       String?
 
   accounts Account[]
   sessions Session[]
@@ -95,7 +94,7 @@ model Store {
 
   createdAt DateTime @default(now())
 
-  balances Balance[]
+  balances Balance?
 
   transactions Transaction[]
 
