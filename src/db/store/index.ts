@@ -1,20 +1,17 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
+import { IStore } from '@/types'
 
 /* ======================================================
    🏪 STORE (TENANT) – SERVER ACTIONS
    ====================================================== */
 
 /**
- * Criar loja
- * Normalmente chamada quando o OWNER se cadastra
+ * Criar loja. 
+ * Normalmente chamada quando o OWNER se cadastra. by *Massuque*
  */
-export async function createStore(data: {
-    name: string
-    description?: string
-    ownerId: string
-}) {
+export async function createStore(data: { name: string, description?: string, ownerId: string }): Promise<IStore | Error> {
     return prisma.$transaction(async (tx) => {
         const store = await tx.store.create({
             data: {
@@ -45,33 +42,34 @@ export async function createStore(data: {
 }
 
 /**
- * Atualizar dados da loja
+ * Atualizar dados da loja. by *Massuque*
  */
-export async function updateStore(
-    storeId: string,
-    data: {
-        name?: string
-        description?: string
-        isActive?: boolean
-    }
-) {
-    return prisma.store.update({
+export async function updateStore(storeId: string, data: { name?: string, description?: string, isActive?: boolean }) {
+    return await prisma.store.update({
         where: { id: storeId },
         data
     })
 }
 
 /**
- * Buscar loja por ID
+ * Buscar loja por ID. by *Massuque*
  */
-export async function getStoreById(storeId: string) {
-    return prisma.store.findUnique({
-        where: { id: storeId }
-    })
+export async function getStoreById(storeId: string): Promise<IStore | Error> {
+    try {
+        const loja = await prisma.store.findUnique({
+            where: { id: storeId }, include: { balances: true, productCategories: true, products: true, }
+        })
+
+        if (!loja) throw new Error('Loja não encontrada.')
+
+        return loja
+    } catch (error) {
+        throw new Error('Error de Servidor')
+    }
 }
 
 /**
- * Listar lojas (admin)
+ * Listar lojas (admin). by *Massuque*
  */
 export async function listStores() {
     return prisma.store.findMany({
@@ -80,7 +78,7 @@ export async function listStores() {
 }
 
 /**
- * Desativar loja (soft lock)
+ * Desativar loja (soft lock). by *Massuque*
  */
 export async function disableStore(storeId: string) {
     return prisma.store.update({

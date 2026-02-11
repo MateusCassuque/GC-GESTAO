@@ -1,23 +1,45 @@
-import { NextApiRequest, NextApiResponse } from 'next'
 import * as storeActions from '@/db'
+import { NextRequest, NextResponse } from 'next/server'
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-    const { id } = req.query
+export async function GET(req: Request, context: any) {
+    const { id } = await context.params as { id: string }
+    if (!id) {
+        return NextResponse.json({ error: { message: 'ID não fornecido', status: 400 } })
+    }
+    const store = await storeActions.getStoreById(id)
+
+    if (store instanceof Error) {
+        return NextResponse.json({ error: { message: store.message, status: 404 } })
+    }
+
+    return NextResponse.json(store)
+}
+
+export async function PUT(req: Request, context: any) {
     try {
-        if (req.method === 'GET') {
-            const store = await storeActions.getStoreById(id as string)
-            return res.status(200).json(store)
+        const { id } = await context.params as { id: string }
+        if (!id) {
+            return NextResponse.json({ error: { message: 'ID não fornecido', status: 400 } })
         }
-        if (req.method === 'PUT') {
-            const updated = await storeActions.updateStore(id as string, req.body)
-            return res.status(200).json(updated)
-        }
-        if (req.method === 'DELETE') {
-            const deleted = await storeActions.disableStore(id as string)
-            return res.status(200).json(deleted)
-        }
-        return res.status(405).end()
+
+        const { name, description, isActive, } = await req.json()
+
+        const updated = await storeActions.updateStore(id, { name, description, isActive })
+        return NextResponse.json(updated)
+    } catch (error) {
+        return NextResponse.json({ error: { message: 'Erro do Servidor', status: 500 } })
+    }
+}
+
+export async function DELETE(req: NextRequest, context: any) {
+    const { id } = await context.params as { id: string }
+    if (!id) {
+        return NextResponse.json({ error: { message: 'ID não fornecido', status: 400 } })
+    }
+    try {
+        const deleted = await storeActions.disableStore(id)
+        return NextResponse.json(deleted)
     } catch (err: any) {
-        return res.status(400).json({ error: err.message })
+        return NextResponse.json({ error: { message: 'Erro do servidor', status: 500 } })
     }
 }

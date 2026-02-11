@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma'
    ====================================================== */
 
 /**
- * Criar utilizador interno da loja (STAFF ou DELIVERY)
+ * Criar utilizador interno da loja (STAFF ou DELIVERY). by *Massuque*
  */
 export async function createStoreUser(data: {
     name: string
@@ -28,7 +28,7 @@ export async function createStoreUser(data: {
 }
 
 /**
- * Atualizar utilizador
+ * Atualizar utilizador. by *Massuque*
  */
 export async function updateUser(
     userId: string,
@@ -45,7 +45,7 @@ export async function updateUser(
 }
 
 /**
- * Listar utilizadores da loja
+ * Listar utilizadores da loja. by *Massuque*
  */
 export async function listStoreUsers(storeId: string) {
     return prisma.user.findMany({
@@ -55,7 +55,7 @@ export async function listStoreUsers(storeId: string) {
 }
 
 /**
- * Buscar utilizador por ID (com segurança)
+ * Buscar utilizador por ID (com segurança). by *Massuque*
  */
 export async function getUserById(userId: string, storeId: string) {
     return prisma.user.findFirst({
@@ -67,7 +67,7 @@ export async function getUserById(userId: string, storeId: string) {
 }
 
 /**
- * Remover utilizador da loja (soft)
+ * Remover utilizador da loja (soft). by *Massuque*
  */
 export async function disableUser(userId: string) {
     return prisma.user.update({
