@@ -10,16 +10,17 @@ import { useState } from "react"
 import { Tema } from "../shared"
 import NotificationBell from "../notification/NotificationBell"
 import { ReloadButton } from "./reload-button"
+import { usePathname } from "next/navigation"
+import { sidebarItems } from "@/lib/constantes"
 
 
 export const DropMenu: React.FC = () => {
   const { currentUser } = useUserStore()
 
-
   return (
     <div className="flex items-center gap-4">
       <NotificationBell />
-      <ReloadButton/>
+      <ReloadButton />
 
       {/* Avatar Dropdown */}
       <DropdownMenu>
@@ -103,13 +104,13 @@ export const DropMenu: React.FC = () => {
 }
 
 export default function Topbar() {
-  const [open, setOpen] = useState(false)
-
+  const pathname = usePathname()
+  sidebarItems
   return (
     <>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur md:px-6">
 
-        <span className="text-sm font-medium">Dashboard</span>
+        <span className="text-sm font-medium">{sidebarItems.ADMIN.find(i=>i.href==pathname)?.label.toUpperCase()}</span>
 
         <div className="flex items-center gap-4">
           <DropMenu />

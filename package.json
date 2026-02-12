@@ -13,7 +13,6 @@
     "seed": "npx prisma db seed",
     "ps": "npx prisma studio",
     "db": "docker exec -it dbsara bin/bash",
-    "postinstall": "prisma generate",
     "build": "bash scripts/prisma-deploy.sh && next build",
     "bt": "build"
   },
@@ -54,6 +53,7 @@
     "@tanstack/react-table": "^8.20.5",
     "@vercel/postgres": "^0.9.0",
     "ably": "^2.14.0",
+    "axios": "^1.13.5",
     "bcrypt": "^6.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -72,6 +72,7 @@
     "pusher": "^5.2.0",
     "pusher-js": "^8.4.0",
     "react": "18.3.1",
+    "react-chartjs-2": "^5.3.1",
     "react-currency-mask": "^1.3.2",
     "react-day-picker": "^8.10.1",
     "react-dom": "18.3.1",

@@ -1,25 +1,27 @@
-import { LayoutDashboard, Briefcase,  FolderOpenDot, Store, BriefcaseBusiness, Users, Wallet, MessageSquareMore } from "lucide-react";
+import { LayoutDashboard, Briefcase,  FolderOpenDot, Store, BriefcaseBusiness, Users, Wallet, MessageSquareMore, Users2, Box } from "lucide-react";
 
 export const sidebarItems = {
-  FREELANCER: [
-    { label: "Eu", href: "/perfil", icon: LayoutDashboard },
-    { label: "Loja", href: "/projeto", icon: Store },
-    { label: "Trabalhos", href: "/projeto/jobs", icon: BriefcaseBusiness },
-    { label: "Propostas", href: "/settings/propostas", icon: MessageSquareMore },
-  ],
+  // FREELANCER: [
+  //   { label: "Eu", href: "/perfil", icon: LayoutDashboard },
+  //   { label: "Loja", href: "/projeto", icon: Store },
+  //   { label: "Trabalhos", href: "/projeto/jobs", icon: BriefcaseBusiness },
+  //   { label: "Propostas", href: "/settings/propostas", icon: MessageSquareMore },
+  // ],
 
-  CLIENTE: [
-    { label: "Eu", href: "/perfil", icon: LayoutDashboard },
-    { label: "Projetos", href: "/settings/projetos", icon: Briefcase },
-    // { label: "Contratados", href: "/settings/freelas", icon: MessageSquare },
-    { label: "Trabalhos", href: "/projeto/jobs", icon: FolderOpenDot },
-  ],
+  // CLIENTE: [
+  //   { label: "Eu", href: "/perfil", icon: LayoutDashboard },
+  //   { label: "Projetos", href: "/settings/projetos", icon: Briefcase },
+  //   // { label: "Contratados", href: "/settings/freelas", icon: MessageSquare },
+  //   { label: "Trabalhos", href: "/projeto/jobs", icon: FolderOpenDot },
+  // ],
 
   ADMIN: [
     { label: "Dashboard", href: "/perfil", icon: LayoutDashboard },
-    { label: "Users", href: "/admin/freela", icon: Users },
-    { label: "Projetos", href: "/admin/projetos", icon: BriefcaseBusiness },
-    { label: "Transações", href: "/wallet/recargas", icon: Wallet },
+    { label: "Loja", href: "/lojas", icon: Store },
+    { label: "Parceiros", href: "/parceiros", icon: Users2 },
+    { label: "Produtos", href: "/products", icon: Box },
+    { label: "Finanças", href: "/finance", icon: Wallet },
+    // { label: "", href: "/wallet/recargas", icon: Wallet },
     // { label: "Trabalhos", href: "/projeto/jobs", icon: FolderOpenDot },
   ],
 };

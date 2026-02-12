@@ -13,8 +13,8 @@ export const useAPI = {
             const response = await get.json()
             return { response }
         } else {
-            console.log('erro❌')
             const { error } = await get.json()
+            console.log('erro❌' + JSON.stringify(error))
             return { status: get.status, message: error?.message }
         }
     },
@@ -33,8 +33,8 @@ export const useAPI = {
             const response = await get.json()
             return response
         } else {
-            console.log('erro❌')
             const { error } = await get.json()
+            console.log('erro❌' + JSON.stringify(error))
             return { status: get.status, message: error?.message }
         }
         // `${get.status == 404 ? 'Rota não encontrado ❌' : get.status == 401 ? 'Não autorizado ❌' : get.statusText}`
@@ -54,8 +54,8 @@ export const useAPI = {
             const response = await get.json()
             return response
         } else {
-            console.log('erro❌')
             const { error } = await get.json()
+            console.log('erro❌' + JSON.stringify(error))
             return { status: get.status, message: error?.message }
         }
         // `${get.status == 404 ? 'Rota não encontrado ❌' : get.status == 401 ? 'Não autorizado ❌' : get.statusText}`
@@ -75,8 +75,8 @@ export const useAPI = {
             const response = await get.json()
             return response
         } else {
-            console.log('erro❌')
             const { error } = await get.json()
+            console.log('erro❌' + JSON.stringify(error))
             return { status: get.status, message: error?.message }
         }
         // `${get.status == 404 ? 'Rota não encontrado ❌' : get.status == 401 ? 'Não autorizado ❌' : get.statusText}`

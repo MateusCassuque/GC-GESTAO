@@ -33,7 +33,7 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
 
 
         {/* Drop dawn Menu fixed right */}
-        <div className="fixed z-50 top-0 right-0 sm:w-[85.6%] not-sm:w-full">
+        <div className="fixed z-50 top-0 right-0 border-l sm:w-[90%] md:w-[80%] not-sm:w-full">
           <Topbar />
         </div>
 

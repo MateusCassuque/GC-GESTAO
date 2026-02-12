@@ -17,7 +17,7 @@ import { Instagram, Linkedin, Globe, Settings, Facebook, X, ClipboardPlus, Image
 import { Badge } from '../ui/badge'
 import { Progress } from '../ui/progress'
 import { MenuOptions, JobsProjectsList } from '@/app/(dashboard)/client/component'
-import { AvaliacaoList } from '@/app/(dashboard)/perfil/component'
+import { AvaliacaoList } from '@/app/(dashboard)/perfil/components'
 
 export default function ClientProfile({ userAuth, isNotOwner }: IFreelaProps) {
   const router = useRouter()

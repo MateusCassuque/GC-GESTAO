@@ -16,7 +16,7 @@ import { InputWithIcon } from '../lib'
 import { NoticationWithTime } from '../SkillNotice'
 import { Progress } from '../ui/progress'
 import { MenuOptions, FreelaStatus } from '@/app/(dashboard)/client/component'
-import { AvaliacaoList } from '@/app/(dashboard)/perfil/component'
+import { AvaliacaoList } from '@/app/(dashboard)/perfil/components'
 import { ProjectCard } from './projetos/projectCard'
 
 export interface IFreelaProps {
