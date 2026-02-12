@@ -21,7 +21,7 @@ export const sidebarItems = {
     { label: "Parceiros", href: "/parceiros", icon: Users2 },
     { label: "Produtos", href: "/products", icon: Box },
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
-    { label: "Finanças", href: "/finance", icon: Wallet },
+    { label: "Finanças", href: "/finances", icon: Wallet },
     // { label: "", href: "/wallet/recargas", icon: Wallet },
     // { label: "Trabalhos", href: "/projeto/jobs", icon: FolderOpenDot },
   ],
