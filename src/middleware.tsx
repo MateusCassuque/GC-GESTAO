@@ -12,7 +12,7 @@ export default async function middleware(request: NextRequest) {
 
     // Rotas públicas que não exigem sessão
     const publicPaths = [
-      // '/',
+      '/',
       // '/start',
       '/entrar',
       '/cadastrar',
@@ -25,7 +25,7 @@ export default async function middleware(request: NextRequest) {
     ]
 
     if (publicPaths.includes(pathname)) {
-      if ((pathname === '/entrar' || pathname === '/cadastrar') && session) {
+      if ((pathname === '/entrar' || pathname === '/cadastrar' || pathname === '/') && session) {
         return NextResponse.redirect(new URL('/perfil', request.nextUrl.origin))
       }
       return NextResponse.next()

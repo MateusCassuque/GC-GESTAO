@@ -1,5 +1,8 @@
 import { Line } from 'recharts'
 import KpiCard from './kpi-card'
+import { useStore } from '@/store/store'
+import { useEffect } from 'react'
+import { useUserStore } from '@/store'
 
 
 
@@ -17,6 +20,11 @@ const data = {
 }
 
 export default function DashboardComponent() {
+    const { fetchStores } = useStore()
+    const { currentUser } = useUserStore()
+
+    useEffect(() => { fetchStores() }, [fetchStores, currentUser])
+
     return (
         <section className="space-y-4 md:space-y-6 p-4 ">
             {/* <h1 className="text-2xl font-semibold mt-5 mb-20">Dashboard</h1> */}
