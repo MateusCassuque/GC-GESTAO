@@ -1,4 +1,4 @@
-import { LayoutDashboard, Briefcase,  FolderOpenDot, Store, BriefcaseBusiness, Users, Wallet, MessageSquareMore, Users2, Box } from "lucide-react";
+import { LayoutDashboard, Briefcase,  FolderOpenDot, Store, BriefcaseBusiness, Users, Wallet, MessageSquareMore, Users2, Box, ShoppingCart } from "lucide-react";
 
 export const sidebarItems = {
   // FREELANCER: [
@@ -16,10 +16,11 @@ export const sidebarItems = {
   // ],
 
   ADMIN: [
-    { label: "Dashboard", href: "/perfil", icon: LayoutDashboard },
+    // { label: "Dashboard", href: "/perfil", icon: LayoutDashboard },orders
     { label: "Loja", href: "/lojas", icon: Store },
     { label: "Parceiros", href: "/parceiros", icon: Users2 },
     { label: "Produtos", href: "/products", icon: Box },
+    { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finance", icon: Wallet },
     // { label: "", href: "/wallet/recargas", icon: Wallet },
     // { label: "Trabalhos", href: "/projeto/jobs", icon: FolderOpenDot },

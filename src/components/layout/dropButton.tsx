@@ -110,7 +110,7 @@ export default function Topbar() {
     <>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur md:px-6">
 
-        <span className="text-sm font-medium">{sidebarItems.ADMIN.find(i=>i.href==pathname)?.label.toUpperCase()}</span>
+        <span className="text-sm font-medium">{sidebarItems.ADMIN.find(i => i.href == pathname)?.label.toUpperCase() || 'Dashboard'}</span>
 
         <div className="flex items-center gap-4">
           <DropMenu />

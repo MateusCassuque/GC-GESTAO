@@ -61,7 +61,7 @@ export default function DashboardPage() {
 
     return (
         <section className="space-y-6 mx-4 mb-20">
-            <h1 className="text-2xl font-semibold">Dashboard</h1>
+            {/* <h1 className="text-2xl font-semibold">Dashboard</h1> */}
 
             {/* KPIs */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
