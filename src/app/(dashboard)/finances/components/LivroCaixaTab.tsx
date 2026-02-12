@@ -4,25 +4,18 @@ import { motion } from 'framer-motion'
 import { useTheme } from './useTheme'
 
 export default function LivroCaixaTab({ finance }: any) {
-    const { colors } = useTheme()
 
     return (
         <div className="flex flex-col gap-3">
-            {finance.data.map((item: any) => (
+            {finance.financeData.map((item: any) => (
                 <motion.div
                     key={item.id}
-                    className="p-4 rounded-xl shadow"
-                    style={{ backgroundColor: colors.card }}
+                    className="p-4 rounded-xl shadow bg-card"
                     whileHover={{ scale: 1.02 }}
                 >
                     <div className="flex justify-between">
                         <span>{item.category}</span>
-                        <span
-                            style={{
-                                color: item.type === 'entrada'
-                                    ? colors.success
-                                    : colors.error
-                            }}
+                        <span className={`${item.type === 'entrada' ? 'text-green-600' : 'text-red-500'}`}
                         >
                             {item.amount.toLocaleString()} Kz
                         </span>

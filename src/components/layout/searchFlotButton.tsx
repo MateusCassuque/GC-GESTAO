@@ -1,6 +1,5 @@
 'use client'
 import { Search } from 'lucide-react'
-import { Button } from '../ui/button'
 import Link from 'next/link'
 
 export const SearchFlotButton = () => {

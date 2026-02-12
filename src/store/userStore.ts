@@ -1,7 +1,7 @@
 // src/stores/useUserStore.ts
 import { create } from 'zustand'
 import { IUser, IUserAuth, userlogin, userRegister } from '@/types'
-import { userCreate, ShowUser, userIndex, deleteUser, updateUser } from '@/db/user/userService'
+import { userCreate,  userIndex, deleteUser, updateUser } from '@/db/user/userService'
 import { toast } from 'sonner'
 import { authLoad, login } from '@/db/user/authService'
 
@@ -16,7 +16,7 @@ interface UserState {
   createUser: (formData: Omit<userRegister, 'id'>) => Promise<string | void>
   loginUser: (user: Omit<userlogin, 'id'>) => Promise<void>
   authenticateUser: (isReload?: boolean) => Promise<void>
-  fetchUserById: (id: string) => Promise<void>
+  // fetchUserById: (id: string) => Promise<void>
   fetchUsers: () => Promise<void>
   updateUser: (user: IUser) => Promise<void>
   deleteUser: (id: string) => Promise<void>
@@ -89,23 +89,23 @@ export const useUserStore = create<UserState>((set) => ({
   },
 
   // Buscar usuário por ID
-  fetchUserById: async (id) => {
-    set({ loading: true })
-    try {
-      const result = await ShowUser(id)
-      if (result instanceof Error) {
-        toast.error(result.message)
-        return
-      } else {
-        set({ FindedUser: result })
-        return
-      }
-    } catch (error) {
-      toast.error('Erro ao buscar usuário')
-    } finally {
-      set({ loading: false })
-    }
-  },
+  // fetchUserById: async (id) => {
+  //   set({ loading: true })
+  //   try {
+  //     const result = await ShowUser(id)
+  //     if (result instanceof Error) {
+  //       toast.error(result.message)
+  //       return
+  //     } else {
+  //       set({ FindedUser: result })
+  //       return
+  //     }
+  //   } catch (error) {
+  //     toast.error('Erro ao buscar usuário')
+  //   } finally {
+  //     set({ loading: false })
+  //   }
+  // },
 
   // Listar usuários
   fetchUsers: async () => {

@@ -7,12 +7,12 @@ import { LogoLoading } from "@/components/layout"
 
 export default function ProfilePage() {
   const { userId } = useParams()
-  const { fetchUserById, FindedUser, loading } = useUserStore()
+  const {  FindedUser, loading } = useUserStore()
 
-  useEffect(() => {
-    if (userId)
-      fetchUserById(userId?.toString())
-  }, [fetchUserById])
+  // useEffect(() => {
+  //   if (userId)
+  //     fetchUserById(userId?.toString())
+  // }, [fetchUserById])
 
   return (
     <>

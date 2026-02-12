@@ -4,10 +4,9 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recha
 import { useTheme } from './useTheme'
 
 export default function RelatoriosTab({ finance }: any) {
-  const { colors } = useTheme()
 
   const grouped = Object.values(
-    finance.data.reduce((acc: any, item: any) => {
+    finance.financeData.reduce((acc: any, item: any) => {
       if (!acc[item.category]) {
         acc[item.category] = { category: item.category, total: 0 }
       }
@@ -20,10 +19,10 @@ export default function RelatoriosTab({ finance }: any) {
     <div className="h-64 w-full">
       <ResponsiveContainer>
         <BarChart data={grouped}>
-          <XAxis dataKey="category" stroke={colors.text} />
-          <YAxis stroke={colors.text} />
+          <XAxis dataKey="category" />
+          <YAxis />
           <Tooltip />
-          <Bar dataKey="total" fill={colors.primary} radius={[8,8,0,0]} />
+          <Bar dataKey="total" className='text-primary' fill='currentColor' radius={[8,8,0,0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -9,7 +9,6 @@ import DespesasTab from './components/DespesasTab'
 import RelatoriosTab from './components/RelatoriosTab'
 
 export default function FinancePage() {
-    const { colors } = useTheme()
     const finance = useFinance()
     const [tab, setTab] = useState<'livro' | 'despesas' | 'relatorios'>('livro')
 
@@ -19,23 +18,20 @@ export default function FinancePage() {
 
     return (
         <div
-            className="min-h-screen p-4"
-            style={{ backgroundColor: colors.background, color: colors.text }}
-        >
+            className="min-h-screen p-4">
             <h1 className="text-2xl font-bold mb-4">💰 Financeiro</h1>
 
             {/* Cards */}
             <div className="flex flex-col gap-3 mb-4">
-                {[{ label: 'Saldo Atual', value: saldo, color: colors.primary }].map((c, i) => (
+                {[{ label: 'Saldo Atual', value: saldo, }].map((c, i) => (
                     <motion.div
                         key={i}
-                        className="p-4 rounded-xl shadow-md"
-                        style={{ backgroundColor: colors.card }}
+                        className="p-4 rounded-xl shadow-md bg-card"
                         animate={{ scale: [1, 1.03, 1] }}
                         transition={{ duration: 1 }}
                     >
                         <div className="text-sm">{c.label}</div>
-                        <div className="text-xl font-bold" style={{ color: c.color }}>
+                        <div className="text-xl font-bold text-primary">
                             {c.value.toLocaleString()} Kz
                         </div>
                     </motion.div>
@@ -52,11 +48,7 @@ export default function FinancePage() {
                     <button
                         key={t.key}
                         onClick={() => setTab(t.key as any)}
-                        className="flex-1 p-2 rounded-lg text-sm"
-                        style={{
-                            backgroundColor: tab === t.key ? colors.primary : colors.card,
-                            color: tab === t.key ? '#fff' : colors.text
-                        }}
+                        className={`flex-1 p-2 rounded-lg text-sm ${tab === t.key ? 'bg-primary text-white' : 'bg-card'}`}
                     >
                         {t.label}
                     </button>

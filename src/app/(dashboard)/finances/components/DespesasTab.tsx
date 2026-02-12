@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import { useTheme } from './useTheme'
+import { Button } from '@/components/ui/button'
 
 export default function DespesasTab({ finance }: any) {
-    const { colors } = useTheme()
 
     const [amount, setAmount] = useState('')
     const [category, setCategory] = useState('')
@@ -36,13 +36,12 @@ export default function DespesasTab({ finance }: any) {
                 className="p-2 rounded-lg border"
             />
 
-            <button
+            <Button
                 onClick={handleSubmit}
                 className="p-2 rounded-lg"
-                style={{ backgroundColor: colors.primary, color: '#fff' }}
             >
                 Registrar Despesa
-            </button>
+            </Button>
         </div>
     )
 }

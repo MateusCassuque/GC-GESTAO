@@ -7,7 +7,6 @@ import { IUser, } from "@/types"
 import { ColumnDef } from "@tanstack/react-table"
 import { ArrowUpDown, ClipboardPlus, ExternalLink, Loader2, MoreHorizontal, Trash2 } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
 
 export const columnsUser: ColumnDef<IUser>[] = [
   {

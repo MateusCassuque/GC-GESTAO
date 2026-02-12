@@ -1,7 +1,6 @@
 'use client'
 import { useUserStore } from "@/store"
 import { RotateCw } from "lucide-react"
-import { useEffect } from "react"
 
 export const ReloadButton: React.FC = () => {
     const { authenticateUser, reloading } = useUserStore()

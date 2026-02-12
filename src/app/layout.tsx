@@ -3,8 +3,8 @@ import { ThemeProvider } from "next-themes"
 import MySessionProvider from "@/provider/session"
 import { Toaster } from "sonner"
 import { EasterEggs } from "@/components/layout/OnUse/EasterEggs"
-import NotificationProvider from "@/components/notification/NotificationProvider"
-import OneSignalManager from "@/components/notification/OneSignalManager"
+// import NotificationProvider from "@/components/notification/NotificationProvider"
+// import OneSignalManager from "@/components/notification/OneSignalManager"
 import { auth } from "@/lib/auth"
 
 
@@ -47,8 +47,8 @@ export default async function RootLayout({
             defaultTheme="light"
           // disableTransitionOnChange
           >
-            {userId && <NotificationProvider userId={userId} />}
-            {userId && <OneSignalManager userId={userId} />}
+            {/* {userId && <NotificationProvider userId={userId} />} */}
+            {/* {userId && <OneSignalManager userId={userId} />} */}
 
             {children}
 

@@ -8,7 +8,7 @@ import { CriptPassword } from "@/lib/criptPass"
 // Função para criar um usuário
 export async function userCreate(formData: Omit<userRegister, 'id'>): Promise<string | Error> {
   try {
-    const criptPass = CriptPassword(formData.password)
+    const criptPass = CriptPassword(formData.password||'')
 
     const newUser = await prisma.user.create({
       data: {
@@ -28,96 +28,96 @@ export async function userCreate(formData: Omit<userRegister, 'id'>): Promise<st
 }
 
 // Função para buscar um usuário por ID
-export async function ShowUser(userId: string): Promise<IUserAuth | Error> {
-  try {
-    const userCompleto = await prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        Profile: {
-          include: {
-            identidades: true,
-            // funcoes: { orderBy: { updatedAt: "desc" }, select: { id: true, funcao: true } },
-            Address: { select: { id: true, rua: true, bairro: true, comuna: true, municipio: true, provincia: true, pais: true } },
-            UserSkill: {
-              select: {
-                id: true,
-                profileId: true,
+// export async function ShowUser(userId: string): Promise<IUserAuth | Error> {
+//   try {
+//     const userCompleto = await prisma.user.findUnique({
+//       where: { id: userId },
+//       include: {
+//         Profile: {
+//           include: {
+//             identidades: true,
+//             // funcoes: { orderBy: { updatedAt: "desc" }, select: { id: true, funcao: true } },
+//             Address: { select: { id: true, rua: true, bairro: true, comuna: true, municipio: true, provincia: true, pais: true } },
+//             UserSkill: {
+//               select: {
+//                 id: true,
+//                 profileId: true,
 
-                skill: {
-                  select: {
-                    id: true,
-                    name: true,
-                    categoryId: true,
-                    category: {
-                      select: {
-                        id: true,
-                        name: true
-                      }
-                    }
-                  },
-                }
-              },
-            },
-            redesSociais: true,
-          }
-        }
-      },
-    })
+//                 skill: {
+//                   select: {
+//                     id: true,
+//                     name: true,
+//                     categoryId: true,
+//                     category: {
+//                       select: {
+//                         id: true,
+//                         name: true
+//                       }
+//                     }
+//                   },
+//                 }
+//               },
+//             },
+//             redesSociais: true,
+//           }
+//         }
+//       },
+//     })
 
-    if (!userCompleto) {
-      return new Error('Conta não existe.')
-    }
+//     if (!userCompleto) {
+//       return new Error('Conta não existe.')
+//     }
 
-    const pessoa = userCompleto.Profile[0]
-    const identidade = pessoa?.identidades.find((ind: any) => ind.tipo === 'NIF' || ind.tipo === 'PASSAPORTE')
-    // const ocupacao = pessoa?.funcoes[0]
-    const address = pessoa?.Address[0]
-    const userShow: IUserAuth = {
-      id: userCompleto.id,
-      role: userCompleto.role,
-      status: userCompleto.status,
-      name: userCompleto.name,
-      email: userCompleto.email,
-      balance: userCompleto.balance,
-      image: userCompleto.image,
-      password: userCompleto.password,
-      emailVerified: userCompleto.emailVerified,
-      updatedAt: userCompleto.updatedAt,
-      createdAt: userCompleto.createdAt,
-      pessoa: {
-        id: pessoa?.id || '',
-        nome: pessoa?.nome || '',
-        Apelido: pessoa?.Apelido || '',
-        genero: pessoa?.genero || '',
-        pais: pessoa?.pais || '',
-        telefone: pessoa?.telefone || '',
-        bio: pessoa?.bio || '',
-        identidade: {
-          id: identidade?.id || '',
-          numero: identidade?.numero || '',
-          tipo: identidade?.tipo || '',
-        },
-        redes: pessoa?.redesSociais || [],
-        address: {
-          id: address?.id || 0,
-          rua: address?.rua || '',
-          bairro: address?.bairro || '',
-          comuna: address?.comuna || '',
-          municipio: address?.municipio || '',
-          provincia: address?.provincia || '',
-          pais: address?.pais || '',
-        },
+//     const pessoa = userCompleto.Profile[0]
+//     const identidade = pessoa?.identidades.find((ind: any) => ind.tipo === 'NIF' || ind.tipo === 'PASSAPORTE')
+//     // const ocupacao = pessoa?.funcoes[0]
+//     const address = pessoa?.Address[0]
+//     const userShow: IUserAuth = {
+//       id: userCompleto.id,
+//       role: userCompleto.role,
+//       status: userCompleto.status,
+//       name: userCompleto.name,
+//       email: userCompleto.email,
+//       balance: userCompleto.balance,
+//       image: userCompleto.image,
+//       password: userCompleto.password,
+//       emailVerified: userCompleto.emailVerified,
+//       updatedAt: userCompleto.updatedAt,
+//       createdAt: userCompleto.createdAt,
+//       pessoa: {
+//         id: pessoa?.id || '',
+//         nome: pessoa?.nome || '',
+//         Apelido: pessoa?.Apelido || '',
+//         genero: pessoa?.genero || '',
+//         pais: pessoa?.pais || '',
+//         telefone: pessoa?.telefone || '',
+//         bio: pessoa?.bio || '',
+//         identidade: {
+//           id: identidade?.id || '',
+//           numero: identidade?.numero || '',
+//           tipo: identidade?.tipo || '',
+//         },
+//         redes: pessoa?.redesSociais || [],
+//         address: {
+//           id: address?.id || 0,
+//           rua: address?.rua || '',
+//           bairro: address?.bairro || '',
+//           comuna: address?.comuna || '',
+//           municipio: address?.municipio || '',
+//           provincia: address?.provincia || '',
+//           pais: address?.pais || '',
+//         },
 
-        UserSkill: pessoa?.UserSkill,
-      },
-    }
+//         UserSkill: pessoa?.UserSkill,
+//       },
+//     }
 
-    // revalidatePath('/')
-    return userShow
-  } catch (error) {
-    return new Error((error as { message: string }).message || 'Erro ao buscar usuário')
-  }
-}
+//     // revalidatePath('/')
+//     return userShow
+//   } catch (error) {
+//     return new Error((error as { message: string }).message || 'Erro ao buscar usuário')
+//   }
+// }
 
 // Função para listar usuários
 export async function userIndex(page = 1): Promise<IUser[] | Error> {
