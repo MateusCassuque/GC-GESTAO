@@ -7,7 +7,9 @@ import { prisma } from '@/lib/prisma'
    ====================================================== */
 
 /**
- * Criar utilizador interno da loja (STAFF ou DELIVERY). by *Massuque*
+ * Criar utilizador interno da loja (STAFF ou DELIVERY). 
+ * @author Mateus Cassuque
+ * @returns 
  */
 export async function createStoreUser(data: {
     name: string

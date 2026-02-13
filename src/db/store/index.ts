@@ -9,7 +9,16 @@ import { IStore } from '@/types'
 
 /**
  * Criar loja. 
- * Normalmente chamada quando o OWNER se cadastra. by *Massuque*
+ * @description Normalmente chamada quando o OWNER se cadastra.
+ * @author Mateus Cassuque
+ * 
+ * @returns
+ * 
+    name: string;
+    id: string;
+    createdAt: Date;
+    description: string | null;
+    isActive: boolean;
  */
 export async function createStore(data: { name: string, description?: string, ownerId: string }): Promise<IStore | Error> {
     return prisma.$transaction(async (tx) => {

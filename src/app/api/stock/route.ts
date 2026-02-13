@@ -1,0 +1,25 @@
+
+import { NextResponse } from 'next/server'
+import { createProduct, listProducts } from '@/db'
+
+
+export async function POST(req: Request,) {
+    const { name, price, stock, categoryId, storeId } = await req.json()
+
+    const store = await createProduct({ name, price, stock, categoryId, storeId })
+
+    if (store instanceof Error) {
+        return NextResponse.json({ error: { message: 'Erro ao registar loja', status: 400 } })
+    }
+    return NextResponse.json(store)
+}
+
+export async function GET(req: Request) {
+    try {
+        const { storeId } = await req.json()
+        const stores = await listProducts(storeId)
+        return NextResponse.json(stores)
+    } catch (err: any) {
+        return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })
+    }
+}

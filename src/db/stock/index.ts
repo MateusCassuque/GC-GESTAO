@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma'
 
 /**
  * Criar produto
+ * @author Mateus Cassuque
  */
 export async function createProduct(data: { storeId: string, name: string, price: number, stock: number, categoryId: string }) {
     const { storeId, name, price, stock,categoryId } = data
