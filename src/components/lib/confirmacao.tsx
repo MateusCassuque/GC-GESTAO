@@ -32,7 +32,7 @@ export default function Confirmacao({ perfil, skills, image }: IConfirmaProps) {
           `Obrigado por Configurar devidamente o teu perfil. 
           clica em continuar para salvar e seguir 🚀`
           :
-          'Obrigado por se juntar ao Freela AO. Em breve você receberá novidades por e-mail. 🚀'}
+          'Obrigado por se juntar a nós. Em breve você receberá novidades por e-mail🚀'}
       </p>
 
       {perfil ? (

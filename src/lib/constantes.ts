@@ -17,7 +17,7 @@ export const sidebarItems = {
 
   ADMIN: [
     // { label: "Dashboard", href: "/perfil", icon: LayoutDashboard },orders
-    { label: "Loja", href: "/lojas", icon: Store },
+    { label: "Loja", href: "/stores", icon: Store },
     { label: "Parceiros", href: "/parceiros", icon: Users2 },
     { label: "Produtos", href: "/products", icon: Box },
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },

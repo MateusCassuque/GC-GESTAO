@@ -90,16 +90,16 @@ export default function CadastroForm() {
           name="role"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="mt-5">Objectivo Principal</FormLabel>
+              {/* <FormLabel className="mt-5">Objectivo Principal</FormLabel> */}
               <SelectWithIcon
                 icon={UserPlus}
                 placeholder="Selecione o seu perfil"
+                not_edit
                 options={[
-                  { value: "ADMIN", label: "ADMIN" },
-                  { value: "STORE_OWNER", label: "STORE_OWNER" },
-                  { value: "STORE_STAFF", label: "STORE_STAFF" },
-                  { value: "DELIVERY", label: "DELIVERY" },
-                  { value: "CUSTOMER", label: "CUSTOMER" },
+                  { value: "STORE_OWNER", label: "VENDEDOR" },
+                  // { value: "STORE_STAFF", label: "STORE_STAFF" },
+                  // { value: "DELIVERY", label: "DELIVERY" },
+                  { value: "CUSTOMER", label: "CLIENTE" },
                 ]}
                 value={field.value}
                 onChange={field.onChange}
