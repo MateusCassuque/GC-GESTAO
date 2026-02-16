@@ -6,6 +6,7 @@ export interface IUser extends userRegister {
   id: string
   emailVerified: Date | null
   image: string | null
+  fone: string | null
   status: UserStatus
 
   storeId?: string | null
@@ -25,5 +26,5 @@ export interface userRegister extends userlogin {
 
 export interface userlogin {
   email: string
-  password?: string |null
+  password?: string | null
 }

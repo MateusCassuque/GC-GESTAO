@@ -1,33 +1,16 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-// import { UserActions } from './UserActions'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Users2 } from 'lucide-react'
 import { SelectWithIcon } from '@/components/lib'
 import { UserActions } from './userActions'
+import { UserRole } from '@prisma/client'
+import { useStore, useUsers, useUserStore } from '@/store'
+import { LogoLoading } from '@/components/layout'
 
-type UserRole = 'STORE_OWNER' | 'STORE_STAFF' | 'DELIVERY'
 
-interface User {
-    id: string
-    name: string
-    email: string
-    role: UserRole
-    active: boolean
-}
-
-// Dados falsos para demo
-const fakeUsers: User[] = [
-    { id: '1', name: 'Mateus Cassuque', email: 'mateus@email.com', role: 'STORE_OWNER', active: true },
-    { id: '2', name: 'Ana Silva', email: 'ana@email.com', role: 'STORE_STAFF', active: true },
-    { id: '3', name: 'João Pereira', email: 'joao@email.com', role: 'DELIVERY', active: false },
-    { id: '4', name: 'Carla Mendes', email: 'carla@email.com', role: 'STORE_STAFF', active: true },
-    { id: '5', name: 'Pedro Gomes', email: 'pedro@email.com', role: 'DELIVERY', active: true },
-    { id: '6', name: 'Lucas Andrade', email: 'lucas@email.com', role: 'STORE_OWNER', active: false },
-]
 
 const listVariants = {
     hidden: {},
@@ -40,13 +23,16 @@ const itemVariants = {
     exit: { opacity: 0, y: 20 },
 }
 
-export default function UsersDemoPage() {
-    const [users, setUsers] = useState<User[]>(fakeUsers)
+export default function UsersPage() {
+    const { users, fetchUsers, loading } = useUsers()
+    const { currentStore } = useStore()
+    const { currentUser } = useUserStore()
+
     const [search, setSearch] = useState('')
     const [roleFilter, setRoleFilter] = useState<UserRole | ''>('')
 
     const filteredUsers = useMemo(() => {
-        return users.filter((u) => {
+        return users?.filter((u) => {
             const matchSearch =
                 u.name.toLowerCase().includes(search.toLowerCase()) ||
                 u.email.toLowerCase().includes(search.toLowerCase())
@@ -55,16 +41,19 @@ export default function UsersDemoPage() {
         })
     }, [users, search, roleFilter])
 
-    const refreshDemo = () => {
-        setUsers([...fakeUsers])
-    }
+    useEffect(() => {
+        if (currentStore?.id) {
+            fetchUsers(currentStore.id)
+        }
+    }, [fetchUsers, currentStore?.id, currentUser])
 
+    if (loading) return <LogoLoading />
     return (
         <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto mb-20">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
                 <h1 className="text-xl md:text-2xl font-bold">Usuários da Loja (Demo)</h1>
-                <UserActions onSuccess={refreshDemo} />
+                <UserActions />
             </div>
 
             {/* Filtros e pesquisa */}
@@ -93,7 +82,7 @@ export default function UsersDemoPage() {
                 className="space-y-3"
             >
                 <AnimatePresence>
-                    {filteredUsers.map((user) => (
+                    {filteredUsers?.map((user) => (
                         <motion.div
                             key={user.id}
                             variants={itemVariants}
@@ -107,17 +96,16 @@ export default function UsersDemoPage() {
                             </div>
                             <div className="flex items-center gap-4 mt-2 md:mt-0">
                                 <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
-                                    {user.role}
+                                    {user.role == 'STORE_OWNER' ? 'GERENTE' : user.role == 'STORE_STAFF' ? 'PARCEIRO' : user.role == 'DELIVERY' ? 'ENTREGADOR' : 'ADMIN'}
                                 </span>
-                                <span className={`px-2 py-1 text-xs font-semibold rounded-full ${user.active ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
+                                <span className={`px-2 py-1 text-xs font-semibold rounded-full ${user.status =='ACTIVO' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
                                     'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
                                     }`}>
-                                    {user.active ? 'Ativo' : 'Desativado'}
+                                    {user.status}
                                 </span>
                                 <UserActions user={{
                                     ...user,
-                                    emailVerified: new Date, image: '', status: 'ACTIVO', createdAt: new Date, updatedAt:new Date
-                                }} onSuccess={refreshDemo} />
+                                }} />
                             </div>
                         </motion.div>
                     ))}

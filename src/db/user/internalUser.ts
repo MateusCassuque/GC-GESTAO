@@ -13,6 +13,7 @@ import { prisma } from '@/lib/prisma'
  */
 export async function createStoreUser(data: {
     name: string
+    fone: string
     email: string
     password: string
     role: 'STORE_STAFF' | 'DELIVERY'
@@ -22,9 +23,10 @@ export async function createStoreUser(data: {
         data: {
             name: data.name,
             email: data.email,
-            password: data.password, // hash antes
+            password: data.password,
             role: data.role,
-            storeId: data.storeId
+            storeId: data.storeId,
+            fone: data.fone
         }
     })
 }
@@ -55,7 +57,7 @@ export async function updateUser(
  */
 export async function listStoreUsers(storeId: string) {
     return prisma.user.findMany({
-        where: { storeId },
+        where: { storeId:storeId },
         orderBy: { createdAt: 'desc' }
     })
 }
@@ -65,11 +67,10 @@ export async function listStoreUsers(storeId: string) {
  * @author Mateus Cassuque
  * @returns 
  */
-export async function getUserById(userId: string, storeId: string) {
+export async function getUserById(userId: string) {
     return prisma.user.findFirst({
         where: {
             id: userId,
-            storeId
         }
     })
 }

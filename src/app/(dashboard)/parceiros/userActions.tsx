@@ -15,59 +15,78 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { motion } from 'framer-motion'
 import { UserRole } from '@prisma/client'
 import { IUser } from '@/types'
-import { SelectWithIcon } from '@/components/lib'
-import { Users2 } from 'lucide-react'
+import { InputWithIcon, SelectWithIcon } from '@/components/lib'
+import { ArrowBigRightDash, FileText, Keyboard, Lock, LockKeyholeOpen, Mail, Phone, Users2 } from 'lucide-react'
+import { Form, FormDescription, FormField, FormItem, FormMessage } from '@/components/ui/form'
+import { useForm } from 'react-hook-form'
+import { userRegisterSchema, USerRegisterType } from '@/lib/validations/user'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useStore } from '@/store/store'
+import { useUsers } from '@/store'
 
 interface UserActionsProps {
     user?: IUser
-    onSuccess: () => void
 }
 
-export const UserActions: React.FC<UserActionsProps> = ({ user, onSuccess }) => {
+export const UserActions: React.FC<UserActionsProps> = ({ user }) => {
+    const { currentStore } = useStore()
+    const { currentParceiro, loading, createUser, updateUser } = useUsers()
     const [open, setOpen] = useState(false)
-    const [name, setName] = useState(user?.name || '')
-    const [email, setEmail] = useState(user?.email || '')
-    const [role, setRole] = useState<UserRole>(user?.role || 'STORE_STAFF')
-    const [loading, setLoading] = useState(false)
+    const [password, setPassword] = useState('')
+    const [isOk, setIsOk] = useState(false)
 
-    useEffect(() => {
-        if (user) {
-            setName(user.name)
-            setEmail(user.email)
-            setRole(user.role)
+    const form = useForm<USerRegisterType>({
+        resolver: zodResolver(userRegisterSchema),
+        defaultValues: {
+            email: user?.email || '',
+            fone: user?.fone || '',
+            name: user?.name || '',
+            role: user?.role || '',
+            password: user?.password || password
         }
-    }, [user])
+    })
 
-    // const handleSave = async () => {
-    //     try {
-    //         setLoading(true)
-    //         if (user) {
-    //             await axios.put(`/api/users/${user.id}`, { name, email, role })
-    //         } else {
-    //             await axios.post('/api/users', { name, email, role })
-    //         }
-    //         onSuccess()
-    //         setOpen(false)
-    //     } catch (err) {
-    //         console.error(err)
-    //     } finally {
-    //         setLoading(false)
-    //     }
-    // }
+    const getPassword = async () => {
+        const time = JSON.stringify(Date.now()).substring(10, 12)
+        const name = form.getValues('name').split(' ')[0]
+        const password = `${currentStore?.name.split(' ')[0]}-${name}${time}`
+        setPassword(password)
+        form.setValue('password', password)
+    }
 
-    // const handleDeactivate = async () => {
-    //     if (!user) return
-    //     try {
-    //         setLoading(true)
-    //         await axios.delete(`/api/users/${user.id}`)
-    //         onSuccess()
-    //         setOpen(false)
-    //     } catch (err) {
-    //         console.error(err)
-    //     } finally {
-    //         setLoading(false)
-    //     }
-    // }
+    const handleSave = async (data: USerRegisterType) => {
+        const res = await createUser({
+            storeId: currentStore?.id || '',
+            ...data
+        })
+
+        if (res) {
+            form.setValue('role', '')
+            form.setValue('fone', '')
+            form.setValue('name', '')
+            form.setValue('email', '')
+            form.setValue('password', '')
+
+            setIsOk(true)
+        }
+
+        form.setValue('email', '')
+    }
+
+    const handleDeactivate = async (data: any) => {
+        console.table(data)
+        // if (!user) return
+        // try {
+        //     setLoading(true)
+        //     await axios.delete(`/api/users/${user.id}`)
+        //   ()
+        //     setOpen(false)
+        // } catch (err) {
+        //     console.error(err)
+        // } finally {
+        //     setLoading(false)
+        // }
+    }
 
     return (
         <>
@@ -85,48 +104,158 @@ export const UserActions: React.FC<UserActionsProps> = ({ user, onSuccess }) => 
                         className="bg-white dark:bg-slate-800 rounded-md p-6 shadow-lg w-full mx-auto"
                     >
                         <DialogHeader className='w-full'>
-                            <DialogTitle>{user ? 'Editar Usuário' : 'Criar Usuário'}</DialogTitle>
+                            <DialogTitle>{isOk ? 'Usuário Registrado ✅' : user ? 'Editar Usuário' : 'Registrar Usuário'}</DialogTitle>
                         </DialogHeader>
 
-                        <div className="space-y-4 mt-4 max-w-md">
-                            <Input
-                                placeholder="Nome"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                            />
-                            <Input
-                                placeholder="Email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                            />
+                        {isOk
+                            ?
+                            <div className='space-y-3 m-4'>
+                                <p className='text-sm'><strong className='font-medium'>{currentParceiro?.name}</strong> </p>
+                                <p className='text-sm'><strong className='font-medium'>Email:</strong> {currentParceiro?.email}</p>
+                                <p className='text-sm'><strong className='font-medium'>Password:</strong> {password}</p>
 
-                            <SelectWithIcon
-                                icon={Users2}
-                                onChange={(val) => setRole(val as UserRole)}
-                                value={role}
-                                options={[{ label: 'Admin', value: 'STORE_OWNER' }, { label: 'Parceiro', value: 'STORE_STAFF' }, { label: 'Entregador', value: 'DELIVERY' }]}
-                                placeholder='Filtrar por'
-                                not_edit
-                            />
-                        </div>
-
-                        <DialogFooter className="flex justify-between mt-4">
-                            {user && (
+                                <p className='text-sm text-muted-foreground'>Salva estes dados para poder entrar na conta.📝</p>
                                 <Button
-                                    variant="destructive"
-                                    // onClick={handleDeactivate}
-                                    disabled={loading}
-                                >
-                                    Desativar
+                                    className="w-full flex"
+                                    onClick={(e) => {
+                                        e.preventDefault()
+                                        setPassword('')
+                                        setIsOk(false)
+                                    }}
+                                    disabled={loading}>
+                                    Continuar
+                                    <ArrowBigRightDash />
                                 </Button>
-                            )}
-                            
-                            <Button
-                                // onClick={handleSave}
-                                disabled={loading}>
-                                Salvar
-                            </Button>
-                        </DialogFooter>
+                            </div>
+                            :
+                            <Form {...form}>
+                                <form onSubmit={form.handleSubmit(handleSave)} >
+                                    <div className="space-y-4 mt-4 max-w-md">
+
+
+                                        <FormField
+                                            name="name"
+                                            control={form.control}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <InputWithIcon
+                                                        {...field}
+                                                        icon={FileText}
+                                                        not_edit
+                                                        placeholder="Nome"
+                                                    />
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <FormField
+                                            name="fone"
+                                            control={form.control}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <InputWithIcon
+                                                        {...field}
+
+                                                        icon={Phone}
+                                                        not_edit
+                                                        placeholder="Telefone"
+                                                    />
+
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <FormField
+                                            name="email"
+                                            control={form.control}
+                                            render={({ field }) => (
+                                                <FormItem>
+
+                                                    <InputWithIcon
+                                                        {...field}
+
+                                                        icon={Mail}
+                                                        not_edit
+                                                        placeholder="Email"
+                                                    />
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <FormField
+                                            name="password"
+                                            control={form.control}
+                                            render={({ field }) => (
+
+                                                <FormItem className=''>
+                                                    <div className="flex items-center">
+                                                        <InputWithIcon
+                                                            {...field}
+                                                            icon={Lock}
+                                                            value={password}
+                                                            not_edit
+                                                            placeholder="Palavra Passe"
+                                                            readOnly
+                                                        />
+
+                                                        <Button variant={'secondary'}
+                                                            onClick={(e) => {
+                                                                e.preventDefault()
+                                                                getPassword()
+                                                            }}
+                                                        ><span className='not-sm:sr-only'>Gerar password</span> <LockKeyholeOpen /> </Button>
+                                                    </div>
+                                                    <FormDescription>Palavra Passe sugerida, podes alterar mais tarde.</FormDescription>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <FormField
+                                            name="role"
+                                            control={form.control}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <SelectWithIcon
+                                                        {...field}
+
+                                                        icon={Users2}
+                                                        options={[{ label: 'Parceiro', value: 'STORE_STAFF' }, { label: 'Entregador', value: 'DELIVERY' }]}
+                                                        placeholder='Filtrar por'
+                                                        not_edit
+                                                    />
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+
+                                    </div>
+
+
+                                    <DialogFooter className="flex justify-between mt-4">
+                                        {user && (
+                                            <Button
+                                                variant="destructive"
+                                                // onClick={handleDeactivate}
+                                                disabled={loading}
+                                            >
+                                                Desativar ❌
+                                            </Button>
+                                        )}
+
+                                        <Button
+                                            // onClick={handleSave}
+                                            disabled={loading}>
+                                            Salvar ✅
+                                        </Button>
+                                    </DialogFooter>
+                                </form>
+                            </Form>
+                        }
                     </motion.div>
                 </DialogContent>
             </Dialog>

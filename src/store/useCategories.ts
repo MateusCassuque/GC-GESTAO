@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import axios from 'axios'
+import { toast } from 'sonner';
 
 interface Category { id: string; name: string }
 
@@ -19,7 +20,7 @@ export const useCategories = create<CategoryState>((set) => ({
     fetchCategories: async (storeId) => {
         set({ loading: true })
         try {
-            const res = await axios.get('/api/categories', { params: { storeId } })
+            const res = await axios.get(`/api/store/${storeId}/categories`)
             set({ categories: res.data })
         } finally { set({ loading: false }) }
     },
@@ -28,8 +29,12 @@ export const useCategories = create<CategoryState>((set) => ({
         set({ loading: true })
         try {
             const res = await axios.post('/api/categories', { storeId, name })
-            set(state => ({ categories: [...state.categories, res.data] }))
-        } finally { set({ loading: false }) }
+            if (res.data.id) {
+                set(state => ({ categories: [...state.categories, res.data] }))
+                toast.success('Categória Registrada com sucesso✅', { position: 'top-center' })
+            }
+            return
+        } catch (er) { toast.error('Erro ao Registrar Categória', { position: 'top-center' }) } finally { set({ loading: false }) }
     },
 
     updateCategory: async (id, name) => {

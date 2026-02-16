@@ -1,7 +1,7 @@
 // src/stores/useUserStore.ts
 import { create } from 'zustand'
 import { IUser, IUserAuth, userlogin, userRegister } from '@/types'
-import { userCreate,  userIndex, deleteUser, updateUser } from '@/db/user/userService'
+import { userCreate, userIndex, deleteUser, updateUser } from '@/db/user/userService'
 import { toast } from 'sonner'
 import { authLoad, login } from '@/db/user/authService'
 
@@ -37,15 +37,15 @@ export const useUserStore = create<UserState>((set) => ({
     try {
       const result = await userCreate(formData)
       if (result instanceof Error) {
-        toast.error('Erro tente novamente!')
+        toast.error('Erro tente novamente!', { position: 'top-center' })
       } else {
-        toast.success('Usuário criado com sucesso!')
+        toast.success('Usuário criado com sucesso!', { position: 'top-center' })
         set({ loading: false })
         return result
       }
     } catch (error) {
       set({ error: (error as { message: string }).message || 'Erro desconhecido' })
-      toast.error('Erro ao criar usuário')
+      toast.error('Erro ao criar usuário', { position: 'top-center' })
     } finally {
       set({ loading: false })
     }
@@ -57,14 +57,14 @@ export const useUserStore = create<UserState>((set) => ({
     try {
       const result = await login(user)
       if (result instanceof Error) {
-        toast.error('erro ao efectuar o login, tente de nova')
+        toast.error('erro ao efectuar o login, tente de nova', { position: 'top-center' })
       } else {
         // set({ currentUser: result })
-        toast.success('Login realizado com sucesso!')
+        toast.success('Login realizado com sucesso!', { position: 'top-center' })
       }
     } catch (error) {
       set({ error: (error as { message: string }).message || 'Erro desconhecido' })
-      toast.error(`Erro ao fazer login`)
+      toast.error(`Erro ao fazer login`, { position: 'top-center' })
     } finally {
       set({ loading: false })
     }
@@ -82,7 +82,7 @@ export const useUserStore = create<UserState>((set) => ({
       }
     } catch (error) {
       set({ error: (error as { message: string }).message || 'Erro desconhecido' })
-      toast.error('Erro ao autenticar usuário, tenta novamente se o problema percistir, limpa o cache')
+      toast.error('Erro ao autenticar usuário, tenta novamente se o problema percistir, limpa o cache', { position: 'top-center' })
     } finally {
       isReload ? set({ reloading: false, error: null }) : set({ loading: false, error: null })
     }
@@ -120,7 +120,7 @@ export const useUserStore = create<UserState>((set) => ({
     } catch (error) {
       set({ error: (error as { message: string }).message || 'Erro desconhecido' })
       console.log(error)
-      toast.error('Erro ao listar usuários')
+      toast.error('Erro ao listar usuários', { position: 'top-center' })
       return
     } finally {
       set({ internalLoading: false })
@@ -135,10 +135,10 @@ export const useUserStore = create<UserState>((set) => ({
       if (result instanceof Error) {
         toast.error('Erro ao atualizar Perfil')
       } else {
-        toast.success('Usuário atualizado com sucesso!')
+        toast.success('Usuário atualizado com sucesso!', { position: 'top-center' })
       }
     } catch (error) {
-      toast.error('Erro ao atualizar usuário')
+      toast.error('Erro ao atualizar usuário', { position: 'top-center' })
     } finally {
       set({ loading: false })
     }
@@ -153,11 +153,11 @@ export const useUserStore = create<UserState>((set) => ({
         toast.error(result.message)
       } else {
         set((state) => ({ users: state.users.filter((u) => u.id !== id) }))
-        toast.success('Usuário excluído com sucesso!')
+        toast.success('Usuário excluído com sucesso!', { position: 'top-center' })
       }
     } catch (error) {
       set({ error: (error as { message: string }).message || 'Erro desconhecido' })
-      toast.error('Erro ao excluir usuário')
+      toast.error('Erro ao excluir usuário', { position: 'top-center' })
     } finally {
       set({ loading: false })
     }

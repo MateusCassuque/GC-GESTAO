@@ -1,6 +1,7 @@
 // import { auth } from "@/auth"
 'use client'
 import { TabNavigation } from "@/components"
+import { LogoLoading } from "@/components/layout"
 import { BackButton } from "@/components/layout/backButton"
 import Topbar from "@/components/layout/dropButton"
 import { Sidebar } from "@/components/shared"
@@ -10,7 +11,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
 export default function DashboardLayout({ children, }: { children: React.ReactNode }) {
-  const { authenticateUser, currentUser } = useUserStore()
+  const { authenticateUser, currentUser, loading } = useUserStore()
   const { setUserStore } = useStore()
 
   const [notNavigation, setNotNavigation] = useState(false)
@@ -29,7 +30,7 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
     setNotNavigation((path.endsWith('chat')))
   }, [notNavigation, path])
 
-
+  if (loading) return <LogoLoading />
   return (
     <main>
       <div className="flex items-start">

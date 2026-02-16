@@ -1,14 +1,16 @@
 import { create } from 'zustand'
 import axios from 'axios'
+import { toast } from 'sonner';
+import { IUser } from '@/types';
 
-interface User { id: string; name: string; email: string; role: string }
 
 interface UserState {
-    users: User[]
+    users: IUser[]
+    currentParceiro?: IUser
     loading: boolean
     fetchUsers: (storeId: string) => Promise<void>
-    createUser: (data: { name: string; email: string; password: string; role: string; storeId: string }) => Promise<void>
-    updateUser: (id: string, data: Partial<User>) => Promise<void>
+    createUser: (data: { name: string; email: string; password: string; role: string; storeId: string }) => Promise<void | string>
+    updateUser: (id: string, data: Partial<IUser>) => Promise<void>
     deleteUser: (id: string) => Promise<void>
 }
 
@@ -19,7 +21,7 @@ export const useUsers = create<UserState>((set) => ({
     fetchUsers: async (storeId) => {
         set({ loading: true })
         try {
-            const res = await axios.get('/api/users', { params: { storeId } })
+            const res = await axios.get(`/api/store/${storeId}/users`)
             set({ users: res.data })
         } finally { set({ loading: false }) }
     },
@@ -28,7 +30,16 @@ export const useUsers = create<UserState>((set) => ({
         set({ loading: true })
         try {
             const res = await axios.post('/api/users', data)
-            set(state => ({ users: [...state.users, res.data] }))
+            if (res.data.id) {
+                set(state => ({ users: [...state.users, res.data] }))
+                set({ currentParceiro: res.data })
+                toast.success('Parceiro adicionado com sucesso✅', { position: 'top-center' })
+                return res.data.id
+            }
+            toast.error('Erro ao registrar Parceiro', { position: 'top-center' })
+            return
+        } catch (er) {
+            toast.error('Erro ao registrar Parceiro, Email já existe ou tenta mais tarde', { position: 'top-center' })
         } finally { set({ loading: false }) }
     },
 

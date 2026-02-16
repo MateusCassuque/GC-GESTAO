@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -10,22 +10,19 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Box, MoreHorizontal } from 'lucide-react'
+import { BadgeDollarSign, Box, FileText, MoreHorizontal, Users2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { motion } from 'framer-motion'
-import { SelectWithIcon } from '@/components/lib'
+import { InputWithIcon, SelectWithIcon } from '@/components/lib'
 import { StockTableSkeleton } from './components/StockTableSkeleton'
+import { useForm } from 'react-hook-form'
+import { Form, FormField, FormItem, FormMessage } from '@/components/ui/form'
+import { ComboSelect } from './components/comboSelect'
+import { useCategories, useStore } from '@/store'
 
 
-/* ============================= */
-/* 🔥 Dados Fake */
-/* ============================= */
 
-const fakeCategories = [
-    { value: '1', label: 'Bebidas', id: '1' },
-    { value: '2', label: 'Snacks', id: '2' },
-    { value: '3', label: 'Mercearia', id: '3' }
-]
+
 
 const fakeStock = [
     {
@@ -62,7 +59,22 @@ const fakeStock = [
 
 
 export default function StockPage() {
-    // const { createProduct, editProduct, adjustStock, toggleProductActive } = useStockActions()
+    const { categories, fetchCategories } = useCategories()
+    const { currentStore } = useStore()
+
+    const form = useForm({
+        defaultValues: {
+            name: '',
+            price: 0,
+            stock: 0,
+            categoryId: ''
+        }
+    })
+
+    useEffect(() => {
+        if (currentStore?.id)
+            fetchCategories(currentStore.id)
+    }, [fetchCategories, currentStore])
 
     const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
     const [lowStockOnly, setLowStockOnly] = useState(false)
@@ -113,38 +125,48 @@ export default function StockPage() {
         setOpenModal(true)
     }
 
-    // const handleSave = async () => {
-    //     try {
-    //         setLoadingAction('save')
-    //         if (modalType === 'create') await createProduct(formData) && toast.success('Produto criado!')
-    //         if (modalType === 'edit' && selectedProduct) await editProduct(selectedProduct.id, formData) && toast.success('Produto atualizado!')
-    //         if (modalType === 'adjust' && selectedProduct) await adjustStock(selectedProduct.id, formData.stock) && toast.success('Stock ajustado!')
-    //         refreshStock()
-    //         setOpenModal(false)
-    //     } catch (err: any) {
-    //         toast.error(err.message || 'Erro ao salvar')
-    //     } finally {
-    //         setLoadingAction(null)
-    //     }
-    // }
+    const handleSave = async () => {
+        // try {
+        //     setLoadingAction('save')
+        //     if (modalType === 'create') await createProduct(formData) && toast.success('Produto criado!')
+        //     if (modalType === 'edit' && selectedProduct) await editProduct(selectedProduct.id, formData) && toast.success('Produto atualizado!')
+        //     if (modalType === 'adjust' && selectedProduct) await adjustStock(selectedProduct.id, formData.stock) && toast.success('Stock ajustado!')
+        //     refreshStock()
+        //     setOpenModal(false)
+        // } catch (err: any) {
+        //     toast.error(err.message || 'Erro ao salvar')
+        // } finally {
+        //     setLoadingAction(null)
+        // }
+    }
 
-    // const handleToggleActive = async (product: any) => {
-    //     const confirm = window.confirm(`Tem certeza que deseja ${product.active ? 'desativar' : 'ativar'} este produto?`)
-    //     if (!confirm) return
-    //     try {
-    //         setLoadingAction(`toggle-${product.id}`)
-    //         await toggleProductActive(product.id)
-    //         toast.success(`Produto ${product.active ? 'desativado' : 'ativado'}!`)
-    //         refreshStock()
-    //     } catch (err: any) {
-    //         toast.error(err.message || 'Erro ao atualizar status')
-    //     } finally {
-    //         setLoadingAction(null)
-    //     }
-    // }
+    const handleToggleActive = async (product: any) => {
+        const confirm = window.confirm(`Tem certeza que deseja ${product.active ? 'desativar' : 'ativar'} este produto?`)
+        if (!confirm) return
+        // try {
+        //     setLoadingAction(`toggle-${product.id}`)
+        //     await toggleProductActive(product.id)
+        //     toast.success(`Produto ${product.active ? 'desativado' : 'ativado'}!`)
+        //     refreshStock()
+        // } catch (err: any) {
+        //     toast.error(err.message || 'Erro ao atualizar status')
+        // } finally {
+        //     setLoadingAction(null)
+        // }
+    }
 
     return (
-        <div className="p-6">
+        <div className="p-6 mb-20">
+            {/* Header */}
+            <div className="space-y-2 mx-5 mb-10">
+                <h1 className="text-xl md:text-2xl font-bold">
+                    📦 Gestão de Stock
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Controle e monitoramento de produtos
+                </p>
+            </div>
+
             {/* Filtros */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-4">
                 <div className="flex items-center gap-2">
@@ -152,7 +174,12 @@ export default function StockPage() {
                         icon={Box}
                         onChange={value => setCategoryFilter(value || null)}
                         value={categoryFilter || ''}
-                        options={fakeCategories}
+                        options={categories.map(c => {
+                            return {
+                                label: c.name,
+                                value: c.id
+                            }
+                        })}
                         placeholder='Filtrar por'
                         not_edit
                     />
@@ -189,7 +216,7 @@ export default function StockPage() {
                             {filteredStock.map(product => (
                                 <TableRow key={product.id}>
                                     <TableCell>{product.name}</TableCell>
-                                    <TableCell>{fakeCategories.find(c => c.id === product.categoryId)?.label || '-'}</TableCell>
+                                    <TableCell>{categories.find(c => c.id === product.categoryId)?.name || '-'}</TableCell>
                                     <TableCell>{product.price.toLocaleString('pt-AO', { style: 'currency', currency: 'AOA' })}</TableCell>
                                     <TableCell>
                                         <Tooltip>
@@ -242,58 +269,103 @@ export default function StockPage() {
                             {modalType === 'adjust' && 'Ajustar Stock'}
                         </DialogTitle>
                     </DialogHeader>
-                    <DialogDescription className="flex flex-col gap-4">
-                        {(modalType === 'create' || modalType === 'edit') && (
-                            <>
-                                <Input
-                                    placeholder="Nome do produto"
-                                    value={formData.name}
-                                    onChange={e => setFormData({ ...formData, name: e.target.value })}
-                                />
-                                <Select
-                                    onValueChange={value => setFormData({ ...formData, categoryId: value })}
-                                    value={formData.categoryId}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Categoria" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {fakeCategories.map(cat => (
-                                            <SelectItem key={cat.id} value={cat.id}>{cat.label}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <Input
-                                    type="number"
-                                    placeholder="Preço"
-                                    value={formData.price}
-                                    onChange={e => setFormData({ ...formData, price: Number(e.target.value) })}
-                                />
-                                <Input
-                                    type="number"
-                                    placeholder="Stock inicial"
-                                    value={formData.stock}
-                                    onChange={e => setFormData({ ...formData, stock: Number(e.target.value) })}
-                                    disabled={modalType === 'edit'}
-                                />
-                            </>
-                        )}
-                        {modalType === 'adjust' && (
-                            <Input
-                                type="number"
-                                placeholder="Novo stock"
-                                value={formData.stock}
-                                onChange={e => setFormData({ ...formData, stock: Number(e.target.value) })}
-                            />
-                        )}
-                    </DialogDescription>
-                    <DialogFooter>
-                        <Button
-                            // onClick={handleSave} 
-                            disabled={loadingAction === 'save'}>
-                            {loadingAction === 'save' ? 'Carregando...' : 'Salvar'}
-                        </Button>
-                    </DialogFooter>
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(handleSave)} >
+                            <DialogDescription className="flex flex-col gap-4">
+                                {(modalType === 'create' || modalType === 'edit') && (
+                                    <>
+                                        <FormField
+                                            name="name"
+                                            control={form.control}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <InputWithIcon
+                                                        {...field}
+                                                        icon={FileText}
+                                                        not_edit
+                                                        placeholder="Nome"
+                                                    />
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <FormField
+                                            name="categoryId"
+                                            control={form.control}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <ComboSelect
+                                                        {...field}
+                                                        // icon={Users2}
+                                                        options={categories.map(c => {
+                                                            return {
+                                                                label: c.name,
+                                                                value: c.id
+                                                            }
+                                                        })}
+                                                        onValueChange={field.onChange}
+                                                        placeholder='Categória'
+                                                    // not_edit
+                                                    />
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <FormField
+                                            name="price"
+                                            control={form.control}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <InputWithIcon
+                                                        {...field}
+                                                        icon={BadgeDollarSign}
+                                                        type="number"
+                                                        not_edit
+                                                        placeholder="Preço"
+                                                    />
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            name="price"
+                                            control={form.control}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <InputWithIcon
+                                                        not_edit
+                                                        icon={Box}
+                                                        type="number"
+                                                        placeholder="Stock inicial"
+                                                        disabled={modalType === 'edit'}
+                                                    />
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                    </>
+                                )}
+                                {modalType === 'adjust' && (
+                                    <Input
+                                        type="number"
+                                        placeholder="Novo stock"
+                                        value={formData.stock}
+                                        onChange={e => setFormData({ ...formData, stock: Number(e.target.value) })}
+                                    />
+                                )}
+                            </DialogDescription>
+                            <DialogFooter>
+                                <Button
+                                    // onClick={handleSave} 
+                                    disabled={loadingAction === 'save'}>
+                                    {loadingAction === 'save' ? 'Carregando...' : 'Salvar'}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </Form>
                 </DialogContent>
             </Dialog>
         </div>

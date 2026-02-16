@@ -4,12 +4,11 @@ import { NextRequest, NextResponse } from 'next/server'
 
 export async function GET(req: Request, context: any) {
     const { id } = await context.params as { id: string }
-    const { storeId } = await req.json()
 
-    if (!id || JSON.stringify(storeId)) {
+    if (!id) {
         return NextResponse.json({ error: { message: 'IDs não fornecido', status: 400 } })
     }
-    const store = await getUserById(id, storeId)
+    const store = await getUserById(id)
 
     if (!store || store instanceof Error) {
         return NextResponse.json({ error: { message: 'Usuário não encontrado', status: 404 } })
