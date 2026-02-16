@@ -11,7 +11,7 @@ import { prisma } from '@/lib/prisma'
  * @author Mateus Cassuque
  */
 export async function createProduct(data: { storeId: string, name: string, price: number, stock: number, categoryId: string }) {
-    const { storeId, name, price, stock,categoryId } = data
+    const { storeId, name, price, stock, categoryId } = data
 
     if (stock < 0) throw new Error('Stock inválido')
     if (price < 0) throw new Error('Preço inválido')
@@ -35,6 +35,7 @@ export async function updateProduct(
     productId: string,
     data: {
         name?: string
+        categoryId?: string
         price?: number
         isActive?: boolean
     }

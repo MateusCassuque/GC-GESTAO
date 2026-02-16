@@ -65,12 +65,12 @@ export function ComboSelect({ options, value, onValueChange, placeholder, overfl
                                 />
                                 <Boxes />
                                 {option.label}
-                                <Check
+                                {/* <Check
                                     className={cn(
                                         "text-end ml-2 h-4 w-4",
                                         value === option.value ? "opacity-100" : "opacity-0"
                                     )}
-                                />
+                                /> */}
                             </CommandItem>
                         ))}
                         <CommandItem

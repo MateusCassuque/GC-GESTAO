@@ -1,6 +1,6 @@
 
 import { NextRequest, NextResponse } from 'next/server'
-import { disableProduct, getProductById, updateProduct } from '@/db'
+import { adjustStock, disableProduct, getProductById, updateProduct } from '@/db'
 
 
 export async function GET(req: Request, context: any) {
@@ -26,9 +26,14 @@ export async function PUT(req: Request, context: any) {
             return NextResponse.json({ error: { message: 'ID não fornecido', status: 400 } })
         }
 
-        const { name, price, isActive, } = await req.json()
+        const { name, price, isActive, stock, categoryId } = await req.json()
 
-        const updated = await updateProduct(id, { name, price, isActive })
+        if (stock) {
+            const updated = await adjustStock(id, stock)
+            return NextResponse.json(updated)
+        }
+
+        const updated = await updateProduct(id, { name, price, isActive, categoryId })
         return NextResponse.json(updated)
     } catch (error) {
         return NextResponse.json({ error: { message: 'Erro do Servidor', status: 500 } })

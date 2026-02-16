@@ -1,16 +1,18 @@
 import { create } from 'zustand'
 import axios from 'axios'
+import { IProduto, IProdutoCreate } from '@/types'
+import { toast } from 'sonner'
 
-interface Product { id: string; name: string; price: number; stock: number; categoryId?: string }
+
 
 interface StockState {
-    products: Product[]
+    products: IProduto[]
     loading: boolean
     fetchProducts: (storeId: string) => Promise<void>
-    createProduct: (data: Omit<Product, 'id'> & { storeId: string }) => Promise<void>
-    updateProduct: (id: string, data: Partial<Product>) => Promise<void>
+    createProduct: (data: IProdutoCreate) => Promise<void | string>
+    updateProduct: (id: string, data: Partial<IProduto>) => Promise<void | string>
     deleteProduct: (id: string) => Promise<void>
-    adjustStock: (id: string, amount: number) => Promise<void>
+    adjustStock: (id: string, amount: number) => Promise<void | boolean>
 }
 
 export const useStock = create<StockState>((set) => ({
@@ -20,7 +22,7 @@ export const useStock = create<StockState>((set) => ({
     fetchProducts: async (storeId) => {
         set({ loading: true })
         try {
-            const res = await axios.get('/api/stock', { params: { storeId } })
+            const res = await axios.get(`/api/store/${storeId}/stock`)
             set({ products: res.data })
         } finally { set({ loading: false }) }
     },
@@ -29,7 +31,14 @@ export const useStock = create<StockState>((set) => ({
         set({ loading: true })
         try {
             const res = await axios.post('/api/stock', data)
-            set(state => ({ products: [...state.products, res.data] }))
+            if (res.data.id) {
+                set(state => ({ products: [...state.products, res.data] }))
+                toast.success('Stock adicionado com sucesso✅', { position: 'top-center' })
+                return res.data.id
+            }
+            return
+        } catch (er) {
+            toast.error('Erro ao adicionar Stock', { position: 'top-center' })
         } finally { set({ loading: false }) }
     },
 
@@ -37,7 +46,13 @@ export const useStock = create<StockState>((set) => ({
         set({ loading: true })
         try {
             const res = await axios.put(`/api/stock/${id}`, data)
-            set(state => ({ products: state.products.map(p => p.id === id ? res.data : p) }))
+            if (res.data.id) {
+                set(state => ({ products: state.products.map(p => p.id === id ? res.data : p) }))
+                toast.success('Stock Ajustado com sucesso✅', { position: 'top-center' })
+                return res.data.id
+            }
+        } catch (er) {
+            toast.error('Erro ao ajustar Stock', { position: 'top-center' })
         } finally { set({ loading: false }) }
     },
 
@@ -52,8 +67,15 @@ export const useStock = create<StockState>((set) => ({
     adjustStock: async (id, amount) => {
         set({ loading: true })
         try {
-            await axios.put(`/api/stock/${id}`, { stockAdjustment: amount })
-            await useStock.getState().fetchProducts(id) // Recarrega
+            const res = await axios.put(`/api/stock/${id}`, { stock: amount })
+            if (res.data.success) {
+                await useStock.getState().fetchProducts(id)
+                toast.success('Stock ajustado com sucesso✅', { position: 'top-center' })
+                return res.data.success
+            }
+
+        } catch (er) {
+            toast.error('Erro ao ajustar Stock', { position: 'top-center' })
         } finally { set({ loading: false }) }
     }
 }))

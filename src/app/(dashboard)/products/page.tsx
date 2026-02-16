@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { BadgeDollarSign, Box, FileText, MoreHorizontal, Users2 } from 'lucide-react'
+import { BadgeDollarSign, Box, FileText, Loader2, MoreHorizontal, Save, Users2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { motion } from 'framer-motion'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
@@ -18,62 +18,33 @@ import { StockTableSkeleton } from './components/StockTableSkeleton'
 import { useForm } from 'react-hook-form'
 import { Form, FormField, FormItem, FormMessage } from '@/components/ui/form'
 import { ComboSelect } from './components/comboSelect'
-import { useCategories, useStore } from '@/store'
+import { useCategories, useStock, useStore } from '@/store'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { productRegisterSchema, ProductRegisterType } from '@/lib/validations/products'
+import { IProduto } from '@/types'
 
-
-
-
-
-const fakeStock = [
-    {
-        id: 'p1',
-        name: 'Coca-Cola 2L',
-        categoryId: '1',
-        price: 1200,
-        stock: 5,
-        lowStockThreshold: 5,
-        mediumStockThreshold: 15,
-        active: true
-    },
-    {
-        id: 'p2',
-        name: 'Sumo Compal',
-        categoryId: '1',
-        price: 850,
-        stock: 20,
-        lowStockThreshold: 5,
-        mediumStockThreshold: 15,
-        active: true
-    },
-    {
-        id: 'p3',
-        name: 'Bolacha Maria',
-        categoryId: '2',
-        price: 600,
-        stock: 2,
-        lowStockThreshold: 5,
-        mediumStockThreshold: 15,
-        active: false
-    }
-]
 
 
 export default function StockPage() {
     const { categories, fetchCategories } = useCategories()
+    const { loading, adjustStock, createProduct, fetchProducts, updateProduct, products } = useStock()
     const { currentStore } = useStore()
 
-    const form = useForm({
+    const form = useForm<ProductRegisterType>({
+        resolver: zodResolver(productRegisterSchema),
         defaultValues: {
             name: '',
-            price: 0,
-            stock: 0,
+            price: '',
+            stock: '',
             categoryId: ''
         }
     })
 
     useEffect(() => {
-        if (currentStore?.id)
+        if (currentStore?.id) {
             fetchCategories(currentStore.id)
+            fetchProducts(currentStore.id)
+        }
     }, [fetchCategories, currentStore])
 
     const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
@@ -83,10 +54,8 @@ export default function StockPage() {
 
     const [openModal, setOpenModal] = useState(false)
     const [modalType, setModalType] = useState<'create' | 'edit' | 'adjust' | null>(null)
-    const [selectedProduct, setSelectedProduct] = useState<any>(null)
     const [formData, setFormData] = useState({ name: '', categoryId: '', price: 0, stock: 0 })
-
-    const [loadingAction, setLoadingAction] = useState<string | null>(null)
+    const [selectedProduct, setSelectedProduct] = useState<IProduto>()
 
     const getStockBadge = (stock: number, low: number, medium: number) => {
         if (stock <= low) return 'destructive'
@@ -101,36 +70,68 @@ export default function StockPage() {
     }
 
     const filteredStock = useMemo(() => {
-        return fakeStock.filter(item => {
+        return products.filter(item => {
             const matchesCategory = categoryFilter ? item.categoryId === categoryFilter : true
-            const matchesLowStock = lowStockOnly ? item.stock <= item.lowStockThreshold : true
+            // const matchesLowStock = lowStockOnly ? item.stock <= item.lowStockThreshold : true
             const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase())
-            return matchesCategory && matchesLowStock && matchesSearch
+            return matchesCategory && matchesSearch
         })
-    }, [fakeStock, categoryFilter, lowStockOnly, search])
+    }, [categoryFilter, lowStockOnly, search, products])
 
-    const openModalFor = (type: 'create' | 'edit' | 'adjust', product?: any) => {
+    const openModalFor = (type: 'create' | 'edit' | 'adjust', product?: IProduto) => {
         setModalType(type)
-        setSelectedProduct(product || null)
+        setSelectedProduct(product)
         if (product) {
-            setFormData({
-                name: product.name,
-                categoryId: product.categoryId,
-                price: product.price,
-                stock: product.stock
-            })
+            form.setValue('name', product.name)
+            form.setValue('price', product.price.toString())
+            form.setValue('stock', product.stock.toString())
+            form.setValue('categoryId', product.categoryId || '')
         } else {
-            setFormData({ name: '', categoryId: '', price: 0, stock: 0 })
+            form.setValue('name', '')
+            form.setValue('price', '')
+            form.setValue('stock', '')
+            form.setValue('categoryId', '')
         }
         setOpenModal(true)
     }
 
-    const handleSave = async () => {
+    const handleSave = async (data: ProductRegisterType) => {
+        if (modalType === 'create')
+            if (currentStore?.id) {
+                const res = await createProduct({
+                    storeId: currentStore.id,
+                    price: Number.parseInt(data.price),
+                    stock: Number.parseInt(data.stock),
+                    name: data.name,
+                    categoryId: data.categoryId,
+                })
+
+                if (res) {
+                    form.setValue('name', '')
+                    form.setValue('price', '')
+                    form.setValue('stock', '')
+                    form.setValue('categoryId', '')
+                }
+            }
+
+        if (modalType === 'adjust')
+            if (selectedProduct?.id) {
+                const res = await adjustStock(selectedProduct.id, Number.parseInt(data.stock))
+                if (res) setOpenModal(false)
+            }
+
+        if (modalType === 'edit' && selectedProduct) if (selectedProduct.id) {
+            const res = await updateProduct(selectedProduct.id, {
+                categoryId: data.categoryId,
+                name: data.name,
+                price: Number.parseInt(data.price),
+            })
+
+            if(res) setOpenModal(false)
+        }
+
         // try {
         //     setLoadingAction('save')
-        //     if (modalType === 'create') await createProduct(formData) && toast.success('Produto criado!')
-        //     if (modalType === 'edit' && selectedProduct) await editProduct(selectedProduct.id, formData) && toast.success('Produto atualizado!')
-        //     if (modalType === 'adjust' && selectedProduct) await adjustStock(selectedProduct.id, formData.stock) && toast.success('Stock ajustado!')
         //     refreshStock()
         //     setOpenModal(false)
         // } catch (err: any) {
@@ -193,8 +194,8 @@ export default function StockPage() {
                     onChange={e => setSearch(e.target.value)}
                     className="w-full md:w-64"
                 />
-                <Button onClick={() => openModalFor('create')} disabled={loadingAction === 'save'}>
-                    {loadingAction === 'save' && modalType === 'create' ? 'Carregando...' : 'Criar Produto'}
+                <Button onClick={() => openModalFor('create')} disabled={loading}>
+                    {loading && modalType === 'create' ? 'Carregando...' : 'Criar Produto'}
                 </Button>
             </div>
 
@@ -221,16 +222,16 @@ export default function StockPage() {
                                     <TableCell>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Badge variant={getStockBadge(product.stock, product.lowStockThreshold, product.mediumStockThreshold)}>
+                                                <Badge variant={getStockBadge(product.stock, 3, 5)}>
                                                     {product.stock}
                                                 </Badge>
                                             </TooltipTrigger>
-                                            <TooltipContent>{getStockLabel(product.stock, product.lowStockThreshold, product.mediumStockThreshold)}</TooltipContent>
+                                            <TooltipContent>{getStockLabel(product.stock, 3, 5)}</TooltipContent>
                                         </Tooltip>
                                     </TableCell>
                                     <TableCell>
-                                        <Badge variant={product.active ? 'secondary' : 'destructive'}>
-                                            {product.active ? 'Ativo' : 'Desativado'}
+                                        <Badge variant={product.isActive ? 'secondary' : 'destructive'}>
+                                            {product.isActive ? 'Ativo' : 'Desativado'}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>
@@ -245,9 +246,9 @@ export default function StockPage() {
                                                 <DropdownMenuItem onClick={() => openModalFor('adjust', product)}>Ajustar Stock</DropdownMenuItem>
                                                 <DropdownMenuItem
                                                     // onClick={() => handleToggleActive(product)}
-                                                    disabled={loadingAction === `toggle-${product.id}`}
+                                                    disabled={loading}
                                                 >
-                                                    {loadingAction === `toggle-${product.id}` ? 'Carregando...' : product.active ? 'Desativar' : 'Ativar'}
+                                                    {loading ? 'Carregando...' : product.isActive ? 'Desativar' : 'Ativar'}
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
@@ -330,11 +331,12 @@ export default function StockPage() {
                                             )}
                                         />
                                         <FormField
-                                            name="price"
+                                            name="stock"
                                             control={form.control}
                                             render={({ field }) => (
                                                 <FormItem>
                                                     <InputWithIcon
+                                                        {...field}
                                                         not_edit
                                                         icon={Box}
                                                         type="number"
@@ -349,19 +351,32 @@ export default function StockPage() {
                                     </>
                                 )}
                                 {modalType === 'adjust' && (
-                                    <Input
-                                        type="number"
-                                        placeholder="Novo stock"
-                                        value={formData.stock}
-                                        onChange={e => setFormData({ ...formData, stock: Number(e.target.value) })}
+                                    <FormField
+                                        name="stock"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <InputWithIcon
+                                                    {...field}
+                                                    not_edit
+                                                    icon={Box}
+                                                    type="number"
+                                                    placeholder="Stock inicial"
+                                                    disabled={loading}
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
                                 )}
                             </DialogDescription>
                             <DialogFooter>
                                 <Button
                                     // onClick={handleSave} 
-                                    disabled={loadingAction === 'save'}>
-                                    {loadingAction === 'save' ? 'Carregando...' : 'Salvar'}
+                                    type='submit'
+                                    disabled={loading}>
+                                    {loading ? 'Carregando...' : 'Salvar'}
+                                    {loading ? <Loader2 className='animate-spin' /> : <Save />}
                                 </Button>
                             </DialogFooter>
                         </form>
