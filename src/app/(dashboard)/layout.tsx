@@ -1,22 +1,27 @@
 // import { auth } from "@/auth"
 'use client'
 import { TabNavigation } from "@/components"
-import { DropMenu } from "@/components/layout"
 import { BackButton } from "@/components/layout/backButton"
 import Topbar from "@/components/layout/dropButton"
 import { Sidebar } from "@/components/shared"
 import { useUserStore } from "@/store"
+import { useStore } from "@/store/store"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
 export default function DashboardLayout({ children, }: { children: React.ReactNode }) {
   const { authenticateUser, currentUser } = useUserStore()
+  const { setUserStore } = useStore()
 
   const [notNavigation, setNotNavigation] = useState(false)
 
   useEffect(() => {
     authenticateUser()
   }, [authenticateUser])
+
+  useEffect(() => {
+    if (currentUser?.store?.id) setUserStore(currentUser.store)
+  }, [currentUser])
 
   const path = usePathname()
 
@@ -27,7 +32,6 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
 
   return (
     <main>
-
       <div className="flex items-start">
         <Sidebar role={currentUser?.role || ''} />
 

@@ -30,7 +30,9 @@ export async function createStoreUser(data: {
 }
 
 /**
- * Atualizar utilizador. by *Massuque*
+ * Atualizar utilizador. 
+ * @author Mateus Cassuque
+ * @returns 
  */
 export async function updateUser(
     userId: string,
@@ -47,7 +49,9 @@ export async function updateUser(
 }
 
 /**
- * Listar utilizadores da loja. by *Massuque*
+ * Listar utilizadores da loja. 
+ * @author Mateus Cassuque
+ * @returns 
  */
 export async function listStoreUsers(storeId: string) {
     return prisma.user.findMany({
@@ -57,7 +61,9 @@ export async function listStoreUsers(storeId: string) {
 }
 
 /**
- * Buscar utilizador por ID (com segurança). by *Massuque*
+ * Buscar utilizador por ID (com segurança). 
+ * @author Mateus Cassuque
+ * @returns 
  */
 export async function getUserById(userId: string, storeId: string) {
     return prisma.user.findFirst({
@@ -69,7 +75,9 @@ export async function getUserById(userId: string, storeId: string) {
 }
 
 /**
- * Remover utilizador da loja (soft). by *Massuque*
+ * Remover utilizador da loja (soft). 
+ * @author Mateus Cassuque
+ * @returns 
  */
 export async function disableUser(userId: string) {
     return prisma.user.update({

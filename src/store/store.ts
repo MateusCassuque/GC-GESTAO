@@ -1,14 +1,21 @@
 import { create } from 'zustand'
 import axios from 'axios'
+import { IStore } from '@/types';
+import { toast } from 'sonner';
 
 interface Store { id: string; name: string; description?: string }
 
 interface StoreState {
-    stores: Store[]
+    stores: IStore[]
+    currentStore?: IStore
     loading: boolean
+
     fetchStores: () => Promise<void>
-    createStore: (data: { name: string; description?: string; ownerId: string }) => Promise<void>
+    setUserStore: (store: IStore) => Promise<void>
+
+    createStore: (data: { name: string; description?: string; ownerId: string }) => Promise<void | string>
     updateStore: (id: string, data: Partial<{ name: string; description: string }>) => Promise<void>
+
     deleteStore: (id: string) => Promise<void>
 }
 
@@ -24,11 +31,27 @@ export const useStore = create<StoreState>((set) => ({
         } finally { set({ loading: false }) }
     },
 
+    setUserStore: async (store) => {
+        set({ loading: true })
+        try {
+            set({ currentStore: store })
+        } finally { set({ loading: false }) }
+    },
+
+
     createStore: async (data) => {
         set({ loading: true })
         try {
             const res = await axios.post('/api/store', data)
-            set(state => ({ stores: [...state.stores, res.data] }))
+            if (res.data.id) {
+                set(state => ({ stores: [...state.stores, res.data] }))
+                set({ currentStore: res.data })
+
+                toast.success('🏪Loja registrado com sucesso!', { position: 'top-center' })
+                return res.data.id as string
+            }
+            toast.error('Erro ao registrar 🏪Loja', { position: 'top-center' })
+            return
         } finally { set({ loading: false }) }
     },
 
@@ -37,6 +60,7 @@ export const useStore = create<StoreState>((set) => ({
         try {
             const res = await axios.put(`/api/store/${id}`, data)
             set(state => ({ stores: state.stores.map(s => s.id === id ? res.data : s) }))
+            set({ currentStore: res.data })
         } finally { set({ loading: false }) }
     },
 

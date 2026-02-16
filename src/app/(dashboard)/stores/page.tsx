@@ -14,6 +14,10 @@ import {
     Tooltip,
     Legend,
 } from "chart.js"
+import { useUserStore } from "@/store"
+import StoreSettingsPage from "./components/StoreSettingsPage"
+import { useStore } from "@/store/store"
+import { ModalStore } from "./components/modalStore"
 
 ChartJS.register(
     CategoryScale,
@@ -65,6 +69,8 @@ const fakeStore = {
 
 export default function StoreDashboardPage() {
     const revenue = useMemo(() => generateLast30DaysRevenue(), [])
+    const { currentUser } = useUserStore()
+    const { currentStore } = useStore()
     const orders = useMemo(() => generateFakeOrders(6), [])
 
     const totalRevenue = revenue.reduce((acc, v) => acc + v, 0)
@@ -110,23 +116,30 @@ export default function StoreDashboardPage() {
         ],
     }
 
+    if (!currentUser?.storeId) return <StoreSettingsPage />
+
     return (
         <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-8">
 
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold">{fakeStore.name}</h1>
+                <div className="flex flex-col gap-2">
+                    <h1 className="text-2xl font-bold">{currentStore?.name}</h1>
                     <p className="text-sm text-muted-foreground">
                         Status:
                         <span className="ml-2 font-semibold text-green-600">
-                            Ativa
+                            {currentStore?.isActive ? 'Activo' : 'Desativada'}
                         </span>
                     </p>
+
+                    <div className="text-sm text-muted-foreground sm:max-w-3xl">
+                       {currentStore?.description}
+                    </div>
+                    <ModalStore />
                 </div>
 
                 <div className="text-sm">
-                    Comissão: <span className="font-semibold">{fakeStore.commission}%</span>
+                    {/* Comissão: <span className="font-semibold">{fakeStore.commission}%</span> */}
                 </div>
             </div>
 
@@ -199,10 +212,10 @@ export default function StoreDashboardPage() {
 
                             <div
                                 className={`text-sm font-semibold ${order.status === "Pago"
-                                        ? "text-green-600"
-                                        : order.status === "Pendente"
-                                            ? "text-yellow-500"
-                                            : "text-red-500"
+                                    ? "text-green-600"
+                                    : order.status === "Pendente"
+                                        ? "text-yellow-500"
+                                        : "text-red-500"
                                     }`}
                             >
                                 {order.status}

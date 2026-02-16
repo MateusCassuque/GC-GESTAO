@@ -51,7 +51,10 @@ export async function createStore(data: { name: string, description?: string, ow
 }
 
 /**
- * Atualizar dados da loja. by *Massuque*
+ * Atualizar dados da loja. 
+ * @author Mateus Cassuque
+ * 
+ * @returns
  */
 export async function updateStore(storeId: string, data: { name?: string, description?: string, isActive?: boolean }) {
     return await prisma.store.update({
@@ -61,7 +64,10 @@ export async function updateStore(storeId: string, data: { name?: string, descri
 }
 
 /**
- * Buscar loja por ID. by *Massuque*
+ * Buscar loja por ID. 
+ * @author Mateus Cassuque
+ * 
+ * @returns
  */
 export async function getStoreById(storeId: string): Promise<IStore | Error> {
     try {
@@ -78,7 +84,10 @@ export async function getStoreById(storeId: string): Promise<IStore | Error> {
 }
 
 /**
- * Listar lojas (admin). by *Massuque*
+ * Listar lojas (admin). 
+ * @author Mateus Cassuque
+ * 
+ * @returns
  */
 export async function listStores() {
     return prisma.store.findMany({
@@ -87,7 +96,10 @@ export async function listStores() {
 }
 
 /**
- * Desativar loja (soft lock). by *Massuque*
+ * Desativar loja (soft lock). 
+ * @author Mateus Cassuque
+ * 
+ * @returns
  */
 export async function disableStore(storeId: string) {
     return prisma.store.update({
