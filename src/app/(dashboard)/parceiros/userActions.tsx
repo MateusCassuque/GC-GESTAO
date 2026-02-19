@@ -39,7 +39,6 @@ export const UserActions: React.FC<UserActionsProps> = ({ user }) => {
         resolver: zodResolver(userRegisterSchema),
         defaultValues: {
             email: user?.email || '',
-            fone: user?.fone || '',
             name: user?.name || '',
             role: user?.role || '',
             password: user?.password || password

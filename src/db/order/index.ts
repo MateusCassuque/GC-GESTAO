@@ -13,7 +13,7 @@ import { prisma } from '@/lib/prisma'
  */
 export async function createOrder(data: {
     storeId: string
-    customerId?: string
+    customerId: string
     items: { productId: string; quantity: number }[]
 }) {
     const { storeId, customerId, items } = data

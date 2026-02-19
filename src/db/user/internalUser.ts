@@ -13,7 +13,6 @@ import { prisma } from '@/lib/prisma'
  */
 export async function createStoreUser(data: {
     name: string
-    fone: string
     email: string
     password: string
     role: 'STORE_STAFF' | 'DELIVERY'
@@ -26,7 +25,6 @@ export async function createStoreUser(data: {
             password: data.password,
             role: data.role,
             storeId: data.storeId,
-            fone: data.fone
         }
     })
 }

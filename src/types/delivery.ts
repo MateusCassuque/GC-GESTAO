@@ -1,4 +1,5 @@
 import { DeliveryStatus } from "@prisma/client"
+import { IOrder } from "./orders"
 
 
 export interface IDelivery {
@@ -7,4 +8,6 @@ export interface IDelivery {
     createdAt: Date
     orderId: string
     deliveryManId: string
+
+    order?:IOrder
 }

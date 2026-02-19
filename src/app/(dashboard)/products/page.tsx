@@ -22,6 +22,7 @@ import { useCategories, useStock, useStore } from '@/store'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { productRegisterSchema, ProductRegisterType } from '@/lib/validations/products'
 import { IProduto } from '@/types'
+import Link from 'next/link'
 
 
 
@@ -127,7 +128,7 @@ export default function StockPage() {
                 price: Number.parseInt(data.price),
             })
 
-            if(res) setOpenModal(false)
+            if (res) setOpenModal(false)
         }
 
         // try {
@@ -194,9 +195,16 @@ export default function StockPage() {
                     onChange={e => setSearch(e.target.value)}
                     className="w-full md:w-64"
                 />
-                <Button onClick={() => openModalFor('create')} disabled={loading}>
-                    {loading && modalType === 'create' ? 'Carregando...' : 'Criar Produto'}
-                </Button>
+                <div className=" flex gap-4">
+                    <Button onClick={() => openModalFor('create')} disabled={loading}>
+                        {loading && modalType === 'create' ? 'Carregando...' : 'Criar Produto'}
+                    </Button>
+                    <Button asChild variant={'secondary'}>
+                        <Link href={'/products/pricing'}>
+                        Calcular Custo
+                        </Link>
+                    </Button>
+                </div>
             </div>
 
             {/* Tabela */}
@@ -383,6 +391,7 @@ export default function StockPage() {
                     </Form>
                 </DialogContent>
             </Dialog>
+
         </div>
     )
 }

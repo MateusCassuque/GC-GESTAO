@@ -21,7 +21,6 @@ model User {
   id            String     @id @default(cuid())
   name          String
   email         String     @unique
-  fone          String?
   password      String?
   emailVerified DateTime?
   image         String?
@@ -37,8 +36,30 @@ model User {
 
   Notification Notification[]
 
-  store      Store?     @relation(fields: [storeId], references: [id])
-  deliveries Delivery[]
+  store        Store?        @relation(fields: [storeId], references: [id])
+  customer     Customer?
+  deliveryMans DeliveryMan[]
+
+  @@index([storeId])
+}
+
+model Customer {
+  id      String  @id @default(cuid())
+  name    String
+  fone    String?
+  address String?
+  storeId String
+
+  userid String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Notification Notification[]
+
+  store  Store   @relation(fields: [storeId], references: [id])
+  user   User?   @relation(fields: [userid], references: [id])
+  orders Order[]
 
   @@index([storeId])
 }
@@ -103,6 +124,9 @@ model Store {
   productCategories ProductCategory[]
 
   notifications Notification[]
+  customers     Customer[]
+
+  deliveryMans DeliveryMan[]
 }
 
 model ProductCategory {
@@ -132,8 +156,9 @@ model Product {
   categoryId String?
   createdAt  DateTime @default(now())
 
-  orderItems OrderItem[]
-  category   ProductCategory? @relation(fields: [categoryId], references: [id])
+  orderItems     OrderItem[]
+  category       ProductCategory? @relation(fields: [categoryId], references: [id])
+  stockHistories StockHistory[]
 
   @@index([storeId])
   @@index([categoryId])
@@ -152,7 +177,7 @@ enum OrderStatus {
 model Order {
   id         String      @id @default(cuid())
   storeId    String
-  customerId String?
+  customerId String
   status     OrderStatus @default(PENDENTE)
   total      Float
 
@@ -161,10 +186,12 @@ model Order {
   store    Store       @relation(fields: [storeId], references: [id])
   items    OrderItem[]
   delivery Delivery?
+  customer Customer    @relation(fields: [customerId], references: [id])
 
   createdAt DateTime @default(now())
 
   @@index([storeId])
+  @@index([customerId])
 }
 
 model OrderItem {
@@ -187,16 +214,38 @@ enum DeliveryStatus {
   ENTREGUE
 }
 
+model DeliveryMan {
+  id        String  @id @default(cuid())
+  fone      String?
+  address   String?
+  docType   String?
+  docNumber String?
+
+  userid String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user       User       @relation(fields: [userid], references: [id])
+  deliveries Delivery[]
+  store      Store?     @relation(fields: [storeId], references: [id])
+  storeId    String?
+
+  @@index([userid])
+  @@index([storeId])
+}
+
 model Delivery {
   id            String         @id @default(cuid())
   orderId       String         @unique
-  deliveryManId String
+  deliveryManId String         @unique
   status        DeliveryStatus @default(ATRIBUIDA)
 
-  order       Order @relation(fields: [orderId], references: [id])
-  deliveryMan User  @relation(fields: [deliveryManId], references: [id])
+  order       Order       @relation(fields: [orderId], references: [id])
+  deliveryMan DeliveryMan @relation(fields: [deliveryManId], references: [id])
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([deliveryManId])
 }
@@ -288,19 +337,37 @@ model Notification {
   link    String?
   message String
   read    Boolean @default(false)
-  storeId String?
-  userid  String?
+
+  storeId     String?
+  userid      String?
+  customersid String?
 
   user  User?  @relation(fields: [userid], references: [id])
   store Store? @relation(fields: [storeId], references: [id])
 
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  customers Customer? @relation(fields: [customersid], references: [id])
 
   @@index([storeId])
   @@index([userid])
+  @@index([customersid])
 }
 
 enum PaymentMethod {
   EXPRESS
   TRANSFERENCIA
+}
+
+model StockHistory {
+  id        String   @id @default(uuid())
+  productId String
+  quantity  Int
+  type      String // OUT | IN
+  reason    String // ORDER_CREATE | ORDER_CANCEL | ORDER_EDIT
+  orderId   String?
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([productId])
 }

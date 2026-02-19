@@ -4,6 +4,7 @@ import { IUser, IUserAuth, userlogin, userRegister } from '@/types'
 import { userCreate, userIndex, deleteUser, updateUser } from '@/db/user/userService'
 import { toast } from 'sonner'
 import { authLoad, login } from '@/db/user/authService'
+import { signOut } from 'next-auth/react'
 
 interface UserState {
   users: IUser[]
@@ -76,7 +77,8 @@ export const useUserStore = create<UserState>((set) => ({
     try {
       const result = await authLoad()
       if (result instanceof Error) {
-        toast.error('Erro ao autenticar usuário, tenta novamente se o problema percistir, limpa o cache')
+        toast.error('Erro ao autenticar usuário')
+        signOut()
       } else {
         set({ currentUser: result })
       }
