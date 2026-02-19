@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { pusher } from '@/lib/pusher'
+// import { pusher } from '@/lib/pusher'
 import { DeliveryStatus } from '@prisma/client'
 
 export async function updateDeliveryStatus(deliveryId: string, status: DeliveryStatus) {
@@ -9,11 +9,11 @@ export async function updateDeliveryStatus(deliveryId: string, status: DeliveryS
     })
 
     // Trigger Pusher
-    await pusher.trigger(`store-${delivery.orderId}`, 'delivery-update', {
-        deliveryId: delivery.id,
-        status: delivery.status,
-        deliveryManId: delivery.deliveryManId
-    })
+    // await pusher.trigger(`store-${delivery.orderId}`, 'delivery-update', {
+    //     deliveryId: delivery.id,
+    //     status: delivery.status,
+    //     deliveryManId: delivery.deliveryManId
+    // })
 
     return delivery
 }

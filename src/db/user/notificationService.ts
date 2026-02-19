@@ -1,7 +1,7 @@
 'use server'
 
-import { publishToUser, getPresenceCount } from '@/lib/ably'
-import { sendOneSignalToPlayerIds } from '@/lib/onesignal'
+// import { publishToUser, getPresenceCount } from '@/lib/ably'
+// import { sendOneSignalToPlayerIds } from '@/lib/onesignal'
 import { INotification } from '@/types/notification'
 import { IUserAuth } from '@/types'
 import { prisma } from '@/lib/prisma'
@@ -15,7 +15,7 @@ export async function createNotification(userid: string, { title, message, link,
 
   // 2) publish realtime via Ably
   try {
-    await publishToUser(userid, 'new-notification', notification)
+    // await publishToUser(userid, 'new-notification', notification)
   } catch (err) {
     console.error('Ably publish error', err)
   }
