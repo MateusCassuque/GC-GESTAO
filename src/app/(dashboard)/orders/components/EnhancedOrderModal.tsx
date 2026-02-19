@@ -15,7 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger, } from '@/components/ui/popove
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Plus, Trash2, Search, User, Package, Phone, MapPin, Receipt, Check, X, UserPlus, Loader2 } from 'lucide-react'
-import { orderSchema, OrderFormData } from '@/lib/validations/order'
+import { createOrderSchema, CreateOrderInput } from '@/lib/validations/order'
 import { cn } from '@/lib/utils'
 import { useOrderStore } from '@/store/FackorderStore'
 
@@ -54,8 +54,8 @@ export function EnhancedOrderModal() {
     const [filteredCustomers, setFilteredCustomers] = useState(customers)
     const [filteredProducts, setFilteredProducts] = useState(products)
 
-    const form = useForm<OrderFormData>({
-        resolver: zodResolver(orderSchema),
+    const form = useForm<CreateOrderInput>({
+        resolver: zodResolver(createOrderSchema),
         defaultValues: {
             customerId: '',
             status: 'PENDENTE',
@@ -148,7 +148,7 @@ export function EnhancedOrderModal() {
         setStep(step - 1)
     }
 
-    const onSubmit = async (data: OrderFormData) => {
+    const onSubmit = async (data: CreateOrderInput) => {
         if (step < 3) {
             nextStep()
             return
@@ -547,7 +547,7 @@ export function EnhancedOrderModal() {
                                                         type="button"
                                                         variant="outline"
                                                         className="w-full"
-                                                        onClick={() => append({ productId: '', quantity: 1, price: 0 })}
+                                                        onClick={() => append({ productId: '', quantity: 1, price: 0, name:'' })}
                                                     >
                                                         <Plus className="mr-2 h-4 w-4" />
                                                         Adicionar Produto

@@ -36,9 +36,9 @@ model User {
 
   Notification Notification[]
 
-  store        Store?        @relation(fields: [storeId], references: [id])
+  store        Store?       @relation(fields: [storeId], references: [id])
   customer     Customer?
-  deliveryMans DeliveryMan[]
+  deliveryMans DeliveryMan?
 
   @@index([storeId])
 }
@@ -221,7 +221,7 @@ model DeliveryMan {
   docType   String?
   docNumber String?
 
-  userid String
+  userid String @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
