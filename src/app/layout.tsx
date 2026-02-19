@@ -69,7 +69,7 @@ export default async function RootLayout({
               }}
             />
             <EasterEggs />
-            <Toaster richColors />
+            <Toaster richColors position="top-right" />
           </ThemeProvider>
         </MySessionProvider>
       </body>
