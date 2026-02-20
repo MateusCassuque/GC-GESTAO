@@ -9,7 +9,7 @@ interface RouteParams {
 }
 
 // GET /api/orders/[id] - Buscar pedido por ID
-export async function GET(request: NextRequest, { params }: RouteParams) {
+export async function GET(request: NextRequest, context: any) {
     try {
         const session = await auth()
 
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
             )
         }
 
-        const { id } = params
+        const { id } = await context.params as { id: string }
         const result = await getOrderById(id)
 
         if (!result.success) {
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 }
 
 // PUT /api/orders/[id] - Atualizar pedido
-export async function PUT(request: NextRequest, { params }: RouteParams) {
+export async function PUT(request: NextRequest, context: any) {
     try {
         const session = await auth()
 
@@ -52,7 +52,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
             )
         }
 
-        const { id } = params
+        const { id } = await context.params as { id: string }
         const body = await request.json()
 
         const result = await updateOrder({
@@ -78,7 +78,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 }
 
 // DELETE /api/orders/[id] - Deletar pedido
-export async function DELETE(request: NextRequest, { params }: RouteParams) {
+export async function DELETE(request: NextRequest, context: any) {
     try {
         const session = await auth()
 
@@ -89,7 +89,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
             )
         }
 
-        const { id } = params
+        const { id } = await context.params as { id: string }
         const result = await deleteOrder(id)
 
         if (!result.success) {
@@ -110,7 +110,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 }
 
 // PATCH /api/orders/[id]/status - Atualizar status do pedido
-export async function PATCH(request: NextRequest, { params }: RouteParams) {
+export async function PATCH(request: NextRequest, context: any) {
     try {
         const session = await auth()
 
@@ -121,7 +121,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
             )
         }
 
-        const { id } = params
+        const { id } = await context.params as { id: string }
         const body = await request.json()
         const { status } = body
 
