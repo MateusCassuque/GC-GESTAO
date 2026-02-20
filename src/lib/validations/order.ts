@@ -7,7 +7,7 @@ import { z } from 'zod'
 
 export const newCustomerSchema = z.object({
     name: z.string().min(3, "Nome deve ter no mínimo 3 caracteres"),
-    phone: z.string().min(10, "Telefone inválido"),
+    phone: z.string().min(9, "Telefone inválido"),
     address: z.string().min(5, "Endereço deve ter no mínimo 5 caracteres"),
 })
 
@@ -19,7 +19,7 @@ export const orderItemSchema = z.object({
 })
 
 export const createOrderSchema = z.object({
-    storeId: z.string().min(1, 'Loja é obrigatória'),
+    storeId: z.string().optional(),
     customerId: z.string().optional(),
     items: z.array(orderItemSchema).min(1, 'Adicione pelo menos um item'),
     newCustomer: newCustomerSchema.optional(),

@@ -2,6 +2,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { OrderStatus } from '@prisma/client'
+import { toast } from 'sonner'
 
 // Tipos
 export interface OrderItem {
@@ -43,7 +44,7 @@ export interface OrderResponse {
     success: boolean
     data?: Order
     error?: string
-    details?: any
+    message?: any
 }
 
 export interface Customer {
@@ -105,6 +106,7 @@ interface OrderState {
 
     clearSelectedOrder: () => void
     clearError: () => void
+    
 }
 
 const API_BASE = '/api/orders'
@@ -153,7 +155,7 @@ export const useOrderStore = create<OrderState>()(
 
                     if (!response.ok) {
                         const error = await response.json()
-                        throw new Error(error.error || 'Erro ao buscar pedidos')
+                        toast.error('Erro ao buscar pedidos')
                     }
 
                     const result: OrdersResponse = await response.json()
@@ -161,14 +163,15 @@ export const useOrderStore = create<OrderState>()(
                     set({
                         orders: result.data,
                         pagination: result.pagination,
-                        filters: newFilters,
-                        loading: false
+                        filters: newFilters
                     })
                 } catch (error) {
                     set({
                         error: error instanceof Error ? error.message : 'Erro ao buscar pedidos',
-                        loading: false
                     })
+                    toast.error('Erro ao buscar pedidos')
+                }finally{
+                    set({ loading: false })
                 }
             },
 

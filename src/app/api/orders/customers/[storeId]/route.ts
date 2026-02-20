@@ -10,7 +10,7 @@ interface RouteParams {
 }
 
 // GET /api/orders/customers/[storeId] - Buscar clientes de uma loja
-export async function GET(request: NextRequest, { params }: RouteParams) {
+export async function GET(request: NextRequest, context: any) {
     try {
         const session = await auth()
 
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
             )
         }
 
-        const { storeId } = params
+        const { storeId } = await context.params as { storeId: string }
         const result = await getCustomers(storeId)
 
         if (!result.success) {

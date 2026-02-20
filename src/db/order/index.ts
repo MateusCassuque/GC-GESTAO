@@ -30,10 +30,10 @@ export async function createOrder(data: CreateOrderInput) {
                     name: validatedData.newCustomer.name,
                     address: validatedData.newCustomer.address,
                     fone: validatedData.newCustomer.phone,
-                    storeId: validatedData.storeId,
+                    storeId: validatedData.storeId || '',
                     orders: {
                         create: {
-                            storeId: validatedData.storeId,
+                            storeId: validatedData?.storeId || '',
                             status: validatedData.status,
                             total,
                             items: {
@@ -48,7 +48,7 @@ export async function createOrder(data: CreateOrderInput) {
                 }
             }) : await tx.order.create({
                 data: {
-                    storeId: validatedData.storeId,
+                    storeId: validatedData?.storeId || '',
                     customerId: validatedData?.customerId || '',
                     status: validatedData.status,
                     total,
@@ -72,6 +72,18 @@ export async function createOrder(data: CreateOrderInput) {
 
             // 2. Atualizar estoque dos produtos
             for (const item of validatedData.items) {
+                const product = await tx.product.findUnique({
+                    where: { id: item.productId }
+                })
+
+                if (!product) throw new Error('Produto não encontrado')
+
+                const newStock = product.stock - item.quantity
+
+                if (newStock < 0) {
+                    throw new Error('Stock insuficiente')
+                }
+
                 await tx.product.update({
                     where: { id: item.productId },
                     data: {
@@ -116,7 +128,7 @@ export async function createOrder(data: CreateOrderInput) {
         console.error('Erro ao criar pedido:', error)
         return {
             success: false,
-            error: 'Erro ao criar pedido'
+            error: 'Erro ao criar pedido, Produto não encontrado ou Stock insuficiente'
         }
     }
 }
@@ -159,6 +171,7 @@ export async function getOrders(params?: {
                             id: true,
                             name: true,
                             fone: true,
+                            address: true,
                         },
                     },
                     items: {

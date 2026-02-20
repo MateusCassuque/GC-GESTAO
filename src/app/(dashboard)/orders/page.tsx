@@ -41,6 +41,9 @@ import { useOrderStore } from '@/store/FackorderStore'
 import { OrderSkeleton } from './components/OrderSkeleton'
 import { OrderCard } from './components/OrderCard'
 import { EnhancedOrderModal } from './components/EnhancedOrderModal'
+import { useOrder } from '@/hooks/useOrders'
+import { useStore } from '@/store'
+import { OrderStatus } from '@prisma/client'
 
 const statusFilterOptions = [
     { value: 'all', label: 'Todos os status' },
@@ -54,8 +57,9 @@ const statusFilterOptions = [
 ]
 
 export default function OrdersPage() {
-    const { orders, loading, setIsCreateModalOpen, setEditingOrder, deleteOrder, fetchOrders } = useOrderStore()
-    const [refreshing, setRefreshing] = useState(false)
+    const { setIsCreateModalOpen, setEditingOrder, } = useOrderStore()
+    const { getOrderStats, goToPage, loadOrders, loadProducts, loadCustomers, loading, setFilters, orders } = useOrder()
+    const { currentStore } = useStore()
     const [search, setSearch] = useState('')
     const [statusFilter, setStatusFilter] = useState('all')
     const [dateFilter, setDateFilter] = useState('all')
@@ -64,20 +68,23 @@ export default function OrdersPage() {
 
     // Carrega pedidos iniciais
     useEffect(() => {
-        fetchOrders()
-    }, [fetchOrders])
+        loadOrders()
+    }, [])
 
     // Aplica filtros quando mudam
     useEffect(() => {
-        fetchOrders({ status: statusFilter, date: dateFilter, sort: sortBy })
-    }, [statusFilter, dateFilter, sortBy, fetchOrders])
+        // fetchOrders({ status: statusFilter, date: dateFilter, sort: sortBy })
+        statusFilter === 'all' ?
+            setFilters({ status: undefined }) :
+            setFilters({ status: statusFilter as OrderStatus,search })
+    }, [statusFilter, dateFilter, sortBy])
 
     // Filtro de busca local
     const filteredOrders = useMemo(() => {
         return orders.filter((order: any) =>
             order.id.toLowerCase().includes(search.toLowerCase()) ||
             order.customer?.name?.toLowerCase().includes(search.toLowerCase()) ||
-            order.customer?.phone?.includes(search)
+            order.customer?.fone?.includes(search)
         )
     }, [orders, search])
 
@@ -91,15 +98,17 @@ export default function OrdersPage() {
     }, [orders])
 
     const handleRefresh = async () => {
-        setRefreshing(true)
-        await fetchOrders({ status: statusFilter, date: dateFilter, sort: sortBy })
-        setRefreshing(false)
+        await loadOrders()
+        if (currentStore?.id) {
+            await loadCustomers(currentStore.id)
+            await loadProducts(currentStore.id)
+        }
         toast.success('Pedidos atualizados!')
     }
 
     const handleDelete = async (id: string) => {
         if (confirm('Tem certeza que deseja excluir este pedido?')) {
-            await deleteOrder(id)
+            // await deleteOrder(id)
             toast.success('Pedido excluído com sucesso!')
         }
     }
@@ -117,7 +126,7 @@ export default function OrdersPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+                    <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
                         Pedidos
                     </h1>
                     <p className="text-muted-foreground mt-1">
@@ -130,9 +139,9 @@ export default function OrdersPage() {
                         variant="outline"
                         size="icon"
                         onClick={handleRefresh}
-                        disabled={refreshing}
+                        disabled={loading}
                     >
-                        <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+                        <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
                     </Button>
 
                     <DropdownMenu>
@@ -157,7 +166,7 @@ export default function OrdersPage() {
 
                     <Button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary"
+                        className="bg-linear-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary"
                     >
                         <Plus className="mr-2 h-4 w-4" />
                         Novo Pedido
@@ -179,7 +188,7 @@ export default function OrdersPage() {
 
                 <div className="flex flex-wrap gap-2">
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                        <SelectTrigger className="w-[180px]">
+                        <SelectTrigger className="w-45">
                             <Filter className="h-4 w-4 mr-2" />
                             <SelectValue placeholder="Status" />
                         </SelectTrigger>
@@ -192,8 +201,8 @@ export default function OrdersPage() {
                         </SelectContent>
                     </Select>
 
-                    <Select value={dateFilter} onValueChange={setDateFilter}>
-                        <SelectTrigger className="w-[150px]">
+                    {/* <Select value={dateFilter} onValueChange={setDateFilter}>
+                        <SelectTrigger className="w-37.5">
                             <Calendar className="h-4 w-4 mr-2" />
                             <SelectValue placeholder="Período" />
                         </SelectTrigger>
@@ -206,7 +215,7 @@ export default function OrdersPage() {
                     </Select>
 
                     <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
-                        <SelectTrigger className="w-[150px]">
+                        <SelectTrigger className="w-37.5">
                             <ArrowUpDown className="h-4 w-4 mr-2" />
                             <SelectValue placeholder="Ordenar" />
                         </SelectTrigger>
@@ -215,7 +224,7 @@ export default function OrdersPage() {
                             <SelectItem value="total">Total</SelectItem>
                             <SelectItem value="status">Status</SelectItem>
                         </SelectContent>
-                    </Select>
+                    </Select> */}
 
                     <Tabs value={viewMode} onValueChange={(v: any) => setViewMode(v)}>
                         <TabsList>
@@ -231,7 +240,7 @@ export default function OrdersPage() {
             </div>
 
             {/* Status Summary Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+            <div className="not-sm:hidden grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
                 {statusFilterOptions.slice(1).map((status) => (
                     <Button
                         key={status.value}
@@ -258,7 +267,7 @@ export default function OrdersPage() {
                 <p>
                     Mostrando {filteredOrders.length} {filteredOrders.length === 1 ? 'pedido' : 'pedidos'}
                 </p>
-                <p>Total: R$ {filteredOrders.reduce((acc, order: any) => acc + order.total, 0).toFixed(2)}</p>
+                <p>Total: {filteredOrders.reduce((acc, order: any) => acc + order.total, 0).toLocaleString('pt-AO', { style: 'currency', currency: 'AOA' })}</p>
             </div>
 
             {/* Orders Grid/List */}
@@ -268,7 +277,7 @@ export default function OrdersPage() {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="text-center py-12"
+                    className="text-center mb-10"
                 >
                     <div className="bg-muted/30 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
                         <Package className="h-8 w-8 text-muted-foreground" />

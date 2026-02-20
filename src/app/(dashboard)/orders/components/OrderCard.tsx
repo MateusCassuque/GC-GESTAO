@@ -15,7 +15,8 @@ import {
     Eye,
     Edit,
     Trash2,
-    Receipt
+    Receipt,
+    Currency
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -132,11 +133,11 @@ export function OrderCard({ order, onView, onEdit, onDelete, variant = 'grid' }:
                         </div>
 
                         <div className="col-span-1">
-                            <p className="font-medium truncate">{order.customer?.name || 'Cliente não informado'}</p>
-                            {order.customer?.phone && (
+                            <p className="font-medium ">{order.customer?.name || 'Cliente não informado'}</p>
+                            {order.customer?.fone && (
                                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                                     <Phone className="h-3 w-3" />
-                                    {order.customer.phone}
+                                    {order.customer.fone}
                                 </p>
                             )}
                         </div>
@@ -157,7 +158,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, variant = 'grid' }:
                         </div>
 
                         <div className="col-span-1">
-                            <p className="text-lg font-bold">R$ {order.total.toFixed(2)}</p>
+                            <p className="text-lg font-bold">{Number.parseInt(order.total).toLocaleString('pt-AO',{currency:'AOA', style:'currency'})}</p>
                         </div>
 
                         <div className="col-span-1 flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -249,7 +250,6 @@ export function OrderCard({ order, onView, onEdit, onDelete, variant = 'grid' }:
                             <User className="h-4 w-4 text-muted-foreground" />
                             <span className="truncate">{order.customer?.name || 'Cliente não informado'}</span>
                         </div>
-
                         {order.customer?.address && (
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <MapPin className="h-4 w-4" />
@@ -262,7 +262,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, variant = 'grid' }:
                 <CardFooter className="flex justify-between items-center pt-2 border-t">
                     <div>
                         <p className="text-xs text-muted-foreground">Total</p>
-                        <p className="text-lg font-bold">R$ {order.total.toFixed(2)}</p>
+                        <p className="text-lg font-bold">{order.total.toLocaleString('pt-AO',{currency:'AOA', style:'currency'})}</p>
                     </div>
 
                     <Button

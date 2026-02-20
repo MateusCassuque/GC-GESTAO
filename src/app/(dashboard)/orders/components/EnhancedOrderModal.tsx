@@ -18,6 +18,9 @@ import { Plus, Trash2, Search, User, Package, Phone, MapPin, Receipt, Check, X, 
 import { createOrderSchema, CreateOrderInput } from '@/lib/validations/order'
 import { cn } from '@/lib/utils'
 import { useOrderStore } from '@/store/FackorderStore'
+import { useOrder } from '@/hooks/useOrders'
+import { useStore } from '@/store'
+import { toast } from 'sonner'
 
 const statusConfig = {
     PENDENTE: { label: 'Pendente', color: 'bg-yellow-500' },
@@ -45,7 +48,10 @@ const stepVariants = {
 }
 
 export function EnhancedOrderModal() {
-    const { isCreateModalOpen, setIsCreateModalOpen, editingOrder, createOrder, loading, customers, products } = useOrderStore()
+    const { isCreateModalOpen, setIsCreateModalOpen, editingOrder } = useOrderStore()
+    const { customers, products, loading, loadCustomers, loadProducts, createOrder } = useOrder()
+    const { currentStore } = useStore()
+
     const [step, setStep] = useState(1)
     const [direction, setDirection] = useState(0)
     const [showNewCustomer, setShowNewCustomer] = useState(false)
@@ -76,7 +82,7 @@ export function EnhancedOrderModal() {
         if (customerSearch) {
             const filtered = customers.filter(c =>
                 c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-                c.phone.includes(customerSearch)
+                c.fone?.includes(customerSearch)
             )
             setFilteredCustomers(filtered)
         } else {
@@ -124,6 +130,14 @@ export function EnhancedOrderModal() {
         }
     }, [editingOrder, form])
 
+    // get customers and products
+    useEffect(() => {
+        if (currentStore?.id) {
+            loadCustomers(currentStore.id)
+            loadProducts(currentStore.id)
+        }
+    }, [currentStore?.id])
+
     const nextStep = () => {
         if (step === 1) {
             if (!form.getValues('customerId') && !form.getValues('newCustomer')) {
@@ -131,6 +145,7 @@ export function EnhancedOrderModal() {
                 return
             }
         }
+
         if (step === 2) {
             const items = form.getValues('items')
             if (items.length === 0 || items.some(item => !item.productId)) {
@@ -149,7 +164,7 @@ export function EnhancedOrderModal() {
     }
 
     const onSubmit = async (data: CreateOrderInput) => {
-        if (step < 3) {
+        if (step <= 2) {
             nextStep()
             return
         }
@@ -157,7 +172,16 @@ export function EnhancedOrderModal() {
         if (editingOrder) {
             // await updateOrder(editingOrder.id, data)
         } else {
-            await createOrder(data)
+            const response = await createOrder({
+                storeId: currentStore?.id || '',
+                ...data
+            })
+            setStep(1)
+            if (response.success) {
+                toast.success(response.message)
+                return
+            }
+            toast.error(response.error)
         }
     }
 
@@ -261,7 +285,7 @@ export function EnhancedOrderModal() {
                                                                                 </Button>
                                                                             </FormControl>
                                                                         </PopoverTrigger>
-                                                                        <PopoverContent className="w-[400px] p-0">
+                                                                        <PopoverContent className="w-100 p-0">
                                                                             <Command>
                                                                                 <CommandInput
                                                                                     placeholder="Digite nome ou telefone..."
@@ -300,7 +324,7 @@ export function EnhancedOrderModal() {
                                                                                                     <p className="font-medium">{customer.name}</p>
                                                                                                     <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
                                                                                                         <Phone className="h-3 w-3" />
-                                                                                                        {customer.phone}
+                                                                                                        {customer.fone}
                                                                                                         {customer.address && (
                                                                                                             <>
                                                                                                                 <span>•</span>
@@ -456,7 +480,7 @@ export function EnhancedOrderModal() {
                                                                                             </Button>
                                                                                         </FormControl>
                                                                                     </PopoverTrigger>
-                                                                                    <PopoverContent className="w-[400px] p-0">
+                                                                                    <PopoverContent className="w-100 p-0">
                                                                                         <Command>
                                                                                             <CommandInput
                                                                                                 placeholder="Buscar produto..."
@@ -482,7 +506,7 @@ export function EnhancedOrderModal() {
                                                                                                         <div className="flex-1">
                                                                                                             <p className="font-medium">{product.name}</p>
                                                                                                             <p className="text-sm text-muted-foreground">
-                                                                                                                R$ {product.price.toFixed(2)} • Estoque: {product.stock}
+                                                                                                                {product.price.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })} • Estoque: {product.stock}
                                                                                                             </p>
                                                                                                         </div>
                                                                                                         {product.id === field.value && (
@@ -501,8 +525,8 @@ export function EnhancedOrderModal() {
 
                                                                     <div className="flex gap-3">
                                                                         <FormField
-                                                                            control={form.control}
                                                                             name={`items.${index}.quantity`}
+                                                                            control={form.control}
                                                                             render={({ field }) => (
                                                                                 <FormItem className="flex-1">
                                                                                     <FormLabel>Quantidade</FormLabel>
@@ -522,7 +546,7 @@ export function EnhancedOrderModal() {
                                                                         <FormItem className="flex-1">
                                                                             <FormLabel>Subtotal</FormLabel>
                                                                             <div className="h-10 px-3 py-2 rounded-md border bg-muted">
-                                                                                R$ {(form.watch(`items.${index}.price`) * form.watch(`items.${index}.quantity`) || 0).toFixed(2)}
+                                                                                {(form.watch(`items.${index}.price`) * form.watch(`items.${index}.quantity`) || 0).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}
                                                                             </div>
                                                                         </FormItem>
                                                                     </div>
@@ -547,7 +571,7 @@ export function EnhancedOrderModal() {
                                                         type="button"
                                                         variant="outline"
                                                         className="w-full"
-                                                        onClick={() => append({ productId: '', quantity: 1, price: 0, name:'' })}
+                                                        onClick={() => append({ productId: '', quantity: 1, price: 0, name: '' })}
                                                     >
                                                         <Plus className="mr-2 h-4 w-4" />
                                                         Adicionar Produto
@@ -593,20 +617,20 @@ export function EnhancedOrderModal() {
                                                                     <span>
                                                                         {item.quantity}x {item.name || products.find(p => p.id === item.productId)?.name}
                                                                     </span>
-                                                                    <span>R$ {(item.price * item.quantity).toFixed(2)}</span>
+                                                                    <span> {(item.price * item.quantity).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</span>
                                                                 </div>
                                                             ))}
                                                             <Separator className="my-2" />
                                                             <div className="flex justify-between font-medium">
                                                                 <span>Total</span>
-                                                                <span>R$ {total.toFixed(2)}</span>
+                                                                <span> {total.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</span>
                                                             </div>
                                                         </div>
                                                     </div>
 
                                                     <FormField
-                                                        control={form.control}
                                                         name="status"
+                                                        control={form.control}
                                                         render={({ field }) => (
                                                             <FormItem>
                                                                 <FormLabel>Status do Pedido</FormLabel>
@@ -657,10 +681,10 @@ export function EnhancedOrderModal() {
                                 e.preventDefault()
                                 // alert(step)
                                 // setShowNewCustomer(true)
-                                setStep(step+1)
+                                setStep(step + 1)
                             } : form.handleSubmit(onSubmit)}
                             disabled={loading}
-                            className="min-w-[120px]"
+                            className="min-w-30"
                         >
                             {loading ? (
                                 <>
