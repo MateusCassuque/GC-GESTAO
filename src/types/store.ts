@@ -11,6 +11,10 @@ export interface IStore extends IStoreCreate {
 export interface IStoreCreate {
     name: string
     description?: string | null
+    telefone?: string | null
+    email?: string | null
+    address?: string | null
+    nif?: string | null
 }
 
 export interface IStoreShow extends IStore {
@@ -19,7 +23,7 @@ export interface IStoreShow extends IStore {
     products: IProduto[]
     orders: IOrder[]
     transactions: ITransaction[]
-    
+
     balances?: IBalance | null
 
     expenses: IDespesas[]

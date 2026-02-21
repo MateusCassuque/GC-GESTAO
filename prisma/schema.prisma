@@ -15,6 +15,58 @@ enum UserRole {
   STORE_STAFF
   DELIVERY
   CUSTOMER
+  STORE_SALES
+  STORE_STOCK
+}
+
+enum UserStatus {
+  ACTIVO
+  BLOQUEADO
+  BANIDO
+}
+
+enum OrderStatus {
+  PENDENTE
+  CONFIRMADA
+  EM_PREPARACAO
+  PRONTA
+  EM_ENTREGA
+  ENTREGUE
+  CANCELADA
+}
+
+enum DeliveryStatus {
+  ATRIBUIDA
+  EM_ENTREGA
+  ENTREGUE
+}
+
+enum TransactionType {
+  ENTRADA
+  SAIDA
+}
+
+enum TransactionCategory {
+  VENDA
+  COMISSAO
+  ENTREGA
+  DESPESA
+  AJUSTE
+}
+
+enum ExpenseCategory {
+  ALUGUEL
+  SALARIO
+  INTERNET
+  LUZ
+  AGUA
+  TRANSPORTE
+  OUTROS
+}
+
+enum PaymentMethod {
+  EXPRESS
+  TRANSFERENCIA
 }
 
 model User {
@@ -26,42 +78,60 @@ model User {
   image         String?
   role          UserRole   @default(CUSTOMER)
   status        UserStatus @default(ACTIVO)
-  storeId       String?
 
-  accounts Account[]
-  sessions Session[]
+  // Relações baseadas no role
+  customer    Customer?
+  deliveryMan DeliveryMan?
+
+  // Para STORE_OWNER/STAFF
+  storeId String?
+  store   Store?  @relation(fields: [storeId], references: [id])
+
+  accounts      Account[]
+  sessions      Session[]
+  notifications Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  Notification Notification[]
-
-  store        Store?       @relation(fields: [storeId], references: [id])
-  customer     Customer?
-  deliveryMans DeliveryMan?
 
   @@index([storeId])
 }
 
 model Customer {
-  id      String  @id @default(cuid())
-  name    String
-  fone    String?
-  address String?
-  storeId String
+  id       String  @id @default(cuid())
+  userId   String  @unique
+  name     String
+  telefone String?
+  address  String?
 
-  userid String? @unique
+  storeId String
+  store   Store  @relation(fields: [storeId], references: [id])
+  user    User   @relation(fields: [userId], references: [id])
+
+  orders        Order[]
+  notifications Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  Notification Notification[]
-
-  store  Store   @relation(fields: [storeId], references: [id])
-  user   User?   @relation(fields: [userid], references: [id])
-  orders Order[]
-
   @@index([storeId])
+  @@index([userId])
+}
+
+model DeliveryMan {
+  id       String  @id @default(cuid())
+  userId   String  @unique
+  telefone String?
+  address  String?
+  docInfo  Json? // Para documentos (tipo, número, etc) quando necessário
+
+  user       User       @relation(fields: [userId], references: [id])
+  deliveries Delivery[] // Preparado para futuro
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model Account {
@@ -107,26 +177,26 @@ model Store {
   id          String  @id @default(cuid())
   name        String
   description String?
-  isActive    Boolean @default(true)
 
-  users    User[]
-  products Product[]
-  orders   Order[]
+  nif      String?
+  email    String?
+  telefone String?
+  address  String?
+  logo     String?
+
+  isActive Boolean @default(true)
+
+  users             User[]
+  products          Product[]
+  orders            Order[]
+  customers         Customer[]
+  transactions      Transaction[]
+  expenses          Expense[]
+  productCategories ProductCategory[]
+  notifications     Notification[]
+  balances          Balance?
 
   createdAt DateTime @default(now())
-
-  balances Balance?
-
-  transactions Transaction[]
-
-  expenses Expense[]
-
-  productCategories ProductCategory[]
-
-  notifications Notification[]
-  customers     Customer[]
-
-  deliveryMans DeliveryMan[]
 }
 
 model ProductCategory {
@@ -154,24 +224,15 @@ model Product {
   store   Store  @relation(fields: [storeId], references: [id])
 
   categoryId String?
-  createdAt  DateTime @default(now())
+  category   ProductCategory? @relation(fields: [categoryId], references: [id])
 
   orderItems     OrderItem[]
-  category       ProductCategory? @relation(fields: [categoryId], references: [id])
   stockHistories StockHistory[]
+
+  createdAt DateTime @default(now())
 
   @@index([storeId])
   @@index([categoryId])
-}
-
-enum OrderStatus {
-  PENDENTE
-  CONFIRMADA
-  EM_PREPARACAO
-  PRONTA
-  EM_ENTREGA
-  ENTREGUE
-  CANCELADA
 }
 
 model Order {
@@ -181,17 +242,25 @@ model Order {
   status     OrderStatus @default(PENDENTE)
   total      Float
 
-  transactions Transaction[]
+  // Dados de entrega (simples por enquanto)
+  deliveryAddress String?
+  deliveryFee     Float?    @default(0)
+  deliveredAt     DateTime?
 
-  store    Store       @relation(fields: [storeId], references: [id])
-  items    OrderItem[]
-  delivery Delivery?
-  customer Customer    @relation(fields: [customerId], references: [id])
+  // PONTO DE EXTENSÃO: Preparado para entregas complexas no futuro
+  deliveryId String?
+  delivery   Delivery? @relation(fields: [deliveryId], references: [id])
+
+  store        Store?        @relation(fields: [storeId], references: [id])
+  customer     Customer?     @relation(fields: [customerId], references: [id])
+  items        OrderItem[]
+  transactions Transaction[]
 
   createdAt DateTime @default(now())
 
   @@index([storeId])
   @@index([customerId])
+  @@index([deliveryId])
 }
 
 model OrderItem {
@@ -208,41 +277,21 @@ model OrderItem {
   @@index([productId])
 }
 
-enum DeliveryStatus {
-  ATRIBUIDA
-  EM_ENTREGA
-  ENTREGUE
-}
-
-model DeliveryMan {
-  id        String  @id @default(cuid())
-  fone      String?
-  address   String?
-  docType   String?
-  docNumber String?
-
-  userid String @unique
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user       User       @relation(fields: [userid], references: [id])
-  deliveries Delivery[]
-  store      Store?     @relation(fields: [storeId], references: [id])
-  storeId    String?
-
-  @@index([userid])
-  @@index([storeId])
-}
-
 model Delivery {
   id            String         @id @default(cuid())
-  orderId       String         @unique
-  deliveryManId String         @unique
+  deliveryManId String
   status        DeliveryStatus @default(ATRIBUIDA)
 
-  order       Order       @relation(fields: [orderId], references: [id])
+  // Preparado para múltiplos pedidos no futuro
+  orderIds String[] // JSON field para quando precisar
+
+  // Dados de rota
+  route       Json? // Para pontos de entrega, otimização
+  startedAt   DateTime?
+  completedAt DateTime?
+
   deliveryMan DeliveryMan @relation(fields: [deliveryManId], references: [id])
+  orders      Order[] // Relação preparada para futuro
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -258,19 +307,6 @@ model Balance {
   store Store @relation(fields: [storeId], references: [id])
 
   updatedAt DateTime @updatedAt
-}
-
-enum TransactionType {
-  ENTRADA
-  SAIDA
-}
-
-enum TransactionCategory {
-  VENDA
-  COMISSAO
-  ENTREGA
-  DESPESA
-  AJUSTE
 }
 
 model Transaction {
@@ -292,16 +328,6 @@ model Transaction {
   @@index([storeId])
 }
 
-enum ExpenseCategory {
-  ALUGUEL
-  SALARIO
-  INTERNET
-  LUZ
-  AGUA
-  TRANSPORTE
-  OUTROS
-}
-
 model Expense {
   id       String          @id @default(cuid())
   storeId  String
@@ -316,21 +342,6 @@ model Expense {
   @@index([storeId])
 }
 
-enum UserStatus {
-  ACTIVO
-  BLOQUEADO
-  BANIDO
-}
-
-enum CreditType {
-  PURCHASE
-  USAGE
-  BONUS
-  ADMIN
-  TOPUP
-  ADJUSTMENT
-}
-
 model Notification {
   id      String  @id @default(uuid())
   title   String?
@@ -338,24 +349,19 @@ model Notification {
   message String
   read    Boolean @default(false)
 
-  storeId     String?
-  userid      String?
-  customersid String?
+  // Clara distinção: ou para user ou para store
+  userId  String?
+  storeId String?
 
-  user  User?  @relation(fields: [userid], references: [id])
+  user  User?  @relation(fields: [userId], references: [id])
   store Store? @relation(fields: [storeId], references: [id])
 
-  createdAt DateTime  @default(now())
-  customers Customer? @relation(fields: [customersid], references: [id])
+  createdAt  DateTime  @default(now())
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  customerId String?
 
+  @@index([userId])
   @@index([storeId])
-  @@index([userid])
-  @@index([customersid])
-}
-
-enum PaymentMethod {
-  EXPRESS
-  TRANSFERENCIA
 }
 
 model StockHistory {

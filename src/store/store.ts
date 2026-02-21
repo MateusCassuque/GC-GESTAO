@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import axios from 'axios'
-import { IStore } from '@/types';
+import { IStore, IStoreCreate } from '@/types';
 import { toast } from 'sonner';
 
 interface Store { id: string; name: string; description?: string }
@@ -8,12 +8,14 @@ interface Store { id: string; name: string; description?: string }
 interface StoreState {
     stores: IStore[]
     currentStore?: IStore
+    currentStoreData?: Partial<IStoreCreate>
     loading: boolean
 
     fetchStores: () => Promise<void>
     setUserStore: (store: IStore) => Promise<void>
 
-    createStore: (data: { name: string; description?: string; ownerId: string }) => Promise<void | string>
+    setCurrentStore: (storeData: Partial<IStoreCreate>) => Promise<void>
+    createStore: (data: IStoreCreate, ownerId: string) => Promise<void | string>
     updateStore: (id: string, data: Partial<{ name: string; description: string }>) => Promise<void>
 
     deleteStore: (id: string) => Promise<void>
@@ -22,6 +24,10 @@ interface StoreState {
 export const useStore = create<StoreState>((set) => ({
     stores: [],
     loading: false,
+
+    setCurrentStore: async (storeData) => {
+        set(state => ({ currentStoreData: { ...state.currentStoreData, ...storeData } }))
+    },
 
     fetchStores: async () => {
         set({ loading: true })
@@ -39,15 +45,16 @@ export const useStore = create<StoreState>((set) => ({
     },
 
 
-    createStore: async (data) => {
+    createStore: async (data, ownerId) => {
         set({ loading: true })
         try {
-            const res = await axios.post('/api/store', data)
+            const res = await axios.post('/api/store', { ...data, ownerId })
             if (res.data.id) {
                 set(state => ({ stores: [...state.stores, res.data] }))
                 set({ currentStore: res.data })
 
                 toast.success('🏪Loja registrado com sucesso!', { position: 'top-center' })
+
                 return res.data.id as string
             }
             toast.error('Erro ao registrar 🏪Loja', { position: 'top-center' })

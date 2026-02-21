@@ -18,6 +18,7 @@ import { useUserStore } from "@/store"
 import StoreSettingsPage from "./components/StoreSettingsPage"
 import { useStore } from "@/store/store"
 import { ModalStore } from "./components/modalStore"
+import SettingsPage from "../settings/page"
 
 ChartJS.register(
     CategoryScale,
@@ -116,7 +117,7 @@ export default function StoreDashboardPage() {
         ],
     }
 
-    if (!currentUser?.storeId) return <StoreSettingsPage />
+    if (!currentUser?.storeId) return <SettingsPage />
 
     return (
         <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-8">

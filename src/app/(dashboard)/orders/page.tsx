@@ -1,329 +1,37 @@
-// app/(dashboard)/orders/page.tsx (versão com dados mockados)
-'use client'
+import { redirect } from 'next/navigation'
+import { OrdersTable } from './components/OrdersTable'
+import { prisma } from '@/lib/prisma'
+import { auth } from '@/lib/auth'
+import { OrderFilters } from './components/OrderFilters'
 
-import { useEffect, useState, useMemo } from 'react'
-import { motion } from 'framer-motion'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select'
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Badge } from '@/components/ui/badge'
-import {
-    Plus,
-    Search,
-    Filter,
-    Calendar,
-    ArrowUpDown,
-    Grid3x3,
-    List,
-    RefreshCw,
-    Download,
-    FileText,
-    Package
-} from 'lucide-react'
-import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
-import { useOrderStore } from '@/store/FackorderStore'
-import { OrderSkeleton } from './components/OrderSkeleton'
-import { OrderCard } from './components/OrderCard'
-import { EnhancedOrderModal } from './components/EnhancedOrderModal'
-import { useOrder } from '@/hooks/useOrders'
-import { useStore } from '@/store'
-import { OrderStatus } from '@prisma/client'
+export default async function PedidosPage() {
+    const session = await auth()
 
-const statusFilterOptions = [
-    { value: 'all', label: 'Todos os status' },
-    { value: 'PENDENTE', label: 'Pendente' },
-    { value: 'CONFIRMADA', label: 'Confirmada' },
-    { value: 'EM_PREPARACAO', label: 'Em Preparação' },
-    { value: 'PRONTA', label: 'Pronta' },
-    { value: 'EM_ENTREGA', label: 'Em Entrega' },
-    { value: 'ENTREGUE', label: 'Entregue' },
-    { value: 'CANCELADA', label: 'Cancelada' },
-]
-
-export default function OrdersPage() {
-    const { setIsCreateModalOpen, setEditingOrder, } = useOrderStore()
-    const { getOrderStats, goToPage, loadOrders, loadProducts, loadCustomers, loading, setFilters, orders } = useOrder()
-    const { currentStore } = useStore()
-    const [search, setSearch] = useState('')
-    const [statusFilter, setStatusFilter] = useState('all')
-    const [dateFilter, setDateFilter] = useState('all')
-    const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
-    const [sortBy, setSortBy] = useState<'date' | 'total' | 'status'>('date')
-
-    // Carrega pedidos iniciais
-    useEffect(() => {
-        loadOrders()
-    }, [])
-
-    // Aplica filtros quando mudam
-    useEffect(() => {
-        // fetchOrders({ status: statusFilter, date: dateFilter, sort: sortBy })
-        statusFilter === 'all' ?
-            setFilters({ status: undefined }) :
-            setFilters({ status: statusFilter as OrderStatus,search })
-    }, [statusFilter, dateFilter, sortBy])
-
-    // Filtro de busca local
-    const filteredOrders = useMemo(() => {
-        return orders.filter((order: any) =>
-            order.id.toLowerCase().includes(search.toLowerCase()) ||
-            order.customer?.name?.toLowerCase().includes(search.toLowerCase()) ||
-            order.customer?.fone?.includes(search)
-        )
-    }, [orders, search])
-
-    // Contagem por status
-    const statusCounts = useMemo(() => {
-        const counts: Record<string, number> = {}
-        orders.forEach((order: any) => {
-            counts[order.status] = (counts[order.status] || 0) + 1
-        })
-        return counts
-    }, [orders])
-
-    const handleRefresh = async () => {
-        await loadOrders()
-        if (currentStore?.id) {
-            await loadCustomers(currentStore.id)
-            await loadProducts(currentStore.id)
-        }
-        toast.success('Pedidos atualizados!')
+    if (!session?.user) {
+        redirect('/login')
     }
 
-    const handleDelete = async (id: string) => {
-        if (confirm('Tem certeza que deseja excluir este pedido?')) {
-            // await deleteOrder(id)
-            toast.success('Pedido excluído com sucesso!')
-        }
-    }
+    // Buscar loja do usuário
+    const user = await prisma.user.findUnique({
+        where: { email: session.user.email! },
+        include: { store: true }
+    })
 
-    const handleExport = () => {
-        toast.success('Exportação iniciada!')
-    }
-
-    const handleViewDetails = (order: any) => {
-        toast.info(`Visualizando pedido #${order.id.slice(-8)}`)
+    if (!user?.storeId) {
+        return <div>Usuário sem loja associada</div>
     }
 
     return (
-        <div className="container mx-auto py-6 space-y-6 p-4">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                        Pedidos
-                    </h1>
-                    <p className="text-muted-foreground mt-1">
-                        Gerencie todos os pedidos da sua loja
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleRefresh}
-                        disabled={loading}
-                    >
-                        <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                    </Button>
-
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="icon">
-                                <Download className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Exportar</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={handleExport}>
-                                <FileText className="mr-2 h-4 w-4" />
-                                PDF
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={handleExport}>
-                                <FileText className="mr-2 h-4 w-4" />
-                                Excel
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-
-                    <Button
-                        onClick={() => setIsCreateModalOpen(true)}
-                        className="bg-linear-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary"
-                    >
-                        <Plus className="mr-2 h-4 w-4" />
-                        Novo Pedido
-                    </Button>
-                </div>
+        <div className="space-y-6">
+            <div className="flex justify-between items-center">
+                <h1 className="text-2xl font-semibold text-gray-900">Pedidos</h1>
+                <button className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">
+                    Novo Pedido
+                </button>
             </div>
 
-            {/* Filters Bar */}
-            <div className="flex flex-col lg:flex-row gap-4">
-                <div className="flex-1 flex items-center gap-2 bg-muted/30 rounded-lg p-1">
-                    <Search className="h-4 w-4 text-muted-foreground ml-2" />
-                    <Input
-                        placeholder="Buscar por ID, cliente ou telefone..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
-                    />
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                    <Select value={statusFilter} onValueChange={setStatusFilter}>
-                        <SelectTrigger className="w-45">
-                            <Filter className="h-4 w-4 mr-2" />
-                            <SelectValue placeholder="Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {statusFilterOptions.map((option) => (
-                                <SelectItem key={option.value} value={option.value}>
-                                    {option.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-
-                    {/* <Select value={dateFilter} onValueChange={setDateFilter}>
-                        <SelectTrigger className="w-37.5">
-                            <Calendar className="h-4 w-4 mr-2" />
-                            <SelectValue placeholder="Período" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Todos</SelectItem>
-                            <SelectItem value="today">Hoje</SelectItem>
-                            <SelectItem value="week">Esta semana</SelectItem>
-                            <SelectItem value="month">Este mês</SelectItem>
-                        </SelectContent>
-                    </Select>
-
-                    <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
-                        <SelectTrigger className="w-37.5">
-                            <ArrowUpDown className="h-4 w-4 mr-2" />
-                            <SelectValue placeholder="Ordenar" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="date">Data</SelectItem>
-                            <SelectItem value="total">Total</SelectItem>
-                            <SelectItem value="status">Status</SelectItem>
-                        </SelectContent>
-                    </Select> */}
-
-                    <Tabs value={viewMode} onValueChange={(v: any) => setViewMode(v)}>
-                        <TabsList>
-                            <TabsTrigger value="grid">
-                                <Grid3x3 className="h-4 w-4" />
-                            </TabsTrigger>
-                            <TabsTrigger value="list">
-                                <List className="h-4 w-4" />
-                            </TabsTrigger>
-                        </TabsList>
-                    </Tabs>
-                </div>
-            </div>
-
-            {/* Status Summary Cards */}
-            <div className="not-sm:hidden grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                {statusFilterOptions.slice(1).map((status) => (
-                    <Button
-                        key={status.value}
-                        variant="outline"
-                        className={cn(
-                            "h-auto py-2 px-3 justify-start hover:bg-accent",
-                            status.value === statusFilter && "ring-2 ring-primary bg-accent"
-                        )}
-                        onClick={() => setStatusFilter(status.value)}
-                    >
-                        <Badge
-                            variant="secondary"
-                            className="mr-2"
-                        >
-                            {statusCounts[status.value] || 0}
-                        </Badge>
-                        <span className="text-xs truncate">{status.label}</span>
-                    </Button>
-                ))}
-            </div>
-
-            {/* Results Info */}
-            <div className="flex justify-between items-center text-sm text-muted-foreground">
-                <p>
-                    Mostrando {filteredOrders.length} {filteredOrders.length === 1 ? 'pedido' : 'pedidos'}
-                </p>
-                <p>Total: {filteredOrders.reduce((acc, order: any) => acc + order.total, 0).toLocaleString('pt-AO', { style: 'currency', currency: 'AOA' })}</p>
-            </div>
-
-            {/* Orders Grid/List */}
-            {loading ? (
-                <OrderSkeleton />
-            ) : filteredOrders.length === 0 ? (
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-center mb-10"
-                >
-                    <div className="bg-muted/30 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                        <Package className="h-8 w-8 text-muted-foreground" />
-                    </div>
-                    <h3 className="text-lg font-medium mb-2">Nenhum pedido encontrado</h3>
-                    <p className="text-muted-foreground mb-4">
-                        {search || statusFilter !== 'all'
-                            ? 'Tente ajustar os filtros'
-                            : 'Comece criando seu primeiro pedido'}
-                    </p>
-                    {!search && statusFilter === 'all' && (
-                        <Button onClick={() => setIsCreateModalOpen(true)}>
-                            <Plus className="mr-2 h-4 w-4" />
-                            Novo Pedido
-                        </Button>
-                    )}
-                </motion.div>
-            ) : viewMode === 'grid' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {filteredOrders.map((order: any) => (
-                        <OrderCard
-                            key={order.id}
-                            order={order}
-                            variant="grid"
-                            onView={() => handleViewDetails(order)}
-                            onEdit={() => setEditingOrder(order)}
-                            onDelete={() => handleDelete(order.id)}
-                        />
-                    ))}
-                </div>
-            ) : (
-                <div className="space-y-2">
-                    {filteredOrders.map((order: any) => (
-                        <OrderCard
-                            key={order.id}
-                            order={order}
-                            variant="list"
-                            onView={() => handleViewDetails(order)}
-                            onEdit={() => setEditingOrder(order)}
-                            onDelete={() => handleDelete(order.id)}
-                        />
-                    ))}
-                </div>
-            )}
-
-            <EnhancedOrderModal />
+            <OrderFilters storeId={user.storeId} />
+            <OrdersTable />
         </div>
     )
 }

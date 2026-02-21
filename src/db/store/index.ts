@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { IStore } from '@/types'
+import { IStore, IStoreCreate } from '@/types'
 
 /* ======================================================
    🏪 STORE (TENANT) – SERVER ACTIONS
@@ -20,18 +20,22 @@ import { IStore } from '@/types'
     description: string | null;
     isActive: boolean;
  */
-export async function createStore(data: { name: string, description?: string, ownerId: string }): Promise<IStore | Error> {
+export async function createStore(data: IStoreCreate, ownerId: string): Promise<IStore | Error> {
     return prisma.$transaction(async (tx) => {
         const store = await tx.store.create({
             data: {
                 name: data.name,
-                description: data.description
+                description: data.description,
+                nif: data.nif,
+                email: data.email,
+                telefone: data.telefone,
+                address: data.address,
             }
         })
 
         // Vincula o owner à loja
         await tx.user.update({
-            where: { id: data.ownerId },
+            where: { id: ownerId },
             data: {
                 role: 'STORE_OWNER',
                 storeId: store.id

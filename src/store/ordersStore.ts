@@ -1,100 +1,148 @@
 import { create } from 'zustand'
+import { OrderWithRelations, OrderFormData } from '@/types'
+import axios from 'axios'
+import { toast } from 'sonner'
+import { DeliveryStatus, OrderStatus } from '@prisma/client'
 
-interface Product {
-    name: string
-    quantity: number
-    price: number
+interface OrderStore {
+    orders: OrderWithRelations[]
+    selectedOrder: OrderWithRelations | null
+    isLoading: boolean
+    filters: {
+        status?: OrderStatus
+        dateFrom?: Date
+        dateTo?: Date
+    }
+
+    setOrders: (orders: OrderWithRelations[]) => void
+    setSelectedOrder: (order: OrderWithRelations | null) => void
+    setLoading: (loading: boolean) => void
+    setFilters: (filters: Partial<OrderStore['filters']>) => void
+
+    fetchOrders: (storeId: string) => Promise<void>
+    createOrder: (storeId: string, data: OrderFormData) => Promise<void>
+    updateOrder: (orderId: string, data: Partial<OrderFormData>) => Promise<void>
+    updateDeliveryStatus: (deliveryId: string, status: DeliveryStatus) => Promise<void>
+    assignDelivery: (orderId: string, deliveryManId: string) => Promise<void>
 }
 
-interface Order {
-    id: string
-    customerName: string
-    total: number
-    status: 'PENDENTE' | 'ENTREGUE' | 'CANCELADO'
-    createdAt: string
-    products: Product[]
-}
-
-interface OrdersState {
-    orders: Order[]
-    loading: boolean
-    fetchOrders: () => Promise<void>
-    confirmOrder: (id: string) => Promise<void>
-    cancelOrder: (id: string) => Promise<void>
-}
-
-export const useOrders = create<OrdersState>((set, get) => ({
+export const useOrderStore = create<OrderStore>((set, get) => ({
     orders: [],
-    loading: false,
+    selectedOrder: null,
+    isLoading: false,
+    filters: {},
 
-    fetchOrders: async () => {
-        set({ loading: true })
+    setOrders: (orders) => set({ orders }),
+    setSelectedOrder: (order) => set({ selectedOrder: order }),
+    setLoading: (loading) => set({ isLoading: loading }),
+    setFilters: (filters) => set((state) => ({
+        filters: { ...state.filters, ...filters }
+    })),
+
+    fetchOrders: async (storeId: string) => {
+        set({ isLoading: true })
         try {
-            await new Promise((r) => setTimeout(r, 1000)) // simula fetch API
-            const mockOrders: Order[] = [
-                {
-                    id: 'ORD-001',
-                    customerName: 'João Silva',
-                    total: 35000,
-                    status: 'PENDENTE',
-                    createdAt: new Date().toISOString(),
-                    products: [
-                        { name: 'Produto A', quantity: 2, price: 10000 },
-                        { name: 'Produto B', quantity: 1, price: 15000 },
-                    ],
-                },
-                {
-                    id: 'ORD-002',
-                    customerName: 'Maria Fernandes',
-                    total: 50000,
-                    status: 'ENTREGUE',
-                    createdAt: new Date().toISOString(),
-                    products: [
-                        { name: 'Produto C', quantity: 5, price: 10000 },
-                    ],
-                },
-                {
-                    id: 'ORD-003',
-                    customerName: 'Carlos Mendes',
-                    total: 20000,
-                    status: 'CANCELADO',
-                    createdAt: new Date().toISOString(),
-                    products: [
-                        { name: 'Produto D', quantity: 2, price: 10000 },
-                    ],
-                },
-            ]
-            set({ orders: mockOrders })
+            const { filters } = get()
+            const params = new URLSearchParams({ storeId })
+
+            if (filters.status) params.append('status', filters.status)
+            if (filters.dateFrom) params.append('startDate', filters.dateFrom.toISOString())
+            if (filters.dateTo) params.append('endDate', filters.dateTo.toISOString())
+
+            const response = await axios.get(`/api/orders?${params}`)
+            if (response.data.success) {
+                const data = response.data.data
+                set({ orders: data })
+            }
+        } catch (error) {
+            toast.error('Erro ao buscar pedidos')
+            console.error('Erro ao buscar pedidos:', error)
         } finally {
-            set({ loading: false })
+            set({ isLoading: false })
         }
     },
 
-    confirmOrder: async (id: string) => {
-        set({ loading: true })
+
+
+
+    createOrder: async (storeId: string, data: OrderFormData) => {
+        set({ isLoading: true })
         try {
-            await new Promise((r) => setTimeout(r, 500)) // simula API
-            set({
-                orders: get().orders.map((o) =>
-                    o.id === id ? { ...o, status: 'ENTREGUE' } : o
-                ),
+            const response = await axios.post('/api/orders', { storeId, ...data })
+
+            if (response.data.success) {
+                await get().fetchOrders(storeId)
+                toast.success('Pedidio registrado.')
+                return
+            }
+
+            toast.error('Erro pedidio não registrado.')
+        } catch (error) {
+            console.error('Erro ao criar pedido:', error)
+        } finally {
+            set({ isLoading: false })
+        }
+    },
+
+    updateOrder: async (orderId: string, data: Partial<OrderFormData>) => {
+        set({ isLoading: true })
+        try {
+            const response = await fetch(`/api/orders/${orderId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
             })
+
+            if (response.ok) {
+                const { filters } = get()
+                const storeId = get().orders[0]?.store?.id
+                if (storeId) await get().fetchOrders(storeId)
+            }
+        } catch (error) {
+            console.error('Erro ao atualizar pedido:', error)
         } finally {
-            set({ loading: false })
+            set({ isLoading: false })
         }
     },
 
-    cancelOrder: async (id: string) => {
-        set({ loading: true })
+    assignDelivery: async (orderId: string, deliveryManId: string) => {
+        set({ isLoading: true })
         try {
-            await new Promise((r) => setTimeout(r, 500)) // simula API
-            set({
-                orders: get().orders.map((o) =>
-                    o.id === id ? { ...o, status: 'CANCELADO' } : o
-                ),
+            const response = await fetch(`/api/orders/${orderId}/delivery`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ deliveryManId })
             })
+
+            if (response.ok) {
+                const storeId = get().orders[0]?.store?.id
+                if (storeId) await get().fetchOrders(storeId)
+            }
+        } catch (error) {
+            console.error('Erro ao atribuir entregador:', error)
         } finally {
-            set({ loading: false })
+            set({ isLoading: false })
         }
     },
+
+    updateDeliveryStatus: async (deliveryId: string, status: DeliveryStatus) => {
+        set({ isLoading: true })
+        try {
+            const response = await fetch(`/api/deliveries/${deliveryId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            })
+
+            if (response.ok) {
+                const storeId = get().orders[0]?.store.id
+                if (storeId) await get().fetchOrders(storeId)
+            }
+        } catch (error) {
+            console.error('Erro ao atualizar entrega:', error)
+        } finally {
+            set({ isLoading: false })
+        }
+    },
+
 }))

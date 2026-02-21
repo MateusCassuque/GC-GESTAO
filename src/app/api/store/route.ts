@@ -2,9 +2,9 @@ import * as storeActions from '@/db'
 import { NextResponse } from 'next/server'
 
 export async function POST(req: Request,) {
-    const { name, description, ownerId, } = await req.json()
+    const { name, description, ownerId,email,telefone,nif,address } = await req.json()
 
-    const store = await storeActions.createStore({ name, description, ownerId })
+    const store = await storeActions.createStore({ name, description, email, telefone, nif, address }, ownerId)
 
     if (store instanceof Error) {
         return NextResponse.json({ error: { message: 'Erro ao registar loja', status: 400 } })
