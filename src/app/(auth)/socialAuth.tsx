@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { Facebook, Mail } from "lucide-react"
+import { Mail } from "lucide-react"
 
 interface ISocialProps {
   action?: () => void

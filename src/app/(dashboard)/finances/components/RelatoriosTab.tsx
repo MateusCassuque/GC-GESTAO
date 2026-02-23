@@ -1,7 +1,6 @@
 'use client'
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
-import { useTheme } from './useTheme'
 
 export default function RelatoriosTab({ finance }: any) {
 

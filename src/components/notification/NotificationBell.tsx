@@ -6,7 +6,7 @@ import NotificationDropdown from './NotificationDropdown'
 import { useUserStore } from '@/store'
 
 export default function NotificationBell() {
-  const { unreadCount, setList, setAdminList } = useNotificationStore()
+  // const { unreadCount, setList, setAdminList } = useNotificationStore()
   const [open, setOpen] = useState(false)
 
   const { currentUser } = useUserStore()
@@ -15,19 +15,19 @@ export default function NotificationBell() {
     setOpen(value)
   }
 
-  useEffect(() => {
-    currentUser?.role == 'ADMIN' ? setAdminList(currentUser) : setList(currentUser?.id || '')
-  }, [currentUser, setList])
+  // useEffect(() => {
+  //   currentUser?.role == 'ADMIN' ? setAdminList(currentUser) : setList(currentUser?.id || '')
+  // }, [currentUser, setList])
 
   return (
     <div className="relative">
       <button onClick={() => setOpen(!open)} className="p-2 rounded-full bg-card hover:bg-muted/75">
         <Bell className="w-5 h-5" />
-        {unreadCount > 0 && (
+        {/* {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] px-1 rounded-full">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
-        )}
+        )} */}
       </button>
 
       {open && <NotificationDropdown onClose={handleOnClose} />}

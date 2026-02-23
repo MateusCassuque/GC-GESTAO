@@ -16,7 +16,8 @@ import {
     Edit,
     Trash2,
     Receipt,
-    Currency
+    Currency,
+    Truck
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -35,6 +36,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Progress } from '@/components/ui/progress'
+import { DeliveryAssignment } from './OrderModal/components/delivery/DeliveryAssignment'
 
 const statusConfig = {
     PENDENTE: {
@@ -107,10 +109,11 @@ interface OrderCardProps {
     onView: () => void
     onEdit: () => void
     onDelete: () => void
+    onDeliveryAssignment: () => void
     variant?: 'grid' | 'list'
 }
 
-export function OrderCard({ order, onView, onEdit, onDelete, variant = 'grid' }: OrderCardProps) {
+export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignment, variant = 'grid' }: OrderCardProps) {
     const status = statusConfig[order.status as keyof typeof statusConfig]
     const StatusIcon = status.icon
     const formattedDate = format(new Date(order.createdAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
@@ -134,10 +137,10 @@ export function OrderCard({ order, onView, onEdit, onDelete, variant = 'grid' }:
 
                         <div className="col-span-1">
                             <p className="font-medium ">{order.customer?.name || 'Cliente não informado'}</p>
-                            {order.customer?.fone && (
+                            {order.customer?.telefone && (
                                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                                     <Phone className="h-3 w-3" />
-                                    {order.customer.fone}
+                                    {order.customer.telefone}
                                 </p>
                             )}
                         </div>
@@ -158,7 +161,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, variant = 'grid' }:
                         </div>
 
                         <div className="col-span-1">
-                            <p className="text-lg font-bold">{Number.parseInt(order.total).toLocaleString('pt-AO',{currency:'AOA', style:'currency'})}</p>
+                            <p className="text-lg font-bold">{Number.parseInt(order.total).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
                         </div>
 
                         <div className="col-span-1 flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -208,6 +211,14 @@ export function OrderCard({ order, onView, onEdit, onDelete, variant = 'grid' }:
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Ações</DropdownMenuLabel>
+
+                                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDeliveryAssignment() }}>
+                                    <Truck className="h-4 w-4 mr-1" />
+                                    Agendar Entrega
+                                </DropdownMenuItem>
+
+                                <DropdownMenuSeparator />
+
                                 <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onView() }}>
                                     <Eye className="mr-2 h-4 w-4" />
                                     Detalhes
@@ -262,7 +273,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, variant = 'grid' }:
                 <CardFooter className="flex justify-between items-center pt-2 border-t">
                     <div>
                         <p className="text-xs text-muted-foreground">Total</p>
-                        <p className="text-lg font-bold">{order.total.toLocaleString('pt-AO',{currency:'AOA', style:'currency'})}</p>
+                        <p className="text-lg font-bold">{order.total.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
                     </div>
 
                     <Button

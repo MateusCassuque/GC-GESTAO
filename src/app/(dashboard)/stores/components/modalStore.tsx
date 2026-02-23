@@ -3,9 +3,6 @@ import { Button } from '@/components/ui/button'
 import {
     Dialog,
     DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter
 } from '@/components/ui/dialog'
 import { motion } from 'framer-motion'
 import { useState } from 'react'

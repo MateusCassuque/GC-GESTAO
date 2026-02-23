@@ -14,8 +14,8 @@ type State = {
   unreadCount: number
   add: (n: INotification) => void
   markRead: (id: string) => void
-  setAdminList: (user:IUserAuth) => void
-  setList: (userId: string, storeId?: string) => void
+  // setAdminList: (user:IUserAuth) => void
+  // setList: (userId: string, storeId?: string) => void
   markAllRead: (notifications: INotification[]) => void
 }
 
@@ -24,23 +24,23 @@ export const useNotificationStore = create<State>((set, get) => ({
   unreadCount: 0,
   loading: false,
 
-  setAdminList: async (user) => {
-    const notifications = await getAdminNotifications(user)
+  // setAdminList: async (user) => {
+  //   const notifications = await getAdminNotifications(user)
 
-    const unread = notifications.filter(i => !i.read).length
+  //   const unread = notifications.filter(i => !i.read).length
 
-    set({ list: notifications, unreadCount: unread })
-    unread > 0 ? setAppBadge(unread) : clearAppBadge()
-  },
+  //   set({ list: notifications, unreadCount: unread })
+  //   unread > 0 ? setAppBadge(unread) : clearAppBadge()
+  // },
 
-  setList: async (userId, storeId) => {
-    const notifications = await getUserNotifications(userId, storeId)
+  // setList: async (userId, storeId) => {
+  //   const notifications = await getUserNotifications(userId, storeId)
 
-    const unread = notifications.filter(i => !i.read).length
+  //   const unread = notifications.filter(i => !i.read).length
 
-    set({ list: notifications, unreadCount: unread })
-    unread > 0 ? setAppBadge(unread) : clearAppBadge()
-  },
+  //   set({ list: notifications, unreadCount: unread })
+  //   unread > 0 ? setAppBadge(unread) : clearAppBadge()
+  // },
 
   add: (n) => {
     set((s) => {

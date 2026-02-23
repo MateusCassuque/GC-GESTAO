@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getOrderById, updateOrder, deleteOrder, updateOrderStatus } from '@/db'
 import { auth } from '@/lib/auth'
 
 interface RouteParams {
@@ -8,145 +7,145 @@ interface RouteParams {
     }
 }
 
-// GET /api/orders/[id] - Buscar pedido por ID
-export async function GET(request: NextRequest, context: any) {
-    try {
-        const session = await auth()
+// // GET /api/orders/[id] - Buscar pedido por ID
+// export async function GET(request: NextRequest, context: any) {
+//     try {
+//         const session = await auth()
 
-        if (!session) {
-            return NextResponse.json(
-                { error: 'Não autorizado' },
-                { status: 401 }
-            )
-        }
+//         if (!session) {
+//             return NextResponse.json(
+//                 { error: 'Não autorizado' },
+//                 { status: 401 }
+//             )
+//         }
 
-        const { id } = await context.params as { id: string }
-        const result = await getOrderById(id)
+//         const { id } = await context.params as { id: string }
+//         const result = await getOrderById(id)
 
-        if (!result.success) {
-            return NextResponse.json(
-                { error: result.error },
-                { status: 404 }
-            )
-        }
+//         if (!result.success) {
+//             return NextResponse.json(
+//                 { error: result.error },
+//                 { status: 404 }
+//             )
+//         }
 
-        return NextResponse.json(result)
-    } catch (error) {
-        console.error('Erro na API GET /orders/[id]:', error)
-        return NextResponse.json(
-            { error: 'Erro interno do servidor' },
-            { status: 500 }
-        )
-    }
-}
+//         return NextResponse.json(result)
+//     } catch (error) {
+//         console.error('Erro na API GET /orders/[id]:', error)
+//         return NextResponse.json(
+//             { error: 'Erro interno do servidor' },
+//             { status: 500 }
+//         )
+//     }
+// }
 
-// PUT /api/orders/[id] - Atualizar pedido
-export async function PUT(request: NextRequest, context: any) {
-    try {
-        const session = await auth()
+// // PUT /api/orders/[id] - Atualizar pedido
+// export async function PUT(request: NextRequest, context: any) {
+//     try {
+//         const session = await auth()
 
-        if (!session) {
-            return NextResponse.json(
-                { error: 'Não autorizado' },
-                { status: 401 }
-            )
-        }
+//         if (!session) {
+//             return NextResponse.json(
+//                 { error: 'Não autorizado' },
+//                 { status: 401 }
+//             )
+//         }
 
-        const { id } = await context.params as { id: string }
-        const body = await request.json()
+//         const { id } = await context.params as { id: string }
+//         const body = await request.json()
 
-        const result = await updateOrder({
-            id,
-            ...body,
-        })
+//         const result = await updateOrder({
+//             id,
+//             ...body,
+//         })
 
-        if (!result.success) {
-            return NextResponse.json(
-                { error: result.error, details: result.details },
-                { status: 400 }
-            )
-        }
+//         if (!result.success) {
+//             return NextResponse.json(
+//                 { error: result.error, details: result.details },
+//                 { status: 400 }
+//             )
+//         }
 
-        return NextResponse.json(result)
-    } catch (error) {
-        console.error('Erro na API PUT /orders/[id]:', error)
-        return NextResponse.json(
-            { error: 'Erro interno do servidor' },
-            { status: 500 }
-        )
-    }
-}
+//         return NextResponse.json(result)
+//     } catch (error) {
+//         console.error('Erro na API PUT /orders/[id]:', error)
+//         return NextResponse.json(
+//             { error: 'Erro interno do servidor' },
+//             { status: 500 }
+//         )
+//     }
+// }
 
-// DELETE /api/orders/[id] - Deletar pedido
-export async function DELETE(request: NextRequest, context: any) {
-    try {
-        const session = await auth()
+// // DELETE /api/orders/[id] - Deletar pedido
+// export async function DELETE(request: NextRequest, context: any) {
+//     try {
+//         const session = await auth()
 
-        if (!session) {
-            return NextResponse.json(
-                { error: 'Não autorizado' },
-                { status: 401 }
-            )
-        }
+//         if (!session) {
+//             return NextResponse.json(
+//                 { error: 'Não autorizado' },
+//                 { status: 401 }
+//             )
+//         }
 
-        const { id } = await context.params as { id: string }
-        const result = await deleteOrder(id)
+//         const { id } = await context.params as { id: string }
+//         const result = await deleteOrder(id)
 
-        if (!result.success) {
-            return NextResponse.json(
-                { error: result.error },
-                { status: 400 }
-            )
-        }
+//         if (!result.success) {
+//             return NextResponse.json(
+//                 { error: result.error },
+//                 { status: 400 }
+//             )
+//         }
 
-        return NextResponse.json(result)
-    } catch (error) {
-        console.error('Erro na API DELETE /orders/[id]:', error)
-        return NextResponse.json(
-            { error: 'Erro interno do servidor' },
-            { status: 500 }
-        )
-    }
-}
+//         return NextResponse.json(result)
+//     } catch (error) {
+//         console.error('Erro na API DELETE /orders/[id]:', error)
+//         return NextResponse.json(
+//             { error: 'Erro interno do servidor' },
+//             { status: 500 }
+//         )
+//     }
+// }
 
-// PATCH /api/orders/[id]/status - Atualizar status do pedido
-export async function PATCH(request: NextRequest, context: any) {
-    try {
-        const session = await auth()
+// // PATCH /api/orders/[id]/status - Atualizar status do pedido
+// export async function PATCH(request: NextRequest, context: any) {
+//     try {
+//         const session = await auth()
 
-        if (!session) {
-            return NextResponse.json(
-                { error: 'Não autorizado' },
-                { status: 401 }
-            )
-        }
+//         if (!session) {
+//             return NextResponse.json(
+//                 { error: 'Não autorizado' },
+//                 { status: 401 }
+//             )
+//         }
 
-        const { id } = await context.params as { id: string }
-        const body = await request.json()
-        const { status } = body
+//         const { id } = await context.params as { id: string }
+//         const body = await request.json()
+//         const { status } = body
 
-        if (!status) {
-            return NextResponse.json(
-                { error: 'Status é obrigatório' },
-                { status: 400 }
-            )
-        }
+//         if (!status) {
+//             return NextResponse.json(
+//                 { error: 'Status é obrigatório' },
+//                 { status: 400 }
+//             )
+//         }
 
-        const result = await updateOrderStatus(id, status)
+//         const result = await updateOrderStatus(id, status)
 
-        if (!result.success) {
-            return NextResponse.json(
-                { error: result.error },
-                { status: 400 }
-            )
-        }
+//         if (!result.success) {
+//             return NextResponse.json(
+//                 { error: result.error },
+//                 { status: 400 }
+//             )
+//         }
 
-        return NextResponse.json(result)
-    } catch (error) {
-        console.error('Erro na API PATCH /orders/[id]/status:', error)
-        return NextResponse.json(
-            { error: 'Erro interno do servidor' },
-            { status: 500 }
-        )
-    }
-}
+//         return NextResponse.json(result)
+//     } catch (error) {
+//         console.error('Erro na API PATCH /orders/[id]/status:', error)
+//         return NextResponse.json(
+//             { error: 'Erro interno do servidor' },
+//             { status: 500 }
+//         )
+//     }
+// }

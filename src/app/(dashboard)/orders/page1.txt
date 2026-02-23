@@ -1,0 +1,36 @@
+'use client'
+
+import { OrdersTable } from './components/OrdersTable'
+import { OrderFilters } from './components/OrderFilters'
+import { useOrderStore, useStore, useUserStore } from '@/store'
+import { useEffect, useState } from 'react'
+import { OrderModal } from './components/OrderModal/OrderModal'
+import { useOrderModal } from '@/store/orderModalStore'
+
+export default function PedidosPage() {
+    const { currentUser } = useUserStore()
+    const { currentStore } = useStore()
+    const { openCreateModal } = useOrderModal()
+    const { fetchOrders } = useOrderStore()
+
+
+    useEffect(() => {
+        if (currentStore?.id) fetchOrders(currentStore.id)
+    }, [currentStore?.id])
+
+    return (
+        <div className="space-y-6">
+            <div className="flex justify-between items-center">
+                <h1 className="text-2xl font-semibold text-gray-900">Pedidos</h1>
+                <button className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700" onClick={openCreateModal}>
+                    Novo Pedido
+                </button>
+            </div>
+
+            <OrderFilters storeId={currentStore?.id || ''} />
+            <OrdersTable />
+
+            <OrderModal />
+        </div>
+    )
+}

@@ -1,7 +1,6 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useTheme } from './useTheme'
 
 export default function LivroCaixaTab({ finance }: any) {
 

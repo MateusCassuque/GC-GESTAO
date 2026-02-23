@@ -5,11 +5,12 @@ import { OrderFormData } from '@/types'
 import { DeliveryStatus, OrderStatus, UserRole } from '@prisma/client'
 import { revalidatePath } from 'next/cache'
 
-export async function getOrders(storeId: string, status?: OrderStatus) {
+export async function getOrders(storeId: string, status?: OrderStatus, dateFrom?: string, dateTo?: string) {
     try {
         const orders = await prisma.order.findMany({
             where: {
                 storeId,
+                // createdAt: dateFrom,
                 ...(status && { status })
             },
             include: {
@@ -40,30 +41,8 @@ export async function getOrders(storeId: string, status?: OrderStatus) {
 
 export async function createOrder(storeId: string, data: OrderFormData) {
     try {
-        // Cria ou busca cliente
-        let customerId = data.customerId
 
-        if (!customerId && data.customer) {
-            const user = await prisma.user.create({
-                data: {
-                    name: data.customer.name,
-                    email: `${Date.now()}@temp.com`, // Email temporário
-                    role: 'CUSTOMER' as UserRole,
-                    customer: {
-                        create: {
-                            name: data.customer.name,
-                            fone: data.customer.fone,
-                            address: data.customer.address,
-                            storeId,
-
-                        }
-                    }
-                }, include: { customer: true }
-            })
-            customerId = user.customer?.id
-        }
-
-        if (!customerId) {
+        if (!data.customerId && !data.customer?.name) {
             return { success: false, error: 'Cliente não informado' }
         }
 
@@ -73,6 +52,28 @@ export async function createOrder(storeId: string, data: OrderFormData) {
 
         // Cria pedido
         const order = await prisma.$transaction(async (tx) => {
+            // Cria ou busca cliente
+            const customerId = data.customerId ? data.customerId : (await tx.user.create({
+                data: {
+                    name: data.customer?.name || '',
+                    email: `${Date.now()}@temp.com`, // Email temporário
+                    role: 'CUSTOMER' as UserRole,
+                    customer: {
+                        create: {
+                            name: data.customer?.name || '',
+                            telefone: data.customer?.telefone || '',
+                            address: data.customer?.address || '',
+                            storeId,
+
+                        }
+                    }
+                }, include: { customer: true }
+            })).customer?.id
+
+            if (!customerId) {
+                return { success: false, error: 'Cliente não informado' }
+            }
+
             const newOrder = await tx.order.create({
                 data: {
                     storeId,
@@ -121,7 +122,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
 
             // Cria histórico de estoque
             for (const item of data.items) {
-                const pr = await prisma.product.findUnique({ where: { id: item.productId } })
+                const pr = await tx.product.findUniqueOrThrow({ where: { id: item.productId } })
 
                 if (!pr) { throw new Error('Produto não encontrado') }
 
@@ -151,7 +152,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
         return { success: true, data: order }
     } catch (error) {
         console.error(error)
-        return { success: false, error: 'Erro ao criar pedido' }
+        return { success: false, error: 'Pedido não registrado, Stock indisponível ou Produto não encontrado' }
     }
 }
 

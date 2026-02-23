@@ -2,13 +2,9 @@
 
 import { useState, useEffect } from "react"
 // import { useStore } from "@/hooks/useStore"
-import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
-import { toast } from "sonner"
-import { Form, FormDescription, FormField, FormItem, FormMessage } from "@/components/ui/form"
-import { InputWithIcon, SelectWithIcon, TextAreaWithIcon } from "@/components/lib"
+import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form"
+import { InputWithIcon, TextAreaWithIcon } from "@/components/lib"
 import { useForm } from "react-hook-form"
 import { storeRegisterSchema, storeRegisterType } from "@/lib/validations"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -48,9 +44,8 @@ export default function StoreSettingsPage({ store }: IStoreProps) {
 
     const onSubmit = async (data: storeRegisterType) => {
         const response = await createStore({
-            ownerId: currentUser?.id || '',
             ...data
-        })
+        }, currentUser?.id || '',)
 
         if (response) {
             rota.replace('/')
@@ -156,10 +151,10 @@ export default function StoreSettingsPage({ store }: IStoreProps) {
                                 disabled={loading} >Cancelar ❌ </Button>
 
                             <Button
-                                onClick={async(e) => {
+                                onClick={async (e) => {
                                     e.preventDefault()
-                                   await onSave()
-                                   setEdit(true)
+                                    await onSave()
+                                    setEdit(true)
                                 }}
                                 className=""
                                 variant={'default'}

@@ -1,7 +1,6 @@
 'use client'
 
 import { useUserStore } from "@/store"
-import { useEffect } from "react"
 import { useParams } from "next/navigation"
 import { LogoLoading } from "@/components/layout"
 

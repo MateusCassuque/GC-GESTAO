@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 // import { User, UserRole } from './useUsers'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,14 +9,11 @@ import {
     DialogTitle,
     DialogFooter
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 // import axios from 'axios'
 import { motion } from 'framer-motion'
-import { UserRole } from '@prisma/client'
 import { IUser } from '@/types'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
-import { ArrowBigRightDash, FileText, Keyboard, Lock, LockKeyholeOpen, Mail, Phone, Users2 } from 'lucide-react'
+import { ArrowBigRightDash, FileText,  Lock, LockKeyholeOpen, Mail, Phone, Users2 } from 'lucide-react'
 import { Form, FormDescription, FormField, FormItem, FormMessage } from '@/components/ui/form'
 import { useForm } from 'react-hook-form'
 import { userRegisterSchema, USerRegisterType } from '@/lib/validations/user'

@@ -7,6 +7,8 @@ import { DeliveryStatus, OrderStatus } from '@prisma/client'
 interface OrderStore {
     orders: OrderWithRelations[]
     selectedOrder: OrderWithRelations | null
+    isRefresh: boolean
+    isSaving: boolean
     isLoading: boolean
     filters: {
         status?: OrderStatus
@@ -19,9 +21,7 @@ interface OrderStore {
     setLoading: (loading: boolean) => void
     setFilters: (filters: Partial<OrderStore['filters']>) => void
 
-    fetchOrders: (storeId: string) => Promise<void>
-    createOrder: (storeId: string, data: OrderFormData) => Promise<void>
-    updateOrder: (orderId: string, data: Partial<OrderFormData>) => Promise<void>
+    fetchOrders: (storeId: string, isRefresh?: boolean) => Promise<void>
     updateDeliveryStatus: (deliveryId: string, status: DeliveryStatus) => Promise<void>
     assignDelivery: (orderId: string, deliveryManId: string) => Promise<void>
 }
@@ -30,6 +30,8 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
     orders: [],
     selectedOrder: null,
     isLoading: false,
+    isRefresh: false,
+    isSaving: false,
     filters: {},
 
     setOrders: (orders) => set({ orders }),
@@ -39,8 +41,8 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
         filters: { ...state.filters, ...filters }
     })),
 
-    fetchOrders: async (storeId: string) => {
-        set({ isLoading: true })
+    fetchOrders: async (storeId, isRefresh) => {
+        isRefresh ? set({ isRefresh: true }) : set({ isLoading: true })
         try {
             const { filters } = get()
             const params = new URLSearchParams({ storeId })
@@ -58,50 +60,7 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             toast.error('Erro ao buscar pedidos')
             console.error('Erro ao buscar pedidos:', error)
         } finally {
-            set({ isLoading: false })
-        }
-    },
-
-
-
-
-    createOrder: async (storeId: string, data: OrderFormData) => {
-        set({ isLoading: true })
-        try {
-            const response = await axios.post('/api/orders', { storeId, ...data })
-
-            if (response.data.success) {
-                await get().fetchOrders(storeId)
-                toast.success('Pedidio registrado.')
-                return
-            }
-
-            toast.error('Erro pedidio não registrado.')
-        } catch (error) {
-            console.error('Erro ao criar pedido:', error)
-        } finally {
-            set({ isLoading: false })
-        }
-    },
-
-    updateOrder: async (orderId: string, data: Partial<OrderFormData>) => {
-        set({ isLoading: true })
-        try {
-            const response = await fetch(`/api/orders/${orderId}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            })
-
-            if (response.ok) {
-                const { filters } = get()
-                const storeId = get().orders[0]?.store?.id
-                if (storeId) await get().fetchOrders(storeId)
-            }
-        } catch (error) {
-            console.error('Erro ao atualizar pedido:', error)
-        } finally {
-            set({ isLoading: false })
+            isRefresh ? set({ isRefresh: false }) : set({ isLoading: false })
         }
     },
 

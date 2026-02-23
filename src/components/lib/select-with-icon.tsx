@@ -8,8 +8,6 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select"
-import { RefAttributes } from "react"
-import { SelectContentProps } from "@radix-ui/react-select"
 
 interface SelectWithIconProps {
   icon: LucideIcon

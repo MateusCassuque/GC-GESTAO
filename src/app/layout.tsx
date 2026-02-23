@@ -22,10 +22,10 @@ export default async function RootLayout({
   console.log("%cFeito com ❤ por Mateus Cassuque 🐱‍👤", "color:#0f4f27; font-size:14px; font-weight: bold;")
 
   const session = await auth() // implementação do auth
-  const userId = session?.user?.id ?? null
+  // const userId = session?.user?.id ?? null
 
   return (
-    <html lang="pt">
+    <html lang="pt-Ao">
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#fe6c01" />
@@ -52,24 +52,8 @@ export default async function RootLayout({
 
             {children}
 
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `
-            if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.register('/sw.js').catch(()=>{})
-              navigator.serviceWorker.addEventListener('message', (e) => {
-                // quando SW notificar de push recebido -> podes atualizar badge / fetch
-                if (e.data && e.data.type === 'PUSH_RECEIVED') {
-                  // forced refresh of notifications or update badge
-                  // ex: window.dispatchEvent(new Event('onesignal-push'))
-                }
-              })
-            }
-          `,
-              }}
-            />
             <EasterEggs />
-            <Toaster richColors position="top-right" />
+            <Toaster richColors position="top-right" closeButton />
           </ThemeProvider>
         </MySessionProvider>
       </body>

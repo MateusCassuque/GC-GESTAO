@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
 import { auth } from '@/lib/auth'
 import { OrderStatus } from '@prisma/client'
 import { createOrder, getOrders } from '@/db'
@@ -12,6 +11,7 @@ export async function GET(request: Request) {
         }
 
         const { searchParams } = new URL(request.url)
+        const dateFrom = searchParams.get('startDate') || undefined
         const storeId = searchParams.get('storeId')
         const status = searchParams.get('status') as OrderStatus | undefined
 
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
             return NextResponse.json({ error: 'storeId é obrigatório' }, { status: 400 })
         }
 
-        const orders = await getOrders(storeId,status)
+        const orders = await getOrders(storeId, status, dateFrom)
 
         return NextResponse.json(orders)
     } catch (error) {
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
         const body = await request.json()
         const { storeId, ...data } = body
 
-        const order = await createOrder(storeId,data)
+        const order = await createOrder(storeId, data)
 
         return NextResponse.json(order)
     } catch (error) {

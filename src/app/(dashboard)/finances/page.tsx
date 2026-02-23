@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { useTheme } from './components/useTheme'
 import { useFinance } from './components/useFinance'
 import LivroCaixaTab from './components/LivroCaixaTab'
 import DespesasTab from './components/DespesasTab'

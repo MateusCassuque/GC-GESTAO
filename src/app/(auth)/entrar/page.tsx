@@ -2,8 +2,8 @@ import { AuthForm } from "@/components/auth/auth-form"
 
 
 export const metadata = {
-  title: 'Entrar — Freelancers de Angola',
-  description: 'Encontre e contrate freelancers talentosos em Angola. Página de Login.',
+  title: 'Entrar — GC - Gestão',
+  description: 'Loja online com delivery e painel de gestão adiministrativo.',
 }
 
 export default function SignUpPage() {

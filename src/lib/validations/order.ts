@@ -2,7 +2,7 @@
  * @author Mateus Cassuque
 */
 
-import { OrderStatus } from '@/types/generalTypes'
+import { OrderStatus } from '@prisma/client'
 import { z } from 'zod'
 
 export const newCustomerSchema = z.object({
@@ -15,15 +15,17 @@ export const orderItemSchema = z.object({
     productId: z.string().min(1, 'Produto é obrigatório'),
     quantity: z.number().int().positive('Quantidade deve ser maior que 0'),
     price: z.number().positive('Preço deve ser maior que 0'),
-    name:z.string()
+    name: z.string()
 })
 
-export const createOrderSchema = z.object({
-    storeId: z.string().optional(),
-    customerId: z.string().optional(),
-    items: z.array(orderItemSchema).min(1, 'Adicione pelo menos um item'),
-    newCustomer: newCustomerSchema.optional(),
+export const createOrderSchemaStep3 = z.object({
+    deliveryFee: z.number(),
     status: z.nativeEnum(OrderStatus),
+    deliveryAddress: z.string().min(9, 'Endereço da entrega é obrigatário'),
+})
+
+export const createOrderSchemaStep2 = z.object({
+    items: z.array(orderItemSchema).min(1, 'Adicione pelo menos um item'),
 })
 
 export const updateOrderSchema = z.object({
@@ -34,5 +36,6 @@ export const updateOrderSchema = z.object({
 })
 
 // Tipos
-export type CreateOrderInput = z.infer<typeof createOrderSchema>
+export type CreateOrderInputStep2 = z.infer<typeof createOrderSchemaStep2>
+export type CreateOrderInputStep3 = z.infer<typeof createOrderSchemaStep3>
 export type UpdateOrderInput = z.infer<typeof updateOrderSchema>

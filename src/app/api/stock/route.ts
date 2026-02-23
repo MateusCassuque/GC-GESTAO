@@ -14,12 +14,16 @@ export async function POST(req: Request,) {
     return NextResponse.json(store)
 }
 
-// export async function GET(req: Request) {
-//     try {
-//         const { storeId } = await req.json()
-//         const stores = await listProducts(storeId)
-//         return NextResponse.json(stores)
-//     } catch (err: any) {
-//         return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })
-//     }
-// }
+export async function GET(req: Request) {
+    try {
+        // const { storeId } = await req.json()
+
+        const { searchParams } = new URL(req.url)
+        const storeId = searchParams.get('storeId') as string
+
+        const stores = await listProducts(storeId)
+        return NextResponse.json(stores)
+    } catch (err: any) {
+        return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })
+    }
+}

@@ -98,15 +98,21 @@ export async function disableProduct(productId: string) {
  * Listar produtos da loja
  */
 export async function listProducts(storeId: string) {
-    return prisma.product.findMany({
-        where: {
-            storeId,
-            isActive: true
-        },
-        orderBy: {
-            createdAt: 'desc'
-        }
-    })
+    try {
+        const pr = await prisma.product.findMany({
+            where: {
+                storeId,
+                isActive: true
+            },
+            orderBy: {
+                createdAt: 'desc'
+            }
+        })
+
+        return { success: true, data: pr }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar pedidos' }
+    }
 }
 
 /**

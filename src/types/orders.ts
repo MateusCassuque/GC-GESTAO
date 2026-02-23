@@ -43,7 +43,7 @@ export type OrderWithRelations = {
     customer: {
         id: string
         name: string
-        fone: string | null
+        telefone: string | null
         address: string | null
     }
     store: {
@@ -58,6 +58,8 @@ export type OrderWithRelations = {
             id: string
             name: string
         }
+        name?: string
+        productId?: string
     }>
     delivery: {
         id: string
@@ -73,12 +75,11 @@ export type OrderWithRelations = {
 
 export type OrderFormData = {
     customerId?: string
-    customer?: {
-        name: string
-        fone?: string
-        address?: string
-    }
+    subtotal?: number
+    total?: number
+    customer?: CustomerInlineData
     items: Array<{
+        name: string
         productId: string
         quantity: number
         price: number
@@ -86,10 +87,13 @@ export type OrderFormData = {
     deliveryAddress?: string
     deliveryFee?: number
     status?: OrderStatus
+
+    deliveryId?: string
+    delivery?: CustomerInlineData
 }
 
 export type CustomerInlineData = {
     name: string
-    fone?: string
+    telefone?: string
     address?: string
 }

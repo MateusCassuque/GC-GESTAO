@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { PlusIcon, TrashIcon } from '@heroicons/react/20/solid'
+import { useStock, useStore } from '@/store'
+import { Button } from '@/components/ui/button'
 
 interface ProductItem {
     productId: string
@@ -15,17 +17,13 @@ interface ProductSelectorProps {
 }
 
 export function ProductSelector({ items, onChange }: ProductSelectorProps) {
-    const [products, setProducts] = useState<any[]>([])
+    const { fetchProducts, loading, products } = useStock()
     const [selectedProduct, setSelectedProduct] = useState('')
+    const { currentStore } = useStore()
 
     // Buscar produtos da loja
     useEffect(() => {
-        const fetchProducts = async () => {
-            const response = await fetch('/api/products?storeId=store-id-aqui')
-            const data = await response.json()
-            setProducts(data)
-        }
-        fetchProducts()
+        fetchProducts(currentStore?.id || '')
     }, [])
 
     const addProduct = () => {
@@ -92,12 +90,13 @@ export function ProductSelector({ items, onChange }: ProductSelectorProps) {
                         </option>
                     ))}
                 </select>
-                <button
+                <Button
+                type='button'
                     onClick={addProduct}
-                    className="px-3 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+                    className="px-3 py-2"
                 >
                     <PlusIcon className="h-5 w-5" />
-                </button>
+                </Button>
             </div>
 
             {/* Lista de produtos selecionados */}

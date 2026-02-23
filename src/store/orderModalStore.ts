@@ -1,0 +1,364 @@
+import { create } from 'zustand'
+import { OrderWithRelations, OrderFormData, } from '@/types'
+import { Customer, Product } from '@prisma/client'
+import axios from 'axios'
+import { toast } from 'sonner'
+import { useOrderStore } from './ordersStore'
+
+
+// Interface para o estado do modal
+interface OrderModalState {
+    // Controle do modal
+    isOpen: boolean
+    mode: 'create' | 'edit' | 'view' | 'delivery'
+
+
+    // Dados
+    createOrderData?: Partial<OrderFormData>
+    editingOrder: OrderWithRelations | null
+    customers: Customer[]
+    products: Product[]
+
+    // UI States
+    step: number
+    direction: number,
+    isLoading: boolean
+    isSaving: boolean
+    error: string | null
+
+    // Paginação e filtros (opcional)
+    customerPage: number
+    customerTotalPages: number
+    productPage: number
+    productTotalPages: number
+    productSearch: string
+}
+
+// Interface das ações
+interface OrderModalActions {
+    // Controle do modal
+    openCreateModal: () => void
+    openEditModal: (order: OrderWithRelations) => void
+    openViewModal: (order: OrderWithRelations) => void
+    openDeliveryAssignment: (order: OrderWithRelations) => void
+    closeModal: () => void
+
+    // Carregamento de dados
+    loadCustomers: (storeId: string, page?: number, search?: string) => Promise<void>
+    loadProducts: (storeId: string, page?: number, search?: string) => Promise<void>
+
+    // CRUD operations
+    createOrder: (storeId: string, data: OrderFormData) => Promise<void>
+    updateOrder: (orderId: string, data: Partial<OrderFormData>) => Promise<void>
+
+    // Gerenciamento de estado
+    setOrderData: (data: Partial<OrderFormData>) => void
+    setProductSearch: (search: string) => void
+    setDirection: (direction: number) => void
+    setStep: (step: number) => void
+    clearError: () => void
+    resetState: () => void
+}
+
+// Estado inicial
+const initialState: OrderModalState = {
+    isOpen: false,
+    step: 1,
+    direction: 1,
+    mode: 'create',
+    editingOrder: null,
+    customers: [],
+    products: [],
+    isLoading: false,
+    isSaving: false,
+    error: null,
+    customerPage: 1,
+    customerTotalPages: 1,
+    productPage: 1,
+    productTotalPages: 1,
+    productSearch: '',
+}
+
+export const useOrderModalStore = create<OrderModalState & OrderModalActions>((set, get) => ({
+    ...initialState,
+
+    // Controle do modal
+    openCreateModal: () => set({
+        isOpen: true,
+        mode: 'create',
+        editingOrder: null,
+        error: null
+    }),
+
+
+    setStep(step) {
+        set({ step })
+    },
+
+    setDirection(direction) {
+        set({ direction })
+    },
+
+    setOrderData(data) {
+        set(st => ({ createOrderData: { ...st.createOrderData, ...data } }))
+    },
+
+    openEditModal: (order) => set({
+        isOpen: true,
+        mode: 'edit',
+        editingOrder: order,
+        error: null
+    }),
+
+    openViewModal: (order) => set({
+        isOpen: true,
+        mode: 'view',
+        editingOrder: order,
+        error: null
+    }),
+
+    openDeliveryAssignment: (order) => set({
+        isOpen: true,
+        mode: 'delivery',
+        editingOrder: order,
+        error: null
+    }),
+
+    closeModal: () => set({
+        createOrderData: undefined,
+        isOpen: false,
+        mode: 'create',
+        editingOrder: null,
+        error: null,
+        step: 1,
+        direction: 1
+    }),
+
+    // Carregar clientes com paginação e busca
+    loadCustomers: async (storeId: string, page = 1, search = '') => {
+        const currentSearch = search
+        set({ isLoading: true, error: null })
+        try {
+            const params = new URLSearchParams({
+                storeId,
+                page: page.toString(),
+                limit: '20',
+                ...(currentSearch && { search: currentSearch })
+            })
+
+            const response = await axios.get(`/api/customers?${params}`)
+
+            if (response.data.success) {
+                set({
+                    customers: response.data.data,
+                    customerPage: page,
+                    customerTotalPages: response.data.totalPages || 1,
+                })
+            }
+        } catch (error) {
+            console.error('Erro ao carregar clientes:', error)
+            set({ error: 'Erro ao carregar clientes' })
+            toast.error('Erro ao carregar clientes')
+        } finally {
+            set({ isLoading: false })
+        }
+    },
+
+    // Carregar produtos com paginação e busca
+    loadProducts: async (storeId: string, page = 1, search = '') => {
+        const { productSearch } = get()
+        const currentSearch = search || productSearch
+
+        set({ isLoading: true, error: null })
+        try {
+            const params = new URLSearchParams({
+                storeId,
+                page: page.toString(),
+                limit: '20',
+                ...(currentSearch && { search: currentSearch })
+            })
+
+            const response = await axios.get(`/api/stock?${params}`)
+
+            if (response.data.success) {
+                set({
+                    products: response.data.data,
+                    productPage: page,
+                    productTotalPages: response.data.totalPages || 1,
+                    productSearch: currentSearch
+                })
+            }
+        } catch (error) {
+            console.error('Erro ao carregar produtos:', error)
+            set({ error: 'Erro ao carregar produtos' })
+            toast.error('Erro ao carregar produtos')
+        } finally {
+            set({ isLoading: false })
+        }
+    },
+
+    // Criar pedido
+    createOrder: async (storeId: string, data: OrderFormData) => {
+        set({ isSaving: true, error: null })
+        try {
+            const response = await axios.post('/api/orders', { storeId, ...data })
+
+            if (response.data.success) {
+                toast.success('Pedido criado com sucesso!')
+                get().closeModal()
+                set({ createOrderData: undefined })
+                useOrderStore.getState().fetchOrders(storeId)
+            } else {
+                toast.error(response.data.error)
+            }
+        } catch (error: any) {
+            console.error('Erro ao criar pedido:', error)
+            const errorMessage = error.response?.data?.error || 'Erro ao criar pedido'
+            set({ error: errorMessage })
+            toast.error(errorMessage)
+        } finally {
+            set({ isSaving: false })
+        }
+    },
+
+    // Atualizar pedido
+    updateOrder: async (orderId: string, data: Partial<OrderFormData>) => {
+        set({ isSaving: true, error: null })
+        try {
+            const response = await axios.put(`/api/orders/${orderId}`, data)
+
+            if (response.data.success) {
+                toast.success('Pedido atualizado com sucesso!')
+                get().closeModal()
+            } else {
+                throw new Error(response.data.error || 'Erro ao atualizar pedido')
+            }
+        } catch (error: any) {
+            console.error('Erro ao atualizar pedido:', error)
+            const errorMessage = error.response?.data?.error || 'Erro ao atualizar pedido'
+            set({ error: errorMessage })
+            toast.error(errorMessage)
+        } finally {
+            set({ isSaving: false })
+        }
+    },
+
+
+    setProductSearch: (search) => set({ productSearch: search }),
+    clearError: () => set({ error: null }),
+    resetState: () => set(initialState),
+}))
+
+// Selectors otimizados
+export const useOrderModal = () => {
+    const store = useOrderModalStore()
+
+    return {
+        // Estado
+        isOpen: store.isOpen,
+        mode: store.mode,
+        editingOrder: store.editingOrder,
+        customers: store.customers,
+        products: store.products,
+        isLoading: store.isLoading,
+        isSaving: store.isSaving,
+        error: store.error,
+        customerPage: store.customerPage,
+        customerTotalPages: store.customerTotalPages,
+        productPage: store.productPage,
+        productTotalPages: store.productTotalPages,
+        productSearch: store.productSearch,
+        step: store.step,
+        direction: store.direction,
+
+        // Ações
+        openCreateModal: store.openCreateModal,
+        openEditModal: store.openEditModal,
+        openViewModal: store.openViewModal,
+        openDeliveryAssignment: store.openDeliveryAssignment,
+        closeModal: store.closeModal,
+        loadCustomers: store.loadCustomers,
+        loadProducts: store.loadProducts,
+        createOrder: store.createOrder,
+        updateOrder: store.updateOrder,
+        setProductSearch: store.setProductSearch,
+        setStep: store.setStep,
+        setDirection: store.setDirection,
+        clearError: store.clearError,
+        resetState: store.resetState,
+    }
+}
+
+// Hook para modo de criação (mais simples)
+export const useCreateOrderModal = () => {
+    const {
+        isOpen,
+        createOrderData,
+        openCreateModal,
+        setOrderData,
+        closeModal,
+        customers,
+        products,
+        isLoading,
+        isSaving,
+        loadCustomers,
+        loadProducts,
+        createOrder,
+        error,
+        clearError
+    } = useOrderModalStore()
+
+    return {
+        isOpen,
+        openModal: openCreateModal,
+        closeModal,
+        customers,
+        products,
+        isLoading,
+        isSaving,
+        loadCustomers,
+        loadProducts,
+        createOrder,
+        error,
+        clearError,
+        createOrderData,
+        setOrderData
+    }
+}
+
+// Hook para modo de edição
+export const useEditOrderModal = () => {
+    const {
+        isOpen,
+        mode,
+        editingOrder,
+        openEditModal,
+        closeModal,
+        customers,
+        products,
+        isLoading,
+        isSaving,
+        loadCustomers,
+        loadProducts,
+        updateOrder,
+        error,
+        clearError
+    } = useOrderModalStore()
+
+    return {
+        isOpen,
+        mode,
+        editingOrder,
+        openModal: openEditModal,
+        closeModal,
+        customers,
+        products,
+        isLoading,
+        isSaving,
+        loadCustomers,
+        loadProducts,
+        updateOrder,
+        error,
+        clearError,
+    }
+}

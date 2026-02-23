@@ -23,7 +23,7 @@ export const useStock = create<StockState>((set) => ({
         set({ loading: true })
         try {
             const res = await axios.get(`/api/store/${storeId}/stock`)
-            set({ products: res.data })
+            if(res.data.success) set({ products: res.data.data })
         } finally { set({ loading: false }) }
     },
 

@@ -6,12 +6,12 @@ import { INotification } from '@/types/notification'
 import { IUserAuth } from '@/types'
 import { prisma } from '@/lib/prisma'
 
-export async function createNotification(userid: string, { title, message, link, storeId}: { title: string, message: string, link?: string, storeId?: string, }) {
+export async function createNotification(userid: string, { title, message, link, storeId }: { title: string, message: string, link?: string, storeId?: string, }) {
   // 1) salvar no banco
   const userId = userid == '' ? null : userid
-  const notification = await prisma.notification.create({
-    data: { userid: userId, title, message, link, storeId },
-  })
+  // const notification = await prisma.notification.create({
+  //   data: { userid: userId, title, message, link, storeId },
+  // })
 
   // 2) publish realtime via Ably
   try {
@@ -35,37 +35,42 @@ export async function createNotification(userid: string, { title, message, link,
   //   console.error('Presence / OneSignal send error', err)
   // }
 
-  return notification
+  // notification
+  return
 }
 
-export async function getUserNotifications(userid: string, storeId?: string): Promise<INotification[]> {
-  try {
-      const notications = await prisma.notification.findMany({
-        where: { storeId, userid },
-        orderBy: { createdAt: 'desc' }
-      })
+export async function getUserNotifications(userid: string, storeId?: string)
+// : Promise<INotification[]> 
+{
+  //   try {
+  //       const notications = await prisma.notification.findMany({
+  //         where: { storeId, userid },
+  //         orderBy: { createdAt: 'desc' }
+  //       })
 
-      // const userNotifications = userNotificationsId.concat(userNotificationsCategory)
-      return notications
-  } catch (error) {
-    throw new Error('Erro ao Buscar notifictions' + error)
-  }
+  //       // const userNotifications = userNotificationsId.concat(userNotificationsCategory)
+  //       return notications
+  //   } catch (error) {
+  //     throw new Error('Erro ao Buscar notifictions' + error)
+  //   }
 }
 
-export async function getAdminNotifications(user: IUserAuth): Promise<INotification[]> {
-  try {
-    if (user.role != 'ADMIN') {
-      throw new Error('usuário não autorizado')
+export async function getAdminNotifications(user: IUserAuth)
+// : Promise<INotification[]> 
+{
+  // try {
+  //   if (user.role != 'ADMIN') {
+  //     throw new Error('usuário não autorizado')
 
-    }
+  //   }
 
-    return await prisma.notification.findMany({
-      where: { userid: null, storeId: null },
-      orderBy: { createdAt: 'desc' }
-    })
-  } catch (error) {
-    throw new Error('Erro ao Buscar notifictions' + error)
-  }
+  //   return await prisma.notification.findMany({
+  //     where: { userid: null, storeId: null },
+  //     orderBy: { createdAt: 'desc' }
+  //   })
+  // } catch (error) {
+  //   throw new Error('Erro ao Buscar notifictions' + error)
+  // }
 }
 
 
