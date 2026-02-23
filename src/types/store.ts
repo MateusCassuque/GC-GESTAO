@@ -18,16 +18,16 @@ export interface IStoreCreate {
 }
 
 export interface IStoreShow extends IStore {
-    users: IUser[]
-    notifications: INotification[]
-    products: IProduto[]
-    orders: IOrder[]
-    transactions: ITransaction[]
+    users?: IUser[]
+    notifications?: INotification[]
+    products?: IProduto[]
+    orders?: IOrder[]
+    transactions?: ITransaction[]
 
     balances?: IBalance | null
 
-    expenses: IDespesas[]
+    expenses?: IDespesas[]
 
-    productCategories: ICategory[]
+    productCategories?: ICategory[]
 
 }

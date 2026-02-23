@@ -71,7 +71,12 @@ export async function authLoad(): Promise<Omit<IUserAuth, 'password'> | Error> {
     const user = await prisma.user.findUnique({
       where: { email },
       include: {
-        store: true,
+        store: {
+          include: {
+            balances: true,
+            transactions: true
+          }
+        },
       },
     })
 

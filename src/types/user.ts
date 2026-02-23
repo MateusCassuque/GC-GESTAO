@@ -1,6 +1,6 @@
 import { UserRole, UserStatus } from "@prisma/client"
 import { INotification } from "./notification"
-import { IStore } from "./store"
+import { IStore, IStoreShow } from "./store"
 
 export interface IUser extends userRegister {
   id: string
@@ -15,7 +15,7 @@ export interface IUser extends userRegister {
 }
 
 export interface IUserAuth extends IUser {
-  store?: IStore | null
+  store?: IStoreShow | null
 }
 
 export interface userRegister extends userlogin {

@@ -1,18 +1,18 @@
 import { create } from 'zustand'
 import axios from 'axios'
-import { IStore, IStoreCreate } from '@/types';
+import { IStore, IStoreCreate, IStoreShow } from '@/types';
 import { toast } from 'sonner';
 
 interface Store { id: string; name: string; description?: string }
 
 interface StoreState {
     stores: IStore[]
-    currentStore?: IStore
+    currentStore?: IStoreShow
     currentStoreData?: Partial<IStoreCreate>
     loading: boolean
 
     fetchStores: () => Promise<void>
-    setUserStore: (store: IStore) => Promise<void>
+    setUserStore: (store: IStoreShow) => Promise<void>
 
     setCurrentStore: (storeData: Partial<IStoreCreate>) => Promise<void>
     createStore: (data: IStoreCreate, ownerId: string) => Promise<void | string>
