@@ -41,7 +41,8 @@ export const useUsers = create<UserState>((set) => ({
                 set(state => ({ users: [...state.users, res.data] }))
                 set({ currentParceiro: res.data })
                 toast.success('Parceiro adicionado com sucesso✅', { position: 'top-center' })
-                return res.data.id
+                console.log(res.data)
+                return res.data.data.id
             }
             toast.error(res.data.error, { position: 'top-center' })
             return

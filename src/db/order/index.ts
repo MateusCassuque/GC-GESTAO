@@ -58,6 +58,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     name: data.customer?.name || '',
                     email: `${Date.now()}@temp.com`, // Email temporário
                     role: 'CUSTOMER' as UserRole,
+                    storeId,
                     customer: {
                         create: {
                             name: data.customer?.name || '',
@@ -110,15 +111,15 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 }
             })
 
-            // Atualiza balanço da loja
-            await tx.balance.upsert({
-                where: { storeId },
-                update: { amount: { increment: totalWithDelivery } },
-                create: {
-                    storeId,
-                    amount: totalWithDelivery
-                }
-            })
+            // // Atualiza balanço da loja
+            // await tx.balance.upsert({
+            //     where: { storeId },
+            //     update: { amount: { increment: totalWithDelivery } },
+            //     create: {
+            //         storeId,
+            //         amount: totalWithDelivery
+            //     }
+            // })
 
             // Cria histórico de estoque
             for (const item of data.items) {

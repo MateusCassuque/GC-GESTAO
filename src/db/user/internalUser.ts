@@ -89,10 +89,12 @@ export async function updateUser(
  * @returns 
  */
 export async function listStoreUsers(storeId: string) {
-    return prisma.user.findMany({
-        where: { storeId: storeId },
+    const users= await prisma.user.findMany({
+        where: { storeId },
         orderBy: { createdAt: 'desc' }
     })
+    // console.table(users)
+    return users
 }
 
 /**

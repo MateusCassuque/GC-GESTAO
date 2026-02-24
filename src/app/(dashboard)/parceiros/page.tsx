@@ -1,16 +1,14 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Input } from '@/components/ui/input'
-import { Search, Users2 } from 'lucide-react'
-import { SelectWithIcon } from '@/components/lib'
+import { Search, UserRoundX } from 'lucide-react'
 import { UserActions } from './userActions'
-import { UserRole } from '@prisma/client'
 import { useStore, useUsers, useUserStore } from '@/store'
 import { LogoLoading } from '@/components/layout'
-import { Table } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Button } from '@/components/ui/button'
 
 
 
@@ -55,7 +53,7 @@ export default function UsersPage() {
 
             {/* Filtros e pesquisa */}
             <div className="flex flex-col md:flex-row md:items-center gap-4">
-                <Search/>
+                <Search />
                 <Input
                     placeholder="Buscar por nome ou email"
                     value={search}
@@ -93,7 +91,7 @@ export default function UsersPage() {
                         variants={listVariants}
                         initial="hidden"
                         animate="visible"
-                        className="space-y-3"
+                        className="space-y-3 mt-10"
                     >
                         <AnimatePresence>
                             {filteredUsers.length <= 0 ?
@@ -111,18 +109,25 @@ export default function UsersPage() {
                                             <p className="font-medium">{user.name}</p>
                                             <p className="text-sm text-gray-500 dark:text-gray-400">{user.email}</p>
                                         </div>
-                                        <div className="flex items-center gap-4 mt-2 md:mt-0">
-                                            <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
-                                                {user.role == 'STORE_OWNER' ? 'GERENTE' : user.role == 'STORE_STAFF' ? 'PARCEIRO' : user.role == 'DELIVERY' ? 'ENTREGADOR' : 'ADMIN'}
-                                            </span>
-                                            <span className={`px-2 py-1 text-xs font-semibold rounded-full ${user.status == 'ACTIVO' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
-                                                'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                                                }`}>
-                                                {user.status}
-                                            </span>
-                                            <UserActions user={{
-                                                ...user,
-                                            }} />
+                                        <div className="flex not-sm:flex-col items-center gap-4 mt-2 md:mt-0">
+                                            <div className="space-x-4">
+                                                <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                                                    {user.role == 'STORE_OWNER' ? 'GERENTE' : user.role == 'STORE_STAFF' ? 'PARCEIRO' : user.role == 'DELIVERY' ? 'ENTREGADOR' : 'ADMIN'}
+                                                </span>
+                                                <span className={`px-2 py-1 text-xs font-semibold rounded-full ${user.status == 'ACTIVO' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
+                                                    'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                                    }`}>
+                                                    {user.status}
+                                                </span>
+                                            </div>
+
+                                            <div className="gap-6 flex">
+                                                <UserActions user={{
+                                                    ...user,
+                                                }} />
+
+                                                <button className='flex gap-2 text-sm border-red-500 border p-1 rounded-lg text-red-500 items-center justify-center cursor-pointer font-medium'>Desativar <UserRoundX className='w-5 h-5' /></button>
+                                            </div>
                                         </div>
                                     </motion.div>
                                 ))}

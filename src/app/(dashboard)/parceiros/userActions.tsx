@@ -31,7 +31,6 @@ export const UserActions: React.FC<UserActionsProps> = ({ user }) => {
     const { currentStore } = useStore()
     const { currentParceiro, saving, createUser, updateUser } = useUsers()
     const [open, setOpen] = useState(false)
-    const [password, setPassword] = useState('')
 
     const form = useForm<USerRegisterType>({
         resolver: zodResolver(userRegisterSchema),

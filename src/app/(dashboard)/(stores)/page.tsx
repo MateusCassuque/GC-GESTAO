@@ -21,7 +21,8 @@ import { ModalStore } from "./components/modalStore"
 import SettingsPage from "../settings/page"
 import { useOrderModal } from "@/store/orderModalStore"
 import { StatCard } from "@/components/admin/stat-card"
-import { Box, Boxes, Users, WalletCards } from "lucide-react"
+import { Box, Boxes, Truck, UserCircle2, Users, WalletCards } from "lucide-react"
+import { TruckIcon } from "@heroicons/react/20/solid"
 
 ChartJS.register(
     CategoryScale,
@@ -148,10 +149,11 @@ export default function StoreDashboardPage() {
             </div>
 
             {/* KPI */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-20">
                 <StatCard icon={WalletCards} title="Receitas" value={currentStore?.balances?.amount.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' }) || 0} />
                 <StatCard icon={Box} title="Pedidos" value={orders.length || 0} />
-                <StatCard icon={Boxes} title="Entregadores" value={deliveries.length || 0} />
+                <StatCard icon={TruckIcon} title="Entregas" value={deliveries.length || 0} />
+                <StatCard icon={UserCircle2} title="Entregadores" value={deliveries.length || 0} />
                 <StatCard icon={Users} title="Clientes" value={customers.length || 0} />
             </div>
 
