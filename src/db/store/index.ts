@@ -1,5 +1,6 @@
 'use server'
 
+import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { IStore, IStoreCreate } from '@/types'
 
@@ -20,38 +21,47 @@ import { IStore, IStoreCreate } from '@/types'
     description: string | null;
     isActive: boolean;
  */
-export async function createStore(data: IStoreCreate, ownerId: string): Promise<IStore | Error> {
-    return prisma.$transaction(async (tx) => {
-        const store = await tx.store.create({
-            data: {
-                name: data.name,
-                description: data.description,
-                nif: data.nif,
-                email: data.email,
-                telefone: data.telefone,
-                address: data.address,
-            }
-        })
+export async function createStore(data: IStoreCreate, ownerId: string) {
+    try {
+        const session = await auth()
 
-        // Vincula o owner à loja
-        await tx.user.update({
-            where: { id: ownerId },
-            data: {
-                role: 'STORE_OWNER',
-                storeId: store.id
-            }
-        })
+        if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
 
-        // Cria balance inicial
-        await tx.balance.create({
-            data: {
-                storeId: store.id,
-                amount: 0
-            }
-        })
+        const str = await prisma.$transaction(async (tx) => {
+            const store = await tx.store.create({
+                data: {
+                    name: data.name,
+                    description: data.description,
+                    nif: data.nif,
+                    email: data.email,
+                    telefone: data.telefone,
+                    address: data.address,
+                }
+            })
 
-        return store
-    })
+            // Vincula o owner à loja
+            await tx.user.update({
+                where: { id: ownerId },
+                data: {
+                    role: 'STORE_OWNER',
+                    storeId: store.id
+                }
+            })
+
+            // Cria balance inicial
+            await tx.balance.create({
+                data: {
+                    storeId: store.id,
+                    amount: 0
+                }
+            })
+
+            return store
+        })
+        return { success: true, data: str }
+    } catch (error) {
+        return { success: true, data: 'Erro ao criar loja🏪' }
+    }
 }
 
 /**
@@ -60,11 +70,21 @@ export async function createStore(data: IStoreCreate, ownerId: string): Promise<
  * 
  * @returns
  */
-export async function updateStore(storeId: string, data: { name?: string, description?: string, isActive?: boolean }) {
-    return await prisma.store.update({
-        where: { id: storeId },
-        data
-    })
+export async function updateStore(storeId: string, data: Partial<IStoreCreate>) {
+    try {
+        const session = await auth()
+
+        if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
+
+        const str = await prisma.store.update({
+            where: { id: storeId },
+            data
+        })
+
+        return { success: true, data: str }
+    } catch (error) {
+        return { success: true, error: 'Erro ao actualizar Loja🏪' }
+    }
 }
 
 /**
@@ -94,9 +114,19 @@ export async function getStoreById(storeId: string): Promise<IStore | Error> {
  * @returns
  */
 export async function listStores() {
-    return prisma.store.findMany({
-        orderBy: { createdAt: 'desc' }
-    })
+    try {
+        const session = await auth()
+
+        if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
+
+        const strs = await prisma.store.findMany({
+            orderBy: { createdAt: 'desc' }
+        })
+
+        return { success: true, data: strs }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar dados' }
+    }
 }
 
 /**

@@ -6,7 +6,7 @@ import { BackButton } from "@/components/layout/backButton"
 import Topbar from "@/components/layout/dropButton"
 import { Sidebar } from "@/components/shared"
 import { useUserStore } from "@/store"
-import { useStore } from "@/store/store"
+import { useStore } from "@/store/useStore"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 

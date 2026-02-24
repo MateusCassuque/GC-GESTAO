@@ -1,7 +1,8 @@
 'use server'
 
+import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { UserRole } from '@prisma/client'
+import { UserRole, UserStatus } from '@prisma/client'
 
 /* ======================================================
    👤 USERS & ROLES – SERVER ACTIONS
@@ -22,12 +23,18 @@ export interface IUserData {
  */
 export async function createStoreUser(storeId: string, data: IUserData) {
     try {
+        const session = await auth()
+
+        if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
+
         const user = prisma.$transaction(async (usr) => {
             const newUser = await usr.user.create({
                 data: {
                     name: data.name,
                     email: data.email,
                     role: data.role,
+                    address: data.address,
+                    telefone: data.telefone,
                     storeId,
                 }, include: {
                     deliveryMan: true,
@@ -39,8 +46,6 @@ export async function createStoreUser(storeId: string, data: IUserData) {
                 await usr.customer.create({
                     data: {
                         name: data.name,
-                        address: data.address,
-                        telefone: data.telefone,
                         userId: newUser.id,
                         storeId
                     }
@@ -48,8 +53,7 @@ export async function createStoreUser(storeId: string, data: IUserData) {
             } else if (data.role === 'DELIVERY') {
                 await usr.deliveryMan.create({
                     data: {
-                        address: data.address,
-                        telefone: data.telefone,
+                        name: data.name,
                         userId: newUser.id,
                     }
                 })
@@ -69,18 +73,18 @@ export async function createStoreUser(storeId: string, data: IUserData) {
  * @author Mateus Cassuque
  * @returns 
  */
-export async function updateUser(
-    userId: string,
-    data: {
-        name?: string
-        role?: 'STORE_OWNER' | 'STORE_STAFF' | 'DELIVERY'
-        isActive?: boolean
+export async function updateUser(userId: string, data: Partial<IUserData>) {
+    try {
+        const usr = await prisma.user.update({
+            where: { id: userId },
+            data
+        })
+
+        return { success: true, data: usr }
+    } catch (error) {
+        return { success: true, error: 'Ocorreu um erro ao actualizar o usuário' }
+
     }
-) {
-    return prisma.user.update({
-        where: { id: userId },
-        data
-    })
 }
 
 /**
@@ -88,13 +92,23 @@ export async function updateUser(
  * @author Mateus Cassuque
  * @returns 
  */
-export async function listStoreUsers(storeId: string) {
-    const users= await prisma.user.findMany({
-        where: { storeId },
-        orderBy: { createdAt: 'desc' }
-    })
-    // console.table(users)
-    return users
+export async function listStoreUsers(storeId: string, type?: string, status?: string) {
+    try {
+        const where = {
+            storeId,
+            role: type as UserRole || undefined,
+            status: status as UserStatus || undefined
+        }
+
+        const users = await prisma.user.findMany({
+            where,
+            orderBy: { createdAt: 'desc' }
+        })
+        // console.table(users)
+        return { success: true, data: users }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar dados' }
+    }
 }
 
 /**
@@ -103,11 +117,18 @@ export async function listStoreUsers(storeId: string) {
  * @returns 
  */
 export async function getUserById(userId: string) {
-    return prisma.user.findFirst({
-        where: {
-            id: userId,
-        }
-    })
+    try {
+        const user = await prisma.user.findFirst({
+            where: {
+                id: userId,
+            }
+        })
+        return { success: true, data: user }
+
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar dados' }
+
+    }
 }
 
 /**
@@ -116,11 +137,19 @@ export async function getUserById(userId: string) {
  * @returns 
  */
 export async function disableUser(userId: string) {
-    return prisma.user.update({
-        where: { id: userId },
-        data: {
-            role: 'CUSTOMER',
-            storeId: null
-        }
-    })
+    try {
+        const usr = await prisma.user.update({
+            where: { id: userId },
+            data: {
+                status: 'BLOQUEADO'
+                // role: 'CUSTOMER',
+                // storeId: null
+            }
+        })
+
+        return { success: true, date: usr }
+    } catch (error) {
+        return { success: true, error: 'Error ao buscar dado' }
+
+    }
 }

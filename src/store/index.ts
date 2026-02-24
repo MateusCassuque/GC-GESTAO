@@ -1,6 +1,6 @@
 export * from './userStore'
 export * from './onlineStore'
-export * from './store'
+export * from './useStore'
 export * from './useCategories'
 export * from './useFinance'
 export * from './ordersStore'

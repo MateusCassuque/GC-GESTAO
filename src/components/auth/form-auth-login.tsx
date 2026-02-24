@@ -7,7 +7,7 @@ import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { Button } from "@/components/ui/button"
 import { Mail, Lock, Loader2 } from "lucide-react"
 import { loginSchema } from "@/lib/validations/auth"
-import { InputWithIcon, } from "./lib"
+import { InputWithIcon, } from "../lib"
 
 import { useRouter } from "next/navigation"
 import { signIn } from "next-auth/react"
@@ -72,7 +72,8 @@ export const LoginForm: React.FC<ILonginProps> = ({ onPanding }) => {
           render={({ field }) => (
             <FormItem>
               {/* <FormLabel>Email</FormLabel> */}
-              <InputWithIcon type="email" icon={Mail} placeholder="Seu e-mail" {...field} />
+              <InputWithIcon type="email" icon={Mail} placeholder="Seu e-mail" {...field}  
+              not_edit className=""/>
               <FormMessage />
             </FormItem>
           )}
@@ -84,7 +85,8 @@ export const LoginForm: React.FC<ILonginProps> = ({ onPanding }) => {
           render={({ field }) => (
             <FormItem>
               {/* <FormLabel>Palavra-passe</FormLabel> */}
-              <InputWithIcon icon={Lock} placeholder="Palavra Passe" type="password" {...field} password />
+              <InputWithIcon icon={Lock} placeholder="Palavra Passe" type="password" {...field} password 
+              not_edit className="" />
               <FormMessage />
             </FormItem>
           )}

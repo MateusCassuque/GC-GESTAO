@@ -3,12 +3,12 @@
 import Link from "next/link"
 import { LogIn, UserPlus } from "lucide-react"
 import Image from "next/image"
-import CadastroForm from "../form-auth-register"
+import CadastroForm from "./form-auth-register"
 import { SocialAuth } from "@/app/(auth)/socialAuth"
 import { signIn } from "next-auth/react"
 import { toast } from "sonner"
 import { useState } from "react"
-import { LoginForm } from "../form-auth-login"
+import { LoginForm } from "./form-auth-login"
 
 interface IAuthProps {
   login?: boolean

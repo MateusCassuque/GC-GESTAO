@@ -24,9 +24,9 @@ export async function PUT(req: Request, context: any) {
             return NextResponse.json({ error: { message: 'ID não fornecido', status: 400 } })
         }
 
-        const { name, role, isActive, } = await req.json()
+        const { name, address, telefone } = await req.json()
 
-        const updated = await updateUser(id, { name, role, isActive })
+        const updated = await updateUser(id, { name, address, telefone })
         return NextResponse.json(updated)
     } catch (error) {
         return NextResponse.json({ error: { message: 'Erro do Servidor', status: 500 } })

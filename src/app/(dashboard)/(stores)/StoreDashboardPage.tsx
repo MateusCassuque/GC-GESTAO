@@ -16,7 +16,7 @@ import {
 } from "chart.js"
 import { useDeliveryStore, useOrderStore, useUserStore } from "@/store"
 import StoreSettingsPage from "./components/StoreSettingsPage"
-import { useStore } from "@/store/store"
+import { useStore } from "@/store/useStore"
 import { ModalStore } from "./components/modalStore"
 import SettingsPage from "../settings/page"
 import { useOrderModal } from "@/store/orderModalStore"
@@ -65,7 +65,7 @@ ChartJS.register(
 export default function StoreDashboardPage() {
     const { loadCustomers, loadProducts, customers, products } = useOrderModal()
     const { orders, fetchOrders } = useOrderStore()
-    const {deliveries,fetchDeliveries}=useDeliveryStore()
+    const { deliveries, fetchDeliveries } = useDeliveryStore()
 
     const { currentUser } = useUserStore()
     const { currentStore } = useStore()

@@ -14,7 +14,7 @@ interface UserState {
 
     fetchUsers: (storeId: string, refreshing?: boolean) => Promise<void>
     createUser: (storeId: string, data: IUserData) => Promise<void | string>
-    updateUser: (id: string, data: Partial<IUser>) => Promise<void>
+    updateUser: (id: string, data: Partial<IUser>) => Promise<void | string>
     deleteUser: (id: string) => Promise<void>
 }
 
@@ -52,11 +52,17 @@ export const useUsers = create<UserState>((set) => ({
     },
 
     updateUser: async (id, data) => {
-        set({ loading: true })
+        set({ saving: true })
         try {
             const res = await axios.put(`/api/users/${id}`, data)
-            set(state => ({ users: state.users.map(u => u.id === id ? res.data : u) }))
-        } finally { set({ loading: false }) }
+            if (res.data.success) {
+                set(state => ({ users: state.users.map(u => u.id === id ? res.data.data : u) }))
+                toast.success('Alterações registradas com sucesso✅')
+                return res.data.data.id
+            }
+
+            toast.error('Alteração não registradas, algo correu mal.')
+        } finally { set({ saving: false }) }
     },
 
     deleteUser: async (id) => {

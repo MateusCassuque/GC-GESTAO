@@ -1,9 +1,7 @@
 import { create } from 'zustand'
 import axios from 'axios'
-import { IStore, IStoreCreate, IStoreShow } from '@/types';
-import { toast } from 'sonner';
-
-interface Store { id: string; name: string; description?: string }
+import { IStore, IStoreCreate, IStoreShow } from '@/types'
+import { toast } from 'sonner'
 
 interface StoreState {
     stores: IStore[]
@@ -16,7 +14,7 @@ interface StoreState {
 
     setCurrentStore: (storeData: Partial<IStoreCreate>) => Promise<void>
     createStore: (data: IStoreCreate, ownerId: string) => Promise<void | string>
-    updateStore: (id: string, data: Partial<{ name: string; description: string }>) => Promise<void>
+    updateStore: (id: string, data: Partial<IStoreCreate>) => Promise<void>
 
     deleteStore: (id: string) => Promise<void>
 }
@@ -44,20 +42,19 @@ export const useStore = create<StoreState>((set) => ({
         } finally { set({ loading: false }) }
     },
 
-
     createStore: async (data, ownerId) => {
         set({ loading: true })
         try {
             const res = await axios.post('/api/store', { ...data, ownerId })
-            if (res.data.id) {
-                set(state => ({ stores: [...state.stores, res.data] }))
-                set({ currentStore: res.data })
+            if (res.data.success) {
+                set(state => ({ stores: [...state.stores, res.data.data] }))
+                set({ currentStore: res.data.data })
 
                 toast.success('🏪Loja registrado com sucesso!', { position: 'top-center' })
 
-                return res.data.id as string
+                return res.data.data.id as string
             }
-            toast.error('Erro ao registrar 🏪Loja', { position: 'top-center' })
+            toast.error(res.data.error, { position: 'top-center' })
             return
         } finally { set({ loading: false }) }
     },

@@ -1,8 +1,9 @@
 import * as storeActions from '@/db'
+import { auth } from '@/lib/auth'
 import { NextResponse } from 'next/server'
 
 export async function POST(req: Request,) {
-    const { name, description, ownerId,email,telefone,nif,address } = await req.json()
+    const { name, description, ownerId, email, telefone, nif, address } = await req.json()
 
     const store = await storeActions.createStore({ name, description, email, telefone, nif, address }, ownerId)
 
@@ -12,8 +13,11 @@ export async function POST(req: Request,) {
     return NextResponse.json(store)
 }
 
-export async function GET(context: any) {
+export async function GET(req: Request, res: Response) {
     try {
+        const session = await auth()
+
+        if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
         const stores = await storeActions.listStores()
         return NextResponse.json(stores)
     } catch (err: any) {

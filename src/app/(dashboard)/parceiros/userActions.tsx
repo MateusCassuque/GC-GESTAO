@@ -18,7 +18,7 @@ import { Form, FormDescription, FormField, FormItem, FormMessage } from '@/compo
 import { useForm } from 'react-hook-form'
 import { userRegisterSchema, USerRegisterType } from '@/lib/validations/user'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useStore } from '@/store/store'
+import { useStore } from '@/store/useStore'
 import { useUsers } from '@/store'
 import { toast } from 'sonner'
 import { UserRole } from '@prisma/client'

@@ -58,12 +58,12 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     name: data.customer?.name || '',
                     email: `${Date.now()}@temp.com`, // Email temporário
                     role: 'CUSTOMER' as UserRole,
+                    telefone: data.customer?.telefone || '',
+                    address: data.customer?.address || '',
                     storeId,
                     customer: {
                         create: {
                             name: data.customer?.name || '',
-                            telefone: data.customer?.telefone || '',
-                            address: data.customer?.address || '',
                             storeId,
 
                         }

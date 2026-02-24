@@ -7,13 +7,13 @@ import {
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import StoreSettingsPage from './StoreSettingsPage'
-import { useStore } from '@/store/store'
+import { useStore } from '@/store/useStore'
 
 
 
 export const ModalStore = () => {
     const [open, setOpen] = useState(false)
-    const {currentStore}=useStore()
+    const { currentStore } = useStore()
 
     return (
         <>

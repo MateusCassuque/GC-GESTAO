@@ -4,6 +4,8 @@ import { z } from 'zod'
 export const userSettingsSchema = z.object({
     role: z.nativeEnum(UserRole),
     name: z.string().min(3, 'Nome deve ter pelo menos 3 caracteres'),
+    telefone: z.string().optional(),
+    address: z.string().optional(),
 })
 
 export const storeSettingsSchema1 = z.object({

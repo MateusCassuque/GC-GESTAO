@@ -7,7 +7,7 @@ import { Form, FormField, FormItem, FormLabel, FormDescription, FormMessage } fr
 import { Button } from "@/components/ui/button"
 import { User, Mail, Lock, UserPlus, Loader2 } from "lucide-react"
 import { registerSchema } from "@/lib/validations/auth"
-import { InputWithIcon, SelectWithIcon } from "./lib"
+import { InputWithIcon, SelectWithIcon } from "../lib"
 
 import { useRouter } from "next/navigation"
 import { useUserStore } from "@/store"
@@ -55,7 +55,8 @@ export default function CadastroForm() {
           render={({ field }) => (
             <FormItem>
               {/* <FormLabel>Nome completo</FormLabel> */}
-              <InputWithIcon icon={User} placeholder="Nome completo" {...field} />
+              <InputWithIcon icon={User} placeholder="Nome completo" {...field}
+                not_edit className="" />
               <FormMessage />
             </FormItem>
           )}
@@ -67,7 +68,8 @@ export default function CadastroForm() {
           render={({ field }) => (
             <FormItem>
               {/* <FormLabel>Email</FormLabel> */}
-              <InputWithIcon type="email" icon={Mail} placeholder="Seu e-mail" {...field} />
+              <InputWithIcon type="email" icon={Mail} placeholder="Seu e-mail" {...field}
+                not_edit className="" />
               <FormMessage />
             </FormItem>
           )}
@@ -79,7 +81,8 @@ export default function CadastroForm() {
           render={({ field }) => (
             <FormItem>
               {/* <FormLabel>Palavra-passe</FormLabel> */}
-              <InputWithIcon icon={Lock} placeholder="Palavra Passe" type="password" {...field} password />
+              <InputWithIcon icon={Lock} placeholder="Palavra Passe" type="password" {...field}
+                not_edit className="" password />
               <FormMessage />
             </FormItem>
           )}
