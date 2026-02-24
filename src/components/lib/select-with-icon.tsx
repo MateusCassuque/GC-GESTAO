@@ -32,8 +32,8 @@ export function SelectWithIcon({
     <div className={`flex items-center gap-2 ${not_edit ? 'border-0' : 'border'} rounded-lg px-1 py-1 w-fit`}>
       <Icon size={20} className="text-primary" />
       <Select disabled={readonly} value={value} onValueChange={onChange}>
-        <SelectTrigger className="border-0 focus:ring-0 text-primary">
-          <SelectValue placeholder={placeholder} />
+        <SelectTrigger className="border-0 focus:ring-0 ">
+          <SelectValue placeholder={placeholder}/>
           {/* {placeholder} */}
         </SelectTrigger>
         <SelectContent >

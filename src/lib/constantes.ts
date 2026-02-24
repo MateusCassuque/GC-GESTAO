@@ -4,7 +4,7 @@ export const sidebarItems = {
   STORE_OWNER: [
     // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
     { label: "Loja", href: "/perfil", icon: Store },
-    { label: "Parceiros", href: "/parceiros", icon: Users2 },
+    { label: "Pessoal", href: "/parceiros", icon: Users2 },
     { label: "Produtos", href: "/products", icon: Box },
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },

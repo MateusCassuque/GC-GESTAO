@@ -9,5 +9,16 @@ export interface IDelivery {
     orderId: string
     deliveryManId: string
 
-    order?:IOrder
+    deliveryMan?: IDeliveryMan
+    order?: IOrder[]
 }
+
+export interface IDeliveryMan {
+    id: string;
+    createdAt: Date;
+    updatedAt: Date;
+    userId: string;
+    telefone: string | null;
+    address: string | null;
+    // docInfo: JsonValue | null;
+};

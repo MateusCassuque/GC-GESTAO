@@ -14,7 +14,7 @@ import {
     Tooltip,
     Legend,
 } from "chart.js"
-import { useOrderStore, useUserStore } from "@/store"
+import { useDeliveryStore, useOrderStore, useUserStore } from "@/store"
 import StoreSettingsPage from "./components/StoreSettingsPage"
 import { useStore } from "@/store/store"
 import { ModalStore } from "./components/modalStore"
@@ -64,6 +64,7 @@ ChartJS.register(
 export default function StoreDashboardPage() {
     const { loadCustomers, loadProducts, customers, products } = useOrderModal()
     const { orders, fetchOrders } = useOrderStore()
+    const {deliveries,fetchDeliveries}=useDeliveryStore()
 
     const { currentUser } = useUserStore()
     const { currentStore } = useStore()
@@ -73,6 +74,7 @@ export default function StoreDashboardPage() {
             loadCustomers(currentStore.id)
             loadProducts(currentStore.id)
             fetchOrders(currentStore.id)
+            fetchDeliveries(currentStore.id)
         }
     }, [currentStore?.id, currentUser])
 
@@ -149,7 +151,7 @@ export default function StoreDashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <StatCard icon={WalletCards} title="Receitas" value={currentStore?.balances?.amount.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' }) || 0} />
                 <StatCard icon={Box} title="Pedidos" value={orders.length || 0} />
-                <StatCard icon={Boxes} title="Produtos" value={products.length || 0} />
+                <StatCard icon={Boxes} title="Entregadores" value={deliveries.length || 0} />
                 <StatCard icon={Users} title="Clientes" value={customers.length || 0} />
             </div>
 

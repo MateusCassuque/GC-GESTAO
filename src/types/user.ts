@@ -9,6 +9,8 @@ export interface IUser extends userRegister {
   status: UserStatus
 
   storeId?: string | null
+  telefone?: string | null
+  address?: string | null
 
   createdAt: Date
   updatedAt: Date

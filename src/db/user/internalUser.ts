@@ -1,32 +1,67 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
+import { UserRole } from '@prisma/client'
 
 /* ======================================================
    👤 USERS & ROLES – SERVER ACTIONS
    ====================================================== */
+
+export interface IUserData {
+    name: string
+    address?: string
+    telefone?: string
+    email: string
+    role: UserRole
+}
 
 /**
  * Criar utilizador interno da loja (STAFF ou DELIVERY). 
  * @author Mateus Cassuque
  * @returns 
  */
-export async function createStoreUser(data: {
-    name: string
-    email: string
-    password: string
-    role: 'STORE_STAFF' | 'DELIVERY'
-    storeId: string
-}) {
-    return prisma.user.create({
-        data: {
-            name: data.name,
-            email: data.email,
-            password: data.password,
-            role: data.role,
-            storeId: data.storeId,
-        }
-    })
+export async function createStoreUser(storeId: string, data: IUserData) {
+    try {
+        const user = prisma.$transaction(async (usr) => {
+            const newUser = await usr.user.create({
+                data: {
+                    name: data.name,
+                    email: data.email,
+                    role: data.role,
+                    storeId,
+                }, include: {
+                    deliveryMan: true,
+                    customer: true
+                }
+            })
+
+            if (data.role === 'CUSTOMER') {
+                await usr.customer.create({
+                    data: {
+                        name: data.name,
+                        address: data.address,
+                        telefone: data.telefone,
+                        userId: newUser.id,
+                        storeId
+                    }
+                })
+            } else if (data.role === 'DELIVERY') {
+                await usr.deliveryMan.create({
+                    data: {
+                        address: data.address,
+                        telefone: data.telefone,
+                        userId: newUser.id,
+                    }
+                })
+            }
+
+            return newUser
+        })
+        return { success: true, data: user }
+    } catch (error) {
+        console.log(error)
+        return { success: false, error: 'Erro ao registrar pessoal, Email já existe' }
+    }
 }
 
 /**
@@ -55,7 +90,7 @@ export async function updateUser(
  */
 export async function listStoreUsers(storeId: string) {
     return prisma.user.findMany({
-        where: { storeId:storeId },
+        where: { storeId: storeId },
         orderBy: { createdAt: 'desc' }
     })
 }

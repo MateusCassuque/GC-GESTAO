@@ -4,10 +4,9 @@ import { NextResponse } from 'next/server'
 
 
 export async function POST(req: Request,) {
-    const { name, email, password: passwordNormal, role, storeId } = await req.json()
+    const { name, email, role, storeId, telefone, address } = await req.json()
 
-    const password = CriptPassword(passwordNormal)
-    const store = await createStoreUser({ name, email, password, role, storeId })
+    const store = await createStoreUser(storeId, { name, email, role, telefone, address })
 
     if (store instanceof Error) {
         return NextResponse.json({ error: { message: 'Erro ao registar loja', status: 400 } })
