@@ -3,18 +3,18 @@
 import { useDeliveryStore } from '@/store/useDeliveryStore'
 
 export default function MyDeliveries() {
-    const { deliveries, startDelivery, completeDelivery } = useDeliveryStore()
+    // const { deliveries, startDelivery, completeDelivery } = useDeliveryStore()
 
     // useDeliveryRealtime('store1')
 
     // fake session user u2
-    const myDeliveries = deliveries.filter(d => d.deliveryManId === 'u2')
+    // const myDeliveries = deliveries.filter(d => d.deliveryManId === 'u2')
 
     return (
         <div className="p-4">
             <h1 className="text-2xl font-bold mb-4">Minhas Entregas</h1>
             <div className="space-y-4">
-                {myDeliveries.map(d => (
+                {/* {myDeliveries.map(d => (
                     <div
                         key={d.id}
                         className="p-4 bg-white rounded shadow flex flex-col sm:flex-row justify-between items-start sm:items-center"
@@ -55,7 +55,7 @@ export default function MyDeliveries() {
                             )}
                         </div>
                     </div>
-                ))}
+                ))} */}
             </div>
         </div>
     )
