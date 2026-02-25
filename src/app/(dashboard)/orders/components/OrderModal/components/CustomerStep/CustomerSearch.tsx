@@ -9,7 +9,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
-import { useStore } from '@/store'
 import { useForm } from 'react-hook-form'
 import { ModalFooter } from '../ModalFooter'
 import z from 'zod'
@@ -27,7 +26,6 @@ export function CustomerSearch({ onShowNewCustomer, }: {
     const [open, setOpen] = useState(false)
     const { customers, setStep, isOpen, mode, editingOrder, closeModal, setDirection } = useOrderModal()
     const { setOrderData, createOrderData } = useCreateOrderModal()
-    const { currentStore } = useStore()
     const [filteredCustomers, setFilteredCustomers] = useState(customers)
     const [customerSearch, setCustomerSearch] = useState('')
     const form = useForm<schemaType>({
@@ -48,7 +46,7 @@ export function CustomerSearch({ onShowNewCustomer, }: {
         if (customerSearch) {
             const filtered = customers.filter(c =>
                 c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-                c.telefone?.includes(customerSearch)
+                c.user?.telefone?.includes(customerSearch)
             )
             setFilteredCustomers(filtered)
         } else {
@@ -149,12 +147,12 @@ export function CustomerSearch({ onShowNewCustomer, }: {
                                                                 <p className="font-medium">{customer.name}</p>
                                                                 <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
                                                                     <Phone className="h-3 w-3" />
-                                                                    {customer.telefone}
-                                                                    {customer.address && (
+                                                                    {customer.user?.telefone}
+                                                                    {customer.user?.address && (
                                                                         <>
                                                                             <span>•</span>
                                                                             <MapPin className="h-3 w-3" />
-                                                                            {customer.address}
+                                                                            {customer.user?.address}
                                                                         </>
                                                                     )}
                                                                 </p>

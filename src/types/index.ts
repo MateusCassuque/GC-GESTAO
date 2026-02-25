@@ -17,3 +17,5 @@ export * from './store'
 export * from './transactions'
 
 export * from './user'
+
+export * from './customer'

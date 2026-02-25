@@ -61,6 +61,7 @@ export default function OrdersPage() {
     const { currentStore } = useStore()
     const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment } = useOrderModal()
     const { fetchOrders, isLoading: loading, orders, setFilters, isRefresh } = useOrderStore()
+
     const form = useForm({
         defaultValues: {
             startDate: '',
@@ -68,8 +69,7 @@ export default function OrdersPage() {
         }
     })
 
-
-    const startDate = form.watch('startDate')
+    // const startDate = form.watch('startDate')
     // const endDate = form.watch('endDate')
     // Carrega pedidos iniciais
     useEffect(() => {
@@ -83,7 +83,7 @@ export default function OrdersPage() {
         // setFilters({ dateFrom: new Date(startDate) })
         // setFilters({ dateTo: statusFilter === 'all' ? undefined : endDate })
         if (currentStore?.id) fetchOrders(currentStore.id)
-    }, [statusFilter, startDate, fetchOrders])
+    }, [statusFilter, fetchOrders])
 
     // Filtro de busca local
     const filteredOrders = useMemo(() => {

@@ -70,7 +70,7 @@ export function OrderModal() {
 
     return (
         <Dialog open={isOpen} onOpenChange={closeModal}>
-            <DialogContent className="sm:max-w-3xl p-0 gap-0 overflow-hidden">
+            <DialogContent className={`sm:max-w-3xl p-0 gap-0 overflow-hidden ${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' :'sm:max-h-[60vh]'}`}>
                 {(mode != 'view' && mode != 'delivery') && <>
                     <DialogHeader className="p-6 pb-0">
                         <DialogTitle className="text-2xl">
@@ -88,8 +88,8 @@ export function OrderModal() {
                     <Separator className="mt-4" />
                 </>}
 
-                <ScrollArea className="max-h-[60vh]">
-                    <div className="p-6">
+                <ScrollArea className={`${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' : 'max-h-[60vh]'}`}>
+                    <div className="p-4">
                         <AnimatePresence mode="wait" custom={direction}>
                             <motion.div
                                 key={step}
@@ -122,8 +122,6 @@ export function OrderModal() {
                         </AnimatePresence>
                     </div>
                 </ScrollArea>
-
-
             </DialogContent>
         </Dialog>
     )

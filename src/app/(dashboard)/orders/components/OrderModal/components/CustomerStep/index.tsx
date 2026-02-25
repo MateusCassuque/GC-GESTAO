@@ -13,11 +13,11 @@ interface CustomerStepProps {
 }
 
 export function CustomerStep({ showNewCustomer, onShowNewCustomer, }: CustomerStepProps) {
-  const{createOrderData}=useCreateOrderModal()
+  const { createOrderData } = useCreateOrderModal()
 
-  useEffect(()=>{
-    if(createOrderData?.customer?.name) onShowNewCustomer(true)
-  },[])
+  useEffect(() => {
+    if (createOrderData?.customer?.name) onShowNewCustomer(true)
+  }, [])
 
   return (
     <>
@@ -33,13 +33,17 @@ export function CustomerStep({ showNewCustomer, onShowNewCustomer, }: CustomerSt
         </div>
 
         {!showNewCustomer ? (
-          <CustomerSearch
-            onShowNewCustomer={() => onShowNewCustomer(true)}
-          />
+          <div className="not-sm:w-[95%]">
+            <CustomerSearch
+              onShowNewCustomer={() => onShowNewCustomer(true)}
+            />
+          </div>
         ) : (
-          <NewCustomerForm
-            onCancel={() => onShowNewCustomer(false)}
-          />
+          <div className="not-sm:w-[95%]">
+            <NewCustomerForm
+              onCancel={() => onShowNewCustomer(false)}
+            />
+          </div>
         )}
       </motion.div>
     </>

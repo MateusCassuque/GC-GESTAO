@@ -1,7 +1,6 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Truck } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
@@ -10,15 +9,15 @@ import { useStore } from '@/store'
 import { toast } from 'sonner'
 import { ModalFooter } from '../ModalFooter'
 import { DeliverySearch } from './deliverySearch'
-import { NewDeliveryForm } from './NewDeliveryForm'
 import z from 'zod'
-import { Form } from '@/components/ui/form'
+import { Form, FormField, FormItem, FormMessage } from '@/components/ui/form'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { TruckIcon } from '@heroicons/react/20/solid'
 
 const schema = z.object({
-    name: z.string().optional(),
-    address: z.string().optional(),
-    telefone: z.string().optional(),
-    deliveryId: z.string().optional(),
+    startedAt: z.string().optional(),
+    deliveryId: z.string(),
 })
 
 type schemaType = z.infer<typeof schema>
@@ -33,14 +32,12 @@ export function DeliveryAssignment() {
         resolver: zodResolver(schema),
         defaultValues: {
             deliveryId: '',
-            name: createOrderData?.customer?.name || '',
-            telefone: createOrderData?.customer?.telefone || '',
-            address: createOrderData?.customer?.address || ''
+            startedAt: createOrderData?.customer?.name || '',
         }
     })
 
     const onSubmit = form.handleSubmit(async (data: schemaType) => {
-        console.log(data)
+        console.table(data)
         try {
             if (mode === 'edit' && editingOrder) {
                 // await updateOrder(editingOrder.id, data)
@@ -84,6 +81,7 @@ export function DeliveryAssignment() {
     //         }
     //     }
     // }, [isOpen, mode, editingOrder, form])
+
     return (
         <motion.div
             initial={{ opacity: 0, x: 20 }}
@@ -91,32 +89,48 @@ export function DeliveryAssignment() {
             exit={{ opacity: 0, x: -20 }}
             className="space-y-6"
         >
-            <div className="flex items-center gap-2 text-lg font-medium">
-                <Truck className="h-5 w-5" />
+            <div className="flex items-center gap-2 text-lg font-medium border-b p-2 mb-15">
+                <TruckIcon className="h-5 w-5" />
                 <h3>Atribuir Entrega</h3>
             </div>
 
             <Form {...form}> <form onSubmit={onSubmit}>
-                {!showNewCustomer ? (
+                <div className="grid sm:grid-cols-2 gap-6">
                     <DeliverySearch
                         form={form}
-                        onShowNewCustomer={() => setShowNewCustomer(true)}
                     />
-                ) : (
-                    <NewDeliveryForm
-                        form={form}
-                        onCancel={() => setShowNewCustomer(false)}
+
+                    <FormField
+                        name='startedAt'
+                        control={form.control}
+                        render={({ field }) => (
+                            <FormItem>
+                                <Label>Data e Hora da Entrega</Label>
+                                <Input
+                                    {...field}
+                                    type='datetime-local'
+                                    // icon={CalendarDays}
+                                    // not_edit
+                                    className={`text-black dark:text-white ${false ? 'border-none' : ''}`}
+                                    readOnly={false}
+                                    autoComplete='name'
+                                    placeholder="Nome"
+                                />
+                                <FormMessage />
+                            </FormItem>
+                        )}
                     />
-                )}
+                </div>
             </form> </Form>
 
 
             {mode !== 'view' && <ModalFooter
-                key={'step3'}
+                key={'step4'}
+                textButton='Atribuir'
                 loading={isSaving}
                 onCancel={() => { }}
                 onNext={onSubmit}
-                onPrev={() => { setStep(2); setDirection(-1) }}
+                onPrev={closeModal}
             />}
         </motion.div>
     )

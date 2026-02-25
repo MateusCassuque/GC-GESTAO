@@ -10,55 +10,43 @@ import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { useStore } from '@/store'
-import { useForm } from 'react-hook-form'
-import { ModalFooter } from '../ModalFooter'
 import z from 'zod'
-import { zodResolver } from '@hookform/resolvers/zod'
 
 const schema = z.object({
-    deliveryId: z.string().min(3, 'Selecione ou crie um cliente')
+    deliveryId: z.string().min(3, 'Selecione ou crie um Entregador')
 })
 
 type schemaType = z.infer<typeof schema>
 
-export function DeliverySearch({ onShowNewCustomer, form }: {
-    onShowNewCustomer: (value: boolean) => void
+export function DeliverySearch({ form }: {
     form: any
 }) {
     const [open, setOpen] = useState(false)
-    const { customers, setStep, isOpen, mode, editingOrder, closeModal, setDirection } = useOrderModal()
+    const { deliveryMans, isOpen, mode, editingOrder, loadDeliverys } = useOrderModal()
     const { setOrderData, createOrderData } = useCreateOrderModal()
     const { currentStore } = useStore()
-    const [filteredCustomers, setFilteredCustomers] = useState(customers)
-    const [customerSearch, setCustomerSearch] = useState('')
+    const [filteredCustomers, setFilteredCustomers] = useState(deliveryMans)
+    const [deliverManSearch, setDeliveryManSearch] = useState('')
 
     // Filtros
     useEffect(() => {
-        if (customerSearch) {
-            const filtered = customers.filter(c =>
-                c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-                c.telefone?.includes(customerSearch)
+        if (deliverManSearch) {
+            const filtered = deliveryMans.filter(c =>
+                c.name.toLowerCase().includes(deliverManSearch.toLowerCase()) ||
+                c.user?.telefone?.includes(deliverManSearch)
             )
             setFilteredCustomers(filtered)
         } else {
-            setFilteredCustomers(customers)
+            setFilteredCustomers(deliveryMans)
         }
-    }, [customerSearch, customers])
+    }, [deliverManSearch, deliveryMans])
 
-    // Reset ao abrir
-    // useEffect(() => {
-    //     if (isOpen) {
-    //         if (mode === 'edit' && editingOrder) {
-    //             form.reset({
-    //                 deliveryId: editingOrder.customer.id,
-    //             })
-    //         } else {
-    //             form.reset({
-    //                 deliveryId: '',
-    //             })
-    //         }
-    //     }
-    // }, [isOpen, mode, editingOrder, form])
+    // Get deliverMans
+    useEffect(() => {
+        if (currentStore?.id) {
+            loadDeliverys(currentStore.id)
+        }
+    }, [currentStore?.id])
 
 
     return (
@@ -68,7 +56,7 @@ export function DeliverySearch({ onShowNewCustomer, form }: {
                 name="deliveryId"
                 render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Selecionar Cliente</FormLabel>
+                        <FormLabel>Selecionar Entregador</FormLabel>
                         <Popover open={open} onOpenChange={setOpen}>
                             <PopoverTrigger asChild>
                                 <FormControl>
@@ -81,13 +69,13 @@ export function DeliverySearch({ onShowNewCustomer, form }: {
                                         )}
                                     >
                                         {field.value
-                                            ? customers.find((c) => c.id === field.value)?.name
+                                            ? deliveryMans.find((c) => c.id === field.value)?.name
                                             : createOrderData?.deliveryId ?
                                                 (<>
                                                     {form.setValue('deliveryId', createOrderData.deliveryId)}
-                                                    {customers.find((c) => c.id === createOrderData.deliveryId)?.name}
+                                                    {deliveryMans.find((c) => c.id === createOrderData.deliveryId)?.name}
                                                 </>)
-                                                : "Buscar cliente..."}
+                                                : "Buscar Entregador..."}
                                         <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>
                                 </FormControl>
@@ -96,56 +84,44 @@ export function DeliverySearch({ onShowNewCustomer, form }: {
                                 <Command>
                                     <CommandInput
                                         placeholder="Digite nome ou telefone..."
-                                        value={customerSearch}
-                                        onValueChange={setCustomerSearch}
+                                        value={deliverManSearch}
+                                        onValueChange={setDeliveryManSearch}
                                     />
                                     <CommandEmpty className="py-6 text-center">
                                         <div className="space-y-3">
                                             <UserPlus className="h-10 w-10 mx-auto text-muted-foreground" />
                                             <p className="text-sm text-muted-foreground">
-                                                Nenhum cliente encontrado
+                                                Nenhum Entregador encontrado
                                             </p>
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => {
-                                                    onShowNewCustomer(true)
-                                                    setOpen(false)
-                                                }}
-                                            >
-                                                <UserPlus className="mr-2 h-4 w-4" />
-                                                Cadastrar novo cliente
-                                            </Button>
                                         </div>
                                     </CommandEmpty>
                                     {filteredCustomers.length > 0 && (
-                                        <CommandGroup heading="Clientes">
-                                            {filteredCustomers.map((customer) => (
+                                        <CommandGroup heading="Entregadores">
+                                            {filteredCustomers.map((deliveryMan) => (
                                                 <CommandItem
-                                                    key={customer.id}
-                                                    value={customer.id}
+                                                    key={deliveryMan.id}
+                                                    value={deliveryMan.id}
                                                     onSelect={() => {
-                                                        field.onChange(customer.id)
+                                                        field.onChange(deliveryMan.id)
                                                         setOpen(false)
                                                     }}
                                                     className="flex items-center gap-3 p-3"
                                                 >
                                                     <div className="flex-1">
-                                                        <p className="font-medium">{customer.name}</p>
+                                                        <p className="font-medium">{deliveryMan.name}</p>
                                                         <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
                                                             <Phone className="h-3 w-3" />
-                                                            {customer.telefone}
-                                                            {customer.address && (
+                                                            {deliveryMan.user?.telefone}
+                                                            {deliveryMan.user?.address && (
                                                                 <>
                                                                     <span>•</span>
                                                                     <MapPin className="h-3 w-3" />
-                                                                    {customer.address}
+                                                                    {deliveryMan.user?.address}
                                                                 </>
                                                             )}
                                                         </p>
                                                     </div>
-                                                    {customer.id === field.value && (
+                                                    {deliveryMan.id === field.value && (
                                                         <Check className="h-4 w-4 text-primary" />
                                                     )}
                                                 </CommandItem>
@@ -159,26 +135,6 @@ export function DeliverySearch({ onShowNewCustomer, form }: {
                     </FormItem>
                 )}
             />
-
-            <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                    <Separator className="w-full" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">
-                        ou
-                    </span>
-                </div>
-            </div>
-            <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={() => { onShowNewCustomer(true); form.setValue('deliveryId', '') }}
-            >
-                <UserPlus className="mr-2 h-4 w-4" />
-                Cadastrar Novo Cliente
-            </Button>
         </div>
     )
 }

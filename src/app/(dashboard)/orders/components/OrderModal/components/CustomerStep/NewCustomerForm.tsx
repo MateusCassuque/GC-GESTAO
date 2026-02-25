@@ -46,7 +46,7 @@ export function NewCustomerForm({ onCancel }: { onCancel: any }) {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="space-y-4 border rounded-lg p-4 bg-muted/50"
+                        className="space-y-4 border mb-2 rounded-lg p-4 bg-muted/50"
                     >
                         <div className="flex justify-between items-center">
                             <h4 className="font-medium flex items-center gap-2">

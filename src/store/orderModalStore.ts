@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { OrderWithRelations, OrderFormData, } from '@/types'
-import { Customer, Product } from '@prisma/client'
+import { OrderWithRelations, OrderFormData, ICustomer, IDeliveryMan, } from '@/types'
+import { Product } from '@prisma/client'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useOrderStore } from './ordersStore'
@@ -16,7 +16,8 @@ interface OrderModalState {
     // Dados
     createOrderData?: Partial<OrderFormData>
     editingOrder: OrderWithRelations | null
-    customers: Customer[]
+    customers: ICustomer[]
+    deliveryMans: IDeliveryMan[]
     products: Product[]
 
     // UI States
@@ -45,6 +46,7 @@ interface OrderModalActions {
 
     // Carregamento de dados
     loadCustomers: (storeId: string, page?: number, search?: string) => Promise<void>
+    loadDeliverys: (storeId: string, page?: number, search?: string) => Promise<void>
     loadProducts: (storeId: string, page?: number, search?: string) => Promise<void>
 
     // CRUD operations
@@ -67,8 +69,9 @@ const initialState: OrderModalState = {
     direction: 1,
     mode: 'create',
     editingOrder: null,
-    customers: [],
     products: [],
+    customers: [],
+    deliveryMans: [],
     isLoading: false,
     isSaving: false,
     error: null,
@@ -153,6 +156,34 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
                     customers: response.data.data,
                     customerPage: page,
                     customerTotalPages: response.data.totalPages || 1,
+                })
+            }
+        } catch (error) {
+            console.error('Erro ao carregar clientes:', error)
+            set({ error: 'Erro ao carregar clientes' })
+            toast.error('Erro ao carregar clientes')
+        } finally {
+            set({ isLoading: false })
+        }
+    },
+
+    // Carregar delivers com paginação e busca
+    loadDeliverys: async (storeId: string, page = 1, search = '') => {
+        const currentSearch = search
+        set({ isLoading: true, error: null })
+        try {
+            const params = new URLSearchParams({
+                storeId,
+                page: page.toString(),
+                // limit: '20',
+                ...(currentSearch && { search: currentSearch })
+            })
+
+            const response = await axios.get(`/api/deliveryman?${params}`)
+
+            if (response.data.success) {
+                set({
+                    deliveryMans: response.data.data,
                 })
             }
         } catch (error) {
@@ -258,6 +289,7 @@ export const useOrderModal = () => {
         isOpen: store.isOpen,
         mode: store.mode,
         editingOrder: store.editingOrder,
+        deliveryMans: store.deliveryMans,
         customers: store.customers,
         products: store.products,
         isLoading: store.isLoading,
@@ -277,8 +309,11 @@ export const useOrderModal = () => {
         openViewModal: store.openViewModal,
         openDeliveryAssignment: store.openDeliveryAssignment,
         closeModal: store.closeModal,
+
         loadCustomers: store.loadCustomers,
+        loadDeliverys: store.loadDeliverys,
         loadProducts: store.loadProducts,
+        
         createOrder: store.createOrder,
         updateOrder: store.updateOrder,
         setProductSearch: store.setProductSearch,

@@ -1,5 +1,6 @@
 import { DeliveryStatus } from "@prisma/client"
 import { IOrder } from "./orders"
+import { IUser } from "./user"
 
 
 export interface IDelivery {
@@ -14,11 +15,13 @@ export interface IDelivery {
 }
 
 export interface IDeliveryMan {
-    id: string;
-    createdAt: Date;
-    updatedAt: Date;
-    userId: string;
-    telefone: string | null;
-    address: string | null;
-    // docInfo: JsonValue | null;
-};
+    id: string
+    name: string
+    createdAt: Date
+    updatedAt: Date
+    userId: string
+    telefone: string | null
+    address: string | null
+    user?: IUser
+    // docInfo: JsonValue | null
+}

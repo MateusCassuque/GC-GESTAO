@@ -2,21 +2,22 @@
 
 import { Button } from '@/components/ui/button'
 import { useOrderModal } from '@/store/orderModalStore'
-import { Loader2 } from 'lucide-react'
+import { ArrowLeft, Loader2, Save, X } from 'lucide-react'
 
 interface ModalFooterProps {
     loading: boolean
     onCancel: () => void
     onPrev: () => void
     onNext: () => void
+    textButton?: string
 }
 
-export function ModalFooter({ loading, onCancel, onPrev, onNext }: ModalFooterProps) {
+export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton }: ModalFooterProps) {
     const { step } = useOrderModal()
     const getButtonText = () => {
-        if (step === 1) return 'Continuar para Produtos'
-        if (step === 2) return 'Continuar para Revisão'
-        return 'Criar Pedido'
+        if (step === 1) return 'Ir a Produtos'
+        if (step === 2) return 'Ir a Revisão'
+        return textButton || 'Criar Pedido'
     }
 
     return (
@@ -27,20 +28,22 @@ export function ModalFooter({ loading, onCancel, onPrev, onNext }: ModalFooterPr
                     variant="outline"
                     onClick={step > 1 ? onPrev : onCancel}
                 >
-                    {step > 1 ? 'Voltar' : 'Cancelar'}
+                    {(step > 1 && step <= 3) ? <ArrowLeft /> : undefined}
+                    {(step > 1 && step <= 3) ? 'Voltar' : 'Cancelar'}
+                    {(step > 1 && step <= 3) ? undefined : <X />}
                 </Button>
 
                 <Button
                     type="button"
                     // form="customer-search"
                     disabled={loading}
-                    className="min-w-40"
+                    className=""
                     onClick={(e) => { e.preventDefault(); onNext() }}
                 >
                     {loading ? (
                         <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             Salvando...
+                            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save />}
                         </>
                     ) : (
                         getButtonText()
