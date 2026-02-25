@@ -49,10 +49,11 @@ export const useStock = create<StockState>((set, get) => ({
         set({ loading: true })
         try {
             const res = await axios.put(`/api/stock/${id}`, data)
-            if (res.data.id) {
-                set(state => ({ products: state.products.map(p => p.id === id ? res.data : p) }))
+            if (res.data.success) {
+                const { fetchProducts } = get()
+                fetchProducts(data.storeId || '')
                 toast.success('Stock Ajustado com sucesso✅', { position: 'top-center' })
-                return res.data.id
+                return 'ok'
             }
         } catch (er) {
             toast.error('Erro ao ajustar Stock', { position: 'top-center' })

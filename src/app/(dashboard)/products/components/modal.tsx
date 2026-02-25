@@ -13,6 +13,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { IProduto } from '@/types'
 import { Dispatch, SetStateAction, useEffect, useState } from 'react'
 import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
 
 interface CreateModal {
     open: boolean
@@ -40,7 +41,7 @@ const schema = z.object({
 type schemaType = z.infer<typeof schema>
 
 export const ProductModal: React.FC<CreateModal> = ({ open, setOpne, modalType, categories, product }) => {
-    const { loading, adjustStock, createProduct, fetchProducts, updateProduct } = useStock()
+    const { loading, adjustStock, createProduct, updateProduct } = useStock()
     const [categoryName, setCategoryName] = useState(false)
     const [noEdit, setNoEdit] = useState(true)
 
@@ -61,13 +62,12 @@ export const ProductModal: React.FC<CreateModal> = ({ open, setOpne, modalType, 
         }
     })
 
-    const handleSave = async (data: schemaType) => {
+    const handleSubmit = async (data: schemaType) => {
         if (currentStore?.id) {
-            const res = await createProduct({
+            const normalData = {
                 middleStock: Number.parseInt(data.middleStock || ''),
                 slowStock: Number.parseInt(data.slowStock || ''),
                 price: Number.parseInt(data.price),
-                stock: Number.parseInt(data.stock),
                 categoryId: data.categoryId,
                 categoryName: data.categoryName,
                 storeId: currentStore.id,
@@ -75,13 +75,30 @@ export const ProductModal: React.FC<CreateModal> = ({ open, setOpne, modalType, 
                 size: data.size,
                 type: data.type,
                 name: data.name,
-                images: []
-            })
-
-            if (res) {
-                clearForm()
             }
-        }
+
+            if (modalType === 'edit' && product) {
+                const res = await updateProduct(product.id, { ...normalData })
+                if (res) {
+                    setOpne(false)
+                }
+                return
+            }
+
+            if (modalType === 'create') {
+                const res = await createProduct({
+                    ...normalData,
+                    stock: Number.parseInt(data.stock),
+                    storeId: currentStore.id,
+                    images: []
+                })
+
+                if (res) {
+                    clearForm()
+                    return
+                }
+            }
+        } else toast.warning('Id do Loja não fornecido, actualiza a página')
     }
 
     const clearForm = () => {
@@ -140,7 +157,7 @@ export const ProductModal: React.FC<CreateModal> = ({ open, setOpne, modalType, 
                     </DialogTitle>
                 </DialogHeader>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(handleSave)} >
+                    <form onSubmit={form.handleSubmit(handleSubmit)} >
                         <DialogDescription className="flex flex-col justify-start">
                             {(modalType === 'create' || modalType === 'edit' || modalType === 'view') && (
                                 <div className='grid gap-4 not-sm:space-y-2'>
@@ -400,7 +417,7 @@ export const ProductModal: React.FC<CreateModal> = ({ open, setOpne, modalType, 
 
                         <DialogFooter>
                             {modalType === 'create' ? <Button className='w-full' type='submit' disabled={loading} >
-                                Salvar
+                                Registrar Produto
                                 {loading ? <Loader2 className='animate-spin' /> : <Save />}
                             </Button> : modalType === 'edit' ?
                                 noEdit ?
@@ -420,9 +437,7 @@ export const ProductModal: React.FC<CreateModal> = ({ open, setOpne, modalType, 
                                             Cancelar
                                             <X />
                                         </Button>
-                                        <Button className='w-full' type='button' disabled={loading} onClick={(e) => {
-
-                                        }}>
+                                        <Button className='' type='submit' disabled={loading}>
                                             Salvar
                                             {loading ? <Loader2 className='animate-spin' /> : <Save />}
                                         </Button>

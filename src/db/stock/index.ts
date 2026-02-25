@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { IProdutoCreate } from '@/types'
+import { IProduto, IProdutoCreate } from '@/types'
 
 /* ======================================================
    📦 STOCK / PRODUCTS – SERVER ACTIONS
@@ -48,23 +48,24 @@ export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>)
 /**
  * Atualizar produto (nome, preço, status)
  */
-export async function updateProduct(
-    productId: string,
-    data: {
-        name?: string
-        categoryId?: string
-        price?: number
-        isActive?: boolean
-    }
-) {
-    if (data.price !== undefined && data.price < 0) {
-        throw new Error('Preço inválido')
-    }
+export async function updateProduct(productId: string, data: Partial<IProdutoCreate>) {
+    try {
+        if (data.price !== undefined && data.price < 0) {
+            throw new Error('Preço inválido')
+        }
 
-    return prisma.product.update({
-        where: { id: productId },
-        data
-    })
+        const res = await prisma.product.update({
+            where: { id: productId },
+            data: {
+                ...data,
+            }
+        })
+
+        return { success: true, data: res }
+    } catch (error) {
+        return { success: false, error: 'Erro ao actualizar Produto' }
+
+    }
 }
 
 /**
