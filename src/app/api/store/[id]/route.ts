@@ -22,9 +22,9 @@ export async function PUT(req: Request, context: any) {
             return NextResponse.json({ error: { message: 'ID não fornecido', status: 400 } })
         }
 
-        const { name, description, isActive, } = await req.json()
+        const { name, description, } = await req.json()
 
-        const updated = await storeActions.updateStore(id, { name, description, isActive })
+        const updated = await storeActions.updateStore(id, { name, description })
         return NextResponse.json(updated)
     } catch (error) {
         return NextResponse.json({ error: { message: 'Erro do Servidor', status: 500 } })

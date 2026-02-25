@@ -11,7 +11,7 @@ export interface IDelivery {
     deliveryManId: string
 
     deliveryMan?: IDeliveryMan
-    order?: IOrder[]
+    orders?: IOrder[]
 }
 
 export interface IDeliveryMan {

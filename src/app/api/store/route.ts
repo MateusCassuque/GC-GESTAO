@@ -13,11 +13,13 @@ export async function POST(req: Request,) {
     return NextResponse.json(store)
 }
 
-export async function GET(req: Request, res: Response) {
+export async function GET() {
     try {
         const session = await auth()
 
-        if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
+        if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER'))
+            return NextResponse.json({ success: false, error: 'Erro usuário não autorizado' })
+
         const stores = await storeActions.listStores()
         return NextResponse.json(stores)
     } catch (err: any) {
