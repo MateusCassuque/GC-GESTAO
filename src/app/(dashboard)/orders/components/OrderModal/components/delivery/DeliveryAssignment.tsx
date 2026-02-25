@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { useState } from 'react'
-import { useStore } from '@/store'
+import { useOrderStore, useStore } from '@/store'
 import { toast } from 'sonner'
 import { ModalFooter } from '../ModalFooter'
 import { DeliverySearch } from './deliverySearch'
@@ -17,46 +17,28 @@ import { TruckIcon } from '@heroicons/react/20/solid'
 
 const schema = z.object({
     startedAt: z.string().optional(),
-    deliveryId: z.string(),
+    deliveryManId: z.string(),
 })
 
 type schemaType = z.infer<typeof schema>
 
 export function DeliveryAssignment() {
-    const { currentStore } = useStore()
-    const [showNewCustomer, setShowNewCustomer] = useState(false)
-    const { createOrderData, setOrderData } = useCreateOrderModal()
-    const { mode, editingOrder, createOrder, updateOrder, isSaving, closeModal, setStep, setDirection, isOpen } = useOrderModal()
+    const { } = useCreateOrderModal()
+    const { mode, closeModal, editingOrder } = useOrderModal()
+    const { isSaving, assignDelivery } = useOrderStore()
 
     const form = useForm<schemaType>({
         resolver: zodResolver(schema),
         defaultValues: {
-            deliveryId: '',
-            startedAt: createOrderData?.customer?.name || '',
+            deliveryManId: '',
+            startedAt: '',
         }
     })
 
     const onSubmit = form.handleSubmit(async (data: schemaType) => {
-        console.table(data)
-        try {
-            if (mode === 'edit' && editingOrder) {
-                // await updateOrder(editingOrder.id, data)
-            } else {
-                if (currentStore?.id) {
-                    // await createOrder(currentStore.id, {
-                    //     deliveryAddress: data.deliveryAddress,
-                    //     deliveryFee: data.deliveryFee || 0,
-                    //     status: data.status,
-                    //     items: createOrderData?.items || [],
-                    //     ...createOrderData
-
-                    // })
-                    return
-                }
-                return toast.error('Usuário não autorizado')
-            }
-        } catch (error) {
-            // Erro já é tratado no store
+        if (editingOrder) {
+            const res = await assignDelivery(editingOrder.id, data.deliveryManId, data.startedAt)
+            if (res) closeModal()
         }
     })
 

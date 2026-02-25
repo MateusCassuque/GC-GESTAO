@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
+import { assignDelivery } from '@/db'
 
 interface RouteParams {
     params: {
@@ -109,43 +110,44 @@ interface RouteParams {
 // }
 
 // // PATCH /api/orders/[id]/status - Atualizar status do pedido
-// export async function PATCH(request: NextRequest, context: any) {
-//     try {
-//         const session = await auth()
 
-//         if (!session) {
-//             return NextResponse.json(
-//                 { error: 'Não autorizado' },
-//                 { status: 401 }
-//             )
-//         }
 
-//         const { id } = await context.params as { id: string }
-//         const body = await request.json()
-//         const { status } = body
+export async function PATCH(request: NextRequest, context: any) {
+    try {
+        const session = await auth()
 
-//         if (!status) {
-//             return NextResponse.json(
-//                 { error: 'Status é obrigatório' },
-//                 { status: 400 }
-//             )
-//         }
+        if (!session) {
+            return NextResponse.json({ error: 'Não autorizado', success: false }, { status: 401 })
+        }
 
-//         const result = await updateOrderStatus(id, status)
+        const { id } = await context.params as { id: string }
+        const body = await request.json()
+        const { deliveryManId, startedAt } = body
 
-//         if (!result.success) {
-//             return NextResponse.json(
-//                 { error: result.error },
-//                 { status: 400 }
-//             )
-//         }
+        const res = await assignDelivery(id, deliveryManId, startedAt)
 
-//         return NextResponse.json(result)
-//     } catch (error) {
-//         console.error('Erro na API PATCH /orders/[id]/status:', error)
-//         return NextResponse.json(
-//             { error: 'Erro interno do servidor' },
-//             { status: 500 }
-//         )
-//     }
-// }
+        // if (!status) {
+        //     return NextResponse.json(
+        //         { error: 'Status é obrigatório' },
+        //         { status: 400 }
+        //     )
+        // }
+
+        // const result = await updateOrderStatus(id, status)
+
+        // if (!result.success) {
+        //     return NextResponse.json(
+        //         { error: result.error },
+        //         { status: 400 }
+        //     )
+        // }
+
+        return NextResponse.json(res)
+    } catch (error) {
+        console.error('Erro na API PATCH /orders/[id]/status:', error)
+        return NextResponse.json(
+            { error: 'Erro interno do servidor' },
+            { status: 500 }
+        )
+    }
+}

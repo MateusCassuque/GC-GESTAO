@@ -3,6 +3,7 @@ import { OrderWithRelations, OrderFormData } from '@/types'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { DeliveryStatus, OrderStatus } from '@prisma/client'
+import { useStore } from './useStore'
 
 interface OrderStore {
     orders: OrderWithRelations[]
@@ -23,7 +24,7 @@ interface OrderStore {
 
     fetchOrders: (storeId: string, isRefresh?: boolean) => Promise<void>
     updateDeliveryStatus: (deliveryId: string, status: DeliveryStatus) => Promise<void>
-    assignDelivery: (orderId: string, deliveryManId: string) => Promise<void>
+    assignDelivery: (orderId: string, deliveryManId: string, startedAt?: string | null) => Promise<void | string>
 }
 
 export const useOrderStore = create<OrderStore>((set, get) => ({
@@ -64,23 +65,28 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
         }
     },
 
-    assignDelivery: async (orderId: string, deliveryManId: string) => {
-        set({ isLoading: true })
+    assignDelivery: async (orderId, deliveryManId, startedAt) => {
+        set({ isSaving: true })
         try {
-            const response = await fetch(`/api/orders/${orderId}/delivery`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ deliveryManId })
+            const response = await axios.patch(`/api/orders/${orderId}`, {
+                deliveryManId, startedAt
             })
 
-            if (response.ok) {
-                const storeId = get().orders[0]?.store?.id
-                if (storeId) await get().fetchOrders(storeId)
+            if (response.data.success) {
+                // const storeId = get().orders[0]?.store?.id
+                const { currentStore } = useStore.getState()
+                const { fetchOrders } = get()
+                fetchOrders(currentStore?.id || '')
+                toast.info('Pedido atribuido com sucesso.')
+                return 'ok'
+            } else {
+                toast.error('Erro ao atribuir Pedido.')
             }
         } catch (error) {
-            console.error('Erro ao atribuir entregador:', error)
+            toast.error('Erro de servidar.')
+            console.log(error)
         } finally {
-            set({ isLoading: false })
+            set({ isSaving: false })
         }
     },
 

@@ -9,9 +9,9 @@ const statusConfig = {
     CONFIRMADA: { label: 'Confirmada', color: 'bg-blue-500' },
     EM_PREPARACAO: { label: 'Em Preparação', color: 'bg-purple-500' },
     PRONTA: { label: 'Pronta', color: 'bg-green-500' },
-    EM_ENTREGA: { label: 'Em Entrega', color: 'bg-orange-500' },
-    ENTREGUE: { label: 'Entregue', color: 'bg-emerald-500' },
-    CANCELADA: { label: 'Cancelada', color: 'bg-red-500' },
+    // EM_ENTREGA: { label: 'Em Entrega', color: 'bg-orange-500' },
+    // ENTREGUE: { label: 'Entregue', color: 'bg-emerald-500' },
+    // CANCELADA: { label: 'Cancelada', color: 'bg-red-500' },
 }
 
 export function StatusSelect({ form }: { form: any }) {

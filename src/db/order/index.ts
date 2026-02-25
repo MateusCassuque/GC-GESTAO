@@ -228,7 +228,9 @@ export async function updateOrder(orderId: string, data: Partial<OrderFormData>)
     }
 }
 
-export async function assignDelivery(orderId: string, deliveryManId: string) {
+export async function assignDelivery(orderId: string, deliveryManId: string, startedAt?: string | null) {
+    const start = startedAt ? new Date(startedAt).toISOString() : undefined
+
     try {
         const order = await prisma.order.update({
             where: { id: orderId },
@@ -237,7 +239,8 @@ export async function assignDelivery(orderId: string, deliveryManId: string) {
                 delivery: {
                     create: {
                         deliveryManId,
-                        status: 'ATRIBUIDA'
+                        status: 'ATRIBUIDA',
+                        startedAt: start
                     }
                 }
             },
@@ -248,7 +251,7 @@ export async function assignDelivery(orderId: string, deliveryManId: string) {
             }
         })
 
-        revalidatePath('/pedidos')
+        revalidatePath('/orders')
         return { success: true, data: order }
     } catch (error) {
         return { success: false, error: 'Erro ao atribuir entregador' }

@@ -40,14 +40,9 @@ export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton }: M
                     className=""
                     onClick={(e) => { e.preventDefault(); onNext() }}
                 >
-                    {loading ? (
-                        <>
-                            Salvando...
-                            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save />}
-                        </>
-                    ) : (
-                        getButtonText()
-                    )}
+                    {loading && 'Salvando...'}
+                    {!loading && getButtonText()}
+                    {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save />}
                 </Button>
             </div>
         </div>

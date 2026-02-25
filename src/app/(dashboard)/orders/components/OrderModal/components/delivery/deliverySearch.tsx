@@ -53,7 +53,7 @@ export function DeliverySearch({ form }: {
         <div className="space-y-4">
             <FormField
                 control={form.control}
-                name="deliveryId"
+                name="deliveryManId"
                 render={({ field }) => (
                     <FormItem>
                         <FormLabel>Selecionar Entregador</FormLabel>
@@ -70,12 +70,7 @@ export function DeliverySearch({ form }: {
                                     >
                                         {field.value
                                             ? deliveryMans.find((c) => c.id === field.value)?.name
-                                            : createOrderData?.deliveryId ?
-                                                (<>
-                                                    {form.setValue('deliveryId', createOrderData.deliveryId)}
-                                                    {deliveryMans.find((c) => c.id === createOrderData.deliveryId)?.name}
-                                                </>)
-                                                : "Buscar Entregador..."}
+                                            : "Buscar Entregador..."}
                                         <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>
                                 </FormControl>
