@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
+import { IProdutoCreate } from '@/types'
 
 /* ======================================================
    📦 STOCK / PRODUCTS – SERVER ACTIONS
@@ -10,22 +11,38 @@ import { prisma } from '@/lib/prisma'
  * Criar produto
  * @author Mateus Cassuque
  */
-export async function createProduct(data: { storeId: string, name: string, price: number, stock: number, categoryId: string }) {
-    const { storeId, name, price, stock, categoryId } = data
+export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>) {
+    try {
+        const { storeId, name, price, stock, categoryId, middleStock, slowStock, color, size, type, categoryName } = dataRecevid
 
-    if (stock < 0) throw new Error('Stock inválido')
-    if (price < 0) throw new Error('Preço inválido')
+        if (stock < 0) throw new Error('Stock inválido')
+        if (price < 0) throw new Error('Preço inválido')
 
-    return prisma.product.create({
-        data: {
+        const data = {
             storeId,
             name,
             price,
             stock,
             categoryId,
-            isActive: true
+            isActive: true,
+            middleStock,
+            slowStock,
+            color,
+            size,
+            type
         }
-    })
+
+        const returns = categoryId ? await prisma.product.create({ data }) : await prisma.productCategory.create({
+            data: {
+                storeId,
+                name: categoryName || '',
+                products: { create: { ...data } }
+            }, include: { products: true }
+        })
+        return { success: true, data: returns.id }
+    } catch (error) {
+        return { success: false, error: 'Produto não registrado, algo correu mal.' }
+    }
 }
 
 /**

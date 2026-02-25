@@ -15,7 +15,7 @@ interface StockState {
     adjustStock: (id: string, amount: number) => Promise<void | boolean>
 }
 
-export const useStock = create<StockState>((set) => ({
+export const useStock = create<StockState>((set, get) => ({
     products: [],
     loading: false,
 
@@ -23,7 +23,7 @@ export const useStock = create<StockState>((set) => ({
         set({ loading: true })
         try {
             const res = await axios.get(`/api/store/${storeId}/stock`)
-            if(res.data.success) set({ products: res.data.data })
+            if (res.data.success) set({ products: res.data.data })
         } finally { set({ loading: false }) }
     },
 
@@ -31,14 +31,17 @@ export const useStock = create<StockState>((set) => ({
         set({ loading: true })
         try {
             const res = await axios.post('/api/stock', data)
-            if (res.data.id) {
-                set(state => ({ products: [...state.products, res.data] }))
+            if (res.data.success) {
                 toast.success('Stock adicionado com sucesso✅', { position: 'top-center' })
-                return res.data.id
+                const { fetchProducts } = get()
+                await fetchProducts(data.storeId)
+                return 'ok'
             }
+
+            toast.error('Erro ao adicionar Stock', { position: 'top-center' })
             return
         } catch (er) {
-            toast.error('Erro ao adicionar Stock', { position: 'top-center' })
+            toast.error('Erro no Servidor', { position: 'top-center' })
         } finally { set({ loading: false }) }
     },
 

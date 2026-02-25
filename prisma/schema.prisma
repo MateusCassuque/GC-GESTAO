@@ -230,7 +230,7 @@ model Product {
   type   String?
   size   String?
   color  String?
-  images String[]
+  images String[] @default([])
 
   middleStock Int @default(2)
   slowStock   Int @default(1)

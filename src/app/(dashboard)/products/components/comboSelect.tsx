@@ -35,7 +35,7 @@ export function ComboSelect({ options, value, onValueChange, placeholder, overfl
                     variant="outline"
                     role="combobox"
                     aria-expanded={open}
-                    className="w-fit justify-between"
+                    className="w-full justify-between text-primary"
                 >
                     {selectedLabel || placeholder || "Selecionar"}
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -73,7 +73,7 @@ export function ComboSelect({ options, value, onValueChange, placeholder, overfl
                                 /> */}
                             </CommandItem>
                         ))}
-                        <CommandItem
+                        {/* <CommandItem
                             key={'add'}
                             className="cursor-pointer"
                         >
@@ -81,7 +81,7 @@ export function ComboSelect({ options, value, onValueChange, placeholder, overfl
                                 e.preventDefault()
                                 setOpenModal(true)
                             }}><Plus />Adicionar Categória</Button>
-                        </CommandItem>
+                        </CommandItem> */}
                     </CommandGroup>
                 </Command>
             </PopoverContent>

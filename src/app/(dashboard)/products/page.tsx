@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { BadgeDollarSign, Box, FileText, Loader2, MoreHorizontal, Save, Users2 } from 'lucide-react'
+import { BadgeDollarSign, Box, Eye, FilePen, FileText, Loader2, MoreHorizontal, Save, ShieldClose, Users2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { motion } from 'framer-motion'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
@@ -23,23 +23,15 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { productRegisterSchema, ProductRegisterType } from '@/lib/validations/products'
 import { IProduto } from '@/types'
 import Link from 'next/link'
+import { ProductModal } from './components/modal'
+import { Separator } from '@/components/ui/separator'
 
 
 
 export default function StockPage() {
     const { categories, fetchCategories } = useCategories()
-    const { loading, adjustStock, createProduct, fetchProducts, updateProduct, products } = useStock()
+    const { loading: isLoading, adjustStock, createProduct, fetchProducts, updateProduct, products } = useStock()
     const { currentStore } = useStore()
-
-    const form = useForm<ProductRegisterType>({
-        resolver: zodResolver(productRegisterSchema),
-        defaultValues: {
-            name: '',
-            price: '',
-            stock: '',
-            categoryId: ''
-        }
-    })
 
     useEffect(() => {
         if (currentStore?.id) {
@@ -50,12 +42,10 @@ export default function StockPage() {
 
     const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
     const [lowStockOnly, setLowStockOnly] = useState(false)
-    const [isLoading, setIsLoading] = useState(false)
     const [search, setSearch] = useState('')
 
     const [openModal, setOpenModal] = useState(false)
-    const [modalType, setModalType] = useState<'create' | 'edit' | 'adjust' | null>(null)
-    const [formData, setFormData] = useState({ name: '', categoryId: '', price: 0, stock: 0 })
+    const [modalType, setModalType] = useState<'create' | 'edit' | 'adjust' | 'view'>('create')
     const [selectedProduct, setSelectedProduct] = useState<IProduto>()
 
     const getStockBadge = (stock: number, low: number, medium: number) => {
@@ -79,67 +69,10 @@ export default function StockPage() {
         })
     }, [categoryFilter, lowStockOnly, search, products])
 
-    const openModalFor = (type: 'create' | 'edit' | 'adjust', product?: IProduto) => {
+    const openModalFor = (type: 'create' | 'edit' | 'adjust' | 'view', product?: IProduto) => {
         setModalType(type)
         setSelectedProduct(product)
-        if (product) {
-            form.setValue('name', product.name)
-            form.setValue('price', product.price.toString())
-            form.setValue('stock', product.stock.toString())
-            form.setValue('categoryId', product.categoryId || '')
-        } else {
-            form.setValue('name', '')
-            form.setValue('price', '')
-            form.setValue('stock', '')
-            form.setValue('categoryId', '')
-        }
         setOpenModal(true)
-    }
-
-    const handleSave = async (data: ProductRegisterType) => {
-        if (modalType === 'create')
-            if (currentStore?.id) {
-                const res = await createProduct({
-                    storeId: currentStore.id,
-                    price: Number.parseInt(data.price),
-                    stock: Number.parseInt(data.stock),
-                    name: data.name,
-                    categoryId: data.categoryId,
-                })
-
-                if (res) {
-                    form.setValue('name', '')
-                    form.setValue('price', '')
-                    form.setValue('stock', '')
-                    form.setValue('categoryId', '')
-                }
-            }
-
-        if (modalType === 'adjust')
-            if (selectedProduct?.id) {
-                const res = await adjustStock(selectedProduct.id, Number.parseInt(data.stock))
-                if (res) setOpenModal(false)
-            }
-
-        if (modalType === 'edit' && selectedProduct) if (selectedProduct.id) {
-            const res = await updateProduct(selectedProduct.id, {
-                categoryId: data.categoryId,
-                name: data.name,
-                price: Number.parseInt(data.price),
-            })
-
-            if (res) setOpenModal(false)
-        }
-
-        // try {
-        //     setLoadingAction('save')
-        //     refreshStock()
-        //     setOpenModal(false)
-        // } catch (err: any) {
-        //     toast.error(err.message || 'Erro ao salvar')
-        // } finally {
-        //     setLoadingAction(null)
-        // }
     }
 
     const handleToggleActive = async (product: any) => {
@@ -196,12 +129,12 @@ export default function StockPage() {
                     className="w-full md:w-64"
                 />
                 <div className=" flex gap-4">
-                    <Button onClick={() => openModalFor('create')} disabled={loading}>
-                        {loading && modalType === 'create' ? 'Carregando...' : 'Criar Produto'}
+                    <Button onClick={() => openModalFor('create')} >
+                        Criar Produto
                     </Button>
                     <Button asChild variant={'secondary'}>
                         <Link href={'/products/pricing'}>
-                        Calcular Custo
+                            Calcular Custo
                         </Link>
                     </Button>
                 </div>
@@ -214,10 +147,10 @@ export default function StockPage() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Nome</TableHead>
-                                <TableHead>Categoria</TableHead>
+                                <TableHead className='not-sm:hidden'>Categoria</TableHead>
                                 <TableHead>Preço</TableHead>
-                                <TableHead>Stock atual</TableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead>Stock</TableHead>
+                                <TableHead className='not-sm:hidden'>Status</TableHead>
                                 <TableHead>Ações</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -225,23 +158,33 @@ export default function StockPage() {
                             {filteredStock.map(product => (
                                 <TableRow key={product.id}>
                                     <TableCell>{product.name}</TableCell>
-                                    <TableCell>{categories.find(c => c.id === product.categoryId)?.name || '-'}</TableCell>
+
+                                    {/* Category */}
+                                    <TableCell className='not-sm:hidden'>{categories.find(c => c.id === product.categoryId)?.name || '-'}</TableCell>
+
+                                    {/* Preço */}
                                     <TableCell>{product.price.toLocaleString('pt-AO', { style: 'currency', currency: 'AOA' })}</TableCell>
+
+                                    {/* Stock */}
                                     <TableCell>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Badge variant={getStockBadge(product.stock, 3, 5)}>
+                                                <Badge variant={getStockBadge(product.stock, product.slowStock, product.middleStock)}>
                                                     {product.stock}
                                                 </Badge>
                                             </TooltipTrigger>
-                                            <TooltipContent>{getStockLabel(product.stock, 3, 5)}</TooltipContent>
+                                            <TooltipContent>{getStockLabel(product.stock, product.slowStock, product.middleStock)}</TooltipContent>
                                         </Tooltip>
                                     </TableCell>
-                                    <TableCell>
+
+                                    {/* Status */}
+                                    <TableCell className='not-sm:hidden'>
                                         <Badge variant={product.isActive ? 'secondary' : 'destructive'}>
                                             {product.isActive ? 'Ativo' : 'Desativado'}
                                         </Badge>
                                     </TableCell>
+
+                                    {/* Menu dropdown */}
                                     <TableCell>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
@@ -250,13 +193,16 @@ export default function StockPage() {
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent>
-                                                <DropdownMenuItem onClick={() => openModalFor('edit', product)}>Editar</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => openModalFor('adjust', product)}>Ajustar Stock</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => openModalFor('view', product)}><Eye /> Detalhes</DropdownMenuItem>
+                                                <Separator />
+                                                <DropdownMenuItem onClick={() => openModalFor('edit', product)}><FileText /> Editar</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => openModalFor('adjust', product)}><FilePen /> Ajustar Stock</DropdownMenuItem>
                                                 <DropdownMenuItem
                                                     // onClick={() => handleToggleActive(product)}
-                                                    disabled={loading}
+                                                    disabled={isLoading}
                                                 >
-                                                    {loading ? 'Carregando...' : product.isActive ? 'Desativar' : 'Ativar'}
+                                                    <ShieldClose/>
+                                                    {isLoading ? 'Carregando...' : product.isActive ? 'Desativar' : 'Ativar'}
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
@@ -269,129 +215,13 @@ export default function StockPage() {
             </motion.div>
 
             {/* Modal */}
-            <Dialog open={openModal} onOpenChange={setOpenModal}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>
-                            {modalType === 'create' && 'Criar Produto'}
-                            {modalType === 'edit' && 'Editar Produto'}
-                            {modalType === 'adjust' && 'Ajustar Stock'}
-                        </DialogTitle>
-                    </DialogHeader>
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(handleSave)} >
-                            <DialogDescription className="flex flex-col gap-4">
-                                {(modalType === 'create' || modalType === 'edit') && (
-                                    <>
-                                        <FormField
-                                            name="name"
-                                            control={form.control}
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <InputWithIcon
-                                                        {...field}
-                                                        icon={FileText}
-                                                        not_edit
-                                                        placeholder="Nome"
-                                                    />
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-
-                                        <FormField
-                                            name="categoryId"
-                                            control={form.control}
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <ComboSelect
-                                                        {...field}
-                                                        // icon={Users2}
-                                                        options={categories.map(c => {
-                                                            return {
-                                                                label: c.name,
-                                                                value: c.id
-                                                            }
-                                                        })}
-                                                        onValueChange={field.onChange}
-                                                        placeholder='Categória'
-                                                    // not_edit
-                                                    />
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-
-                                        <FormField
-                                            name="price"
-                                            control={form.control}
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <InputWithIcon
-                                                        {...field}
-                                                        icon={BadgeDollarSign}
-                                                        type="number"
-                                                        not_edit
-                                                        placeholder="Preço"
-                                                    />
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                        <FormField
-                                            name="stock"
-                                            control={form.control}
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <InputWithIcon
-                                                        {...field}
-                                                        not_edit
-                                                        icon={Box}
-                                                        type="number"
-                                                        placeholder="Stock inicial"
-                                                        disabled={modalType === 'edit'}
-                                                    />
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-
-                                    </>
-                                )}
-                                {modalType === 'adjust' && (
-                                    <FormField
-                                        name="stock"
-                                        control={form.control}
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <InputWithIcon
-                                                    {...field}
-                                                    not_edit
-                                                    icon={Box}
-                                                    type="number"
-                                                    placeholder="Stock inicial"
-                                                    disabled={loading}
-                                                />
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                )}
-                            </DialogDescription>
-                            <DialogFooter>
-                                <Button
-                                    // onClick={handleSave} 
-                                    type='submit'
-                                    disabled={loading}>
-                                    {loading ? 'Carregando...' : 'Salvar'}
-                                    {loading ? <Loader2 className='animate-spin' /> : <Save />}
-                                </Button>
-                            </DialogFooter>
-                        </form>
-                    </Form>
-                </DialogContent>
-            </Dialog>
-
+            <ProductModal
+                modalType={modalType}
+                categories={categories}
+                open={openModal}
+                setOpne={setOpenModal}
+                product={selectedProduct}
+            />
         </div>
     )
 }

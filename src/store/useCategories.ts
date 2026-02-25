@@ -2,10 +2,10 @@ import { create } from 'zustand'
 import axios from 'axios'
 import { toast } from 'sonner';
 
-interface Category { id: string; name: string }
+export interface ICategory { id: string; name: string }
 
 interface CategoryState {
-    categories: Category[]
+    categories: ICategory[]
     loading: boolean
     fetchCategories: (storeId: string) => Promise<void>
     createCategory: (storeId: string, name: string) => Promise<void>

@@ -4,9 +4,9 @@ import { createProduct, listProducts } from '@/db'
 
 
 export async function POST(req: Request,) {
-    const { name, price, stock, categoryId, storeId } = await req.json()
+    const { name, price, stock, categoryId, storeId, middleStock,slowStock,color,size,type,categoryName } = await req.json()
 
-    const store = await createProduct({ name, price, stock, categoryId, storeId })
+    const store = await createProduct({ name, price, stock, categoryId, storeId, middleStock, slowStock, color, size, type, categoryName })
 
     if (store instanceof Error) {
         return NextResponse.json({ error: { message: 'Erro ao registar loja', status: 400 } })
