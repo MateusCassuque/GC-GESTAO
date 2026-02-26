@@ -23,7 +23,7 @@ const schema = z.object({
 type schemaType = z.infer<typeof schema>
 
 export function DeliveryAssignment() {
-    const { } = useCreateOrderModal()
+    const { currentStore } = useStore()
     const { mode, closeModal, editingOrder } = useOrderModal()
     const { isSaving, assignDelivery } = useOrderStore()
 
@@ -36,8 +36,8 @@ export function DeliveryAssignment() {
     })
 
     const onSubmit = form.handleSubmit(async (data: schemaType) => {
-        if (editingOrder) {
-            const res = await assignDelivery(editingOrder.id, data.deliveryManId, data.startedAt)
+        if (editingOrder && currentStore?.id) {
+            const res = await assignDelivery(editingOrder.id, data.deliveryManId, currentStore.id, data.startedAt)
             if (res) closeModal()
         }
     })

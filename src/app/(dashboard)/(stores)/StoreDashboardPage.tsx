@@ -63,7 +63,7 @@ ChartJS.register(
 
 
 export default function StoreDashboardPage() {
-    const { loadCustomers, loadProducts, customers, products } = useOrderModal()
+    const { loadCustomers, loadProducts,loadDeliverys, customers, deliveryMans } = useOrderModal()
     const { orders, fetchOrders } = useOrderStore()
     const { deliveries, fetchDeliveries } = useDeliveryStore()
 
@@ -75,6 +75,7 @@ export default function StoreDashboardPage() {
             loadCustomers(currentStore.id)
             loadProducts(currentStore.id)
             fetchOrders(currentStore.id)
+            loadDeliverys(currentStore.id)
             fetchDeliveries(currentStore.id)
         }
     }, [currentStore?.id, currentUser])
@@ -153,7 +154,7 @@ export default function StoreDashboardPage() {
                 <StatCard icon={WalletCards} title="Receitas" value={currentStore?.balances?.amount.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' }) || 0} />
                 <StatCard icon={Box} title="Pedidos" value={orders.length || 0} />
                 <StatCard icon={TruckIcon} title="Entregas" value={deliveries.length || 0} />
-                <StatCard icon={UserCircle2} title="Entregadores" value={deliveries.length || 0} />
+                <StatCard icon={UserCircle2} title="Entregadores" value={deliveryMans.length || 0} />
                 <StatCard icon={Users} title="Clientes" value={customers.length || 0} />
             </div>
 

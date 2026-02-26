@@ -204,6 +204,8 @@ model Store {
   balances          Balance?
 
   createdAt DateTime @default(now())
+
+  deliveries Delivery[]
 }
 
 model ProductCategory {
@@ -296,14 +298,16 @@ model Delivery {
   id            String         @id @default(cuid())
   deliveryManId String
   status        DeliveryStatus @default(ATRIBUIDA)
-
   // Preparado para múltiplos pedidos no futuro
-  orderIds String[] // JSON field para quando precisar
+  orderIds      String[] // JSON field para quando precisar
 
   // Dados de rota
   route       Json? // Para pontos de entrega, otimização
   startedAt   DateTime?
   completedAt DateTime?
+
+  store   Store?  @relation(fields: [storeid], references: [id])
+  storeid String?
 
   deliveryMan DeliveryMan @relation(fields: [deliveryManId], references: [id])
   orders      Order[] // Relação preparada para futuro
@@ -312,6 +316,7 @@ model Delivery {
   updatedAt DateTime @updatedAt
 
   @@index([deliveryManId])
+  @@index([storeid])
 }
 
 model Balance {

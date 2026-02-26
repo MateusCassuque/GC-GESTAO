@@ -7,6 +7,7 @@ import { create } from 'zustand'
 interface Delivery {
     id: string
     order: any
+
     deliveryManId: string
     deliveryMan: any
     status: string
@@ -14,23 +15,33 @@ interface Delivery {
 
 interface DeliveryStateProps {
     loading: boolean
+    filters: {
+        status?: DeliveryStatus
+        deliveryManId?: string
+    }
     deliveries: IDelivery[]
     currentDelivery?: IDelivery
-    fetchDeliveries: (storeId: string, status?: DeliveryStatus) => void
+
+    fetchDeliveries: (storeId: string) => void
     // selectDelivery: (d: Delivery) => void
     // startDelivery: (id: string) => void
     // completeDelivery: (id: string) => void
+
+    setFilters: (filters: Partial<DeliveryStateProps['filters']>) => void
 }
 
-export const useDeliveryStore = create<DeliveryStateProps>(set => ({
+export const useDeliveryStore = create<DeliveryStateProps>((set, get) => ({
     deliveries: [],
+    filters: {},
     loading: false,
-    fetchDeliveries: async (storeId, status) => {
+
+    
+    fetchDeliveries: async (storeId) => {
         try {
             set({ loading: true })
-
+            const { filters } = get()
             const params = new URLSearchParams({ storeId })
-            if (status) params.append('status', status)
+            if (filters?.status) params.append('status', filters.status)
             const response = await axios.get(`/api/delivery?${params}`)
 
             if (response.data.success) {
@@ -43,6 +54,10 @@ export const useDeliveryStore = create<DeliveryStateProps>(set => ({
             set({ loading: false })
             toast.error('Erro ao buscar Entregadores')
         }
+    },
+
+    setFilters(filters) {
+        set((state) => ({ filters: { ...state.filters, ...filters } }))
     },
 
     // selectDelivery: (delivery) => set({ selectedDelivery: delivery }),

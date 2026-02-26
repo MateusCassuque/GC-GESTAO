@@ -24,7 +24,7 @@ interface OrderStore {
 
     fetchOrders: (storeId: string, isRefresh?: boolean) => Promise<void>
     updateDeliveryStatus: (deliveryId: string, status: DeliveryStatus) => Promise<void>
-    assignDelivery: (orderId: string, deliveryManId: string, startedAt?: string | null) => Promise<void | string>
+    assignDelivery: (orderId: string, deliveryManId: string, storeId: string, startedAt?: string | null) => Promise<void | string>
 }
 
 export const useOrderStore = create<OrderStore>((set, get) => ({
@@ -65,11 +65,13 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
         }
     },
 
-    assignDelivery: async (orderId, deliveryManId, startedAt) => {
+    assignDelivery: async (orderId, deliveryManId, storeId, startedAt) => {
         set({ isSaving: true })
         try {
             const response = await axios.patch(`/api/orders/${orderId}`, {
-                deliveryManId, startedAt
+                deliveryManId,
+                startedAt,
+                storeId
             })
 
             if (response.data.success) {

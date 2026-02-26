@@ -14,7 +14,7 @@ export async function getOrders(storeId: string, status?: OrderStatus, dateFrom?
                 ...(status && { status })
             },
             include: {
-                customer: true,
+                customer: { include: { user: true } },
                 items: {
                     include: {
                         product: true
@@ -228,16 +228,17 @@ export async function updateOrder(orderId: string, data: Partial<OrderFormData>)
     }
 }
 
-export async function assignDelivery(orderId: string, deliveryManId: string, startedAt?: string | null) {
+export async function assignDelivery(orderId: string, deliveryManId: string, storeId: string, startedAt?: string | null) {
     const start = startedAt ? new Date(startedAt).toISOString() : undefined
 
     try {
         const order = await prisma.order.update({
             where: { id: orderId },
             data: {
-                status: 'EM_ENTREGA',
+                status: 'PRONTA',
                 delivery: {
                     create: {
+                        storeid: storeId,
                         deliveryManId,
                         status: 'ATRIBUIDA',
                         startedAt: start

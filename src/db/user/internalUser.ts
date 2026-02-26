@@ -27,7 +27,7 @@ export async function createStoreUser(storeId: string, data: IUserData) {
 
         if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
 
-        const user = prisma.$transaction(async (usr) => {
+        const user = await prisma.$transaction(async (usr) => {
             const newUser = await usr.user.create({
                 data: {
                     name: data.name,

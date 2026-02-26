@@ -1,5 +1,5 @@
 import { DeliveryStatus, OrderStatus } from "@prisma/client"
-import { IOrderItem, IStore, ITransaction, IDelivery } from "."
+import { IOrderItem, IStore, ITransaction, IDelivery, ICustomer } from "."
 
 
 
@@ -14,6 +14,7 @@ export interface IOrder extends IOrderCreate {
     transactions: ITransaction[]
 
     items: IOrderItem[]
+    customer?:ICustomer
 }
 
 export interface IOrderCreate {

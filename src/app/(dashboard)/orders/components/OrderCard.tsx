@@ -36,7 +36,12 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Progress } from '@/components/ui/progress'
-import { DeliveryAssignment } from './OrderModal/components/delivery/DeliveryAssignment'
+import { IOrder } from '@/types'
+import { TruckIcon } from '@heroicons/react/20/solid'
+import { StatusSelect } from './OrderModal/components/ReviewStep/StatusSelect'
+import { Form } from '@/components/ui/form'
+import { useForm } from 'react-hook-form'
+import { OrderStatus } from '@prisma/client'
 
 const statusConfig = {
     PENDENTE: {
@@ -105,7 +110,7 @@ const statusConfig = {
 }
 
 interface OrderCardProps {
-    order: any
+    order: IOrder
     onView: () => void
     onEdit: () => void
     onDelete: () => void
@@ -117,6 +122,10 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
     const status = statusConfig[order.status as keyof typeof statusConfig]
     const StatusIcon = status.icon
     const formattedDate = format(new Date(order.createdAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
+    const form = useForm({
+        defaultValues: { status: '' as OrderStatus }
+    })
+    const statusSchange = form.watch('status')
 
     if (variant === 'list') {
         return (
@@ -137,10 +146,10 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
 
                         <div className="col-span-1">
                             <p className="font-medium ">{order.customer?.name || 'Cliente não informado'}</p>
-                            {order.customer?.telefone && (
+                            {order.customer?.user?.telefone && (
                                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                                     <Phone className="h-3 w-3" />
-                                    {order.customer.telefone}
+                                    {order.customer?.user.telefone}
                                 </p>
                             )}
                         </div>
@@ -161,7 +170,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                         </div>
 
                         <div className="col-span-1">
-                            <p className="text-lg font-bold">{Number.parseInt(order.total).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
+                            <p className="text-lg font-bold">{order.total.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
                         </div>
 
                         <div className="col-span-1 flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -202,7 +211,6 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                                 {formattedDate}
                             </p>
                         </div>
-
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                                 <Button variant="ghost" className="h-8 w-8 p-0">
@@ -212,10 +220,19 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Ações</DropdownMenuLabel>
 
-                                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDeliveryAssignment() }}>
-                                    <Truck className="h-4 w-4 mr-1" />
-                                    Agendar Entrega
-                                </DropdownMenuItem>
+                                <Form {...form}> <form>
+                                    {
+                                        order.delivery ?
+                                            order.delivery.status === 'ATRIBUIDA' ? <StatusSelect form={''} mode='run' notBord />
+                                                : order.delivery.status === 'EM_ENTREGA' ? <StatusSelect form={''} mode='stop' notBord />
+                                                    : undefined
+                                            : <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDeliveryAssignment() }}>
+                                                <TruckIcon className="h-4 w-4 mr-1 text-orange-500" />
+                                                Agendar Entrega
+                                            </DropdownMenuItem>
+                                    }
+
+                                </form> </Form>
 
                                 <DropdownMenuSeparator />
 
@@ -261,10 +278,17 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                             <User className="h-4 w-4 text-muted-foreground" />
                             <span className="truncate">{order.customer?.name || 'Cliente não informado'}</span>
                         </div>
-                        {order.customer?.address && (
+                        {order.customer?.user?.telefone && (
+                            <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                <Phone className="h-3 w-3" />
+                                {order.customer?.user.telefone}
+                            </p>
+                        )}
+
+                        {order.customer?.user?.address && (
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <MapPin className="h-4 w-4" />
-                                <span className="truncate">{order.customer.address}</span>
+                                <span className="truncate">{order.customer?.user.address}</span>
                             </div>
                         )}
                     </div>

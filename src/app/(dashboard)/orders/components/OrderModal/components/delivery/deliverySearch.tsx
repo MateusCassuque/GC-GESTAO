@@ -22,8 +22,7 @@ export function DeliverySearch({ form }: {
     form: any
 }) {
     const [open, setOpen] = useState(false)
-    const { deliveryMans, isOpen, mode, editingOrder, loadDeliverys } = useOrderModal()
-    const { setOrderData, createOrderData } = useCreateOrderModal()
+    const { deliveryMans, loadDeliverys } = useOrderModal()
     const { currentStore } = useStore()
     const [filteredCustomers, setFilteredCustomers] = useState(deliveryMans)
     const [deliverManSearch, setDeliveryManSearch] = useState('')

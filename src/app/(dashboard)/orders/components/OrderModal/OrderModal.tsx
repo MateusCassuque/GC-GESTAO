@@ -70,7 +70,7 @@ export function OrderModal() {
 
     return (
         <Dialog open={isOpen} onOpenChange={closeModal}>
-            <DialogContent className={`sm:max-w-3xl p-0 gap-0 overflow-hidden ${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' :'sm:max-h-[60vh]'}`}>
+            <DialogContent className={`sm:max-w-3xl p-0 gap-0 overflow-hidden ${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' :''}`}>
                 {(mode != 'view' && mode != 'delivery') && <>
                     <DialogHeader className="p-6 pb-0">
                         <DialogTitle className="text-2xl">

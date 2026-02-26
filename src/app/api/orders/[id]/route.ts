@@ -122,9 +122,9 @@ export async function PATCH(request: NextRequest, context: any) {
 
         const { id } = await context.params as { id: string }
         const body = await request.json()
-        const { deliveryManId, startedAt } = body
+        const { deliveryManId, startedAt, storeId } = body
 
-        const res = await assignDelivery(id, deliveryManId, startedAt)
+        const res = await assignDelivery(id, deliveryManId, storeId, startedAt)
 
         // if (!status) {
         //     return NextResponse.json(

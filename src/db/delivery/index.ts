@@ -21,10 +21,11 @@ import { DeliveryStatus } from '@prisma/client'
 export async function getDeliverys(storeId: string, status?: DeliveryStatus) {
     try {
         const delivery = await prisma.delivery.findMany({
-            where: { id: storeId, ...(status && { status }) },
+            where: { storeid: storeId, ...(status && { status }) },
             include: { deliveryMan: true, orders: true }
         })
 
+        console.log(delivery)
         return { data: delivery, success: true }
     } catch (error) {
         return { error: 'Erro ao buscar Entregadores', success: false }
