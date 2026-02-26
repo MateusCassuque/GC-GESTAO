@@ -30,7 +30,7 @@ export function StatusSelect({ form, mode: modeState, notBord }: { form: any, no
             render={({ field }) => (
                 <FormItem>
                     {notBord ? undefined : <FormLabel>Status do Pedido</FormLabel>}
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} >
                         <FormControl>
                             <SelectTrigger className={`${notBord ? 'border-none' : ''}`} onClick={(e) => {
                                 e.stopPropagation()
@@ -39,9 +39,11 @@ export function StatusSelect({ form, mode: modeState, notBord }: { form: any, no
                                 <SelectValue placeholder={notBord ? 'Alterar o status' : 'Selecione o status'} />
                             </SelectTrigger>
                         </FormControl>
-                        <SelectContent>
+                        <SelectContent side='top'>
                             {statusList.map(([key, config]) => (
-                                <SelectItem key={key} value={key}>
+                                <SelectItem key={key} value={key} onClick={e => {
+                                    e.stopPropagation()
+                                }}>
                                     <div className="flex items-center gap-2">
                                         <div className={`w-2 h-2 rounded-full ${config.color}`} />
                                         {config.label}

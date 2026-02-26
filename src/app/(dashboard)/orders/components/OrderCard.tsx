@@ -245,8 +245,8 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                                 <Form {...form}> <form>
                                     {
                                         order.delivery ?
-                                            order.delivery.status === 'ATRIBUIDA' ? <StatusSelect form={''} mode='run' notBord />
-                                                : order.delivery.status === 'EM_ENTREGA' ? <StatusSelect form={''} mode='stop' notBord />
+                                            order.delivery.status === 'ATRIBUIDA' ? <StatusSelect form={form} mode='run' notBord />
+                                                : order.delivery.status === 'EM_ENTREGA' ? <StatusSelect form={form} mode='stop' notBord />
                                                     : undefined
                                             : <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDeliveryAssignment() }}>
                                                 <TruckIcon className="h-4 w-4 mr-1 text-orange-500" />
