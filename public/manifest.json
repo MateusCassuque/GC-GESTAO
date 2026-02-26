@@ -1,11 +1,11 @@
 {
-  "name": "Freelancers Angola",
-  "short_name": "Freela-Ao",
+  "name": "CG-Gestao",
+  "short_name": "CG",
   "start_url": "/",
   "display": "fullscreen",
   "background_color": "#ffffff",
   "theme_color": "#fe6c01",
-  "description": "Encontre e contrate freelancers talentosos em Angola. Freela AO, conecte-se com oportunidades reais.",
+  "description": "O Melhor Mini ERP de Angola. Cria facilmente tua loja e começa a vendar.",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
