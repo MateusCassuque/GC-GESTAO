@@ -42,6 +42,9 @@ import { StatusSelect } from './OrderModal/components/ReviewStep/StatusSelect'
 import { Form } from '@/components/ui/form'
 import { useForm } from 'react-hook-form'
 import { OrderStatus } from '@prisma/client'
+import { useOrderStore } from '@/store'
+import { useEffect } from 'react'
+import { LogoLoading } from '@/components/layout'
 
 const statusConfig = {
     PENDENTE: {
@@ -122,9 +125,11 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
     const status = statusConfig[order.status as keyof typeof statusConfig]
     const StatusIcon = status.icon
     const formattedDate = format(new Date(order.createdAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
+    const { marcarEntrega, completarEntrega } = useOrderStore()
     const form = useForm({
         defaultValues: { status: '' as OrderStatus }
     })
+
     const statusSchange = form.watch('status')
 
     if (variant === 'list') {
@@ -189,6 +194,24 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
             </motion.div>
         )
     }
+
+    useEffect(() => {
+        if (statusSchange) {
+            if (statusSchange === 'EM_ENTREGA') {
+                const confirm = window.confirm(`Tem certeza que deseja  alterar o estado da entrega?`)
+                if (!confirm) return
+                const res = marcarEntrega(order.id)
+                return
+            } else if (statusSchange === 'ENTREGUE') {
+                const confirm = window.confirm(`Tem certeza que deseja  finalizar a entrega?`)
+                if (!confirm) return
+                const res = completarEntrega(order.id)
+                return
+            }
+        }
+
+    }, [statusSchange])
+
 
     return (
         <motion.div

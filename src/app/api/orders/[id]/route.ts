@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
-import { assignDelivery } from '@/db'
+import { assignDelivery, completeOrder, markAsRun } from '@/db'
 
 interface RouteParams {
     params: {
@@ -122,16 +122,22 @@ export async function PATCH(request: NextRequest, context: any) {
 
         const { id } = await context.params as { id: string }
         const body = await request.json()
-        const { deliveryManId, startedAt, storeId } = body
+        const { deliveryManId, startedAt, storeId, mode } = body
 
-        const res = await assignDelivery(id, deliveryManId, storeId, startedAt)
+        if (mode === 'create') {
+            const res = await assignDelivery(id, deliveryManId, storeId, startedAt)
+            return NextResponse.json(res)
+        } else if (mode === 'run') {
+            const res = await markAsRun(id)
+            return NextResponse.json(res)
+        } else if (mode === 'stop') {
+            const res = await completeOrder(id)
+            return NextResponse.json(res)
+        }
 
-        // if (!status) {
-        //     return NextResponse.json(
-        //         { error: 'Status é obrigatório' },
-        //         { status: 400 }
-        //     )
-        // }
+        if (!mode) {
+            return NextResponse.json({ error: 'mode não fornecido' })
+        }
 
         // const result = await updateOrderStatus(id, status)
 
@@ -141,8 +147,8 @@ export async function PATCH(request: NextRequest, context: any) {
         //         { status: 400 }
         //     )
         // }
+        return NextResponse.json({ success: false, error: 'no avaleble mode' })
 
-        return NextResponse.json(res)
     } catch (error) {
         console.error('Erro na API PATCH /orders/[id]/status:', error)
         return NextResponse.json(

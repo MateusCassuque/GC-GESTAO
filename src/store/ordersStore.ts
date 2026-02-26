@@ -24,7 +24,11 @@ interface OrderStore {
 
     fetchOrders: (storeId: string, isRefresh?: boolean) => Promise<void>
     updateDeliveryStatus: (deliveryId: string, status: DeliveryStatus) => Promise<void>
+
     assignDelivery: (orderId: string, deliveryManId: string, storeId: string, startedAt?: string | null) => Promise<void | string>
+    marcarEntrega: (orderId: string) => Promise<void | string>
+    completarEntrega: (orderId: string) => Promise<void | string>
+
 }
 
 export const useOrderStore = create<OrderStore>((set, get) => ({
@@ -71,7 +75,8 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             const response = await axios.patch(`/api/orders/${orderId}`, {
                 deliveryManId,
                 startedAt,
-                storeId
+                storeId,
+                mode: 'create'
             })
 
             if (response.data.success) {
@@ -91,6 +96,57 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             set({ isSaving: false })
         }
     },
+
+    marcarEntrega: async (orderId) => {
+        set({ isSaving: true })
+        try {
+            const response = await axios.patch(`/api/orders/${orderId}`, {
+                mode: 'run'
+            })
+
+            if (response.data.success) {
+                // const storeId = get().orders[0]?.store?.id
+                const { currentStore } = useStore.getState()
+                const { fetchOrders } = get()
+                fetchOrders(currentStore?.id || '')
+                toast.info('Entrega em andamento.')
+                return 'ok'
+            } else {
+                toast.error('Erro ao alterar estado.')
+            }
+        } catch (error) {
+            toast.error('Erro de servidar.')
+            console.log(error)
+        } finally {
+            set({ isSaving: false })
+        }
+    },
+
+    completarEntrega: async (orderId) => {
+        set({ isSaving: true })
+        try {
+            const response = await axios.patch(`/api/orders/${orderId}`, {
+                mode: 'stop'
+            })
+
+            if (response.data.success) {
+                // const storeId = get().orders[0]?.store?.id
+                const { currentStore } = useStore.getState()
+                const { fetchOrders } = get()
+                fetchOrders(currentStore?.id || '')
+                toast.success('Entrega Completa.')
+                return 'ok'
+            } else {
+                toast.error('Erro ao alterar estado.')
+            }
+        } catch (error) {
+            toast.error('Erro de servidar.')
+            console.log(error)
+        } finally {
+            set({ isSaving: false })
+        }
+    },
+
 
     updateDeliveryStatus: async (deliveryId: string, status: DeliveryStatus) => {
         set({ isLoading: true })

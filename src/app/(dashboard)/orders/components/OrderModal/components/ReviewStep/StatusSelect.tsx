@@ -16,7 +16,7 @@ const statusConfig = {
 }
 
 export function StatusSelect({ form, mode: modeState, notBord }: { form: any, notBord?: boolean, mode: 'create' | 'run' | 'stop' }) {
-    const statusList = modeState === 'create' ? Object.entries(statusConfig).filter(([key, conf]) => key === 'PENDENTE' || key === 'EM_PREPARACAO' || key === 'PRONTA')
+    const statusList = modeState === 'create' ? Object.entries(statusConfig).filter(([key, conf]) => key === 'PENDENTE' || key === 'EM_PREPARACAO' || key === 'CONFIRMADA')
         : modeState === 'run' ? Object.entries(statusConfig).filter(([key, conf]) => key === 'EM_ENTREGA')
             : Object.entries(statusConfig).filter(([key, conf]) => key === 'ENTREGUE' || key === 'CANCELADA')
 

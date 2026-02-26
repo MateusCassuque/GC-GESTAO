@@ -42,6 +42,7 @@ import { OrderModal } from './components/OrderModal/OrderModal'
 import { OrderStatus } from '@prisma/client'
 import { useForm } from 'react-hook-form'
 import { Form } from '@/components/ui/form'
+import { LogoLoading } from '@/components/layout'
 
 const statusFilterOptions = [
     { value: 'all', label: 'Todos os status' },
@@ -60,7 +61,7 @@ export default function OrdersPage() {
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
     const { currentStore } = useStore()
     const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment } = useOrderModal()
-    const { fetchOrders, isLoading: loading, orders, setFilters, isRefresh } = useOrderStore()
+    const { fetchOrders, isLoading: loading, isRefresh, isSaving, orders, setFilters, } = useOrderStore()
 
     const form = useForm({
         defaultValues: {
@@ -119,6 +120,8 @@ export default function OrdersPage() {
     const handleExport = () => {
         toast.success('Exportação iniciada!')
     }
+
+    if (isSaving) return <LogoLoading />
 
     return (
         <div className="container mx-auto py-6 space-y-6 px-4 mb-20">

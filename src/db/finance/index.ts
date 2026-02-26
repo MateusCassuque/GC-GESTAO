@@ -22,9 +22,9 @@ export async function completeOrder(orderId: string) {
 
         if (!order) throw new Error('Pedido não encontrado')
 
-        const COMMISSION_RATE = 0.1
-        const commission = order.total * COMMISSION_RATE
-        const netAmount = order.total - commission
+        // const COMMISSION_RATE = 0.1
+        // const commission = order.total * COMMISSION_RATE
+        const netAmount = order.total - (order?.deliveryFee || 0)
 
         // Atualiza status do pedido
         await tx.order.update({
@@ -32,14 +32,18 @@ export async function completeOrder(orderId: string) {
             data: { status: 'ENTREGUE' }
         })
 
-        // ENTRADA — VENDA
-        await tx.transaction.create({
+        // Atualiza status da Entrega
+        await tx.delivery.update({
+            where: { id: order.deliveryId || '' },
+            data: { status: 'ENTREGUE' }
+        })
+
+        // ENTRADA — 
+        const transitionUpdate = await tx.transaction.findFirst({ where: { orderId: order.id, status: 'PENDENTE', category: 'VENDA', type: 'ENTRADA' } })
+        await tx.transaction.update({
+            where: { id: transitionUpdate?.id },
             data: {
-                storeId: order.storeId,
-                type: 'ENTRADA',
-                category: 'VENDA',
-                amount: order.total,
-                orderId: order.id
+                status: 'REALIZADA',
             }
         })
 
@@ -48,8 +52,8 @@ export async function completeOrder(orderId: string) {
             data: {
                 storeId: order.storeId,
                 type: 'SAIDA',
-                category: 'COMISSAO',
-                amount: commission,
+                category: 'ENTREGA',
+                amount: -(order?.deliveryFee || 0),
                 orderId: order.id
             }
         })

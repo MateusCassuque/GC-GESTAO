@@ -259,6 +259,58 @@ export async function assignDelivery(orderId: string, deliveryManId: string, sto
     }
 }
 
+export async function markAsRun(orderId:  string) {
+    try {
+        const order = await prisma.order.update({
+            where: { id: orderId },
+            data: {
+                status: 'EM_ENTREGA',
+                delivery: {
+                    update: {
+                        status: 'EM_ENTREGA',
+                    }
+                }
+            },
+            include: {
+                delivery: {
+                    include: { deliveryMan: { include: { user: true } } }
+                }
+            }
+        })
+
+        revalidatePath('/orders')
+        return { success: true, data: order }
+    } catch (error) {
+        return { success: false, error: 'Erro ao atribuir entregador' }
+    }
+}
+
+// export async function markAsRun(orderId: string) {
+//     try {
+//         const order = await prisma.order.update({
+//             where: { id: orderId },
+//             data: {
+//                 status: 'EM_ENTREGA',
+//                 delivery: {
+//                     update: {
+//                         status: 'EM_ENTREGA',
+//                     }
+//                 }
+//             },
+//             include: {
+//                 delivery: {
+//                     include: { deliveryMan: { include: { user: true } } }
+//                 }
+//             }
+//         })
+
+//         revalidatePath('/orders')
+//         return { success: true, data: order }
+//     } catch (error) {
+//         return { success: false, error: 'Erro ao atribuir entregador' }
+//     }
+// }
+
 export async function updateDeliveryStatus(deliveryId: string, orderId: string, status: DeliveryStatus) {
     try {
         const delivery = await prisma.delivery.update({
