@@ -53,6 +53,7 @@ export async function completeOrder(orderId: string) {
                 storeId: order.storeId,
                 type: 'SAIDA',
                 category: 'ENTREGA',
+                status: 'REALIZADA',
                 amount: -(order?.deliveryFee || 0),
                 orderId: order.id
             }
@@ -77,12 +78,7 @@ export async function completeOrder(orderId: string) {
 /**
  * Registra uma despesa manual
  */
-export async function createExpense(
-    storeId: string,
-    amount: number,
-    category: ExpenseCategory,
-    note?: string
-) {
+export async function createExpense(storeId: string, amount: number, category: ExpenseCategory, note?: string) {
     return prisma.$transaction(async (tx) => {
         await tx.expense.create({
             data: {
@@ -119,11 +115,7 @@ export async function createExpense(
  * amount positivo = ENTRADA
  * amount negativo = SAÍDA
  */
-export async function manualAdjustment(
-    storeId: string,
-    amount: number,
-    description: string
-) {
+export async function manualAdjustment(storeId: string, amount: number, description: string) {
     const type = amount >= 0 ? 'ENTRADA' : 'SAIDA'
 
     return prisma.$transaction(async (tx) => {
@@ -156,43 +148,98 @@ export async function manualAdjustment(
  * Retorna KPIs financeiros do mês atual
  */
 export async function getMonthlyKPIs(storeId: string) {
-    const start = startOfMonth(new Date())
-    const end = endOfMonth(new Date())
+    try {
+        const start = startOfMonth(new Date())
+        const end = endOfMonth(new Date())
 
-    const transactions = await prisma.transaction.groupBy({
-        by: ['type'],
-        where: {
-            storeId,
-            createdAt: {
-                gte: start,
-                lte: end
+        const transactions = await prisma.transaction.groupBy({
+            by: ['type'],
+            where: {
+                storeId,
+                status: 'REALIZADA',
+                createdAt: {
+                    gte: start,
+                    lte: end
+                }
+            },
+            _sum: {
+                amount: true
             }
-        },
-        _sum: {
-            amount: true
+        })
+
+        const balance = await prisma.balance.findUnique({
+            where: { storeId }
+        })
+
+        const totalEntradas =
+            transactions.find(t => t.type === 'ENTRADA')?._sum.amount ?? 0
+
+        const totalSaidas =
+            transactions.find(t => t.type === 'SAIDA')?._sum.amount ?? 0
+
+        const lucro = totalEntradas + totalSaidas
+        const margem =
+            totalEntradas > 0 ? (lucro / totalEntradas) * 100 : 0
+
+        const data = {
+            balance: balance?.amount ?? 0,
+            totalEntradas,
+            totalSaidas,
+            lucro,
+            margem
         }
-    })
 
-    const balance = await prisma.balance.findUnique({
-        where: { storeId }
-    })
+        return { success: true, data }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar KPI' }
+    }
+}
 
-    const totalEntradas =
-        transactions.find(t => t.type === 'ENTRADA')?._sum.amount ?? 0
+export async function getMonthlyPandingKPIs(storeId: string) {
+    try {
+        const start = startOfMonth(new Date())
+        const end = endOfMonth(new Date())
 
-    const totalSaidas =
-        transactions.find(t => t.type === 'SAIDA')?._sum.amount ?? 0
+        const transactions = await prisma.transaction.groupBy({
+            by: ['type'],
+            where: {
+                storeId,
+                status: 'PENDENTE',
+                createdAt: {
+                    gte: start,
+                    lte: end
+                }
+            },
+            _sum: {
+                amount: true
+            }
+        })
 
-    const lucro = totalEntradas - totalSaidas
-    const margem =
-        totalEntradas > 0 ? (lucro / totalEntradas) * 100 : 0
+        const balance = await prisma.balance.findUnique({
+            where: { storeId }
+        })
 
-    return {
-        balance: balance?.amount ?? 0,
-        totalEntradas,
-        totalSaidas,
-        lucro,
-        margem
+        const totalEntradas =
+            transactions.find(t => t.type === 'ENTRADA')?._sum.amount ?? 0
+
+        const totalSaidas =
+            transactions.find(t => t.type === 'SAIDA')?._sum.amount ?? 0
+
+        const lucro = totalEntradas - totalSaidas
+        const margem =
+            totalEntradas > 0 ? (lucro / totalEntradas) * 100 : 0
+
+        const data = {
+            balance: balance?.amount ?? 0,
+            totalEntradas,
+            totalSaidas,
+            lucro,
+            margem
+        }
+
+        return { success: true, data }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar KPI' }
     }
 }
 

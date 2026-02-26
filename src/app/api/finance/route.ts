@@ -16,10 +16,22 @@ export async function POST(req: Request,) {
 
 export async function GET(req: Request) {
     try {
-        const { storeId } = await req.json()
-        const stores = await getFinancialLedger(storeId)
+
+        const { searchParams } = new URL(req.url)
+        const storeId = searchParams.get('storeId') as string
+        const limitGet = searchParams.get('limit') 
+
+        const limitConverted = Number.parseInt(limitGet || '0')
+
+        const limit = Number.isNaN(limitConverted) ? undefined : limitConverted
+        
+        const stores = await getFinancialLedger(storeId, limit)
         return NextResponse.json(stores)
     } catch (err: any) {
         return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })
     }
 }
+
+// export async function PATCH(req:Request) {
+    
+// }

@@ -154,6 +154,7 @@ export const ProductModal: React.FC<CreateModal> = ({ open, setOpne, modalType, 
                         {modalType === 'create' && 'Registrar Novo Produto'}
                         {modalType === 'edit' && 'Editar Produto'}
                         {modalType === 'adjust' && 'Ajustar Stock'}
+                        {modalType === 'view' && 'Detalhes do Produto'}
                     </DialogTitle>
                 </DialogHeader>
                 <Form {...form}>
