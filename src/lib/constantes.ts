@@ -3,8 +3,8 @@ import { LayoutDashboard, Briefcase, FolderOpenDot, Store, BriefcaseBusiness, Us
 export const sidebarItems = {
   STORE_OWNER: [
     // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
-    { label: "Loja", href: "/perfil", icon: Store },
-    { label: "Pessoal", href: "/parceiros", icon: Users2 },
+    { label: "Painel", href: "/perfil", icon: Store },
+    { label: "Teem", href: "/parceiros", icon: Users2 },
     { label: "Produtos", href: "/products", icon: Box },
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },
@@ -20,8 +20,8 @@ export const sidebarItems = {
 
   ADMIN: [
     // { label: "Dashboard", href: "/perfil", icon: LayoutDashboard },orders
-    { label: "Loja", href: "/stores", icon: Store },
-    { label: "Parceiros", href: "/parceiros", icon: Users2 },
+    { label: "Painel", href: "/stores", icon: Store },
+    { label: "Teem", href: "/parceiros", icon: Users2 },
     { label: "Produtos", href: "/products", icon: Box },
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },
