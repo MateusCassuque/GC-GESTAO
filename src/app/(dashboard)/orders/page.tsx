@@ -31,9 +31,12 @@ import {
     Download,
     FileText,
     Package,
+    ShoppingBag,
+    Boxes,
+    ShoppingCart,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
+import { cn, formatCurrency } from '@/lib/utils'
 import { OrderSkeleton } from './components/OrderSkeleton'
 import { OrderCard } from './components/OrderCard'
 import { useOrderStore, useStore, useUserStore } from '@/store'
@@ -43,6 +46,9 @@ import { OrderStatus } from '@prisma/client'
 import { useForm } from 'react-hook-form'
 import { Form } from '@/components/ui/form'
 import { LogoLoading } from '@/components/layout'
+import { StatCard } from '@/components/admin/stat-card'
+import { StarIcon } from '@heroicons/react/20/solid'
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 const statusFilterOptions = [
     { value: 'all', label: 'Todos os status' },
@@ -60,8 +66,9 @@ export default function OrdersPage() {
     const [statusFilter, setStatusFilter] = useState('all')
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
     const { currentStore } = useStore()
-    const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment } = useOrderModal()
-    const { fetchOrders, isLoading: loading, isRefresh, isSaving, orders, setFilters, } = useOrderStore()
+    const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment, loadProducts, products } = useOrderModal()
+    const { fetchOrders, fetchOrdersKPi, KPi, isLoading: loading, isRefresh, isSaving, orders, setFilters, } = useOrderStore()
+    const [top, setTOp] = useState<{ name: string, quantity: number }[]>()
 
     const form = useForm({
         defaultValues: {
@@ -72,10 +79,28 @@ export default function OrdersPage() {
 
     // const startDate = form.watch('startDate')
     // const endDate = form.watch('endDate')
+
     // Carrega pedidos iniciais
     useEffect(() => {
-        if (currentStore?.id) fetchOrders(currentStore.id)
-    }, [currentStore?.id])
+        if (currentStore?.id) {
+            loadProducts(currentStore.id)
+            fetchOrdersKPi(currentStore.id)
+            fetchOrders(currentStore.id)
+        }
+    }, [currentStore])
+
+    useEffect(() => {
+        const newtTop = KPi?.topProducts.map(topP => {
+            const proName = products.find(e => e.id === topP.productId)?.name
+
+            return {
+                name: proName || '',
+                quantity: topP._sum.quantity
+            }
+        })
+
+        setTOp(newtTop)
+    }, [products])
 
 
     // Aplica filtros quando mudam
@@ -126,55 +151,128 @@ export default function OrdersPage() {
     return (
         <div className="container mx-auto py-6 space-y-6 px-4 mb-20">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                        Pedidos
-                    </h1>
-                    <p className="text-muted-foreground mt-1">
-                        Gerencie todos os pedidos da sua loja
-                    </p>
+            <>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+                            Pedidos
+                        </h1>
+                        <p className="text-muted-foreground mt-1">
+                            Gerencie todos os pedidos da sua loja
+                        </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={handleRefresh}
+                            disabled={isRefresh}
+                        >
+                            <RefreshCw className={`h-4 w-4 ${isRefresh ? 'animate-spin' : ''}`} />
+                        </Button>
+
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" size="icon">
+                                    <Download className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Exportar</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={handleExport}>
+                                    <FileText className="mr-2 h-4 w-4" />
+                                    PDF
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={handleExport}>
+                                    <FileText className="mr-2 h-4 w-4" />
+                                    Excel
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+
+                        <Button
+                            onClick={openCreateModal}
+                            className="bg-linear-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary"
+                        >
+                            <Plus className="mr-2 h-4 w-4" />
+                            Novo Pedido
+                        </Button>
+                    </div>
                 </div>
 
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleRefresh}
-                        disabled={isRefresh}
-                    >
-                        <RefreshCw className={`h-4 w-4 ${isRefresh ? 'animate-spin' : ''}`} />
-                    </Button>
+                <div className="grid sm:grid-cols-2 gap-2">
+                    {/* <StatCard
+                        key={'PV'}
+                        icon={StarIcon}
+                        title='Produtos mais Vendidos'
+                        // value={KPi?.totalStock || ''}
+                        delay={0.1}
+                        description={(
+                            <>
+                                {top?.map((e, i) => (
+                                    <div className="flex gap-1 space-y-1">
+                                        <Badge className='rounded-full'>{i + 1}º</Badge>
+                                        <p>
+                                            {e.name} - {e.quantity}
+                                        </p>
 
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="icon">
-                                <Download className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Exportar</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={handleExport}>
-                                <FileText className="mr-2 h-4 w-4" />
-                                PDF
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={handleExport}>
-                                <FileText className="mr-2 h-4 w-4" />
-                                Excel
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                                    </div>
+                                ))}
+                            </>
+                        )}
+                    // mode=''
+                    /> */}
 
-                    <Button
-                        onClick={openCreateModal}
-                        className="bg-linear-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary"
-                    >
-                        <Plus className="mr-2 h-4 w-4" />
-                        Novo Pedido
-                    </Button>
+
+                    <div className="h-64 w-full my-4">
+                        <h3 className='text-muted-foreground font-medium'>Top 3 - Produtos mais Vendidos</h3>
+                        <ResponsiveContainer>
+                            <BarChart data={top}>
+                                <XAxis dataKey="name" />
+                                <YAxis />
+                                <Tooltip />
+                                <Bar dataKey="quantity" className='text-primary' fill='currentColor' radius={[8, 8, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+
+                    <div className="sm:p-6 sm:gap-6 space-y-4 sm:flex">
+                        <StatCard
+                            icon={ShoppingBag}
+                            title='Total de Pedidos'
+                            value={KPi?.totalOrders || ''}
+                            delay={0.1}
+                            key={'tO'}
+                        // mode=''
+                        />
+
+                        <StatCard
+                            icon={Boxes}
+                            title='Pedido Médio'
+                            value={formatCurrency(KPi?.averageTicket || 0)}
+                            delay={0.1}
+                            key={'OM'}
+                            mode='info'
+                        />
+                    </div>
+
+
+                    
+
+
+                    {/* <StatCard
+                        icon={ArrowDown}
+                        title='Produtos com Stock Baixo'
+                        value={KPi?.lowStockProducts || ''}
+                        delay={0.1}
+                        key={'stpSL'}
+                        mode='error'
+                    /> */}
+
                 </div>
-            </div>
+            </>
 
             {/* Filters Bar */}
             <div className="flex flex-col lg:flex-row gap-4">
@@ -277,23 +375,23 @@ export default function OrdersPage() {
 
             {/* Status Summary Cards */}
             <div className="sm:grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 not-sm:hidden">
-                {statusFilterOptions.slice(1).map((status) => (
+                {KPi?.ordersByStatus.map((ordersByState) => (
                     <Button
-                        key={status.value}
+                        key={ordersByState.status}
                         variant="outline"
                         className={cn(
                             "h-auto py-2 px-3 justify-start hover:bg-accent",
-                            status.value === statusFilter && "ring-2 ring-primary bg-accent"
+                            ordersByState.status === statusFilter && "ring-2 ring-primary bg-accent"
                         )}
-                        onClick={() => setStatusFilter(status.value)}
+                        onClick={() => setStatusFilter(ordersByState.status)}
                     >
                         <Badge
                             variant="secondary"
                             className="mr-2"
                         >
-                            {statusCounts[status.value] || 0}
+                            {ordersByState._count}
                         </Badge>
-                        <span className="text-xs truncate">{status.label}</span>
+                        <span className="text-xs truncate">{ordersByState.status.toUpperCase()}</span>
                     </Button>
                 ))}
             </div>

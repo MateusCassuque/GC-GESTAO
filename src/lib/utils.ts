@@ -17,9 +17,17 @@ export function formatDate(date: Date | string): string {
 }
 
 export function formatCurrency(value: number): string {
-  return new Intl.NumberFormat('pt-PT', {
+  return new Intl.NumberFormat('pt-AO', {
     style: 'currency',
     currency: 'AOA',
     minimumFractionDigits: 2,
   }).format(value)
+}
+
+export async function copyObjectPretty(data: Record<string, any>) {
+  const text = Object.entries(data)
+    .map(([key, value]) => `*${key}:* ${value}`)
+    .join("\n")
+
+  await navigator.clipboard.writeText(text)
 }

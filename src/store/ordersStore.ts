@@ -11,6 +11,21 @@ interface OrderStore {
     isRefresh: boolean
     isSaving: boolean
     isLoading: boolean
+
+    KPi?: {
+        totalOrders: number
+        averageTicket: number
+        ordersByStatus: {
+            _count: number
+            status: OrderStatus
+        }[],
+
+        topProducts: {
+            _sum: { quantity: number },
+            productId: string
+        }[]
+    }
+
     filters: {
         status?: OrderStatus
         dateFrom?: Date
@@ -23,6 +38,8 @@ interface OrderStore {
     setFilters: (filters: Partial<OrderStore['filters']>) => void
 
     fetchOrders: (storeId: string, isRefresh?: boolean) => Promise<void>
+    fetchOrdersKPi: (storeId: string) => Promise<void>
+
     updateDeliveryStatus: (deliveryId: string, status: DeliveryStatus) => Promise<void>
 
     assignDelivery: (orderId: string, deliveryManId: string, storeId: string, startedAt?: string | null) => Promise<void | string>
@@ -40,7 +57,9 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
     filters: {},
 
     setOrders: (orders) => set({ orders }),
+
     setSelectedOrder: (order) => set({ selectedOrder: order }),
+
     setLoading: (loading) => set({ isLoading: loading }),
     setFilters: (filters) => set((state) => ({
         filters: { ...state.filters, ...filters }
@@ -66,6 +85,31 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             console.error('Erro ao buscar pedidos:', error)
         } finally {
             isRefresh ? set({ isRefresh: false }) : set({ isLoading: false })
+        }
+    },
+
+    fetchOrdersKPi: async (storeId) => {
+        set({ isLoading: true })
+        try {
+            const { filters } = get()
+            const params = new URLSearchParams({ storeId })
+
+            if (filters.status) params.append('status', filters.status)
+            if (filters.dateFrom) params.append('startDate', filters.dateFrom.toISOString())
+            if (filters.dateTo) params.append('endDate', filters.dateTo.toISOString())
+
+            const response = await axios.get(`/api/orders/kpi?${params}`)
+
+            if (response.data.success) {
+                const data = response.data.data
+                set({ KPi: data })
+            }
+
+        } catch (error) {
+            toast.error('Erro ao buscar pedidos')
+            console.error('Erro ao buscar pedidos:', error)
+        } finally {
+            set({ isLoading: false })
         }
     },
 

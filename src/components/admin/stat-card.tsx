@@ -30,7 +30,8 @@ const styles = [
 
 interface StatCardProps {
   title: string
-  value: string | number
+  description?: React.ReactNode
+  value?: string | number
   delay?: number
   icon: LucideIcon
   notBorder?: boolean
@@ -39,7 +40,7 @@ interface StatCardProps {
 
 }
 
-export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, icon: Icon, notBorder, mode }) => {
+export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, icon: Icon, notBorder, mode, description }) => {
   const style = styles.find(e => e.type === mode)
 
   return (
@@ -56,6 +57,8 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, ico
             <div className="">
               <p className="text-sm text-muted-foreground">{title}</p>
               <h2 className={`text-xl sm:text-2xl ${notBorder ? 'sm:text-3xl' : ''} ${style?.textColor ? style.textColor : ''}  font-bold mt-1`}>{value}</h2>
+
+              {description}
             </div>
           </div>
         </CardContent>

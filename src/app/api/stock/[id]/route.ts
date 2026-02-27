@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { adjustStock, disableProduct, getProductById, updateProduct } from '@/db'
+import { auth } from '@/lib/auth'
 
 
 export async function GET(req: Request, context: any) {

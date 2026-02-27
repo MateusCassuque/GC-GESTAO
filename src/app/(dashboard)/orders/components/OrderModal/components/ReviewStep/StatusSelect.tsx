@@ -10,7 +10,7 @@ const statusConfig = {
     EM_PREPARACAO: { label: 'Em Preparação', color: 'bg-purple-500' },
     PRONTA: { label: 'Pronta', color: 'bg-green-500' },
     CONFIRMADA: { label: 'Confirmada', color: 'bg-blue-500' },
-    EM_ENTREGA: { label: 'Em Entrega', color: 'bg-orange-500' },
+    EM_ENTREGA: { label: 'Em Rota', color: 'bg-orange-500' },
     ENTREGUE: { label: 'Entregue', color: 'bg-emerald-500' },
     CANCELADA: { label: 'Cancelada', color: 'bg-red-500' },
 }
@@ -46,7 +46,7 @@ export function StatusSelect({ form, mode: modeState, notBord }: { form: any, no
                                 }}>
                                     <div className="flex items-center gap-2">
                                         <div className={`w-2 h-2 rounded-full ${config.color}`} />
-                                        {config.label}
+                                        {(modeState === 'run' || modeState === 'stop') ? 'Marcar' : undefined} {config.label}
                                     </div>
                                 </SelectItem>
                             ))}

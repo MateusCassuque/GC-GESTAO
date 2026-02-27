@@ -4,7 +4,7 @@ import { createProduct, listProducts } from '@/db'
 
 
 export async function POST(req: Request,) {
-    const { name, price, stock, categoryId, storeId, middleStock,slowStock,color,size,type,categoryName } = await req.json()
+    const { name, price, stock, categoryId, storeId, middleStock, slowStock, color, size, type, categoryName } = await req.json()
 
     const store = await createProduct({ name, price, stock, categoryId, storeId, middleStock, slowStock, color, size, type, categoryName })
 

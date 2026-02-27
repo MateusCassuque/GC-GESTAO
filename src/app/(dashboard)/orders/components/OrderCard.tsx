@@ -17,7 +17,10 @@ import {
     Trash2,
     Receipt,
     Currency,
-    Truck
+    Truck,
+    CopyCheck,
+    Copy,
+    Check
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -43,7 +46,8 @@ import { Form } from '@/components/ui/form'
 import { useForm } from 'react-hook-form'
 import { OrderStatus } from '@prisma/client'
 import { useOrderStore } from '@/store'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { copyObjectPretty } from '@/lib/utils'
 
 const statusConfig = {
     PENDENTE: {
@@ -83,7 +87,7 @@ const statusConfig = {
         progress: 75,
     },
     EM_ENTREGA: {
-        label: 'Em Entrega',
+        label: 'Em Rota',
         color: 'bg-orange-500',
         textColor: 'text-orange-700',
         borderColor: 'border-orange-200',
@@ -125,9 +129,9 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
     const StatusIcon = status.icon
     const formattedDate = format(new Date(order.createdAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
     const { marcarEntrega, completarEntrega } = useOrderStore()
-    const form = useForm({
-        defaultValues: { status: '' as OrderStatus }
-    })
+    const [copy, setCopy] = useState(false)
+
+    const form = useForm({ defaultValues: { status: '' as OrderStatus } })
 
     const statusSchange = form.watch('status')
 
@@ -147,6 +151,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
         }
 
     }, [statusSchange])
+
 
     if (variant === 'list') {
         return (
@@ -233,49 +238,63 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                                 {formattedDate}
                             </p>
                         </div>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                                <Button variant="ghost" className="h-8 w-8 p-0">
-                                    <MoreVertical className="h-4 w-4" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Ações</DropdownMenuLabel>
 
-                                <Form {...form}> <form>
-                                    {
-                                        order.delivery ?
-                                            order.delivery.status === 'ATRIBUIDA' ? <StatusSelect form={form} mode='run' notBord />
-                                                : order.delivery.status === 'EM_ENTREGA' ? <StatusSelect form={form} mode='stop' notBord />
-                                                    : undefined
-                                            : <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDeliveryAssignment() }}>
-                                                <TruckIcon className="h-4 w-4 mr-1 text-orange-500" />
-                                                Agendar Entrega
-                                            </DropdownMenuItem>
-                                    }
+                        <div className=" flex items-center gap-4">
+                            <Button variant={'secondary'}
+                                onPointerLeave={(e) => {
+                                    setCopy(false)
+                                }}
+                                onClick={async (e) => {
+                                    e.stopPropagation()
+                                    e.preventDefault()
+                                    setCopy(true)
+                                    await copyObjectPretty(order)
+                                }}> {copy ? <Check /> : <Copy />} </Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                                    <Button variant="ghost" className="h-8 w-8 p-0">
+                                        <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>Ações</DropdownMenuLabel>
 
-                                </form> </Form>
+                                    <Form {...form}> <form>
+                                        {
+                                            order.delivery ?
+                                                order.delivery.status === 'ATRIBUIDA' ? <StatusSelect form={form} mode='run' notBord />
+                                                    : order.delivery.status === 'EM_ENTREGA' ? <StatusSelect form={form} mode='stop' notBord />
+                                                        : undefined
+                                                : <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDeliveryAssignment() }}>
+                                                    <TruckIcon className="h-4 w-4 mr-1 text-orange-500" />
+                                                    Agendar Entrega
+                                                </DropdownMenuItem>
+                                        }
 
-                                <DropdownMenuSeparator />
+                                    </form> </Form>
 
-                                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onView() }}>
-                                    <Eye className="mr-2 h-4 w-4" />
-                                    Detalhes
-                                </DropdownMenuItem>
-                                {order.status === 'PENDENTE' ? <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit() }}>
-                                    <Edit className="mr-2 h-4 w-4" />
-                                    Editar
-                                </DropdownMenuItem> : undefined}
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                    onClick={(e) => { e.stopPropagation(); onDelete() }}
-                                    className="text-red-600 focus:text-red-600"
-                                >
-                                    <Trash2 className="mr-2 h-4 w-4" />
-                                    Excluir
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                                    <DropdownMenuSeparator />
+
+                                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onView() }}>
+                                        <Eye className="mr-2 h-4 w-4" />
+                                        Detalhes
+                                    </DropdownMenuItem>
+                                    {order.status === 'PENDENTE' ? <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit() }}>
+                                        <Edit className="mr-2 h-4 w-4" />
+                                        Editar
+                                    </DropdownMenuItem> : undefined}
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onClick={(e) => { e.stopPropagation(); onDelete() }}
+                                        className="text-red-600 focus:text-red-600"
+                                    >
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        Excluir
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+
                     </div>
                 </CardHeader>
 

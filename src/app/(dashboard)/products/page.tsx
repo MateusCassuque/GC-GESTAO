@@ -1,42 +1,36 @@
 'use client'
 
 import { useState, useMemo, useEffect } from 'react'
-import { toast } from 'sonner'
-
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { BadgeDollarSign, Box, Eye, FilePen, FileText, Loader2, MoreHorizontal, Save, ShieldClose, Users2 } from 'lucide-react'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
+import { ArrowDown, Box, Boxes, Eye, FilePen, FileText, MoreHorizontal, Search, ShieldClose, ShoppingCart, ShoppingCartIcon, } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
 import { StockTableSkeleton } from './components/StockTableSkeleton'
-import { useForm } from 'react-hook-form'
-import { Form, FormField, FormItem, FormMessage } from '@/components/ui/form'
-import { ComboSelect } from './components/comboSelect'
 import { useCategories, useStock, useStore } from '@/store'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { productRegisterSchema, ProductRegisterType } from '@/lib/validations/products'
 import { IProduto } from '@/types'
 import Link from 'next/link'
 import { ProductModal } from './components/modal'
 import { Separator } from '@/components/ui/separator'
+import { StatCard } from '@/components/admin/stat-card'
+import { formatCurrency } from '@/lib/utils'
 
 
 
 export default function StockPage() {
     const { categories, fetchCategories } = useCategories()
-    const { loading: isLoading, adjustStock, createProduct, fetchProducts, updateProduct, products } = useStock()
+    const { loading: isLoading, fetchKPI, fetchProducts, products, kpi } = useStock()
     const { currentStore } = useStore()
 
     useEffect(() => {
         if (currentStore?.id) {
             fetchCategories(currentStore.id)
             fetchProducts(currentStore.id)
+            fetchKPI(currentStore.id)
         }
     }, [fetchCategories, currentStore])
 
@@ -62,10 +56,10 @@ export default function StockPage() {
 
     const filteredStock = useMemo(() => {
         return products.filter(item => {
-            const matchesCategory = categoryFilter ? item.categoryId === categoryFilter : true
-            // const matchesLowStock = lowStockOnly ? item.stock <= item.lowStockThreshold : true
+            const matchesCategory = (categoryFilter && categoryFilter != ' ') ? item.categoryId === categoryFilter : true
+            const matchesLowStock = lowStockOnly ? item.stock <= item.slowStock : true
             const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase())
-            return matchesCategory && matchesSearch
+            return matchesCategory && matchesSearch && matchesLowStock
         })
     }, [categoryFilter, lowStockOnly, search, products])
 
@@ -100,6 +94,45 @@ export default function StockPage() {
                 <p className="text-sm text-muted-foreground">
                     Controle e monitoramento de produtos
                 </p>
+
+                <div className="grid sm:grid-cols-4 gap-2">
+                    <StatCard
+                        icon={Boxes}
+                        title='Total de Produtos'
+                        value={kpi?.totalProducts || ''}
+                        delay={0.1}
+                        key={'stp'}
+                    // mode=''
+                    />
+
+                    <StatCard
+                        icon={ShoppingCart}
+                        title='Unidades em Stock'
+                        value={kpi?.totalStock || ''}
+                        delay={0.1}
+                        key={'stU'}
+                    // mode=''
+                    />
+
+                    <StatCard
+                        icon={Boxes}
+                        title='Activos em Stock'
+                        value={formatCurrency(kpi?.stockValue || 0)}
+                        delay={0.1}
+                        key={'stpA'}
+                        mode='info'
+                    />
+
+                    <StatCard
+                        icon={ArrowDown}
+                        title='Produtos com Stock Baixo'
+                        value={kpi?.lowStockProducts || ''}
+                        delay={0.1}
+                        key={'stpSL'}
+                        mode='error'
+                    />
+
+                </div>
             </div>
 
             {/* Filtros */}
@@ -109,6 +142,7 @@ export default function StockPage() {
                         icon={Box}
                         onChange={value => setCategoryFilter(value || null)}
                         value={categoryFilter || ''}
+                        startOption='Todos'
                         options={categories.map(c => {
                             return {
                                 label: c.name,
@@ -122,7 +156,9 @@ export default function StockPage() {
                         {lowStockOnly ? 'Todos' : 'Stock baixo'}
                     </Button>
                 </div>
-                <Input
+                <InputWithIcon
+                    icon={Search}
+                    not_edit
                     placeholder="Buscar produto..."
                     value={search}
                     onChange={e => setSearch(e.target.value)}
@@ -201,7 +237,7 @@ export default function StockPage() {
                                                     // onClick={() => handleToggleActive(product)}
                                                     disabled={isLoading}
                                                 >
-                                                    <ShieldClose/>
+                                                    <ShieldClose />
                                                     {isLoading ? 'Carregando...' : product.isActive ? 'Desativar' : 'Ativar'}
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
