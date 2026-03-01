@@ -63,8 +63,11 @@ export const useStore = create<StoreState>((set) => ({
         set({ loading: true })
         try {
             const res = await axios.put(`/api/store/${id}`, data)
-            set(state => ({ stores: state.stores.map(s => s.id === id ? res.data : s) }))
-            set({ currentStore: res.data })
+            if (res.data.success) {
+                set(state => ({ stores: state.stores.map(s => s.id === id ? res.data.data : s) }))
+                set({ currentStore: res.data.data })
+            } else toast.error('Erro ao salvar configurações da loja')
+
         } finally { set({ loading: false }) }
     },
 

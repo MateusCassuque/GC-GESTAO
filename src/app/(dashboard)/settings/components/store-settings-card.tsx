@@ -31,13 +31,10 @@ export function StoreSettingsCard() {
 
 
     const handleSubmit = async (data: StoreSettingsUpdate) => {
-        try {
-            console.log(data)
+        if (currentStore?.id) {
+            await updateStore(currentStore.id, { ...data })
             toast.success('Configurações da loja salvas com sucesso!')
-        } catch (error) {
-            toast.error('Erro ao salvar configurações da loja')
-            console.error(error)
-        }
+        } else toast.error('Erro ao salvar configurações da loja')
     }
 
     if (loading) {
