@@ -9,6 +9,7 @@ export interface IOrder extends IOrderCreate {
     createdAt: Date
 
     delivery?: IDelivery | null
+    deliveryAddress?: IDelivery 
 
     store?: IStore
     transactions: ITransaction[]
@@ -86,6 +87,7 @@ export type OrderFormData = {
         price: number
     }>
     deliveryAddress?: string
+    deliveredAt?: Date
     deliveryFee?: number
     status?: OrderStatus
 

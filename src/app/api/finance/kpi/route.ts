@@ -1,6 +1,6 @@
 
 import { NextResponse } from 'next/server'
-import { createExpense, getFinancialLedger, getMonthlyKPIs } from '@/db'
+import {  getMonthlyKPIs } from '@/db'
 
 
 // export async function POST(req: Request,) {

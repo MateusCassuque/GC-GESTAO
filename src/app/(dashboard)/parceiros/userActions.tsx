@@ -91,7 +91,7 @@ export const UserActions: React.FC<UserActionsProps> = ({ user }) => {
     return (
         <>
             <Button onClick={() => setOpen(true)} size="sm">
-                {user ? 'Editar' : 'Novo Parceiro'}
+                {user ? 'Editar' : 'Novo'}
                 {user ? <UserPen /> : <UserPlus />}
             </Button>
 

@@ -157,10 +157,10 @@ export async function getMonthlyKPIs(storeId: string) {
             where: {
                 storeId,
                 status: 'REALIZADA',
-                createdAt: {
-                    gte: start,
-                    lte: end
-                }
+                // createdAt: {
+                //     gte: start,
+                //     lte: end
+                // }
             },
             _sum: {
                 amount: true

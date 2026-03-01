@@ -3,12 +3,15 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Input } from '@/components/ui/input'
-import { Search, UserRoundX } from 'lucide-react'
+import { Eye, FilePen, FileText, MoreHorizontal, MoreVertical, Search, UserPen, UserRoundX } from 'lucide-react'
 import { UserActions } from './userActions'
 import { useStore, useUsers, useUserStore } from '@/store'
 import { LogoLoading } from '@/components/layout'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import { toast } from 'sonner'
 
 
 
@@ -47,8 +50,7 @@ export default function UsersPage() {
         <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto mb-20">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                <h1 className="text-xl md:text-2xl font-bold">Parceiros / Clienets da Loja</h1>
-                <UserActions />
+                <h1 className="text-xl md:text-2xl font-bold">🤵Team da Loja</h1>
             </div>
 
             {/* Filtros e pesquisa */}
@@ -60,6 +62,8 @@ export default function UsersPage() {
                     onChange={(e) => setSearch(e.target.value)}
                     className="flex-1"
                 />
+                <UserActions />
+
                 {/* <SelectWithIcon
                     icon={Users2}
                     onChange={(val) => setRoleFilter(val as UserRole | '')}
@@ -121,13 +125,25 @@ export default function UsersPage() {
                                                 </span>
                                             </div>
 
-                                            <div className="gap-6 flex">
-                                                <UserActions user={{
-                                                    ...user,
-                                                }} />
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="ghost" className="h-8 w-8 p-0">
+                                                        <MoreVertical className="h-4 w-4" />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent>
+                                                    <DropdownMenuItem onClick={() => { toast.warning('Em construção!') }}><Eye /> Detalhes</DropdownMenuItem>
+                                                    <Separator />
+                                                    <DropdownMenuItem onClick={() => { toast.warning('Em construção!') }}><UserPen /> Editar</DropdownMenuItem>
+                                                    <DropdownMenuItem onClick={() => { toast.warning('Em construção!') }} className='text-red-500'><UserRoundX className='text-red-500' /> Bloquear</DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+
+
+                                            {/* <div className="gap-6 flex">
 
                                                 <button className='flex gap-2 text-sm border-red-500 border p-1 rounded-lg text-red-500 items-center justify-center cursor-pointer font-medium'>Desativar <UserRoundX className='w-5 h-5' /></button>
-                                            </div>
+                                            </div> */}
                                         </div>
                                     </motion.div>
                                 ))}

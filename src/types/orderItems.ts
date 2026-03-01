@@ -6,7 +6,7 @@ import { IProduto } from "./product"
 
 export interface IOrderItem extends IOrderItemCreate {
     id: string
-    products?: IProduto
+    product?: IProduto
     store?: IStore
 }
 

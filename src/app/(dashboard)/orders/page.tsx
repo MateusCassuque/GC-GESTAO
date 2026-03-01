@@ -33,13 +33,12 @@ import {
     Package,
     ShoppingBag,
     Boxes,
-    ShoppingCart,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn, formatCurrency } from '@/lib/utils'
 import { OrderSkeleton } from './components/OrderSkeleton'
 import { OrderCard } from './components/OrderCard'
-import { useOrderStore, useStore, useUserStore } from '@/store'
+import { useOrderStore, useStore } from '@/store'
 import { useOrderModal } from '@/store/orderModalStore'
 import { OrderModal } from './components/OrderModal/OrderModal'
 import { OrderStatus } from '@prisma/client'
@@ -47,7 +46,6 @@ import { useForm } from 'react-hook-form'
 import { Form } from '@/components/ui/form'
 import { LogoLoading } from '@/components/layout'
 import { StatCard } from '@/components/admin/stat-card'
-import { StarIcon } from '@heroicons/react/20/solid'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 const statusFilterOptions = [
@@ -200,77 +198,6 @@ export default function OrdersPage() {
                             Novo Pedido
                         </Button>
                     </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-2">
-                    {/* <StatCard
-                        key={'PV'}
-                        icon={StarIcon}
-                        title='Produtos mais Vendidos'
-                        // value={KPi?.totalStock || ''}
-                        delay={0.1}
-                        description={(
-                            <>
-                                {top?.map((e, i) => (
-                                    <div className="flex gap-1 space-y-1">
-                                        <Badge className='rounded-full'>{i + 1}º</Badge>
-                                        <p>
-                                            {e.name} - {e.quantity}
-                                        </p>
-
-                                    </div>
-                                ))}
-                            </>
-                        )}
-                    // mode=''
-                    /> */}
-
-
-                    <div className="h-64 w-full my-4">
-                        <h3 className='text-muted-foreground font-medium'>Top 3 - Produtos mais Vendidos</h3>
-                        <ResponsiveContainer>
-                            <BarChart data={top}>
-                                <XAxis dataKey="name" />
-                                <YAxis />
-                                <Tooltip />
-                                <Bar dataKey="quantity" className='text-primary' fill='currentColor' radius={[8, 8, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-
-                    <div className="sm:p-6 sm:gap-6 space-y-4 sm:flex">
-                        <StatCard
-                            icon={ShoppingBag}
-                            title='Total de Pedidos'
-                            value={KPi?.totalOrders || ''}
-                            delay={0.1}
-                            key={'tO'}
-                        // mode=''
-                        />
-
-                        <StatCard
-                            icon={Boxes}
-                            title='Pedido Médio'
-                            value={formatCurrency(KPi?.averageTicket || 0)}
-                            delay={0.1}
-                            key={'OM'}
-                            mode='info'
-                        />
-                    </div>
-
-
-                    
-
-
-                    {/* <StatCard
-                        icon={ArrowDown}
-                        title='Produtos com Stock Baixo'
-                        value={KPi?.lowStockProducts || ''}
-                        delay={0.1}
-                        key={'stpSL'}
-                        mode='error'
-                    /> */}
-
                 </div>
             </>
 

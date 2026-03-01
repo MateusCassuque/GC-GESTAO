@@ -26,6 +26,7 @@ export async function getSalesKPIs(storeId: string, dateRange?: any) {
             prisma.orderItem.groupBy({
                 by: ["productId"],
                 _sum: { quantity: true },
+                where:{product:{storeId}},
                 orderBy: {
                     _sum: { quantity: "desc" }
                 },

@@ -15,13 +15,11 @@ import {
     Legend,
 } from "chart.js"
 import { useDeliveryStore, useFinance, useOrderStore, useUserStore } from "@/store"
-import StoreSettingsPage from "./components/StoreSettingsPage"
 import { useStore } from "@/store/useStore"
-import { ModalStore } from "./components/modalStore"
 import SettingsPage from "../settings/page"
 import { useOrderModal } from "@/store/orderModalStore"
 import { StatCard } from "@/components/admin/stat-card"
-import { Box, Boxes, LucideCircleDollarSign, Truck, UserCircle2, Users, WalletCards } from "lucide-react"
+import { Box, LucideCircleDollarSign, UserCircle2, Users, WalletCards } from "lucide-react"
 import { TruckIcon } from "@heroicons/react/20/solid"
 
 ChartJS.register(
@@ -179,29 +177,29 @@ export default function StoreDashboardPage() {
                         icon={Box}
                         title="Pedidos"
                         value={orders.length || 0}
-                        // mode="info"
-                        />
+                    // mode="info"
+                    />
 
                     <StatCard
                         icon={TruckIcon}
                         title="Entregas"
                         value={deliveries.length || 0}
                         mode="info"
-                        />
+                    />
 
                     <StatCard
                         icon={UserCircle2}
                         title="Entregadores"
                         value={deliveryMans.length || 0}
                         mode="info"
-                        />
+                    />
 
                     <StatCard
                         icon={Users}
                         title="Clientes"
                         value={customers.length || 0}
-                        // mode="info"
-                        />
+                    // mode="info"
+                    />
                 </div>
             </div>
 

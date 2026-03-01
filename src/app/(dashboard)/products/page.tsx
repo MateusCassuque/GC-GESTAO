@@ -168,11 +168,11 @@ export default function StockPage() {
                     <Button onClick={() => openModalFor('create')} >
                         Criar Produto
                     </Button>
-                    <Button asChild variant={'secondary'}>
+                    {/* <Button asChild variant={'secondary'}>
                         <Link href={'/products/pricing'}>
                             Calcular Custo
                         </Link>
-                    </Button>
+                    </Button> */}
                 </div>
             </div>
 

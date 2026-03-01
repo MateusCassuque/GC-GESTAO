@@ -9,6 +9,8 @@ export interface IDelivery {
     createdAt: Date
     orderId: string
     deliveryManId: string
+    startedAt?: Date
+    completedAt?: Date
 
     deliveryMan?: IDeliveryMan
     orders?: IOrder[]

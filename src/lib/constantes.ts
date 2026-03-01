@@ -4,10 +4,10 @@ export const sidebarItems = {
   STORE_OWNER: [
     // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
     { label: "Painel", href: "/perfil", icon: Store },
-    { label: "Teem", href: "/parceiros", icon: Users2 },
+    { label: "Team", href: "/parceiros", icon: Users2 },
     { label: "Produtos", href: "/products", icon: Box },
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
-    { label: "Finanças", href: "/finances", icon: Wallet },
+    // { label: "Finanças", href: "/finances", icon: Wallet },
 
   ],
 
@@ -21,7 +21,7 @@ export const sidebarItems = {
   ADMIN: [
     // { label: "Dashboard", href: "/perfil", icon: LayoutDashboard },orders
     { label: "Painel", href: "/stores", icon: Store },
-    { label: "Teem", href: "/parceiros", icon: Users2 },
+    { label: "Team", href: "/parceiros", icon: Users2 },
     { label: "Produtos", href: "/products", icon: Box },
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },

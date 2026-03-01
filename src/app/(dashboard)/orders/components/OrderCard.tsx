@@ -47,7 +47,7 @@ import { useForm } from 'react-hook-form'
 import { OrderStatus } from '@prisma/client'
 import { useOrderStore } from '@/store'
 import { useEffect, useState } from 'react'
-import { copyObjectPretty } from '@/lib/utils'
+import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
 
 const statusConfig = {
     PENDENTE: {
@@ -244,11 +244,20 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                                 onPointerLeave={(e) => {
                                     setCopy(false)
                                 }}
+                                className='cursor-pointer'
+
                                 onClick={async (e) => {
                                     e.stopPropagation()
                                     e.preventDefault()
                                     setCopy(true)
-                                    await copyObjectPretty(order)
+                                    await copyObjectPretty({
+                                        Cliente: order.customer?.name,
+                                        telefone: order.customer?.user?.telefone,
+                                        Produtos: order.items.map((e) => { return `${e.quantity} - ${e.product?.name}` }),
+                                        Local: order.deliveryAddress,
+                                        Horário: formatDate(order.delivery?.startedAt || ''),
+                                        Total: formatCurrency(order.total),
+                                    })
                                 }}> {copy ? <Check /> : <Copy />} </Button>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>

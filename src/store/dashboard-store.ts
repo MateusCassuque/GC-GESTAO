@@ -1,32 +1,31 @@
 'use client'
 
+import { KPI } from '@/types/dashboard'
+import axios from 'axios'
+import { toast } from 'sonner'
 import { create } from 'zustand'
 
-interface KpiData {
-    pedidos: number
-    clientes: number
-    receita: number
-    taxaSucesso: number
-}
+
 
 interface DashboardState {
-    kpis: KpiData | null
+    KPI?: KPI
     loading: boolean
-    fetchKpis: () => Promise<void>
+    fetchKpis: (storeId:string) => Promise<void>
 }
 
 export const useDashboardStore = create<DashboardState>((set) => ({
-    kpis: null,
     loading: false,
-    fetchKpis: async () => {
+    fetchKpis: async (storeId) => {
         set({ loading: true })
         try {
-            const res = await fetch('/api/dashboard/kpis')
-            const data: KpiData = await res.json()
-            set({ kpis: data, loading: false })
-        } catch (e) {
-            console.error(e)
-            set({ loading: false })
-        }
+            const params = new URLSearchParams({ storeId })
+            const res = await axios.get(`/api/finance/dashboard?${params}`)
+
+            if (res.data.success) {
+                set({ KPI: res.data.data })
+                return
+            }
+            toast.error(res.data.error)
+        } finally { set({ loading: false }) }
     }
 }))

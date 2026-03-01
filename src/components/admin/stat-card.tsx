@@ -2,7 +2,7 @@
 
 import { color, motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
-import { LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, LucideIcon } from 'lucide-react'
 import { useEffect } from 'react'
 
 const styles = [
@@ -35,12 +35,13 @@ interface StatCardProps {
   delay?: number
   icon: LucideIcon
   notBorder?: boolean
-
+  growth?: number
   mode?: 'success' | 'error' | 'info' | 'panding'
 
 }
 
-export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, icon: Icon, notBorder, mode, description }) => {
+export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, icon: Icon, notBorder, mode, description, growth }) => {
+  const isPositive = growth && growth > 0
   const style = styles.find(e => e.type === mode)
 
   return (
@@ -51,13 +52,25 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, ico
     >
       <Card className={`rounded-2xl ${notBorder ? 'border-none shadow-none' : style?.color ? style?.color : ''}`}
       >
-        <CardContent className="px-5">
+        <CardContent className="px-5 h-19">
           <div className="flex gap-6 items-center">
-            <Icon className='bg-secondary w-12 h-12 p-3 rounded-full text-primary' />
+            <Icon className='bg-secondary w-12 h-12 p-3 rounded-3xl text-primary' />
             <div className="">
               <p className="text-sm text-muted-foreground">{title}</p>
               <h2 className={`text-xl sm:text-2xl ${notBorder ? 'sm:text-3xl' : ''} ${style?.textColor ? style.textColor : ''}  font-bold mt-1`}>{value}</h2>
 
+              {growth !== undefined && (
+                <div className="flex items-center mt-2 text-sm">
+                  {isPositive ? (
+                    <ArrowUpRight className="h-4 w-4 text-emerald-500 mr-1" />
+                  ) : (
+                    <ArrowDownRight className="h-4 w-4 text-red-500 mr-1" />
+                  )}
+                  <span className={isPositive ? "text-emerald-500" : "text-red-500"}>
+                    {growth}%
+                  </span>
+                </div>
+              )}
               {description}
             </div>
           </div>

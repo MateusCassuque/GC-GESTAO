@@ -1,62 +1,92 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { useFinance } from './components/useFinance'
-import LivroCaixaTab from './components/LivroCaixaTab'
-import DespesasTab from './components/DespesasTab'
-import RelatoriosTab from './components/RelatoriosTab'
+import { useEffect, useState } from "react"
+import { getDashboardKpis, Period } from "@/lib/mock/kpi-data"
 
-export default function FinancePage() {
-    const finance = useFinance()
-    const [tab, setTab] = useState<'livro' | 'despesas' | 'relatorios'>('livro')
 
-    const saldo = finance.financeData.reduce((sum, f) =>
-        f.type === 'entrada' ? sum + f.amount : sum - f.amount
-        , 0)
+import { DollarSign, ShoppingCart, Users, Truck } from "lucide-react"
+import { DashboardFilters } from "./components/dashboard/DashboardFilters"
+import { DashboardSkeleton } from "../(stores)/components/DashboardSkeleton"
+import { AnimatedWrapper } from "./components/dashboard/AnimatedWrapper"
+import { KpiCard } from "../(stores)/components/KpiCard"
+import { RevenueChart } from "./components/dashboard/RevenueChart"
+import { OrdersChart } from "./components/dashboard/OrdersChart"
+import { RecentOrdersTable } from "./components/dashboard/RecentOrdersTable"
+
+export default function DashboardPage() {
+    const [period, setPeriod] = useState<Period>("30d")
+    const [data, setData] = useState<any>(null)
+    const [loading, setLoading] = useState(true)
+
+    useEffect(() => {
+        setLoading(true)
+        getDashboardKpis(period).then(res => {
+            setData(res)
+            setLoading(false)
+        })
+    }, [period])
 
     return (
-        <div
-            className="min-h-screen p-4">
-            <h1 className="text-2xl font-bold mb-4">💰 Financeiro</h1>
+        <div className="p-6 space-y-6">
+            <div className="flex flex-col md:flex-row justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold">Dashboard</h1>
+                    <p className="text-muted-foreground">
+                        Visão estratégica do ERP
+                    </p>
+                </div>
 
-            {/* Cards */}
-            <div className="flex flex-col gap-3 mb-4">
-                {[{ label: 'Saldo Atual', value: saldo, }].map((c, i) => (
-                    <motion.div
-                        key={i}
-                        className="p-4 rounded-xl shadow-md bg-card"
-                        animate={{ scale: [1, 1.03, 1] }}
-                        transition={{ duration: 1 }}
-                    >
-                        <div className="text-sm">{c.label}</div>
-                        <div className="text-xl font-bold text-primary">
-                            {c.value.toLocaleString()} Kz
+                <DashboardFilters value={period} onChange={setPeriod} />
+            </div>
+
+            {loading ? (
+                <DashboardSkeleton />
+            ) : (
+                <AnimatedWrapper>
+                    <div className="space-y-6">
+
+                        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                            <KpiCard
+                                title="Receita"
+                                value={`${data.summary.revenue.toLocaleString("pt-AO")} Kz`}
+                                growth={data.summary.revenueGrowth}
+                                icon={<DollarSign className="h-6 w-6 text-primary" />}
+                            />
+                            <KpiCard
+                                title="Pedidos"
+                                value={data.summary.orders}
+                                growth={data.summary.ordersGrowth}
+                                icon={<ShoppingCart className="h-6 w-6 text-primary" />}
+                            />
+                            <KpiCard
+                                title="Clientes"
+                                value={data.summary.customers}
+                                growth={data.summary.customersGrowth}
+                                icon={<Users className="h-6 w-6 text-primary" />}
+                            />
+                            <KpiCard
+                                title="Pendentes"
+                                value={data.summary.pendingDeliveries}
+                                icon={<Truck className="h-6 w-6 text-primary" />}
+                            />
                         </div>
-                    </motion.div>
-                ))}
-            </div>
 
-            {/* Tabs */}
-            <div className="flex gap-2 mb-4">
-                {[
-                    { key: 'livro', label: '📘 Livro Caixa' },
-                    { key: 'despesas', label: '📉 Despesas' },
-                    { key: 'relatorios', label: '📊 Relatórios' }
-                ].map(t => (
-                    <button
-                        key={t.key}
-                        onClick={() => setTab(t.key as any)}
-                        className={`flex-1 p-2 rounded-lg text-sm ${tab === t.key ? 'bg-primary text-white' : 'bg-card'}`}
-                    >
-                        {t.label}
-                    </button>
-                ))}
-            </div>
+                        <div className="grid gap-6 lg:grid-cols-2">
+                            <div className="bg-card p-6 rounded-2xl shadow-sm">
+                                <h2 className="font-semibold mb-4">Receita por período</h2>
+                                <RevenueChart data={data.revenueByMonth} />
+                            </div>
 
-            {tab === 'livro' && <LivroCaixaTab finance={finance} />}
-            {tab === 'despesas' && <DespesasTab finance={finance} />}
-            {tab === 'relatorios' && <RelatoriosTab finance={finance} />}
+                            <div className="bg-card p-6 rounded-2xl shadow-sm">
+                                <h2 className="font-semibold mb-4">Status dos pedidos</h2>
+                                <OrdersChart data={data.ordersByStatus} />
+                            </div>
+                        </div>
+
+                        <RecentOrdersTable orders={data.recentOrders} />
+                    </div>
+                </AnimatedWrapper>
+            )}
         </div>
     )
 }
