@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Input } from '@/components/ui/input'
-import { Eye, FilePen, FileText, MoreHorizontal, MoreVertical, Search, UserPen, UserRoundX } from 'lucide-react'
+import { Eye, FilePen, FileText, Loader2, LockKeyhole, MoreHorizontal, MoreVertical, Search, UserPen, UserPlus, UserRoundX } from 'lucide-react'
 import { UserActions } from './userActions'
 import { useStore, useUsers, useUserStore } from '@/store'
 import { LogoLoading } from '@/components/layout'
@@ -27,7 +27,7 @@ const itemVariants = {
 }
 
 export default function UsersPage() {
-    const { users, fetchUsers, loading } = useUsers()
+    const { users, fetchUsers, loading, saving, deleteUser, ActiveUser, OpenModal } = useUsers()
     const { currentStore } = useStore()
     const { currentUser } = useUserStore()
     const [role, setRole] = useState("DELIVERY")
@@ -55,14 +55,23 @@ export default function UsersPage() {
 
             {/* Filtros e pesquisa */}
             <div className="flex flex-col md:flex-row md:items-center gap-4">
-                <Search />
-                <Input
-                    placeholder="Buscar por nome ou email"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="flex-1"
-                />
-                <UserActions />
+                <div className="flex w-full gap-2 items-center">
+                    <Search />
+                    <Input
+                        placeholder="Buscar por nome ou email"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="flex-1"
+                    />
+                </div>
+
+                <Button onClick={(e) => {
+                    e.stopPropagation()
+                    e.preventDefault()
+                    OpenModal('create')
+                }} size="sm">
+                    Novo <UserPlus />
+                </Button>
 
                 {/* <SelectWithIcon
                     icon={Users2}
@@ -113,7 +122,7 @@ export default function UsersPage() {
                                             <p className="font-medium">{user.name}</p>
                                             <p className="text-sm text-gray-500 dark:text-gray-400">{user.email}</p>
                                         </div>
-                                        <div className="flex not-sm:flex-col items-center gap-4 mt-2 md:mt-0">
+                                        <div className="flex items-center gap-4 mt-2 md:mt-0">
                                             <div className="space-x-4">
                                                 <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
                                                     {user.role == 'STORE_OWNER' ? 'GERENTE' : user.role == 'STORE_STAFF' ? 'PARCEIRO' : user.role == 'DELIVERY' ? 'ENTREGADOR' : 'ADMIN'}
@@ -132,10 +141,42 @@ export default function UsersPage() {
                                                     </Button>
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent>
-                                                    <DropdownMenuItem onClick={() => { toast.warning('Em construção!') }}><Eye /> Detalhes</DropdownMenuItem>
+                                                    <DropdownMenuItem onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        // e.preventDefault()
+                                                        OpenModal('view', user)
+                                                    }}>
+                                                        <Eye /> Detalhes
+                                                    </DropdownMenuItem>
+
                                                     <Separator />
-                                                    <DropdownMenuItem onClick={() => { toast.warning('Em construção!') }}><UserPen /> Editar</DropdownMenuItem>
-                                                    <DropdownMenuItem onClick={() => { toast.warning('Em construção!') }} className='text-red-500'><UserRoundX className='text-red-500' /> Bloquear</DropdownMenuItem>
+                                                    <DropdownMenuItem onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        // e.preventDefault()
+                                                        OpenModal('Edit', user)
+                                                    }}>
+                                                        <UserPen /> Editar
+                                                    </DropdownMenuItem>
+
+                                                    <DropdownMenuItem onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        // e.preventDefault()
+                                                        OpenModal('password', user)
+                                                    }} className='text-primary'>
+                                                        <LockKeyhole className='text-current' /> Definir Senha
+                                                    </DropdownMenuItem>
+
+                                                    <DropdownMenuItem
+                                                        disabled={saving}
+                                                        onClick={async (e) => {
+                                                            e.stopPropagation()
+                                                            e.preventDefault()
+                                                            user.status === 'ACTIVO' ? await deleteUser(user.id) : await ActiveUser(user.id)
+                                                        }}
+                                                        className={`${user.status === 'ACTIVO' ? 'text-red-500' : 'text-green-500'}`}>
+                                                        {saving ? <Loader2 className='animate-spin' /> : <UserRoundX className='text-current' />}
+                                                        {user.status === 'ACTIVO' ? 'Bloquear' : 'Activar'}
+                                                    </DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
 
@@ -151,6 +192,7 @@ export default function UsersPage() {
                     </motion.div>
                 </TabsContent>
             </Tabs>
+            <UserActions />
         </div>
     )
 }

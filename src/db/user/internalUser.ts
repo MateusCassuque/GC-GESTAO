@@ -14,6 +14,7 @@ export interface IUserData {
     telefone?: string
     email: string
     role: UserRole
+    password?: string | null
 }
 
 /**
@@ -142,6 +143,29 @@ export async function disableUser(userId: string) {
             where: { id: userId },
             data: {
                 status: 'BLOQUEADO'
+                // role: 'CUSTOMER',
+                // storeId: null
+            }
+        })
+
+        return { success: true, date: usr }
+    } catch (error) {
+        return { success: true, error: 'Error ao buscar dado' }
+
+    }
+}
+
+/**
+ * Enable utilizador da loja (soft). 
+ * @author Mateus Cassuque
+ * @returns 
+ */
+export async function EnableUser(userId: string) {
+    try {
+        const usr = await prisma.user.update({
+            where: { id: userId },
+            data: {
+                status: 'ACTIVO'
                 // role: 'CUSTOMER',
                 // storeId: null
             }

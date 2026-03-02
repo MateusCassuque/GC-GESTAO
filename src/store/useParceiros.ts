@@ -4,27 +4,36 @@ import { toast } from 'sonner';
 import { IUser } from '@/types';
 import { IUserData } from '@/db/user/internalUser';
 import { UserRole, UserStatus } from '@prisma/client';
+import { useStore } from './useStore';
 
 interface IFilters {
     status?: UserStatus
     type?: UserRole
 }
+
 interface UserState {
     users: IUser[]
     currentParceiro?: IUser
+
     loading: boolean
     refreshing: boolean
     saving: boolean
+
     filters: IFilters,
+    openModal: boolean,
+    mode: 'Edit' | 'create' | 'view' | 'password'
 
     fetchUsers: (storeId: string, refreshing?: boolean) => Promise<void>
 
     // Sets
     setFilters: (filters: IFilters) => void
+    OpenModal: (mode: 'Edit' | 'create' | 'view' | 'password', user?: IUser) => void
+    CloseModal: () => void
 
     createUser: (storeId: string, data: IUserData) => Promise<void | string>
     updateUser: (id: string, data: Partial<IUser>) => Promise<void | string>
     deleteUser: (id: string) => Promise<void>
+    ActiveUser: (id: string) => Promise<void>
 }
 
 export const useUsers = create<UserState>((set, get) => ({
@@ -32,10 +41,20 @@ export const useUsers = create<UserState>((set, get) => ({
     loading: false,
     refreshing: false,
     saving: false,
+    openModal: false,
+    mode: 'create',
     filters: {},
 
     setFilters(filters) {
         set((st) => ({ filters: { ...st.filters, ...filters } }))
+    },
+
+    OpenModal(mode, user) {
+        set({ openModal: true, mode, currentParceiro: user })
+    },
+
+    CloseModal() {
+        set({ openModal: false, currentParceiro: undefined })
     },
 
     fetchUsers: async (storeId, refreshing) => {
@@ -62,7 +81,6 @@ export const useUsers = create<UserState>((set, get) => ({
             if (res.data.success) {
                 set(state => ({ users: [...state.users, res.data.data] }))
                 toast.success('Parceiro adicionado com sucesso✅', { position: 'top-center' })
-                console.log(res.data)
                 const { fetchUsers } = get()
                 await fetchUsers(storeId, true)
                 return res.data.data.id
@@ -90,10 +108,28 @@ export const useUsers = create<UserState>((set, get) => ({
     },
 
     deleteUser: async (id) => {
-        set({ loading: true })
+        set({ saving: true })
         try {
-            await axios.delete(`/api/users/${id}`)
-            set(state => ({ users: state.users.filter(u => u.id !== id) }))
-        } finally { set({ loading: false }) }
+            const res = await axios.delete(`/api/users/${id}`)
+            if (res.data.success) {
+                const { fetchUsers, } = get()
+                const store = useStore.getState().currentStore
+                await fetchUsers(store?.id || '', true)
+
+            } else toast.error('Erro ao bloquear, tenta novamente mais tarde')
+        } finally { set({ saving: false }) }
+    },
+
+    ActiveUser: async (id) => {
+        set({ saving: true })
+        try {
+            const res = await axios.patch(`/api/users/${id}`)
+            if (res.data.success) {
+                const { fetchUsers, } = get()
+                const store = useStore.getState().currentStore
+                await fetchUsers(store?.id || '', true)
+
+            } else toast.error('Erro ao bloquear, tenta novamente mais tarde')
+        } finally { set({ saving: false }) }
     }
 }))

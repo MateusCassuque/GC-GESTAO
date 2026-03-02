@@ -81,7 +81,7 @@ export function ProductSelector({ items, onChange }: ProductSelectorProps) {
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-md"
                 >
                     <option value="">Selecione um produto...</option>
-                    {products.map(product => (
+                    {products.filter(e => e.stock < 0).map(product => (
                         <option key={product.id} value={product.id}>
                             {product.name} - {new Intl.NumberFormat('pt-AO', {
                                 style: 'currency',
@@ -91,7 +91,7 @@ export function ProductSelector({ items, onChange }: ProductSelectorProps) {
                     ))}
                 </select>
                 <Button
-                type='button'
+                    type='button'
                     onClick={addProduct}
                     className="px-3 py-2"
                 >

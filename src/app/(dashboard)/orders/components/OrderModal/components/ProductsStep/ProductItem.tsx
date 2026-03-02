@@ -82,7 +82,7 @@ export const ProductItem: React.FC<props> = ({ form, index, onProductSelect, onR
                                             </div>
                                         </CommandEmpty>
                                         <CommandGroup heading="Produtos">
-                                            {filteredProducts.map((product) => (
+                                            {filteredProducts.filter(e => e.stock > 0).map((product) => (
                                                 <CommandItem
                                                     key={product.id}
                                                     value={product.id}
