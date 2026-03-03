@@ -4,14 +4,16 @@ import { IProduto } from "./product"
 
 export interface ICategory extends ICategoreCreate {
     id: string
-    createdAt: Date
     isActive: boolean
-    
+
     store?: IStore
-    products?:IProduto
+    products?: IProduto
+
+    createdAt: Date,
+    udatedAt: Date
 }
 
-export interface ICategoreCreate{
+export interface ICategoreCreate {
     name: string
     storeId: string
 }

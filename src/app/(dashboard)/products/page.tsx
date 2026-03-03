@@ -13,11 +13,12 @@ import { InputWithIcon, SelectWithIcon } from '@/components/lib'
 import { StockTableSkeleton } from './components/StockTableSkeleton'
 import { useCategories, useStock, useStore } from '@/store'
 import { IProduto } from '@/types'
-import Link from 'next/link'
-import { ProductModal } from './components/modal'
+// import { ProductModal } from './components/modal'
 import { Separator } from '@/components/ui/separator'
 import { StatCard } from '@/components/admin/stat-card'
 import { formatCurrency } from '@/lib/utils'
+import StockMovementModal from './components/StockMovementModal'
+import { useStockMovement } from '@/store/stock/newUseStock'
 
 
 
@@ -26,20 +27,13 @@ export default function StockPage() {
     const { loading: isLoading, fetchKPI, fetchProducts, products, kpi } = useStock()
     const { currentStore } = useStore()
 
-    useEffect(() => {
-        if (currentStore?.id) {
-            fetchCategories(currentStore.id)
-            fetchProducts(currentStore.id)
-            fetchKPI(currentStore.id)
-        }
-    }, [fetchCategories, currentStore])
-
     const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
     const [lowStockOnly, setLowStockOnly] = useState(false)
     const [search, setSearch] = useState('')
 
-    const [openModal, setOpenModal] = useState(false)
-    const [modalType, setModalType] = useState<'create' | 'edit' | 'adjust' | 'view'>('create')
+    const { OpenModal } = useStockMovement()
+
+
     const [selectedProduct, setSelectedProduct] = useState<IProduto>()
 
     const getStockBadge = (stock: number, low: number, medium: number) => {
@@ -63,11 +57,6 @@ export default function StockPage() {
         })
     }, [categoryFilter, lowStockOnly, search, products])
 
-    const openModalFor = (type: 'create' | 'edit' | 'adjust' | 'view', product?: IProduto) => {
-        setModalType(type)
-        setSelectedProduct(product)
-        setOpenModal(true)
-    }
 
     const handleToggleActive = async (product: any) => {
         const confirm = window.confirm(`Tem certeza que deseja ${product.active ? 'desativar' : 'ativar'} este produto?`)
@@ -83,6 +72,14 @@ export default function StockPage() {
         //     setLoadingAction(null)
         // }
     }
+
+    useEffect(() => {
+        if (currentStore?.id) {
+            fetchCategories(currentStore.id)
+            fetchProducts(currentStore.id)
+            fetchKPI(currentStore.id)
+        }
+    }, [fetchCategories, currentStore])
 
     return (
         <div className="p-6 mb-20">
@@ -165,7 +162,7 @@ export default function StockPage() {
                     className="w-full md:w-64"
                 />
                 <div className=" flex gap-4">
-                    <Button onClick={() => openModalFor('create')} >
+                    <Button onClick={() => { OpenModal('CREATE', categories) }} >
                         Criar Produto
                     </Button>
                     {/* <Button asChild variant={'secondary'}>
@@ -229,10 +226,10 @@ export default function StockPage() {
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent>
-                                                <DropdownMenuItem onClick={() => openModalFor('view', product)}><Eye /> Detalhes</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => OpenModal('VIEW', [], product)}><Eye /> Detalhes</DropdownMenuItem>
                                                 <Separator />
-                                                <DropdownMenuItem onClick={() => openModalFor('edit', product)}><FileText /> Editar</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => openModalFor('adjust', product)}><FilePen /> Ajustar Stock</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => OpenModal('CREATE', [], product)}><FilePen /> Ajustar Stock</DropdownMenuItem>
                                                 <DropdownMenuItem
                                                     // onClick={() => handleToggleActive(product)}
                                                     disabled={isLoading}
@@ -250,14 +247,18 @@ export default function StockPage() {
                 )}
             </motion.div>
 
-            {/* Modal */}
-            <ProductModal
+            {/* Modals */}
+
+            {/* <ProductModal
                 modalType={modalType}
                 categories={categories}
                 open={openModal}
                 setOpne={setOpenModal}
                 product={selectedProduct}
-            />
+            /> */}
+
+
+            <StockMovementModal />
         </div>
     )
 }

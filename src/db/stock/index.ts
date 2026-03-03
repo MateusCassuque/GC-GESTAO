@@ -13,7 +13,7 @@ import { IProduto, IProdutoCreate } from '@/types'
  */
 export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>) {
     try {
-        const { storeId, name, price, stock, categoryId, middleStock, slowStock, color, size, type, categoryName } = dataRecevid
+        const { name, price, stock, categoryId, storeId, middleStock, slowStock, color, size, type, categoryName, cost, expiryAt } = dataRecevid
 
         if (stock < 0) throw new Error('Stock inválido')
         if (price < 0) throw new Error('Preço inválido')
@@ -32,14 +32,40 @@ export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>)
             type
         }
 
-        const returns = categoryId ? await prisma.product.create({ data }) : await prisma.productCategory.create({
-            data: {
-                storeId,
-                name: categoryName || '',
-                products: { create: { ...data } }
-            }, include: { products: true }
+        const response = await prisma.$transaction(async (tx) => {
+            const category = categoryId ? { id: categoryId } : await tx.productCategory.create({
+                data: {
+                    storeId,
+                    name: categoryName || '',
+                }, select: { id: true }
+            })
+
+            const product = await tx.product.create({ data: { ...data, categoryId: category.id } })
+
+            const lot = await tx.lot.create({
+                data: {
+                    productId: product.id,
+                    quantity: stock,
+                    unitCost: cost,
+                    expiryAt
+                }
+            })
+
+            await tx.stockHistory.create({
+                data: {
+                    productId: product.id,
+                    quantity: stock,
+                    lotId: lot.id,
+                    type: 'IN',
+                    reason: 'PRODUCT_ENTRY'
+                }
+            })
+
+            return product
+
         })
-        return { success: true, data: returns.id }
+
+        return { success: true, data: response }
     } catch (error) {
         return { success: false, error: 'Produto não registrado, algo correu mal.' }
     }

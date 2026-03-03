@@ -19,6 +19,7 @@ export interface IProdutoCreate {
     price: number
     stock: number
     type?: string
+    typeMove?: string
     size?: string
     color?: string
     images: string[] | []
@@ -26,4 +27,8 @@ export interface IProdutoCreate {
     slowStock: number
     categoryId?: string | null
     categoryName?: string | null
+
+
+    expiryAt?: Date
+    cost: number
 }

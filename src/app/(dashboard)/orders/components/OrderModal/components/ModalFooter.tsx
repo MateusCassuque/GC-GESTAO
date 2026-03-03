@@ -2,7 +2,8 @@
 
 import { Button } from '@/components/ui/button'
 import { useOrderModal } from '@/store/orderModalStore'
-import { ArrowLeft, Loader2, Save, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Loader2, Save, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 interface ModalFooterProps {
     loading: boolean
@@ -10,13 +11,24 @@ interface ModalFooterProps {
     onPrev: () => void
     onNext: () => void
     textButton?: string
+    notSave?: boolean
+    stepSended?: number
 }
 
-export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton }: ModalFooterProps) {
-    const { step } = useOrderModal()
+export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton, notSave, stepSended }: ModalFooterProps) {
+    const { step: stepModal } = useOrderModal()
+    const [step, setStep] = useState(1)
+
+
+    useEffect(() => {
+        if (stepSended) {
+            setStep(stepSended)
+        } else setStep(stepModal)
+    }, [stepModal, stepSended])
+
     const getButtonText = () => {
-        if (step === 1) return 'Ir a Produtos'
-        if (step === 2) return 'Ir a Revisão'
+        if (step === 1) return textButton || 'Ir a Produtos'
+        if (step === 2) return textButton || 'Ir a Revisão'
         return textButton || 'Criar Pedido'
     }
 
@@ -42,7 +54,7 @@ export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton }: M
                 >
                     {loading && 'Salvando...'}
                     {!loading && getButtonText()}
-                    {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save />}
+                    {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : notSave ? <ArrowRight /> : <Save />}
                 </Button>
             </div>
         </div>

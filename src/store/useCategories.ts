@@ -1,8 +1,8 @@
 import { create } from 'zustand'
 import axios from 'axios'
 import { toast } from 'sonner';
+import { ICategory } from '@/types';
 
-export interface ICategory { id: string; name: string }
 
 interface CategoryState {
     categories: ICategory[]

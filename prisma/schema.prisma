@@ -76,6 +76,18 @@ enum PaymentMethod {
   TRANSFERENCIA
 }
 
+enum StockHistoryType {
+  IN
+  OUT
+}
+
+enum StockHistoryReason {
+  ORDER_CREATE
+  ORDER_CANCEL
+  ADJUSTMENT
+  PRODUCT_ENTRY
+}
+
 model User {
   id            String     @id @default(cuid())
   name          String
@@ -243,13 +255,53 @@ model Product {
   categoryId String?
   category   ProductCategory? @relation(fields: [categoryId], references: [id])
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   orderItems     OrderItem[]
   stockHistories StockHistory[]
-
-  createdAt DateTime @default(now())
+  lots           Lot[]
 
   @@index([storeId])
   @@index([categoryId])
+}
+
+model Lot {
+  id        String    @id @default(cuid())
+  productId String
+  quantity  Int
+  unitCost  Float
+  expiryAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product        Product        @relation(fields: [productId], references: [id])
+  stockHistories StockHistory[]
+
+  @@index([productId])
+}
+
+model StockHistory {
+  id        String  @id @default(uuid())
+  productId String
+  lotId     String?
+  orderId   String?
+  quantity  Int
+
+  type   StockHistoryType   @default(OUT)
+  reason StockHistoryReason @default(ORDER_CREATE)
+
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+  lot     Lot?    @relation(fields: [lotId], references: [id])
+  order   Order?  @relation(fields: [orderId], references: [id])
+
+  @@index([productId])
+  @@index([lotId])
+  @@index([orderId])
 }
 
 model Order {
@@ -268,10 +320,11 @@ model Order {
   deliveryId String?
   delivery   Delivery? @relation(fields: [deliveryId], references: [id])
 
-  store        Store?        @relation(fields: [storeId], references: [id])
-  customer     Customer?     @relation(fields: [customerId], references: [id])
-  items        OrderItem[]
-  transactions Transaction[]
+  store          Store?         @relation(fields: [storeId], references: [id])
+  customer       Customer?      @relation(fields: [customerId], references: [id])
+  items          OrderItem[]
+  transactions   Transaction[]
+  stockHistories StockHistory[]
 
   createdAt DateTime @default(now())
 
@@ -286,9 +339,13 @@ model OrderItem {
   productId String
   quantity  Int
   price     Float
+  // cost      Float?   // 🔥 custo unitário congelado (FIFO)
 
   order   Order   @relation(fields: [orderId], references: [id])
   product Product @relation(fields: [productId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([orderId])
   @@index([productId])
@@ -384,18 +441,4 @@ model Notification {
   @@index([userId])
   @@index([storeId])
   @@index([customerId])
-}
-
-model StockHistory {
-  id        String   @id @default(uuid())
-  productId String
-  quantity  Int
-  type      String // OUT | IN
-  reason    String // ORDER_CREATE | ORDER_CANCEL | ORDER_EDIT
-  orderId   String?
-  createdAt DateTime @default(now())
-
-  product Product @relation(fields: [productId], references: [id])
-
-  @@index([productId])
 }
