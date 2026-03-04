@@ -32,7 +32,7 @@ export async function createStoreUser(storeId: string, data: IUserData) {
             const newUser = await usr.user.create({
                 data: {
                     name: data.name,
-                    email: data.email,
+                    email: data.email || `${Date.now()}@temp.com`,
                     role: data.role,
                     address: data.address,
                     telefone: data.telefone,

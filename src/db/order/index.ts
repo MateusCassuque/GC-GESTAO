@@ -23,11 +23,7 @@ export async function getOrders(storeId: string, status?: OrderStatus, dateFrom?
                 },
                 delivery: {
                     include: {
-                        deliveryMan: {
-                            include: {
-                                user: true
-                            }
-                        }
+                        deliveryMan: true
                     }
                 }
             },

@@ -9,13 +9,13 @@ export interface IOrder extends IOrderCreate {
     createdAt: Date
 
     delivery?: IDelivery | null
-    deliveryAddress?: IDelivery 
+    deliveryAddress?: IDelivery
 
     store?: IStore
     transactions: ITransaction[]
 
     items: IOrderItem[]
-    customer?:ICustomer
+    customer?: ICustomer
 }
 
 export interface IOrderCreate {
@@ -68,9 +68,7 @@ export type OrderWithRelations = {
         status: DeliveryStatus
         deliveryMan: {
             id: string
-            user: {
-                name: string
-            }
+            name: string
         } | null
     } | null
 }

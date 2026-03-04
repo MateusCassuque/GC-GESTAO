@@ -82,7 +82,7 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             }
         } catch (error) {
             toast.error('Erro ao buscar pedidos')
-            console.error('Erro ao buscar pedidos:', error)
+            // console.error('Erro ao buscar pedidos:', error)
         } finally {
             isRefresh ? set({ isRefresh: false }) : set({ isLoading: false })
         }

@@ -1,24 +1,25 @@
 'use client'
 
-import { MapPin, DollarSign } from 'lucide-react'
+import { MapPin, DollarSign, BikeIcon } from 'lucide-react'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useOrderModal } from '@/store/orderModalStore'
+import { Separator } from '@/components/ui/separator'
 
 interface DeliveryInfoProps {
     form: any
 }
 
 export const DeliveryInfo: React.FC<DeliveryInfoProps> = ({ form }) => {
-    const { mode } = useOrderModal()
+    const { mode, editingOrder } = useOrderModal()
     const view = mode === 'view'
 
     return (
         <div className="border rounded-lg p-4 space-y-4">
             <h4 className="font-medium flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                {view ? 'Endereço de Entrega' :'Informações de Entrega'}
+                {view ? 'Endereço de Entrega' : 'Informações de Entrega'}
             </h4>
 
             <FormField
@@ -40,6 +41,17 @@ export const DeliveryInfo: React.FC<DeliveryInfoProps> = ({ form }) => {
                     </FormItem>
                 )}
             />
+
+            {!editingOrder?.delivery?.deliveryMan?.name ? undefined : <>
+                <Separator />
+                <h4 className="font-medium flex items-center gap-2">
+                    <BikeIcon className="h-4 w-4" />
+                    Entragador Atribuido
+                </h4>
+
+                {editingOrder.delivery.deliveryMan.name}
+            </>}
+
 
             <FormField
                 control={form.control}
