@@ -2,7 +2,6 @@
 set -e
 
 echo "🔹 Prisma: migrate deploy"
-npx migrate reset --force
 npx prisma migrate deploy
 
 echo "🔹 Prisma: generate client"

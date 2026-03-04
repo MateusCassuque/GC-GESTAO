@@ -15,7 +15,7 @@
     "pg": "npx prisma generate",
     "db": "docker exec -it dbsara bin/bash",
     "build": "bash scripts/prisma-deploy.sh && next build",
-    "bt": "build"
+    "fbuild": "next build && bun run pd"
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
