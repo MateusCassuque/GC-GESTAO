@@ -239,7 +239,7 @@ export default function StepProductHelp() {
                         />
                     </div>
 
-                    <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 space-y-2 mb-10">
+                    <div className="sm:p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 space-y-2 mb-10">
                         <h3 className="text-2xl text-center font-medium" >{'Resumo'.toUpperCase()}</h3>
                         <p className="border-b p-2 flex justify-between">Margem estimada: <span className={margin >= 10 ? "font-normal text-green-600" : "text-red-600"}>
                             {margin}%
