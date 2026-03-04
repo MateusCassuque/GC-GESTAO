@@ -60,8 +60,12 @@ export default function StepProductHelp() {
         const e = Number.parseFloat(extras || '0')
         const qt = Number.parseFloat(stock || '1')
 
+        const fret = qt ? f / qt : 0
+        const imposto = qt ? t / qt : 0
+        const marketin = qt ? m / qt : 0
+        const extra = qt ? e / qt : 0
 
-        const unitCost = (c + t + f + m + e)
+        const unitCost = (c + fret + imposto + marketin + extra)
         const totalCost = (unitCost * (qt || 1))
 
         const margin = p > 0 ? (((p - unitCost) / p) * 100).toFixed(2) : '0'
@@ -126,7 +130,23 @@ export default function StepProductHelp() {
                             )}
                         />
 
-
+                        <FormField
+                            name="quantidade"
+                            control={form.control}
+                            render={({ field }) => (
+                                <FormItem>
+                                    <Label>Quantidade Ínicial <span className="text-red-500">*</span></Label>
+                                    <Input
+                                        {...field}
+                                        type="number"
+                                        placeholder="Quantidade Inicial"
+                                        className="w-full"
+                                    />
+                                    <FormMessage />
+                                    {/* <FormDescription className="text-red-500">*</FormDescription> */}
+                                </FormItem>
+                            )}
+                        />
 
                         <FormField
                             name="preco"
@@ -138,24 +158,6 @@ export default function StepProductHelp() {
                                         {...field}
                                         type="number"
                                         placeholder="Preço a praticar"
-                                        className="w-full"
-                                    />
-                                    <FormMessage />
-                                    {/* <FormDescription className="text-red-500">*</FormDescription> */}
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            name="quantidade"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Label>Quantidade Ínicial <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        {...field}
-                                        type="number"
-                                        placeholder="Quantidade Inicial"
                                         className="w-full"
                                     />
                                     <FormMessage />
