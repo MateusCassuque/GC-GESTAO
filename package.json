@@ -14,7 +14,7 @@
     "ps": "npx prisma studio",
     "pg": "npx prisma generate",
     "db": "docker exec -it dbsara bin/bash",
-    "build": "bash scripts/prisma-deploy.sh && next build",
+    "build": "next build && bun run pd",
     "fbuild": "next build && bun run pd"
   },
   "prisma": {
