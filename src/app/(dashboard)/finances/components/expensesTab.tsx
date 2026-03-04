@@ -102,8 +102,8 @@ export const DespesasTab: React.FC<props> = () => {
                             <TableRow>
                                 <TableHead>Data</TableHead>
                                 <TableHead className="text-center">Valor</TableHead>
-                                <TableHead className='not-sm:hidden'>Categória</TableHead>
-                                <TableHead>Descrição</TableHead>
+                                <TableHead className=''>Categória</TableHead>
+                                <TableHead className={`not-sm:hidden`}>Descrição</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -113,14 +113,14 @@ export const DespesasTab: React.FC<props> = () => {
                                     <TableCell>{formatDate(tx.createdAt)}</TableCell>
 
                                     {/* Valor */}
-                                    <TableCell className={`text-center ${tx.amount < 0 ? 'text-red-500' : ''}`}>{formatCurrency(tx.amount)}</TableCell>
+                                    <TableCell className={`text-center ${tx.amount ? 'text-red-500' : ''}`}>- {formatCurrency(tx.amount)}</TableCell>
 
                                     {/* Category */}
-                                    <TableCell className={`not-sm:hidden`}>{tx.category}</TableCell>
+                                    <TableCell > <Badge variant={'outline'}>{tx.category}</Badge> </TableCell>
 
 
                                     {/* note */}
-                                    <TableCell>
+                                    <TableCell className={`not-sm:hidden`}>
                                         {tx.note}
                                     </TableCell>
                                 </TableRow>

@@ -143,8 +143,8 @@ export default function DashboardPage() {
                                 <TabsTrigger value="despesas">Despesas <GitPullRequestClosed /> </TabsTrigger>
                             </TabsList>
 
-                            <TabsContent value="transactions"> <TransationsTab /> </TabsContent>
-                            <TabsContent value="despesas"> <DespesasTab /> </TabsContent>
+                            <TabsContent value="transactions" className="mb-16"> <TransationsTab /> </TabsContent>
+                            <TabsContent value="despesas" className="mb-16"> <DespesasTab /> </TabsContent>
                         </Tabs>
                     </div>
                 </AnimatedWrapper>

@@ -166,13 +166,17 @@ export async function getMonthlyKPIs(storeId: string) {
         const transactions = await prisma.transaction.findMany({
             where: {
                 storeId,
-            },
+            }, orderBy: {
+                createdAt: 'desc'
+            }
         })
 
         const despesas = await prisma.expense.findMany({
             where: {
                 storeId,
-            },
+            }, orderBy: {
+                createdAt: 'desc'
+            }
         })
 
         const totalDespesas = despesas.reduce((acc, d) => acc + d.amount, 0)

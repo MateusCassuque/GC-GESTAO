@@ -16,7 +16,7 @@ export default function TransactionsModal() {
             <DialogContent className={` overflow-auto max-h-[95%] ${(step === 5) ? 'min-w-[65%] ' : ''}`}>
                 <DialogHeader >
                     <DialogTitle className="border-b p-6">
-                        {step === 1 ? <p className="flex gap-4 items-center"><ArrowDownUpIcon /> {`Tipo de Transação`.toUpperCase()}</p>
+                        {step === 1 ? <p className="flex gap-4 items-center"><ArrowDownUpIcon /> {`Tipo de Movimento`.toUpperCase()}</p>
                             : step === 2 ? <p className="flex gap-4 items-center"><FileText /> {`Motivo`.toUpperCase()}</p>
                                 : step === 3 ? <p className="flex gap-4 items-center"><DollarSign /> {`Tipo de Transação`.toUpperCase()}</p> : ''}
                     </DialogTitle>
