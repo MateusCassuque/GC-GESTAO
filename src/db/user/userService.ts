@@ -8,7 +8,7 @@ import { CriptPassword } from "@/lib/criptPass"
 // Função para criar um usuário
 export async function userCreate(formData: Omit<userRegister, 'id'>): Promise<string | Error> {
   try {
-    const criptPass = CriptPassword(formData.password||'')
+    const criptPass = CriptPassword(formData.password || '')
 
     const newUser = await prisma.user.create({
       data: {
@@ -139,7 +139,10 @@ export async function updateUser(user: IUser): Promise<string | Error> {
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: {
-        ...user,
+        storeId: user.storeId || '',
+        address: user.address || '',
+        telefone: user.telefone || '',
+        name: user.name || '',
         role: user.role as UserRole
       }
     })
