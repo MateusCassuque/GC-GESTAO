@@ -14,9 +14,7 @@
     "ps": "npx prisma studio",
     "pg": "npx prisma generate",
     "db": "docker exec -it dbsara bin/bash",
-    "build": "bun run pd && next build",
-    "fbuild": "next build && bun run pd",
-    "postinstall": "bunx prisma generate"
+    "build": "bash scripts/prisma-deploy.sh && next build"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
