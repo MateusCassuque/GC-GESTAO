@@ -14,11 +14,9 @@
     "ps": "npx prisma studio",
     "pg": "npx prisma generate",
     "db": "docker exec -it dbsara bin/bash",
-    "build": "next build && bun run pd",
-    "fbuild": "next build && bun run pd"
-  },
-  "prisma": {
-    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
+    "build": "bun run pd && next build",
+    "fbuild": "next build && bun run pd",
+    "postinstall": "bunx prisma generate"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
