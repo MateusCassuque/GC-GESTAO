@@ -41,7 +41,7 @@ interface StatCardProps {
 }
 
 export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, icon: Icon, notBorder, mode, description, growth }) => {
-  const isPositive = growth && growth > 0
+  const isPositive = growth && growth >=50 
   const style = styles.find(e => e.type === mode)
 
   return (

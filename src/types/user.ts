@@ -1,6 +1,7 @@
 import { UserRole, UserStatus } from "@prisma/client"
-import { INotification } from "./notification"
-import { IStore, IStoreShow } from "./store"
+import { IStoreShow } from "./store"
+import { IDeliveryMan } from "./delivery"
+import { ICustomer } from "./customer"
 
 export interface IUser extends userRegister {
   id: string
@@ -11,6 +12,9 @@ export interface IUser extends userRegister {
   storeId?: string | null
   telefone?: string | null
   address?: string | null
+
+  deliveryMan?: IDeliveryMan
+  customer?: ICustomer
 
   createdAt: Date
   updatedAt: Date

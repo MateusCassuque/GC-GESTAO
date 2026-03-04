@@ -9,7 +9,9 @@ export interface IOrder extends IOrderCreate {
     createdAt: Date
 
     delivery?: IDelivery | null
-    deliveryAddress?: IDelivery
+    deliveryAddress: string | null
+    deliveryFee: number | null
+    deliveredAt: Date | null
 
     store?: IStore
     transactions: ITransaction[]
@@ -45,8 +47,8 @@ export type OrderWithRelations = {
     customer: {
         id: string
         name: string
-        telefone: string | null
-        address: string | null
+        telefone?: string | null
+        address?: string | null
     }
     store: {
         id: string
@@ -83,6 +85,10 @@ export type OrderFormData = {
         productId: string
         quantity: number
         price: number
+        product?: {
+            id: string
+            name: string
+        }
     }>
     deliveryAddress?: string
     deliveredAt?: Date

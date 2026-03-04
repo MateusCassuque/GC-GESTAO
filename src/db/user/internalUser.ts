@@ -91,7 +91,7 @@ export async function updateUser(userId: string, data: Partial<IUserData>) {
 /**
  * Listar utilizadores da loja. 
  * @author Mateus Cassuque
- * @returns 
+ * @returns users: IUsers
  */
 export async function listStoreUsers(storeId: string, type?: string, status?: string) {
     try {
@@ -103,7 +103,8 @@ export async function listStoreUsers(storeId: string, type?: string, status?: st
 
         const users = await prisma.user.findMany({
             where,
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+
         })
         // console.table(users)
         return { success: true, data: users }
@@ -122,6 +123,26 @@ export async function getUserById(userId: string) {
         const user = await prisma.user.findFirst({
             where: {
                 id: userId,
+            }, include: {
+                customer: { include: { orders: true } },
+                deliveryMan: {
+                    include: {
+                        deliveries: {
+                            include: {
+                                orders: {
+                                    include: {
+                                        customer: true,
+                                        items: {
+                                            include: {
+                                                product: { select: { name: true, id: true } }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         })
         return { success: true, data: user }

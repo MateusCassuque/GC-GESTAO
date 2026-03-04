@@ -24,6 +24,8 @@ export interface IDeliveryMan {
     userId: string
     telefone: string | null
     address: string | null
+
     user?: IUser
+    deliveries?: IDelivery[]
     // docInfo: JsonValue | null
 }

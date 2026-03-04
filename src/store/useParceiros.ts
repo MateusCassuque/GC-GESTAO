@@ -24,6 +24,7 @@ interface UserState {
     mode: 'Edit' | 'create' | 'view' | 'password'
 
     fetchUsers: (storeId: string, refreshing?: boolean) => Promise<void>
+    fetchUserById: (userId: string) => Promise<void>
 
     // Sets
     setFilters: (filters: IFilters) => void
@@ -73,6 +74,18 @@ export const useUsers = create<UserState>((set, get) => ({
             }
         } finally { refreshing ? set({ refreshing: false }) : set({ loading: false }) }
     },
+
+    fetchUserById: async (userId) => {
+         set({ loading: true })
+        try {
+
+            const res = await axios.get(`/api/users/${userId}`)
+            if (res.data.success) {
+                set({ currentParceiro: res.data.data })
+            }
+        } finally {  set({ loading: false }) }
+    },
+
 
     createUser: async (storeId, data) => {
         set({ saving: true })

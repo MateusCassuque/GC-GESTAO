@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
+import Link from 'next/link'
 
 
 
@@ -141,12 +142,10 @@ export default function UsersPage() {
                                                     </Button>
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent>
-                                                    <DropdownMenuItem onClick={(e) => {
-                                                        e.stopPropagation()
-                                                        // e.preventDefault()
-                                                        OpenModal('view', user)
-                                                    }}>
-                                                        <Eye /> Detalhes
+                                                    <DropdownMenuItem asChild>
+                                                        <Link href={`/parceiros/${user.id}`}>
+                                                            <Eye /> Detalhes
+                                                        </Link>
                                                     </DropdownMenuItem>
 
                                                     <Separator />
@@ -163,7 +162,7 @@ export default function UsersPage() {
                                                         // e.preventDefault()
                                                         OpenModal('password', user)
                                                     }} className='text-primary'>
-                                                        <LockKeyhole className='text-current' /> Definir Senha
+                                                        <LockKeyhole className='text-current' /> {user.password ? 'Alterar Senha' : 'Definir Senha'}
                                                     </DropdownMenuItem>
 
                                                     <DropdownMenuItem

@@ -23,7 +23,7 @@ export function ItemsList({ total }: ItemsListProps) {
                 {order?.items?.map((item, index) => (
                     <div key={index} className="flex justify-between text-sm">
                         <span>
-                            {item.quantity}x {item.name || products.find(p => p.id === item.productId)?.name}
+                            {item.quantity}x {item.name || item.product?.name || products.find(p => p.id === item.productId)?.name}
                         </span>
                         <span>
                             {(item.price * item.quantity).toLocaleString('pt-AO', {
@@ -39,7 +39,7 @@ export function ItemsList({ total }: ItemsListProps) {
                 <div className="flex justify-between text-sm">
                     <span>Subtotal</span>
                     <span>
-                        {((order?.total||0)  - (order?.deliveryFee||0)).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}
+                        {((order?.total || 0) - (order?.deliveryFee || 0)).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}
                     </span>
                 </div>
 
@@ -50,7 +50,7 @@ export function ItemsList({ total }: ItemsListProps) {
                             {order?.deliveryFee.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}
                         </span>
                     </div>
-                ):undefined}
+                ) : undefined}
 
                 <div className="flex justify-between font-medium text-base pt-2">
                     <span>Total</span>

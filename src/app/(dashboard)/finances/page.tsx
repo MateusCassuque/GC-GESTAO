@@ -137,7 +137,7 @@ export default function DashboardPage() {
                             </div>
                         </div> */}
 
-                        <Tabs >
+                        <Tabs defaultValue="transactions">
                             <TabsList className="flex justify-end dark:bg-primary">
                                 <TabsTrigger value="transactions">Movimentos<GitPullRequestArrowIcon /> </TabsTrigger>
                                 <TabsTrigger value="despesas">Despesas <GitPullRequestClosed /> </TabsTrigger>

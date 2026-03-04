@@ -1,0 +1,301 @@
+// Arquivo: components/orders/OrderCard.tsx
+'use client'
+
+import { motion } from 'framer-motion'
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
+import {
+    Clock,
+    User,
+    Package,
+    MapPin,
+    Phone,
+    ChevronRight,
+    MoreVertical,
+    Eye,
+    Edit,
+    Trash2,
+    Receipt,
+    Currency,
+    Truck,
+    CopyCheck,
+    Copy,
+    Check
+} from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+    Card,
+    CardContent,
+    CardFooter,
+    CardHeader,
+} from '@/components/ui/card'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Progress } from '@/components/ui/progress'
+import { IOrder } from '@/types'
+import { TruckIcon } from '@heroicons/react/20/solid'
+import { Form } from '@/components/ui/form'
+import { useForm } from 'react-hook-form'
+import { OrderStatus } from '@prisma/client'
+import { useOrderStore } from '@/store'
+import { useEffect, useState } from 'react'
+import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
+import { toast } from 'sonner'
+
+const statusConfig = {
+    PENDENTE: {
+        label: 'Pendente',
+        color: 'bg-yellow-500',
+        textColor: 'text-yellow-700',
+        borderColor: 'border-yellow-200',
+        bgLight: 'bg-yellow-50',
+        icon: Clock,
+        progress: 0,
+    },
+    CONFIRMADA: {
+        label: 'Confirmada',
+        color: 'bg-blue-500',
+        textColor: 'text-blue-700',
+        borderColor: 'border-blue-200',
+        bgLight: 'bg-blue-50',
+        icon: Receipt,
+        progress: 25,
+    },
+    EM_PREPARACAO: {
+        label: 'Em Preparação',
+        color: 'bg-purple-500',
+        textColor: 'text-purple-700',
+        borderColor: 'border-purple-200',
+        bgLight: 'bg-purple-50',
+        icon: Package,
+        progress: 50,
+    },
+    PRONTA: {
+        label: 'Pronta',
+        color: 'bg-green-500',
+        textColor: 'text-green-700',
+        borderColor: 'border-green-200',
+        bgLight: 'bg-green-50',
+        icon: Package,
+        progress: 75,
+    },
+    EM_ENTREGA: {
+        label: 'Em Rota',
+        color: 'bg-orange-500',
+        textColor: 'text-orange-700',
+        borderColor: 'border-orange-200',
+        bgLight: 'bg-orange-50',
+        icon: MapPin,
+        progress: 90,
+    },
+    ENTREGUE: {
+        label: 'Entregue',
+        color: 'bg-emerald-500',
+        textColor: 'text-emerald-700',
+        borderColor: 'border-emerald-200',
+        bgLight: 'bg-emerald-50',
+        icon: Package,
+        progress: 100,
+    },
+    CANCELADA: {
+        label: 'Cancelada',
+        color: 'bg-red-500',
+        textColor: 'text-red-700',
+        borderColor: 'border-red-200',
+        bgLight: 'bg-red-50',
+        icon: Package,
+        progress: 0,
+    },
+}
+
+interface OrderCardProps {
+    order: IOrder
+    onView: () => void
+    // onEdit: () => void
+    // onDelete: () => void
+    // onDeliveryAssignment: () => void
+    // variant?: 'grid' | 'list'
+}
+
+export const UserOrderCard: React.FC<OrderCardProps> = ({ order, onView }) => {
+    const status = statusConfig[order.status as keyof typeof statusConfig]
+    const StatusIcon = status.icon
+    const formattedDate = format(new Date(order.createdAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
+    const { marcarEntrega, completarEntrega } = useOrderStore()
+    const [copy, setCopy] = useState(false)
+
+    const form = useForm({ defaultValues: { status: '' as OrderStatus } })
+
+    // const statusSchange = form.watch('status')
+
+    // useEffect(() => {
+    //     if (statusSchange) {
+    //         if (statusSchange === 'EM_ENTREGA') {
+    //             const confirm = window.confirm(`Tem certeza que deseja  alterar o estado da entrega?`)
+    //             if (!confirm) return
+    //             const res = marcarEntrega(order.id)
+    //             return
+    //         } else if (statusSchange === 'ENTREGUE') {
+    //             const confirm = window.confirm(`Tem certeza que deseja  finalizar a entrega?`)
+    //             if (!confirm) return
+    //             const res = completarEntrega(order.id)
+    //             return
+    //         }
+    //     }
+
+    // }, [statusSchange])
+
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ y: -4 }}
+            transition={{ type: "spring", stiffness: 300 }}
+        >
+            <Card className="overflow-hidden group cursor-pointer" onClick={onView}>
+                <div className={`h-1 ${status.color}`} />
+
+                <CardHeader className="pb-2">
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <p className="font-mono text-sm text-muted-foreground">
+                                #{order.id.slice(-8)}
+                            </p>
+                            <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                                <Clock className="h-3 w-3" />
+                                {formattedDate}
+                            </p>
+                        </div>
+
+                        <div className=" flex items-center gap-4">
+                            <Button variant={'secondary'}
+                                onPointerLeave={(e) => {
+                                    setCopy(false)
+                                }}
+                                className='cursor-pointer'
+
+                                onClick={async (e) => {
+                                    e.stopPropagation()
+                                    e.preventDefault()
+                                    setCopy(true)
+                                    await copyObjectPretty({
+                                        Cliente: order.customer?.name,
+                                        telefone: order.customer?.user?.telefone,
+                                        Produtos: order.items.map((e) => { return `${e.quantity} - ${e.product?.name}` }),
+                                        Local: order.deliveryAddress,
+                                        Horário: formatDate(order.delivery?.startedAt || ''),
+                                        Total: formatCurrency(order.total),
+                                    })
+                                }}> {copy ? <Check /> : <Copy />} </Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                                    <Button variant="ghost" className="h-8 w-8 p-0">
+                                        <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuLabel>Ações</DropdownMenuLabel>
+
+                                    {/* <Form {...form}> <form>
+                                        {
+                                            order.delivery ?
+                                                order.delivery.status === 'ATRIBUIDA' ? <StatusSelect form={form} mode='run' notBord />
+                                                    : order.delivery.status === 'EM_ENTREGA' ? <StatusSelect form={form} mode='stop' notBord />
+                                                        : undefined
+                                                : <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDeliveryAssignment() }}>
+                                                    <TruckIcon className="h-4 w-4 mr-1 text-orange-500" />
+                                                    Agendar Entrega
+                                                </DropdownMenuItem>
+                                        }
+
+                                    </form> </Form> */}
+
+                                    <DropdownMenuSeparator />
+
+                                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onView() }}>
+                                        <Eye className="mr-2 h-4 w-4" />
+                                        Detalhes
+                                    </DropdownMenuItem>
+                                    {order.status === 'PENDENTE' ? <DropdownMenuItem onClick={(e) => { e.stopPropagation(); toast.info('Em construção') }}>
+                                        <Edit className="mr-2 h-4 w-4" />
+                                        Editar
+                                    </DropdownMenuItem> : undefined}
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onClick={(e) => { e.stopPropagation(); toast.info('Em construção') }}
+                                        className="text-red-600 focus:text-red-600"
+                                    >
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        Excluir
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+
+                    </div>
+                </CardHeader>
+
+                <CardContent className="pb-2">
+                    <div className="flex items-center gap-2 mb-3">
+                        <div className={`p-2 rounded-lg ${status.bgLight}`}>
+                            <StatusIcon className={`h-4 w-4 ${status.textColor}`} />
+                        </div>
+                        <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-medium">{status.label}</span>
+                                <Badge variant="outline" className="text-xs">
+                                    {order.items?.length} {order.items?.length === 1 ? 'item' : 'itens'}
+                                </Badge>
+                            </div>
+                            <Progress value={status.progress} className="h-1 mt-1" />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-sm">
+                            <User className="h-4 w-4 text-muted-foreground" />
+                            <span className="truncate">{order.customer?.name || 'Cliente não informado'}</span>
+                        </div>
+                        {order.customer?.user?.telefone && (
+                            <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                <Phone className="h-3 w-3" />
+                                {order.customer?.user.telefone}
+                            </p>
+                        )}
+
+                        {order.customer?.user?.address && (
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <MapPin className="h-4 w-4" />
+                                <span className="truncate">{order.customer?.user.address}</span>
+                            </div>
+                        )}
+                    </div>
+                </CardContent>
+
+                <CardFooter className="flex justify-between items-center pt-2 border-t">
+                    <div>
+                        <p className="text-xs text-muted-foreground">Total</p>
+                        <p className="text-lg font-bold">{order.total.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
+                    </div>
+
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={(e) => { e.stopPropagation(); onView() }}
+                    >
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
+                </CardFooter>
+            </Card>
+        </motion.div>
+    )
+}

@@ -8,13 +8,13 @@ export async function GET(req: Request, context: any) {
     if (!id) {
         return NextResponse.json({ error: { message: 'IDs não fornecido', status: 400 } })
     }
-    const store = await getUserById(id)
+    const user = await getUserById(id)
 
-    if (!store || store instanceof Error) {
+    if (!user || user instanceof Error) {
         return NextResponse.json({ error: { message: 'Usuário não encontrado', status: 404 } })
     }
 
-    return NextResponse.json(store)
+    return NextResponse.json(user)
 }
 
 export async function PUT(req: Request, context: any) {
