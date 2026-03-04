@@ -70,13 +70,14 @@ export default function StepProductHelp() {
 
         const margin = p > 0 ? (((p - unitCost) / p) * 100).toFixed(2) : '0'
 
-        // console.log({ c, t, f, m, p, qt, e, unitCost })
+        const lucro = p - unitCost
+        const lucroT = (p * qt) - totalCost
 
         setMargin(parseFloat(margin))
         setUnitCost(unitCost)
         setTotalCost(totalCost)
-        setUnitLucro(p - UnitCost)
-        setTotlaLucro((p * qt) - totalCost)
+        setUnitLucro(lucro)
+        setTotlaLucro(lucroT)
     }, [cost, price, taxes, freight, marketing, stock, extras])
 
     const handleSubmit = form.handleSubmit((data: SchemaType) => {
@@ -153,7 +154,7 @@ export default function StepProductHelp() {
                             control={form.control}
                             render={({ field }) => (
                                 <FormItem>
-                                    <Label>Preço Pretendido <span className="text-red-500">*</span></Label>
+                                    <Label>Preço de Venda <span className="text-red-500">*</span></Label>
                                     <Input
                                         {...field}
                                         type="number"
