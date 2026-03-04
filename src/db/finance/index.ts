@@ -91,37 +91,37 @@ export async function completeOrder(orderId: string) {
 /**
  * Registra uma despesa manual
  */
-export async function createExpense(storeId: string, amount: number, category: ExpenseCategory, note?: string) {
-    return prisma.$transaction(async (tx) => {
-        await tx.expense.create({
-            data: {
-                storeId,
-                amount,
-                category,
-                note
-            }
-        })
+// export async function createExpense(storeId: string, amount: number, category: ExpenseCategory, note?: string) {
+//     return prisma.$transaction(async (tx) => {
+//         await tx.expense.create({
+//             data: {
+//                 storeId,
+//                 amount,
+//                 category,
+//                 note
+//             }
+//         })
 
-        await tx.transaction.create({
-            data: {
-                storeId,
-                type: 'SAIDA',
-                category: 'DESPESA',
-                amount,
-                description: note
-            }
-        })
+//         await tx.transaction.create({
+//             data: {
+//                 storeId,
+//                 type: 'SAIDA',
+//                 category: 'DESPESA',
+//                 amount,
+//                 description: note
+//             }
+//         })
 
-        await tx.balance.update({
-            where: { storeId },
-            data: {
-                amount: { decrement: amount }
-            }
-        })
+//         await tx.balance.update({
+//             where: { storeId },
+//             data: {
+//                 amount: { decrement: amount }
+//             }
+//         })
 
-        return { success: true }
-    })
-}
+//         return { success: true }
+//     })
+// }
 
 /**
  * Ajuste manual de saldo (admin / correção)
@@ -172,12 +172,12 @@ export async function getMonthlyKPIs(storeId: string) {
         const despesas = await prisma.expense.findMany({
             where: {
                 storeId,
-            }
+            },
         })
 
         const totalDespesas = despesas.reduce((acc, d) => acc + d.amount, 0)
 
-        const responseKpi = await getFinancialKPIs(storeId)
+        // const responseKpi = await getFinancialKPIs(storeId)
 
         const totalEntradas = transactions.filter(t => t.type === 'ENTRADA'
             && t.status === 'REALIZADA').reduce((acc, tr) => acc + tr.amount, 0)
@@ -189,16 +189,27 @@ export async function getMonthlyKPIs(storeId: string) {
             && t.status === 'REALIZADA'
             && t.category != 'COMISSAO').reduce((acc, tr) => acc + tr.amount, 0)
 
-        const lucro = totalEntradas + totalSaidas
+        const totalCustos = transactions.filter(t => t.type === 'SAIDA'
+            && t.status === 'REALIZADA').reduce((acc, tr) => acc + tr.amount, 0)
+
+        const receitas = totalEntradas + totalSaidas - totalDespesas
+        const lucro = totalEntradas + totalCustos
+
         const margem = totalEntradas > 0 ? (lucro / totalEntradas) * 100 : 0
 
         const data = {
-            ...responseKpi,
+            balance: receitas,
+            Ledge: transactions,
+            revenue: {
+                value: lucro,
+                growth: parseFloat(margem.toFixed(2))
+            },
             totalEntradas,
             totalSaidas,
             totalEntradasPendentes,
             despesas: despesas,
             totalDespesas,
+            totalCustos,
             margem: parseFloat(margem.toFixed(2))
         }
 

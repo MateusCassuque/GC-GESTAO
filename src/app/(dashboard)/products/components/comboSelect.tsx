@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from "react"
-import { Boxes, Check, ChevronsUpDown, Plus, Trash2 } from "lucide-react"
+import { Boxes, Check, ChevronsUpDown } from "lucide-react"
 import {
     Command,
     CommandEmpty,
@@ -12,7 +12,6 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import ModalRegisterCategory from "./registercategoryModel"
 import { useState } from "react"
 
 interface ComboboxProps {
@@ -85,12 +84,6 @@ export function ComboSelect({ options, value, onValueChange, placeholder, overfl
                     </CommandGroup>
                 </Command>
             </PopoverContent>
-
-            <ModalRegisterCategory
-                modalType="create"
-                openModal={openModal}
-                setOpenModal={setOpenModal}
-            />
         </Popover>
     )
 }

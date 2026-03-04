@@ -45,7 +45,7 @@ interface FinanceState {
     fetchLedger: (storeId: string) => Promise<void>
     fetchKPI: (storeId: string) => Promise<void>
 
-    createExpense: (storeId: string, amount: number, category: string, note?: string) => Promise<void>
+    createExpense: (storeId: string, amount: number, category: string, note?: string) => Promise<void | string>
 }
 
 export const useFinance = create<FinanceState>((set) => ({
@@ -83,10 +83,17 @@ export const useFinance = create<FinanceState>((set) => ({
     },
 
     createExpense: async (storeId, amount, category, note) => {
-        set({ loading: true })
+        set({ isSaving: true })
         try {
-            const res = await axios.post('/api/finance', { storeId, amount, category, note })
-            set(state => ({ ledger: [...state.ledger, res.data] }))
-        } finally { set({ loading: false }) }
+            const res = await axios.post('/api/expenses', { storeId, amount, category, note })
+            if (res.data.success) {
+                set(state => ({ despesas: [...state.despesas, res.data.data] }))
+                toast.success('Despesa realizada com sucesso ✅')
+                return 'ok'
+            } else {
+                toast.error('Erro ao realizar Despesa')
+                return
+            }
+        } finally { set({ isSaving: false }) }
     }
 }))

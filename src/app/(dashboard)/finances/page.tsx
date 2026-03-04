@@ -12,6 +12,8 @@ import { TransationsTab } from "./components/transationsTab"
 import { Button } from "@/components/ui/button"
 import { DespesasTab } from "./components/expensesTab"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import TransactionsModal from "./components/modalTransactions/modal"
+import { useTransactionsModal } from "./components/modalTransactions/useModal"
 
 
 
@@ -20,6 +22,7 @@ export default function DashboardPage() {
     const { loading, fetchKPI, ledger, KPI } = useFinance()
     const { fetchKPI: fetchStockKPI, kpi: stockKpi } = useStock()
     const { currentStore } = useStore()
+    const { openModal } = useTransactionsModal()
 
 
     useEffect(() => {
@@ -37,7 +40,11 @@ export default function DashboardPage() {
 
                 <div>
                     {/* <h1 className="text-3xl font-bold">Dashboard</h1> */}
-                    <Button>Novo Movimento <Plus /></Button>
+                    <Button onClick={(e) => {
+                        e.stopPropagation()
+                        e.preventDefault()
+                        openModal('CREATE')
+                    }} >Novo <Plus /></Button>
                 </div>
             </div>
 
@@ -142,6 +149,8 @@ export default function DashboardPage() {
                     </div>
                 </AnimatedWrapper>
             )}
+
+            <TransactionsModal />
         </div>
     )
 }

@@ -1,13 +1,26 @@
-import { TransactionCategory, TransactionState, TransactionType } from "@prisma/client"
+import { ExpenseCategory, TransactionCategory, TransactionState, TransactionType } from "@prisma/client"
 
 export interface ITransaction {
     id: string
     storeId: string
     createdAt: Date
     type: TransactionType
-    status:TransactionState
+    status: TransactionState
     orderId: string | null
+    acount?: string | null
     description: string | null
     category: TransactionCategory
+    amount: number
+}
+
+export interface ITransactionCreate {
+    storeId: string
+    type: TransactionType
+    status: TransactionState
+    orderId: string | null
+    acount?: string | null
+    description: string | null
+    category: TransactionCategory
+    expenseCategory: ExpenseCategory
     amount: number
 }
