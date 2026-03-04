@@ -16,6 +16,14 @@ export function formatDate(date: Date | string): string {
   })
 }
 
+export function formatDateNotTime(date: Date | string): string {
+  return new Date(date).toLocaleDateString('pt-PT', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
+
 export function formatCurrency(value: number): string {
   return new Intl.NumberFormat('pt-AO', {
     style: 'currency',

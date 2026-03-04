@@ -2,11 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { assignDelivery, completeOrder, markAsRun } from '@/db'
 
-interface RouteParams {
-    params: {
-        id: string
-    }
-}
 
 // // GET /api/orders/[id] - Buscar pedido por ID
 // export async function GET(request: NextRequest, context: any) {

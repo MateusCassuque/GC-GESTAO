@@ -11,8 +11,10 @@ interface StockState {
     kpi?: {
         totalProducts: number,
         lowStockProducts: number,
-        stockValue: number
         totalStock: number
+        totalVendido: number
+        receitas: number,
+        lucros: number,
     },
 
     fetchProducts: (storeId: string) => Promise<void>

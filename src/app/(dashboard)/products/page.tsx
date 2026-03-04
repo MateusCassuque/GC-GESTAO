@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { ArrowDown, Box, Boxes, Eye, FilePen, FileText, MoreHorizontal, Search, ShieldClose, ShoppingCart, ShoppingCartIcon, } from 'lucide-react'
+import { ArrowDown, Box, Boxes, Container, Eye, FilePen, FileText, MoreHorizontal, Search, ShieldClose, ShoppingCart, ShoppingCartIcon, } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
 import { StockTableSkeleton } from './components/StockTableSkeleton'
@@ -104,26 +104,25 @@ export default function StockPage() {
 
                     <StatCard
                         icon={ShoppingCart}
+                        title='Unidades Vendidas'
+                        value={kpi?.totalVendido || 0}
+                        delay={0.1}
+                        key={'stpVen'}
+                    />
+
+                    <StatCard
+                        icon={Container}
                         title='Unidades em Stock'
-                        value={kpi?.totalStock || ''}
+                        value={kpi?.totalStock || '0'}
                         delay={0.1}
                         key={'stU'}
                     // mode=''
                     />
 
                     <StatCard
-                        icon={Boxes}
-                        title='Activos em Stock'
-                        value={formatCurrency(kpi?.stockValue || 0)}
-                        delay={0.1}
-                        key={'stpA'}
-                        mode='info'
-                    />
-
-                    <StatCard
                         icon={ArrowDown}
                         title='Produtos com Stock Baixo'
-                        value={kpi?.lowStockProducts || ''}
+                        value={kpi?.lowStockProducts || '0'}
                         delay={0.1}
                         key={'stpSL'}
                         mode='error'

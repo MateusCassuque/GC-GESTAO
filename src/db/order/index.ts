@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
+import { formatCurrency } from '@/lib/utils'
 import { OrderFormData } from '@/types'
 import { DeliveryStatus, OrderStatus, UserRole } from '@prisma/client'
 import { revalidatePath } from 'next/cache'
@@ -99,7 +100,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 }
             })
 
-            // Registra transação financeira
+            // Registra transação financeira da Entrega
             await tx.transaction.create({
                 data: {
                     storeId,
@@ -130,19 +131,42 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 const newSt = pr.stock - item.quantity
                 if (newSt < 0) { throw new Error('Stock indisponível') }
 
+                await tx.product.update({
+                    where: { id: item.productId },
+                    data: { stock: { decrement: item.quantity } }
+                })
+
+                const lot = await tx.lot.findFirstOrThrow({
+                    where: { productId: item.productId, quantity: { not: 0 } },
+                    orderBy: { createdAt: 'asc' }
+                })
+
+                await tx.lot.update({
+                    where: { id: lot?.id, },
+                    data: { quantity: { decrement: item.quantity } }
+                })
+
+                // Registra transação financeira da CMV
+                await tx.transaction.create({
+                    data: {
+                        storeId,
+                        type: 'SAIDA',
+                        category: 'COMISSAO',
+                        amount: -(lot.unitCost * item.quantity),
+                        description: `CMV de #${item.quantity} - ${item.name} a ${formatCurrency(lot.unitCost)}`,
+                        orderId: newOrder.id
+                    }
+                })
+
                 await tx.stockHistory.create({
                     data: {
                         productId: item.productId,
                         quantity: -item.quantity,
                         type: 'OUT',
                         reason: 'ORDER_CREATE',
-                        orderId: newOrder.id
+                        orderId: newOrder.id,
+                        lotId: lot?.id || ''
                     }
-                })
-
-                await tx.product.update({
-                    where: { id: item.productId },
-                    data: { stock: { decrement: item.quantity } }
                 })
             }
 
@@ -259,7 +283,7 @@ export async function assignDelivery(orderId: string, deliveryManId: string, sto
     }
 }
 
-export async function markAsRun(orderId:  string) {
+export async function markAsRun(orderId: string) {
     try {
         const order = await prisma.order.update({
             where: { id: orderId },
@@ -284,32 +308,6 @@ export async function markAsRun(orderId:  string) {
         return { success: false, error: 'Erro ao atribuir entregador' }
     }
 }
-
-// export async function markAsRun(orderId: string) {
-//     try {
-//         const order = await prisma.order.update({
-//             where: { id: orderId },
-//             data: {
-//                 status: 'EM_ENTREGA',
-//                 delivery: {
-//                     update: {
-//                         status: 'EM_ENTREGA',
-//                     }
-//                 }
-//             },
-//             include: {
-//                 delivery: {
-//                     include: { deliveryMan: { include: { user: true } } }
-//                 }
-//             }
-//         })
-
-//         revalidatePath('/orders')
-//         return { success: true, data: order }
-//     } catch (error) {
-//         return { success: false, error: 'Erro ao atribuir entregador' }
-//     }
-// }
 
 export async function updateDeliveryStatus(deliveryId: string, orderId: string, status: DeliveryStatus) {
     try {

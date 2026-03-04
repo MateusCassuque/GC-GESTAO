@@ -1,42 +1,44 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { getDashboardKpis, Period } from "@/lib/mock/kpi-data"
-
-
-import { DollarSign, ShoppingCart, Users, Truck } from "lucide-react"
-import { DashboardFilters } from "./components/dashboard/DashboardFilters"
+import { DollarSign, WalletCards, ArrowUp, ArrowDown, Plus, Clock, Store, Wallet, GitPullRequestArrowIcon, GitPullRequestClosed } from "lucide-react"
+import { DashboardFilters } from "./components/DashboardFilters"
 import { DashboardSkeleton } from "../(stores)/components/DashboardSkeleton"
-import { AnimatedWrapper } from "./components/dashboard/AnimatedWrapper"
-import { KpiCard } from "../(stores)/components/KpiCard"
-import { RevenueChart } from "./components/dashboard/RevenueChart"
-import { OrdersChart } from "./components/dashboard/OrdersChart"
-import { RecentOrdersTable } from "./components/dashboard/RecentOrdersTable"
+import { AnimatedWrapper } from "./components/AnimatedWrapper"
+import { useFinance, useStock, useStore } from "@/store"
+import { StatCard } from "@/components/admin/stat-card"
+import { formatCurrency } from "@/lib/utils"
+import { useEffect } from "react"
+import { TransationsTab } from "./components/transationsTab"
+import { Button } from "@/components/ui/button"
+import { DespesasTab } from "./components/expensesTab"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+
+
 
 export default function DashboardPage() {
-    const [period, setPeriod] = useState<Period>("30d")
-    const [data, setData] = useState<any>(null)
-    const [loading, setLoading] = useState(true)
+    const { loading, fetchKPI, ledger, KPI } = useFinance()
+    const { fetchKPI: fetchStockKPI, kpi: stockKpi } = useStock()
+    const { currentStore } = useStore()
+
 
     useEffect(() => {
-        setLoading(true)
-        getDashboardKpis(period).then(res => {
-            setData(res)
-            setLoading(false)
-        })
-    }, [period])
+        if (currentStore?.id) {
+            fetchKPI(currentStore.id)
+            fetchStockKPI(currentStore.id)
+        }
+
+    }, [currentStore])
 
     return (
         <div className="p-6 space-y-6">
             <div className="flex flex-col md:flex-row justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold">Dashboard</h1>
-                    <p className="text-muted-foreground">
-                        Visão estratégica do ERP
-                    </p>
-                </div>
+                <DashboardFilters value={'today'} onChange={() => { }} />
 
-                <DashboardFilters value={period} onChange={setPeriod} />
+                <div>
+                    {/* <h1 className="text-3xl font-bold">Dashboard</h1> */}
+                    <Button>Novo Movimento <Plus /></Button>
+                </div>
             </div>
 
             {loading ? (
@@ -45,45 +47,98 @@ export default function DashboardPage() {
                 <AnimatedWrapper>
                     <div className="space-y-6">
 
-                        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                            <KpiCard
-                                title="Receita"
-                                value={`${data.summary.revenue.toLocaleString("pt-AO")} Kz`}
-                                growth={data.summary.revenueGrowth}
-                                icon={<DollarSign className="h-6 w-6 text-primary" />}
+                        {/* Cards Financeiros */}
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <StatCard
+                                icon={WalletCards}
+                                title="Receitas"
+                                growth={KPI?.margem}
+                                value={formatCurrency(KPI?.balance || 0)}
+                                delay={0.4}
                             />
-                            <KpiCard
-                                title="Pedidos"
-                                value={data.summary.orders}
-                                growth={data.summary.ordersGrowth}
-                                icon={<ShoppingCart className="h-6 w-6 text-primary" />}
+
+                            <StatCard
+                                icon={DollarSign}
+                                title="Lucros"
+                                value={formatCurrency(KPI?.revenue.value || 0)}
+                                growth={KPI?.revenue.growth}
+                                delay={0.5}
+                                mode="success"
                             />
-                            <KpiCard
-                                title="Clientes"
-                                value={data.summary.customers}
-                                growth={data.summary.customersGrowth}
-                                icon={<Users className="h-6 w-6 text-primary" />}
+
+                            <StatCard
+                                icon={ArrowDown}
+                                title="Total de Entradas"
+                                value={formatCurrency(KPI?.totalEntradas || 0)}
+                                delay={0.7}
                             />
-                            <KpiCard
-                                title="Pendentes"
-                                value={data.summary.pendingDeliveries}
-                                icon={<Truck className="h-6 w-6 text-primary" />}
+                            <StatCard
+                                icon={ArrowUp}
+                                title="Total de Saidas"
+                                value={formatCurrency((KPI?.totalSaidas || 0) * -1)}
+                                // growth={Number.parseInt(KPI?.deliveries.rate.toFixed() || '0')}
+                                delay={1.0}
+                                mode="error"
+                            // notBorder
+                            />
+
+                            {/* Stock KPI */}
+                            <StatCard
+                                icon={Wallet}
+                                title="Activos em Stock"
+                                value={formatCurrency(stockKpi?.receitas || 0)}
+                                delay={0.7}
+                            />
+
+                            <StatCard
+                                icon={DollarSign}
+                                title="Possiveis Lucros em Stock"
+                                value={formatCurrency(stockKpi?.lucros || 0)}
+                                delay={0.7}
+                            />
+
+                            <StatCard
+                                icon={Clock}
+                                title="Total Pendente"
+                                value={formatCurrency(KPI?.totalEntradasPendentes || 0)}
+                                delay={0.7}
+                                mode="panding"
+                            />
+
+                            <StatCard
+                                icon={Store}
+                                title="Total Despesas"
+                                value={formatCurrency(KPI?.totalDespesas || 0)}
+                                delay={0.7}
                             />
                         </div>
 
-                        <div className="grid gap-6 lg:grid-cols-2">
-                            <div className="bg-card p-6 rounded-2xl shadow-sm">
+                        {/* <div className="grid gap-6 lg:grid-cols-2">
+                            <div className="bg-card p-6 rounded-2xl  shadow-sm">
                                 <h2 className="font-semibold mb-4">Receita por período</h2>
-                                <RevenueChart data={data.revenueByMonth} />
+                                <RevenueChart data={Object.entries(KPI?.revenueList || {}).map((k, v) => {
+                                    return {
+                                        month: k[0],
+                                        total: k[1].value
+                                    }
+                                })} />
                             </div>
 
                             <div className="bg-card p-6 rounded-2xl shadow-sm">
                                 <h2 className="font-semibold mb-4">Status dos pedidos</h2>
                                 <OrdersChart data={data.ordersByStatus} />
                             </div>
-                        </div>
+                        </div> */}
 
-                        <RecentOrdersTable orders={data.recentOrders} />
+                        <Tabs >
+                            <TabsList className="flex justify-end dark:bg-primary">
+                                <TabsTrigger value="transactions">Movimentos<GitPullRequestArrowIcon /> </TabsTrigger>
+                                <TabsTrigger value="despesas">Despesas <GitPullRequestClosed /> </TabsTrigger>
+                            </TabsList>
+
+                            <TabsContent value="transactions"> <TransationsTab /> </TabsContent>
+                            <TabsContent value="despesas"> <DespesasTab /> </TabsContent>
+                        </Tabs>
                     </div>
                 </AnimatedWrapper>
             )}

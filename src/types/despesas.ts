@@ -2,9 +2,9 @@ import { ExpenseCategory } from "@prisma/client"
 
 
 export interface IDespesas {
-    eId: string
-    createdAt: Date
-    category: ExpenseCategory
+    id: string
     amount: number
+    createdAt: Date
     note: string | null
+    category: ExpenseCategory
 }

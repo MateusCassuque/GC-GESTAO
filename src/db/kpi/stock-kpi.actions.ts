@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma"
 
 export async function getStockKPIs(storeId: string) {
     try {
-        const [products, lowStock, stockValue] = await Promise.all([
+        const [products, lowStock, valueSeler, lotCost, history] = await Promise.all([
             prisma.product.count({ where: { storeId } }),
 
             prisma.product.count({
@@ -14,24 +14,46 @@ export async function getStockKPIs(storeId: string) {
             prisma.product.findMany({
                 where: { storeId },
                 select: { price: true, stock: true }
+            }),
+
+            prisma.lot.findMany({
+                where: { product: { storeId } },
+                select: { unitCost: true, quantity: true }
+            }),
+
+            prisma.stockHistory.findMany({
+                where: { product: { storeId } },
+                select: { type: true, quantity: true }
             })
         ])
 
-        const totalValue = stockValue.reduce(
+        const totalReceitas = valueSeler.reduce(
             (acc, p) => acc + p.price * p.stock,
             0
         )
 
-        const totalStock = stockValue.reduce(
-            (acc, p) => acc + p.stock,
+        const totalCusto = lotCost.reduce(
+            (acc, l) => acc + l.unitCost * l.quantity,
             0
         )
+
+        const totalStock = history.reduce(
+            (acc, p) => acc + p.quantity,
+            0
+        )
+
+        const totalVendido = history.filter(e => e.type === 'OUT').reduce(
+            (acc, p) => acc + p.quantity,
+            0
+        ) * -1
 
         const data = {
             totalProducts: products,
             lowStockProducts: lowStock,
-            stockValue: totalValue,
-            totalStock
+            receitas: totalReceitas,
+            lucros: totalReceitas - totalCusto,
+            totalStock,
+            totalVendido
         }
 
         return { success: true, data }

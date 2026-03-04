@@ -3,7 +3,6 @@
 import { useUserStore } from "@/store"
 import { LogoLoading } from "@/components/layout"
 import DashboardComponent from "./components/dashboard"
-import StoreDashboardPage from "../(stores)/StoreDashboardPage"
 import DashboardPage from "../(stores)/dashboard"
 
 export default function HomePageProfile() {

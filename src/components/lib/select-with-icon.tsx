@@ -12,13 +12,14 @@ interface SelectWithIconProps {
   onChange: (value: string) => void
   readonly?: boolean
   startOption?: string
+  notPrimary?: boolean
 }
 
-export function SelectWithIcon({ icon: Icon, placeholder, options, value, onChange, not_edit, readonly, startOption }: SelectWithIconProps) {
+export function SelectWithIcon({ icon: Icon, placeholder, options, value, onChange, not_edit, readonly, startOption, notPrimary }: SelectWithIconProps) {
 
   return (
     <div className={`flex items-center gap-2 ${not_edit ? 'border-0' : 'border'} rounded-lg px-1 py-1 w-fit`}>
-      <Icon size={20} className="text-primary" />
+      <Icon size={20} className={`${notPrimary ? '' : 'text-primary'}`} />
       <Select disabled={readonly} value={value} onValueChange={onChange}>
         <SelectTrigger className="border-0 focus:ring-0 ">
           <SelectValue placeholder={placeholder} />

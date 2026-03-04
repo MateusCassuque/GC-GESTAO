@@ -1,21 +1,36 @@
 import { create } from 'zustand'
 import axios from 'axios'
-import { ITransaction } from '@/types';
+import { IDespesas, ITransaction } from '@/types';
 import { toast } from 'sonner';
+import { PeriodRevenue } from '@/db/kpi/financial-kpi.actions';
 
 
 interface FinanceState {
     ledger: ITransaction[]
-
-    KPI: {
-        balance: number,
+    despesas: IDespesas[]
+    KPI?: {
+        totalEntradasPendentes: number,
+        despesas: IDespesas[],
+        totalDespesas: number
         totalEntradas: number,
         totalSaidas: number,
-        lucro: number,
         margem: number
+
+        balance: number,
+        Ledge: ITransaction[],
+        revenue: {
+            value: number
+            growth: number
+        }
+        revenueList: {
+            last7Days: PeriodRevenue
+            last30Days: PeriodRevenue
+            last3Months: PeriodRevenue
+            last12Months: PeriodRevenue
+        }
     },
 
-    PandingKPI: {
+    PandingKPI?: {
         balance: number,
         totalEntradas: number,
         totalSaidas: number,
@@ -35,25 +50,9 @@ interface FinanceState {
 
 export const useFinance = create<FinanceState>((set) => ({
     ledger: [],
+    despesas: [],
     loading: false,
     isSaving: false,
-
-
-    KPI: {
-        balance: 0,
-        totalEntradas: 0,
-        totalSaidas: 0,
-        lucro: 0,
-        margem: 0
-    },
-
-    PandingKPI: {
-        balance: 0,
-        totalEntradas: 0,
-        totalSaidas: 0,
-        lucro: 0,
-        margem: 0
-    },
 
     fetchLedger: async (storeId) => {
         set({ loading: true })
@@ -76,7 +75,7 @@ export const useFinance = create<FinanceState>((set) => ({
             const res = await axios.get(`/api/finance/kpi?${params}`)
 
             if (res.data.success) {
-                set({ KPI: res.data.data })
+                set({ KPI: res.data.data, ledger: res.data.data.Ledge, despesas: res.data.data.despesas })
                 return
             }
             toast.error(res.data.error)

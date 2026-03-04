@@ -37,4 +37,4 @@ export interface KPI {
     users: {
         users: Array<{ _count: number; role: UserRole }>;
     };
-  }
+}

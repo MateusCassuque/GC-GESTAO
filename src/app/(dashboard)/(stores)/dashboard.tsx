@@ -77,7 +77,7 @@ export default function DashboardPage() {
 
                     <StatCard
                         icon={WalletCards}
-                        title="Saldo"
+                        title="Receitas"
                         growth={KPI?.financial.revenue.change}
                         value={formatCurrency(KPI?.financial.balance || 0)}
                         delay={0.4}

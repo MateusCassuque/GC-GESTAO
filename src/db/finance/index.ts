@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/prisma'
 import { ExpenseCategory } from '@prisma/client'
 import { startOfMonth, endOfMonth } from 'date-fns'
+import { getFinancialKPIs } from '../kpi/financial-kpi.actions'
 
 /* ======================================================
    🔐 FINANCE CORE – SERVER ACTIONS
@@ -17,7 +18,7 @@ import { startOfMonth, endOfMonth } from 'date-fns'
 export async function completeOrder(orderId: string) {
     return prisma.$transaction(async (tx) => {
         const order = await tx.order.findUnique({
-            where: { id: orderId }
+            where: { id: orderId }, include: { items: true }
         })
 
         if (!order) throw new Error('Pedido não encontrado')
@@ -40,6 +41,17 @@ export async function completeOrder(orderId: string) {
 
         // ENTRADA — 
         const transitionUpdate = await tx.transaction.findFirst({ where: { orderId: order.id, status: 'PENDENTE', category: 'VENDA', type: 'ENTRADA' } })
+        const transitionsCost = await tx.transaction.findMany({ where: { orderId: order.id, status: 'PENDENTE', category: 'COMISSAO', type: 'SAIDA' } })
+
+        transitionsCost.map(async (e) => {
+            await tx.transaction.update({
+                where: { id: e.id },
+                data: {
+                    status: 'REALIZADA',
+                }
+            })
+        })
+
         await tx.transaction.update({
             where: { id: transitionUpdate?.id },
             data: {
@@ -55,7 +67,8 @@ export async function completeOrder(orderId: string) {
                 category: 'ENTREGA',
                 status: 'REALIZADA',
                 amount: -(order?.deliveryFee || 0),
-                orderId: order.id
+                orderId: order.id,
+                description: `Entrega do Pedido #${order.id.slice(0, 8)}`,
             }
         })
 
@@ -149,44 +162,44 @@ export async function manualAdjustment(storeId: string, amount: number, descript
  */
 export async function getMonthlyKPIs(storeId: string) {
     try {
-        const start = startOfMonth(new Date())
-        const end = endOfMonth(new Date())
 
-        const transactions = await prisma.transaction.groupBy({
-            by: ['type'],
+        const transactions = await prisma.transaction.findMany({
             where: {
                 storeId,
-                status: 'REALIZADA',
-                // createdAt: {
-                //     gte: start,
-                //     lte: end
-                // }
             },
-            _sum: {
-                amount: true
+        })
+
+        const despesas = await prisma.expense.findMany({
+            where: {
+                storeId,
             }
         })
 
-        const balance = await prisma.balance.findUnique({
-            where: { storeId }
-        })
+        const totalDespesas = despesas.reduce((acc, d) => acc + d.amount, 0)
 
-        const totalEntradas =
-            transactions.find(t => t.type === 'ENTRADA')?._sum.amount ?? 0
+        const responseKpi = await getFinancialKPIs(storeId)
 
-        const totalSaidas =
-            transactions.find(t => t.type === 'SAIDA')?._sum.amount ?? 0
+        const totalEntradas = transactions.filter(t => t.type === 'ENTRADA'
+            && t.status === 'REALIZADA').reduce((acc, tr) => acc + tr.amount, 0)
+
+        const totalEntradasPendentes = transactions.filter(t => t.type === 'ENTRADA'
+            && t.status === 'PENDENTE').reduce((acc, tr) => acc + tr.amount, 0)
+
+        const totalSaidas = transactions.filter(t => t.type === 'SAIDA'
+            && t.status === 'REALIZADA'
+            && t.category != 'COMISSAO').reduce((acc, tr) => acc + tr.amount, 0)
 
         const lucro = totalEntradas + totalSaidas
-        const margem =
-            totalEntradas > 0 ? (lucro / totalEntradas) * 100 : 0
+        const margem = totalEntradas > 0 ? (lucro / totalEntradas) * 100 : 0
 
         const data = {
-            balance: balance?.amount ?? 0,
+            ...responseKpi,
             totalEntradas,
             totalSaidas,
-            lucro,
-            margem
+            totalEntradasPendentes,
+            despesas: despesas,
+            totalDespesas,
+            margem: parseFloat(margem.toFixed(2))
         }
 
         return { success: true, data }
