@@ -2,9 +2,11 @@
 import { create } from 'zustand'
 import { setAppBadge, clearAppBadge } from '@/lib/pwa-badge'
 import { INotification } from '@/types/notification'
-import { getAdminNotifications, getUserNotifications, markAllRead, markRead } from '@/db'
+import { markAllRead, markRead } from '@/db'
 import { toast } from 'sonner'
 import { IUserAuth } from '@/types'
+import axios from 'axios'
+import { UserRole } from '@prisma/client'
 
 
 
@@ -15,7 +17,7 @@ type State = {
   add: (n: INotification) => void
   markRead: (id: string) => void
   // setAdminList: (user:IUserAuth) => void
-  // setList: (userId: string, storeId?: string) => void
+  setList: (userId: string, role: UserRole, storeId?: string) => void
   markAllRead: (notifications: INotification[]) => void
 }
 
@@ -33,14 +35,28 @@ export const useNotificationStore = create<State>((set, get) => ({
   //   unread > 0 ? setAppBadge(unread) : clearAppBadge()
   // },
 
-  // setList: async (userId, storeId) => {
-  //   const notifications = await getUserNotifications(userId, storeId)
+  setList: async (userId, role, storeId) => {
+    try {
+      set({ loading: true })
 
-  //   const unread = notifications.filter(i => !i.read).length
+      const params = new URLSearchParams({ userId })
 
-  //   set({ list: notifications, unreadCount: unread })
-  //   unread > 0 ? setAppBadge(unread) : clearAppBadge()
-  // },
+      if (role) params.append('role', role)
+      if (storeId) params.append('storeId', storeId)
+
+      const notifications = await axios.get(`/api/notifications?${params}`)
+
+      if (notifications.data.success) {
+        const unread = notifications.data.data.filter((i: INotification) => !i.read).length
+
+        set({ list: notifications.data.data, unreadCount: unread })
+        unread > 0 ? setAppBadge(unread) : clearAppBadge()
+      }
+    } finally {
+      set({ loading: false })
+    }
+
+  },
 
   add: (n) => {
     set((s) => {

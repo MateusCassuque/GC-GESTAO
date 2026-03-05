@@ -5,9 +5,18 @@ export interface INotification {
   read: boolean
   title: string | null
   message: string
-  
+
   createdAt: Date
-  
+
   storeId: string | null
-  userid: string | null
+  userId: string | null
+}
+
+
+export interface INotificationsCreate {
+  title: string,
+  message: string,
+  link?: string,
+  storeId?: string | null,
+  userId?: string | null
 }

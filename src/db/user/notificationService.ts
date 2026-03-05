@@ -2,57 +2,54 @@
 
 // import { publishToUser, getPresenceCount } from '@/lib/ably'
 // import { sendOneSignalToPlayerIds } from '@/lib/onesignal'
-import { INotification } from '@/types/notification'
+import { INotification, INotificationsCreate } from '@/types/notification'
 import { IUserAuth } from '@/types'
 import { prisma } from '@/lib/prisma'
 
-export async function createNotification(userid: string, { title, message, link, storeId }: { title: string, message: string, link?: string, storeId?: string, }) {
-  // 1) salvar no banco
-  const userId = userid == '' ? null : userid
-  // const notification = await prisma.notification.create({
-  //   data: { userid: userId, title, message, link, storeId },
-  // })
+export async function createNotification({ title, message, link, userId, storeId }: INotificationsCreate) {
+  try {// 1) salvar no banco
+    const notification = await prisma.notification.create({
+      data: { userId, title, message, link, storeId },
+    })
 
-  // 2) publish realtime via Ably
-  try {
-    // await publishToUser(userid, 'new-notification', notification)
-  } catch (err) {
-    console.error('Ably publish error', err)
+    // 2) publish realtime via Ably
+    // try {
+    //   await publishToUser(userid, 'new-notification', notification)
+    // } catch (err) {
+    //   console.error('Ably publish error', err)
+    // }
+
+    // 3) verificar presença — se ninguém online, enviar OneSignal
+    // try {
+    //   const presenceCount = await getPresenceCount(userid)
+    //   if (presenceCount === 0) {
+    //     // buscar playerIds do user
+    //     const subs = await prisma.oneSignalSubscription.findMany({ where: { userId: userid } })
+    //     const playerIds = subs.map((s: any) => s.playerId)
+    //     if (playerIds.length > 0) {
+    //       await sendOneSignalToPlayerIds(playerIds, title, message, link, { notificationId: notification.id })
+    //     }
+    //   }
+    // } catch (err) {
+    //   console.error('Presence / OneSignal send error', err)
+    // }
+    return { success: true, data: notification }
+  } catch (er) {
+    return { success: false, data: 'Erro registrar Notificação' }
   }
-
-  // 3) verificar presença — se ninguém online, enviar OneSignal
-  // try {
-  //   const presenceCount = await getPresenceCount(userid)
-  //   if (presenceCount === 0) {
-  //     // buscar playerIds do user
-  //     const subs = await prisma.oneSignalSubscription.findMany({ where: { userId: userid } })
-  //     const playerIds = subs.map((s: any) => s.playerId)
-  //     if (playerIds.length > 0) {
-  //       await sendOneSignalToPlayerIds(playerIds, title, message, link, { notificationId: notification.id })
-  //     }
-  //   }
-  // } catch (err) {
-  //   console.error('Presence / OneSignal send error', err)
-  // }
-
-  // notification
-  return
 }
 
-export async function getUserNotifications(userid: string, storeId?: string)
-// : Promise<INotification[]> 
-{
-  //   try {
-  //       const notications = await prisma.notification.findMany({
-  //         where: { storeId, userid },
-  //         orderBy: { createdAt: 'desc' }
-  //       })
+export async function getNotifications(userId?: string | null, storeId?: string | null) {
+  try {
+    const notications = await prisma.notification.findMany({
+      where: { storeId, userId },
+      orderBy: { createdAt: 'desc' }
+    })
 
-  //       // const userNotifications = userNotificationsId.concat(userNotificationsCategory)
-  //       return notications
-  //   } catch (error) {
-  //     throw new Error('Erro ao Buscar notifictions' + error)
-  //   }
+    return { success: true, data: notications }
+  } catch (error) {
+    return { success: false, error: 'Erro ao buscar notificações' }
+  }
 }
 
 export async function getAdminNotifications(user: IUserAuth)

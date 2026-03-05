@@ -3,14 +3,14 @@
 import { useNotificationStore } from "@/store/notificationStore"
 import { formatDistanceToNow } from "date-fns"
 import { pt } from "date-fns/locale"
-import { BellRingIcon, Clock, Loader2 } from "lucide-react"
+import { BellRingIcon, Loader2 } from "lucide-react"
 import Link from "next/link"
 
 export default function NotificationDropdown({ onClose }: { onClose: (open: boolean) => void }) {
   const { list, markAllRead, markRead, loading } = useNotificationStore()
 
   return (
-    <div className="absolute -right-15 mt-3 w-80  sm:w-96 bg-white dark:bg-neutral-900 rounded-xl shadow-lg p-3 z-50">
+    <div className="absolute sm:-right-15 not-sm:-left-41.25 not-sm:[text-sx]: mt-3 w-80  sm:w-96 bg-white dark:bg-neutral-900 rounded-xl shadow-lg p-3 z-50">
       <div className="flex justify-between items-center mb-2">
         <h4 className="font-semibold">Notificações</h4>
         <button disabled={loading} onClick={() => { markAllRead(list) }} className="text-sm text-primary cursor-pointer">{loading ? <Loader2 className="animate-spin" /> : 'Marcar todas'}</button>
