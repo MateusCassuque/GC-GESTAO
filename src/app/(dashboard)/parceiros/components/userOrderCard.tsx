@@ -44,10 +44,11 @@ import { TruckIcon } from '@heroicons/react/20/solid'
 import { Form } from '@/components/ui/form'
 import { useForm } from 'react-hook-form'
 import { OrderStatus } from '@prisma/client'
-import { useOrderStore } from '@/store'
+import { useOrderStore, useUsers } from '@/store'
 import { useEffect, useState } from 'react'
 import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
 import { toast } from 'sonner'
+import { StatusSelect } from '../../orders/components/OrderModal/components/ReviewStep/StatusSelect'
 
 const statusConfig = {
     PENDENTE: {
@@ -127,30 +128,32 @@ interface OrderCardProps {
 export const UserOrderCard: React.FC<OrderCardProps> = ({ order, onView }) => {
     const status = statusConfig[order.status as keyof typeof statusConfig]
     const StatusIcon = status.icon
-    const formattedDate = format(new Date(order.createdAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
+    const formattedDate = formatDate(order.createdAt)
     const { marcarEntrega, completarEntrega } = useOrderStore()
     const [copy, setCopy] = useState(false)
+    const { currentParceiro, fetchUserById } = useUsers()
 
     const form = useForm({ defaultValues: { status: '' as OrderStatus } })
 
-    // const statusSchange = form.watch('status')
+    const statusSchange = form.watch('status')
 
-    // useEffect(() => {
-    //     if (statusSchange) {
-    //         if (statusSchange === 'EM_ENTREGA') {
-    //             const confirm = window.confirm(`Tem certeza que deseja  alterar o estado da entrega?`)
-    //             if (!confirm) return
-    //             const res = marcarEntrega(order.id)
-    //             return
-    //         } else if (statusSchange === 'ENTREGUE') {
-    //             const confirm = window.confirm(`Tem certeza que deseja  finalizar a entrega?`)
-    //             if (!confirm) return
-    //             const res = completarEntrega(order.id)
-    //             return
-    //         }
-    //     }
+    useEffect(() => {
+        if (statusSchange) {
+            if (statusSchange === 'EM_ENTREGA') {
+                const confirm = window.confirm(`Tem certeza que deseja  alterar o estado da entrega?`)
+                if (!confirm) return
+                const res = marcarEntrega(order.id)
+                return
+            } else if (statusSchange === 'ENTREGUE') {
+                const confirm = window.confirm(`Tem certeza que deseja  finalizar a entrega?`)
+                if (!confirm) return
+                const res = completarEntrega(order.id)
+                return
+            }
+            fetchUserById(currentParceiro?.id || '')
+        }
 
-    // }, [statusSchange])
+    }, [statusSchange])
 
 
     return (
@@ -204,19 +207,13 @@ export const UserOrderCard: React.FC<OrderCardProps> = ({ order, onView }) => {
                                 <DropdownMenuContent align="end">
                                     <DropdownMenuLabel>Ações</DropdownMenuLabel>
 
-                                    {/* <Form {...form}> <form>
+                                    <Form {...form}> <form>
                                         {
-                                            order.delivery ?
-                                                order.delivery.status === 'ATRIBUIDA' ? <StatusSelect form={form} mode='run' notBord />
-                                                    : order.delivery.status === 'EM_ENTREGA' ? <StatusSelect form={form} mode='stop' notBord />
-                                                        : undefined
-                                                : <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDeliveryAssignment() }}>
-                                                    <TruckIcon className="h-4 w-4 mr-1 text-orange-500" />
-                                                    Agendar Entrega
-                                                </DropdownMenuItem>
+                                            order.status === 'PRONTA' ? <StatusSelect form={form} mode='run' notBord />
+                                                : order.status === 'EM_ENTREGA' ? <StatusSelect form={form} mode='stop' notBord />
+                                                    : undefined
                                         }
-
-                                    </form> </Form> */}
+                                    </form> </Form>
 
                                     <DropdownMenuSeparator />
 

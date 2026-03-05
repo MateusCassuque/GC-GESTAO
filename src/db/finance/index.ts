@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma'
 import { ExpenseCategory } from '@prisma/client'
 import { startOfMonth, endOfMonth } from 'date-fns'
 import { getFinancialKPIs } from '../kpi/financial-kpi.actions'
+import { formatDate } from '@/lib/utils'
+import { createNotification } from '../user/notificationService'
 
 /* ======================================================
    🔐 FINANCE CORE – SERVER ACTIONS
@@ -30,13 +32,13 @@ export async function completeOrder(orderId: string) {
         // Atualiza status do pedido
         await tx.order.update({
             where: { id: orderId },
-            data: { status: 'ENTREGUE' }
+            data: { status: 'ENTREGUE', deliveredAt: new Date().toISOString() }
         })
 
         // Atualiza status da Entrega
         await tx.delivery.update({
             where: { id: order.deliveryId || '' },
-            data: { status: 'ENTREGUE' }
+            data: { status: 'ENTREGUE', completedAt: new Date().toISOString() }
         })
 
         // ENTRADA — 
@@ -83,6 +85,15 @@ export async function completeOrder(orderId: string) {
                 amount: { increment: netAmount }
             }
         })
+
+        await createNotification({
+            title: 'Nova Entraga Concluida',
+            message: `Pedido #${order.id.substring(0, 7)} foi marcado ${status.toLowerCase()} as ${formatDate(new Date().toISOString())}`,
+            link: `/orders/${order.id}`,
+            // userId: deliveryManId
+            storeId: order.storeId
+        })
+
 
         return { success: true }
     })

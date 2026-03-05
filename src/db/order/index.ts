@@ -1,7 +1,8 @@
 'use server'
 
+import { createNotification } from '@/db'
 import { prisma } from '@/lib/prisma'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderFormData } from '@/types'
 import { DeliveryStatus, OrderStatus, UserRole } from '@prisma/client'
 import { revalidatePath } from 'next/cache'
@@ -252,24 +253,35 @@ export async function assignDelivery(orderId: string, deliveryManId: string, sto
     const start = startedAt ? new Date(startedAt).toISOString() : undefined
 
     try {
-        const order = await prisma.order.update({
-            where: { id: orderId },
-            data: {
-                status: 'PRONTA',
-                delivery: {
-                    create: {
-                        storeid: storeId,
-                        deliveryManId,
-                        status: 'ATRIBUIDA',
-                        startedAt: start
+        const order = await prisma.$transaction(async (tx) => {
+            const or = await tx.order.update({
+                where: { id: orderId },
+                data: {
+                    status: 'PRONTA',
+                    delivery: {
+                        create: {
+                            storeid: storeId,
+                            deliveryManId,
+                            status: 'ATRIBUIDA',
+                            startedAt: start
+                        }
+                    }
+                },
+                include: {
+                    delivery: {
+                        include: { deliveryMan: { include: { user: true } } }
                     }
                 }
-            },
-            include: {
-                delivery: {
-                    include: { deliveryMan: { include: { user: true } } }
-                }
-            }
+            })
+
+            await createNotification({
+                title: 'Nova Entraga agendada',
+                message: `Tens uma nova entrega em ${or.deliveryAddress} aos ${formatDate(or.delivery?.startedAt || '')}`,
+                link: `/orders/${or.id}`,
+                userId: or.delivery?.deliveryMan.userId
+            })
+
+            return or
         })
 
         revalidatePath('/orders')
@@ -281,21 +293,34 @@ export async function assignDelivery(orderId: string, deliveryManId: string, sto
 
 export async function markAsRun(orderId: string) {
     try {
-        const order = await prisma.order.update({
-            where: { id: orderId },
-            data: {
-                status: 'EM_ENTREGA',
-                delivery: {
-                    update: {
-                        status: 'EM_ENTREGA',
+        const order = await prisma.$transaction(async (tx) => {
+            const or = await tx.order.update({
+                where: { id: orderId },
+                data: {
+                    status: 'EM_ENTREGA',
+                    delivery: {
+                        update: {
+                            status: 'EM_ENTREGA',
+                            startedAt: new Date().toISOString()
+                        }
+                    }
+                },
+                include: {
+                    delivery: {
+                        include: { deliveryMan: { include: { user: true } } }
                     }
                 }
-            },
-            include: {
-                delivery: {
-                    include: { deliveryMan: { include: { user: true } } }
-                }
-            }
+            })
+
+            await createNotification({
+                title: 'Nova Entraga Em Rota',
+                message: `Pedido #${or.id.substring(0, 7)} foi marcado em Rota as ${formatDate(or.delivery?.startedAt || '')}`,
+                link: `/orders/${or.id}`,
+                // userId: deliveryManId
+                storeId: or.storeId
+            })
+
+            return or
         })
 
         revalidatePath('/orders')
@@ -307,24 +332,34 @@ export async function markAsRun(orderId: string) {
 
 export async function updateDeliveryStatus(deliveryId: string, orderId: string, status: DeliveryStatus) {
     try {
-        const delivery = await prisma.delivery.update({
-            where: { id: deliveryId },
-            data: {
-                status,
-                ...(status === 'ENTREGUE' && { completedAt: new Date() })
-            }
-        })
+        const delivery = await prisma.$transaction(async (tx) => {
+            const dly = await tx.delivery.update({
+                where: { id: deliveryId },
+                data: {
+                    status,
+                    ...(status === 'ENTREGUE' && { completedAt: new Date() })
+                }
+            })
 
-        // Se entrega foi concluída, atualiza status do pedido
-        if (status === 'ENTREGUE') {
-            await prisma.order.update({
+            // Se entrega foi concluída, atualiza status do pedido
+            await tx.order.update({
                 where: { id: orderId },
                 data: {
                     status: 'ENTREGUE',
                     deliveredAt: new Date()
                 }
             })
-        }
+
+            await createNotification({
+                title: 'Nova Entraga Concluida',
+                message: `Pedido #${orderId.substring(0, 7)} foi marcado ${status.toLowerCase()} as ${formatDate(new Date().toISOString())}`,
+                link: `/orders/${orderId}`,
+                // userId: deliveryManId
+                storeId: dly.storeid
+            })
+
+            return dly
+        })
 
         revalidatePath('/pedidos')
         return { success: true, data: delivery }

@@ -1,14 +1,13 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Period } from "@/lib/mock/kpi-data"
 
 interface Props {
-    value: Period
-    onChange: (value: Period) => void
+    value: string
+    onChange: (value: string) => void
 }
 
-const options: { label: string; value: Period }[] = [
+const options = [
     { label: "Hoje", value: "today" },
     { label: "7 dias", value: "7d" },
     { label: "30 dias", value: "30d" },

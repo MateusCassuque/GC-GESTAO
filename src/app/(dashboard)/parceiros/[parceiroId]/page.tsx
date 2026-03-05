@@ -40,7 +40,7 @@ export default function DeliveryShowPage() {
 
     useEffect(() => {
         parceiroId ? fetchUserById(parceiroId.toString()) : currentUser?.id ? fetchUserById(currentUser.id) : null
-    }, [fetchUserById, parceiroId, currentUser])
+    }, [fetchUserById, parceiroId, currentUser, currentParceiro?.id])
 
 
     if (loading) return <LogoLoading />
