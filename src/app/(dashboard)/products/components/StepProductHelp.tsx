@@ -4,7 +4,7 @@ import { Form, FormDescription, FormField, FormItem, FormMessage } from "@/compo
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { formatCurrency } from "@/lib/utils"
-import { useStockMovement } from "@/store/stock/newUseStock"
+import { useStockMovement } from "@/store/stock/useStockModal"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"

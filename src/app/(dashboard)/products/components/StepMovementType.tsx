@@ -1,4 +1,4 @@
-import { useStockMovement } from "@/store/stock/newUseStock"
+import { useStockMovement } from "@/store/stock/useStockModal"
 import { ModalFooter } from "../../orders/components/OrderModal/components/ModalFooter"
 
 export const types = [

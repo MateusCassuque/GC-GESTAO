@@ -19,6 +19,12 @@ enum UserRole {
   STORE_STOCK
 }
 
+enum DeliveryStockStatus {
+  ATIVO
+  ESGOTADO
+  DEVOLVIDO
+}
+
 enum UserStatus {
   ACTIVO
   BLOQUEADO
@@ -86,6 +92,9 @@ enum StockHistoryReason {
   ORDER_CANCEL
   ADJUSTMENT
   PRODUCT_ENTRY
+  DELIVERY_ASSIGN
+  DELIVERY_TRANSFER
+  DELIVERY_RETURN
 }
 
 model User {
@@ -144,8 +153,9 @@ model DeliveryMan {
   name    String
   docInfo Json? // Para documentos (tipo, número, etc) quando necessário
 
-  user       User       @relation(fields: [userId], references: [id])
-  deliveries Delivery[] // Preparado para futuro
+  user           User            @relation(fields: [userId], references: [id])
+  deliveries     Delivery[] // Preparado para futuro
+  deliveryStocks DeliveryStock[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -260,6 +270,7 @@ model Product {
 
   orderItems     OrderItem[]
   stockHistories StockHistory[]
+  deliveryStocks DeliveryStock[]
   lots           Lot[]
 
   @@index([storeId])
@@ -276,8 +287,9 @@ model Lot {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  product        Product        @relation(fields: [productId], references: [id])
+  product        Product         @relation(fields: [productId], references: [id])
   stockHistories StockHistory[]
+  deliveryStocks DeliveryStock[]
 
   @@index([productId])
 }
@@ -428,17 +440,45 @@ model Notification {
   read    Boolean @default(false)
 
   // Clara distinção: ou para user ou para store
-  userId  String?
-  storeId String?
-
-  user  User?  @relation(fields: [userId], references: [id])
-  store Store? @relation(fields: [storeId], references: [id])
-
-  createdAt  DateTime  @default(now())
-  customer   Customer? @relation(fields: [customerId], references: [id])
+  userId     String?
+  storeId    String?
   customerId String?
+
+  user     User?     @relation(fields: [userId], references: [id])
+  store    Store?    @relation(fields: [storeId], references: [id])
+  customer Customer? @relation(fields: [customerId], references: [id])
+
+  createdAt DateTime @default(now())
 
   @@index([userId])
   @@index([storeId])
   @@index([customerId])
+}
+
+model DeliveryStock {
+  id String @id @default(cuid())
+
+  deliveryManId String
+  productId     String
+  lotId         String?
+
+  quantitySold      Int @default(0)
+  quantityAssigned  Int
+  quantityRemaining Int @default(0)
+  quantityReturned  Int @default(0)
+
+  unitCost  Float // 🔥 custo congelado
+  salePrice Float? // opcional (caso queira congelar preço também)
+  status    DeliveryStockStatus @default(ATIVO)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  deliveryMan DeliveryMan @relation(fields: [deliveryManId], references: [id])
+  product     Product     @relation(fields: [productId], references: [id])
+  lot         Lot?        @relation(fields: [lotId], references: [id])
+
+  @@index([deliveryManId])
+  @@index([productId])
+  @@index([lotId])
 }

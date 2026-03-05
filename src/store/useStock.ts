@@ -2,10 +2,12 @@ import { create } from 'zustand'
 import axios from 'axios'
 import { IProduto, IProdutoCreate } from '@/types'
 import { toast } from 'sonner'
+import { IStockDelivery } from '@/types/deliveryStock'
 
 
 
 interface StockState {
+    stockDelivery: IStockDelivery[]
     products: IProduto[]
     loading: boolean
     kpi?: {
@@ -19,17 +21,21 @@ interface StockState {
 
     fetchProducts: (storeId: string) => Promise<void>
     fetchKPI: (storeId: string) => Promise<void>
+    fetchStockDelivery: (storeId: string) => Promise<void>
 
     createProduct: (data: IProdutoCreate) => Promise<void | string>
     updateProduct: (id: string, data: Partial<IProduto>) => Promise<void | string>
     deleteProduct: (id: string) => Promise<void>
 
     adjustStock: (id: string, amount: number) => Promise<void | boolean>
+
+    assignStockToDeliveryMan: (deliveryManId: string, productId: string, quantity: number, storeId: string) => Promise<void | string>
 }
 
 export const useStock = create<StockState>((set, get) => ({
     products: [],
     loading: false,
+    stockDelivery: [],
 
     fetchProducts: async (storeId) => {
         set({ loading: true })
@@ -47,6 +53,16 @@ export const useStock = create<StockState>((set, get) => ({
             if (res.data.success) set({ kpi: res.data.data })
         } finally { set({ loading: false }) }
     },
+
+    fetchStockDelivery: async (storeId) => {
+        set({ loading: true })
+        try {
+            const params = new URLSearchParams({ storeId })
+            const res = await axios.get(`/api/stock/delivery?${params}`)
+            if (res.data.success) set({ stockDelivery: res.data.data })
+        } finally { set({ loading: false }) }
+    },
+
 
     createProduct: async (data) => {
         set({ loading: true })
@@ -99,6 +115,21 @@ export const useStock = create<StockState>((set, get) => ({
                 return res.data.success
             }
 
+        } catch (er) {
+            toast.error('Erro ao ajustar Stock', { position: 'top-center' })
+        } finally { set({ loading: false }) }
+    },
+
+    assignStockToDeliveryMan: async (deliveryManId, productId, quantity, storeId) => {
+        set({ loading: true })
+        try {
+            const res = await axios.post(`/api/stock/delivery`, { deliveryManId, productId, quantity })
+            if (res.data.success) {
+                const { fetchStockDelivery } = get()
+                await fetchStockDelivery(storeId)
+                toast.success('Stock atribuido com sucesso✅', { position: 'top-center' })
+                return 'ok'
+            }
         } catch (er) {
             toast.error('Erro ao ajustar Stock', { position: 'top-center' })
         } finally { set({ loading: false }) }

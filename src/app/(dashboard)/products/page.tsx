@@ -18,7 +18,8 @@ import { Separator } from '@/components/ui/separator'
 import { StatCard } from '@/components/admin/stat-card'
 import { formatCurrency } from '@/lib/utils'
 import StockMovementModal from './components/StockMovementModal'
-import { useStockMovement } from '@/store/stock/newUseStock'
+import { useStockMovement } from '@/store/stock/useStockModal'
+import Link from 'next/link'
 
 
 
@@ -161,14 +162,14 @@ export default function StockPage() {
                     className="w-full md:w-64"
                 />
                 <div className=" flex gap-4">
+                    <Button asChild variant={'outline'}>
+                        <Link href={'/deliveryStock'}>
+                            Stock com Entregadores
+                        </Link>
+                    </Button>
                     <Button onClick={() => { OpenModal('CREATE', categories) }} >
                         Criar Produto
                     </Button>
-                    {/* <Button asChild variant={'secondary'}>
-                        <Link href={'/products/pricing'}>
-                            Calcular Custo
-                        </Link>
-                    </Button> */}
                 </div>
             </div>
 

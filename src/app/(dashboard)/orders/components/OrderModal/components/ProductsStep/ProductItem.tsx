@@ -15,10 +15,11 @@ interface props {
     index: any
     onProductSelect: any
     onRemove: any
-    showRemove: any
+    showRemove?: boolean
+    productOnly?: boolean
 }
 
-export const ProductItem: React.FC<props> = ({ form, index, onProductSelect, onRemove, showRemove, }) => {
+export const ProductItem: React.FC<props> = ({ form, index, onProductSelect, onRemove, showRemove, productOnly }) => {
     const { products } = useOrderModal()
 
     const [productSearch, setProductSearch] = useState('')
@@ -43,12 +44,12 @@ export const ProductItem: React.FC<props> = ({ form, index, onProductSelect, onR
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="flex gap-3 items-start p-4 border rounded-lg bg-card"
+            className={`flex gap-3 items-start  ${productOnly ? '' : 'border p-4'}  rounded-lg bg-card`}
         >
             <div className="flex-1 space-y-3">
                 <FormField
                     control={form.control}
-                    name={`items.${index}.productId`}
+                    name={productOnly ? 'productId' : `items.${index}.productId`}
                     render={({ field }) => (
                         <FormItem>
                             <Popover open={open} onOpenChange={setOpen}>
@@ -112,7 +113,7 @@ export const ProductItem: React.FC<props> = ({ form, index, onProductSelect, onR
                     )}
                 />
 
-                <div className="flex gap-3">
+                {!productOnly ? <div className="flex gap-3">
                     <FormField
                         name={`items.${index}.quantity`}
                         control={form.control}
@@ -138,7 +139,7 @@ export const ProductItem: React.FC<props> = ({ form, index, onProductSelect, onR
                             {(form.watch(`items.${index}.price`) * form.watch(`items.${index}.quantity`) || 0).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}
                         </div>
                     </FormItem>
-                </div>
+                </div> : undefined}
             </div>
 
             {showRemove && (

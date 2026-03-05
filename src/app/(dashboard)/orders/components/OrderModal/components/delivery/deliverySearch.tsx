@@ -4,19 +4,12 @@ import { useEffect, useState } from 'react'
 import { Check, Phone, MapPin, Search, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
-import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
+import { useOrderModal } from '@/store/orderModalStore'
 import { useStore } from '@/store'
-import z from 'zod'
 
-const schema = z.object({
-    deliveryId: z.string().min(3, 'Selecione ou crie um Entregador')
-})
-
-type schemaType = z.infer<typeof schema>
 
 export function DeliverySearch({ form }: {
     form: any

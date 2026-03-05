@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react"
-import { useStockMovement } from "@/store/stock/newUseStock"
+import { useStockMovement } from "@/store/stock/useStockModal"
 import { Button } from '@/components/ui/button'
 import { FileAxis3dIcon, FileChartPieIcon, Plus, ShoppingBag, ShoppingBasket, ShoppingCart, X } from 'lucide-react'
 import { InputWithIcon } from '@/components/lib'

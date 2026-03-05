@@ -1,7 +1,7 @@
 "use client"
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
-import { useStockMovement } from "@/store/stock/newUseStock"
+import { useStockMovement } from "@/store/stock/useStockModal"
 // import { useStockMovement } from "./hooks/useStockMovement"
 // import StepProductHelp from "./steps/StepProductHelp"
 // import StepMovementType from "./steps/StepMovementType"

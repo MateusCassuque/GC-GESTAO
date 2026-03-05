@@ -47,6 +47,7 @@ export function ProductsStep({ }: ProductsStepProps) {
             form.setValue(`items.${index}.name`, product.name)
         }
     }
+    
     // Reset ao abrir
     useEffect(() => {
         if (isOpen) {
