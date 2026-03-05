@@ -1,37 +1,33 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Input } from '@/components/ui/input'
-import { Eye, FilePen, FileText, Loader2, LockKeyhole, MoreHorizontal, MoreVertical, Search, Truck, UserPen, UserPlus, UserRoundX } from 'lucide-react'
-import { useStore, useUsers, useUserStore } from '@/store'
-import { LogoLoading } from '@/components/layout'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
-import { toast } from 'sonner'
-import { useParams } from 'next/navigation'
+import { Truck, } from 'lucide-react'
 import { StatCard } from '@/components/admin/stat-card'
-import { UserOrderCard } from '../components/userOrderCard'
 import { OrderModal } from '../../orders/components/OrderModal/OrderModal'
+import { useState, useMemo } from 'react'
+import { UserOrderCard } from '../components/userOrderCard'
 import { useOrderModal } from '@/store/orderModalStore'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { IUser, OrderWithRelations } from '@/types'
 
 
-interface props{
-    deliveryMen:IUser
+interface props {
+    deliveryMen: IUser
 }
-export const DeliveryPage:React.FC<props>=({deliveryMen})=> {
-    
+
+export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     const { openViewModal } = useOrderModal()
-    const [status, setStatus] = useState("ATRIBUIDA")
 
     const [search, setSearch] = useState('')
 
     const Entregas = useMemo(() => {
         return deliveryMen?.deliveryMan?.deliveries || []
     }, [])
+
+    const statusType = new Set(
+        Entregas.flatMap(e => e.status || [])
+    )
+    const [status, setStatus] = useState([...statusType][0] as string)
+
 
     const pendentes = useMemo(() => {
         return deliveryMen?.deliveryMan?.deliveries?.filter(e => e.status === 'ATRIBUIDA' || e.status === 'EM_ENTREGA') || []
@@ -41,9 +37,7 @@ export const DeliveryPage:React.FC<props>=({deliveryMen})=> {
         return deliveryMen?.deliveryMan?.deliveries?.filter(e => e.status === 'ENTREGUE') || []
     }, [])
 
-    const statusType = new Set(
-        Entregas.flatMap(e => e.status || [])
-    )
+
 
     const filteredOrders = Entregas?.filter((u) => {
         if (status === 'ATRIBUIDA') {
@@ -92,7 +86,7 @@ export const DeliveryPage:React.FC<props>=({deliveryMen})=> {
                         icon={Truck}
                         title='Entregas'
                         value={Entregas.length}
-                        growth={parseFloat(((entreges.length / Entregas.length) * 100).toFixed(2))}
+                        growth={parseFloat(((entreges.length / Entregas.length) * 100).toFixed(2)) || 0}
                         delay={0.5}
                     />
 
@@ -100,7 +94,7 @@ export const DeliveryPage:React.FC<props>=({deliveryMen})=> {
                         icon={Truck}
                         title='Pendentes'
                         value={pendentes.length}
-                        growth={parseFloat(((pendentes.length / Entregas.length) * 100).toFixed(2))}
+                        growth={parseFloat(((pendentes.length / Entregas.length) * 100).toFixed(2)) || 0}
                         delay={0.5}
                     />
 
@@ -108,34 +102,14 @@ export const DeliveryPage:React.FC<props>=({deliveryMen})=> {
                         icon={Truck}
                         title='Finalizadas'
                         value={entreges.length}
-                        growth={parseFloat(((entreges.length / Entregas.length) * 100).toFixed(2))}
+                        growth={parseFloat(((entreges.length / Entregas.length) * 100).toFixed(2)) || 0}
                         delay={0.5}
                     />
                 </>)}
             </div>
 
-            {/* Filtros e pesquisa */}
-            {/* <div className="flex flex-col md:flex-row md:items-center gap-4">
-                <div className="flex w-full gap-2 items-center">
-                    <Search />
-                    <Input
-                        placeholder="Buscar por nome ou email"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="flex-1"
-                    />
-                </div>
 
-                <Button onClick={(e) => {
-                    e.stopPropagation()
-                    e.preventDefault()
-                    OpenModal('create')
-                }} size="sm">
-                    Novo <UserPlus />
-                </Button>
-            </div> */}
-
-            <Tabs defaultValue={status} onValueChange={setStatus}>
+            {[...statusType].length ? <Tabs defaultValue={status} onValueChange={setStatus}>
                 <TabsList className='w-full grid grid-cols-3'>
                     {[...statusType].map(e => (
                         <TabsTrigger value={e}>{e}</TabsTrigger>
@@ -164,7 +138,7 @@ export const DeliveryPage:React.FC<props>=({deliveryMen})=> {
                         </div>
                     ) : <p>Nenhuma informação disponível</p>}
                 </TabsContent>
-            </Tabs>
+            </Tabs> : undefined}
             <OrderModal />
         </div>
     )
