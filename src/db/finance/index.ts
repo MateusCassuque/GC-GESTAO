@@ -203,7 +203,8 @@ export async function getMonthlyKPIs(storeId: string) {
 
         const data = {
             balance: receitas,
-            Ledge: transactions,
+            Ledge: transactions.filter(e => e.category != 'COMISSAO'),
+            CMV: transactions.filter(e => e.category === 'COMISSAO'),
             revenue: {
                 value: lucro,
                 growth: parseFloat(margem.toFixed(2))

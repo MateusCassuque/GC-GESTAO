@@ -13,13 +13,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Controller, useForm } from "react-hook-form"
 import { useMemo } from "react"
+import { ITransaction } from "@/types"
 
 interface props {
-
+    ledger: ITransaction[]
 }
 
-export const TransationsTab: React.FC<props> = () => {
-    const { loading, ledger } = useFinance()
+export const TransationsTab: React.FC<props> = ({ ledger }) => {
+    const { loading } = useFinance()
 
     const form = useForm({
         defaultValues: {

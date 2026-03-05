@@ -18,6 +18,7 @@ interface FinanceState {
 
         balance: number,
         Ledge: ITransaction[],
+        CMV: ITransaction[],
         revenue: {
             value: number
             growth: number

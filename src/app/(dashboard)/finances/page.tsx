@@ -1,6 +1,6 @@
 "use client"
 
-import { DollarSign, WalletCards, ArrowUp, ArrowDown, Plus, Clock, Store, Wallet, GitPullRequestArrowIcon, GitPullRequestClosed } from "lucide-react"
+import { DollarSign, WalletCards, ArrowUp, ArrowDown, Plus, Clock, Store, Wallet, GitPullRequestArrowIcon, GitPullRequestClosed, ChartArea } from "lucide-react"
 import { DashboardFilters } from "./components/DashboardFilters"
 import { DashboardSkeleton } from "../(stores)/components/DashboardSkeleton"
 import { AnimatedWrapper } from "./components/AnimatedWrapper"
@@ -19,7 +19,7 @@ import { useTransactionsModal } from "./components/modalTransactions/useModal"
 
 
 export default function DashboardPage() {
-    const { loading, fetchKPI, ledger, KPI } = useFinance()
+    const { loading, fetchKPI, ledger, despesas, KPI } = useFinance()
     const { fetchKPI: fetchStockKPI, kpi: stockKpi } = useStock()
     const { currentStore } = useStore()
     const { openModal } = useTransactionsModal()
@@ -35,7 +35,7 @@ export default function DashboardPage() {
 
     return (
         <div className="p-6 space-y-6">
-            <div className="flex flex-col md:flex-row justify-between gap-4">
+            <div className="flex flex-col items-end sm:flex-row sm:justify-between gap-4">
                 <DashboardFilters value={'today'} onChange={() => { }} />
 
                 <div>
@@ -141,10 +141,12 @@ export default function DashboardPage() {
                             <TabsList className="flex justify-end dark:bg-primary">
                                 <TabsTrigger value="transactions">Movimentos<GitPullRequestArrowIcon /> </TabsTrigger>
                                 <TabsTrigger value="despesas">Despesas <GitPullRequestClosed /> </TabsTrigger>
+                                <TabsTrigger value="CMV">CMV <ChartArea /> </TabsTrigger>
                             </TabsList>
 
-                            <TabsContent value="transactions" className="mb-16"> <TransationsTab /> </TabsContent>
-                            <TabsContent value="despesas" className="mb-16"> <DespesasTab /> </TabsContent>
+                            <TabsContent value="transactions" className="mb-16"> <TransationsTab ledger={ledger} /> </TabsContent>
+                            <TabsContent value="despesas" className="mb-16"> <DespesasTab despesas={despesas} /> </TabsContent>
+                            <TabsContent value="CMV" className="mb-16"> <TransationsTab ledger={KPI?.CMV || []} /> </TabsContent>
                         </Tabs>
                     </div>
                 </AnimatedWrapper>
