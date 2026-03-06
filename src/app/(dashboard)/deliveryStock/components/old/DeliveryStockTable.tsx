@@ -1,88 +1,162 @@
-"use client"
+'use client'
 
 import { motion } from "framer-motion"
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { TransferStockModal } from "../TransferStockModal"
-import { ReturnStockModal } from "../ReturnStockModal"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { Badge } from "@/components/ui/badge"
+import { Boxes, ChartBarDecreasing, Eye, FilePen, FileText, Filter, ListFilter, MoreHorizontal, ShieldClose } from "lucide-react"
+import { useFinance, useStock } from "@/store"
+import { formatCurrency, formatDate, formatDateNotTime } from "@/lib/utils"
+import { SelectWithIcon } from "@/components/lib"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Controller, useForm } from "react-hook-form"
+import { useMemo } from "react"
+import { IDespesas } from "@/types"
 import { IStockDelivery } from "@/types/deliveryStock"
-import { formatCurrency } from "@/lib/utils"
-
+import { StockTableSkeleton } from "@/app/(dashboard)/products/components/StockTableSkeleton"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
 
 type Props = {
-    data: IStockDelivery[]
+    stock: IStockDelivery[]
 }
 
-export function DeliveryStockTable({ data }: Props) {
+export function DeliveryStockTable({ stock }: Props) {
+    const { loading } = useStock()
+
+    // const { loading } = useFinance()
+
+    // const form = useForm({
+    //     defaultValues: {
+    //         categorias: '',
+    //         date: undefined
+    //     }
+    // })
+
+    // const categorias = new Set(
+    //     despesas.flatMap(e => e.category || [])
+    // )
+
+    // const formCategoria = form.watch('categorias')
+    // const formDate = form.watch('date')
+
+    const FilteredTx = useMemo(() => {
+        // return despesas.filter(l => {
+        //     const dt = (formDate) ? formatDateNotTime(l.createdAt) === formatDateNotTime(formDate) : true
+        //     const ctg = (formCategoria && formCategoria != ' ') ? l.category === formCategoria : true
+
+        //     return ctg && dt
+        // })
+        return stock
+    }, [stock])
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-        >
-            <Card className="p-6">
+        <>
+            {/* Filtros */}
+            <div className="sm:flex sm:justify-between mt-12 mb-5">
+                <div className="space-y-3">
 
-                <table className="w-full text-sm">
+                    {/* <Controller
+                        name="date"
+                        control={form.control}
+                        render={({ field }) => (
+                            <>
+                                <Label>Filtrar por Data</Label>
+                                <Input
+                                    {...field}
+                                    className="w-fit"
+                                    type="date"
+                                />
+                            </>
+                        )}
+                    /> */}
+                </div>
 
-                    <thead>
-                        <tr className="text-muted-foreground text-left">
+                <div className="sm:flex grid grid-cols-2 gap-4">
+                    {/* Filtrar Categorias */}
 
-                            <th>Entregador</th>
-                            <th>Produto</th>
-                            <th>Lote</th>
-                            <th>Qtd</th>
-                            <th>Valor</th>
-                            <th></th>
+                    {/* <Controller
+                        name="categorias"
+                        control={form.control}
+                        render={({ field }) => (
+                            <SelectWithIcon
+                                icon={ChartBarDecreasing}
+                                notPrimary
+                                onChange={field.onChange}
+                                options={[...categorias].map(e => {
+                                    return {
+                                        label: e,
+                                        value: e
+                                    }
+                                })}
+                                placeholder="Categória"
+                                startOption="Motrar Todas"
+                                value={field.value}
+                                not_edit
+                            />
+                        )}
+                    /> */}
+                </div>
 
-                        </tr>
-                    </thead>
+            </div>
 
-                    <tbody>
+            {/* Tabela */}
+            <motion.div layout>
+                {loading ? <StockTableSkeleton rows={5} /> : (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Entregador</TableHead>
+                                <TableHead className=''>Produto</TableHead>
+                                <TableHead className=''>Qtd</TableHead>
+                                <TableHead className=''>Lote</TableHead>
+                                <TableHead className="text-center">Valor</TableHead>
+                                {/* <TableHead className={`not-sm:hidden`}>Acção</TableHead> */}
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody className={``}>
+                            {FilteredTx?.map((tx, i) => {
+                                const valor = (tx._sum?.quantityRemaining || 0) * (tx.unitCost || 0)
+                                return (
+                                    <TableRow key={tx.id} className={`${Number.isInteger(i / 2) ? '' : 'bg-border/35'}`}>
+                                        {/* Data */}
+                                        <TableCell>{tx.deliveryMan?.name}</TableCell>
+                                        <TableCell>{tx.product?.name}</TableCell>
+                                        <TableCell > <Badge variant={'outline'}>{tx._sum?.quantityRemaining}</Badge> </TableCell>
 
-                        {data.map((stock) => {
-                            return (
-                                <tr
-                                    key={stock.id}
-                                    className="border-t"
-                                >
+                                        {/* Category */}
+                                        <TableCell > <Badge variant={'outline'}>{`#${tx.lotId?.substring(0, 7)}`}</Badge> </TableCell>
 
-                                    <td className="py-3">
-                                        {stock.deliveryMan?.name}
-                                    </td>
+                                        {/* Valor */}
+                                        <TableCell className={`text-center ${valor <= 0 ? 'text-red-500' : ''}`}>{formatCurrency(valor)}</TableCell>
 
-                                    <td>
-                                        {stock.product?.name}
-                                    </td>
 
-                                    <td>
-                                        {stock.lotId?.slice(0, 6)}
-                                    </td>
 
-                                    <td>
-                                        {stock.quantityAssigned}
-                                    </td>
-
-                                    <td>
-                                        {formatCurrency(stock?.salePrice || 0)}
-                                    </td>
-
-                                    <td className="flex gap-2 justify-end">
-
-                                        <TransferStockModal stock={stock} />
-
-                                        <ReturnStockModal stock={stock} />
-
-                                    </td>
-
-                                </tr>
-                            )
-                        })}
-
-                    </tbody>
-
-                </table>
-
-            </Card>
-        </motion.div>
+                                        {/* Menu dropdown */}
+                                        {/* <TableCell>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="ghost" className="h-8 w-8 p-0">
+                                                        <MoreHorizontal className="h-4 w-4" />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent>
+                                                    <DropdownMenuItem onClick={() => { }}><Eye /> Detalhes</DropdownMenuItem>
+                                                    <Separator />
+                                                    <DropdownMenuItem onClick={() => { }}><FileText /> Editar</DropdownMenuItem>
+                                                    <DropdownMenuItem onClick={() => { }}><FilePen /> Ajustar Stock</DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        </TableCell> */}
+                                    </TableRow>
+                                )
+                            })}
+                        </TableBody>
+                    </Table>
+                )}
+            </motion.div>
+        </>
     )
 }

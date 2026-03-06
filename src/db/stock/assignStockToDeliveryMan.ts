@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma"
 interface AssignStockInput {
     deliveryManId: string
     productId: string
-    // lotId?: string
     quantity: number
 }
 

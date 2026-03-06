@@ -18,16 +18,22 @@ export interface IStockDelivery {
     salePrice: number | null
 
 
-    deliveryMan?:IDeliveryMan
+    deliveryMan?: {
+        id: string,
+        name: string,
+    } | null,
     product?: {
         id: string,
         name: string,
         price: number
-    },
+    } | null,
 
     lot?: {
         id: string,
         unitCost: number
     }
+
+    _count?: { quantityRemaining: number | null, quantityAssigned: number | null },
+    _sum?: { quantityRemaining: number | null, quantityAssigned: number | null, quantitySold: number | null, quantityReturned: number | null }
 }
 

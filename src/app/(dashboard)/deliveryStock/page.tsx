@@ -6,6 +6,7 @@ import { DeliveryStockModal } from "./components/deliveryStockModal"
 import { useStock, useStore } from "@/store"
 import { useEffect } from "react"
 import { DeliveryStockTable } from "./components/old/DeliveryStockTable"
+import { Plus } from "lucide-react"
 
 export default function DeliveryStockPage() {
     const { OpenModal } = useDeliveryStock()
@@ -38,11 +39,11 @@ export default function DeliveryStockPage() {
                             e.stopPropagation()
                             e.preventDefault()
                             OpenModal('ASSIGN')
-                        }}> {'Atribuir'.toUpperCase()}</Button>
+                        }}> {'Atribuir'} <Plus /></Button>
                 </div>
             </div>
 
-            <DeliveryStockTable data={stockDelivery} />
+            <DeliveryStockTable stock={stockDelivery} />
             <DeliveryStockModal />
         </div>
     )
