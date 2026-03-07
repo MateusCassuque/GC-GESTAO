@@ -30,7 +30,7 @@ export function DeliveryStockDashboard({ data }: any) {
 
             </div>
 
-            <DeliveryStockKpis data={data} />
+            <DeliveryStockKpis />
         </motion.div>
     )
 }
