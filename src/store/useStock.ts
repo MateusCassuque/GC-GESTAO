@@ -30,6 +30,8 @@ interface StockState {
     adjustStock: (id: string, amount: number) => Promise<void | boolean>
 
     assignStockToDeliveryMan: (deliveryManId: string, productId: string, quantity: number, storeId: string) => Promise<void | string>
+    transferStockTo: (stockId: string, deliveryManId: string, quantity: number, storeId: string) => Promise<void | string>
+    returnStock: (stockId: string, quantity: number, storeId: string) => Promise<void | string>
 }
 
 export const useStock = create<StockState>((set, get) => ({
@@ -130,6 +132,42 @@ export const useStock = create<StockState>((set, get) => ({
                 toast.success('Stock atribuido com sucesso✅', { position: 'top-center' })
                 return 'ok'
             }
+        } catch (er) {
+            toast.error('Erro ao ajustar Stock', { position: 'top-center' })
+        } finally { set({ loading: false }) }
+    },
+
+    transferStockTo: async (id, deliveryManId, quantity, storeId) => {
+        set({ loading: true })
+        try {
+            const res = await axios.patch(`/api/stock/delivery/${id}`, { deliveryManId, quantity })
+            if (res.data.success) {
+                const { fetchStockDelivery } = get()
+                await fetchStockDelivery(storeId)
+                toast.success('Stock transferido com sucesso✅', { position: 'top-center' })
+                return 'ok'
+            } else (
+                toast.error(res.data.error)
+            )
+        } catch (er) {
+            toast.error('Erro ao ajustar Stock', { position: 'top-center' })
+        } finally { set({ loading: false }) }
+    },
+
+    returnStock: async (id, quantity, storeId) => {
+        set({ loading: true })
+        try {
+            const params = new URLSearchParams({ quantity: `${quantity}` })
+
+            const res = await axios.delete(`/api/stock/delivery/${id}?${params}`)
+            if (res.data.success) {
+                const { fetchStockDelivery } = get()
+                await fetchStockDelivery(storeId)
+                toast.success('Stock devolvido com sucesso✅', { position: 'top-center' })
+                return 'ok'
+            } else (
+                toast.error(res.data.error)
+            )
         } catch (er) {
             toast.error('Erro ao ajustar Stock', { position: 'top-center' })
         } finally { set({ loading: false }) }

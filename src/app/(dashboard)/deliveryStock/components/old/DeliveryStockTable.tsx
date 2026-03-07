@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Badge } from "@/components/ui/badge"
-import { Boxes, ChartBarDecreasing, Eye, FilePen, FileText, Filter, ListFilter, MoreHorizontal, ShieldClose } from "lucide-react"
+import { Boxes, ChartBarDecreasing, Eye, FilePen, FileText, Filter, ListFilter, MoreHorizontal, ShieldClose, Wallet2 } from "lucide-react"
 import { useFinance, useStock } from "@/store"
 import { formatCurrency, formatDate, formatDateNotTime } from "@/lib/utils"
 import { SelectWithIcon } from "@/components/lib"
@@ -18,6 +18,7 @@ import { StockTableSkeleton } from "@/app/(dashboard)/products/components/StockT
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { useDeliveryStock } from "@/store/stock/useDeliveryStockModal"
 
 type Props = {
     stock: IStockDelivery[]
@@ -25,6 +26,8 @@ type Props = {
 
 export function DeliveryStockTable({ stock }: Props) {
     const { loading } = useStock()
+    const { OpenModal } = useDeliveryStock()
+
 
     // const { loading } = useFinance()
 
@@ -118,13 +121,13 @@ export function DeliveryStockTable({ stock }: Props) {
                         </TableHeader>
                         <TableBody className={``}>
                             {FilteredTx?.map((tx, i) => {
-                                const valor = (tx._sum?.quantityRemaining || 0) * (tx.unitCost || 0)
+                                const valor = (tx.quantityRemaining || 0) * (tx.unitCost || 0)
                                 return (
                                     <TableRow key={tx.id} className={`${Number.isInteger(i / 2) ? '' : 'bg-border/35'}`}>
                                         {/* Data */}
                                         <TableCell>{tx.deliveryMan?.name}</TableCell>
                                         <TableCell>{tx.product?.name}</TableCell>
-                                        <TableCell > <Badge variant={'outline'}>{tx._sum?.quantityRemaining}</Badge> </TableCell>
+                                        <TableCell > <Badge variant={'outline'}>{tx.quantityRemaining}</Badge> </TableCell>
 
                                         {/* Category */}
                                         <TableCell > <Badge variant={'outline'}>{`#${tx.lotId?.substring(0, 7)}`}</Badge> </TableCell>
@@ -135,7 +138,7 @@ export function DeliveryStockTable({ stock }: Props) {
 
 
                                         {/* Menu dropdown */}
-                                        {/* <TableCell>
+                                        <TableCell>
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
                                                     <Button variant="ghost" className="h-8 w-8 p-0">
@@ -143,13 +146,13 @@ export function DeliveryStockTable({ stock }: Props) {
                                                     </Button>
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent>
-                                                    <DropdownMenuItem onClick={() => { }}><Eye /> Detalhes</DropdownMenuItem>
-                                                    <Separator />
-                                                    <DropdownMenuItem onClick={() => { }}><FileText /> Editar</DropdownMenuItem>
-                                                    <DropdownMenuItem onClick={() => { }}><FilePen /> Ajustar Stock</DropdownMenuItem>
+                                                    {/* <DropdownMenuItem onClick={() => { }}><Wallet2 /> Vender</DropdownMenuItem>
+                                                    <Separator /> */}
+                                                    <DropdownMenuItem onClick={() => { OpenModal('TRANSFER', tx) }}><FileText /> Transferir</DropdownMenuItem>
+                                                    <DropdownMenuItem onClick={() => { OpenModal('RETURN', tx) }}><FilePen /> Devolver</DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
-                                        </TableCell> */}
+                                        </TableCell>
                                     </TableRow>
                                 )
                             })}

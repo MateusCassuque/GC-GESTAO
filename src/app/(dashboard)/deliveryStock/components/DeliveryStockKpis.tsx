@@ -2,20 +2,20 @@ import { Card } from "@/components/ui/card"
 
 export function DeliveryStockKpis({ data }: any) {
 
-    const totalUnits = data.reduce(
-        (acc: number, item: any) => acc + item.quantityRemaining,
-        0
-    )
+    // const totalUnits = data.reduce(
+    //     (acc: number, item: any) => acc + item.quantityRemaining,
+    //     0
+    // )
 
-    const totalValue = data.reduce(
-        (acc: number, item: any) =>
-            acc + item.quantityRemaining * item.unitCost,
-        0
-    )
+    // const totalValue = data.reduce(
+    //     (acc: number, item: any) =>
+    //         acc + item.quantityRemaining * item.unitCost,
+    //     0
+    // )
 
-    const deliveryMen = new Set(
-        data.map((i: any) => i.deliveryManId)
-    ).size
+    // const deliveryMen = new Set(
+    //     data.map((i: any) => i.deliveryManId)
+    // ).size
 
     return (
         <div className="grid gap-4 md:grid-cols-3">
@@ -26,7 +26,7 @@ export function DeliveryStockKpis({ data }: any) {
                 </p>
 
                 <p className="text-2xl font-bold">
-                    {totalUnits}
+                    {20}
                 </p>
             </Card>
 
@@ -36,7 +36,7 @@ export function DeliveryStockKpis({ data }: any) {
                 </p>
 
                 <p className="text-2xl font-bold">
-                    {totalValue.toLocaleString()} kz
+                    {20} kz
                 </p>
             </Card>
 
@@ -46,7 +46,7 @@ export function DeliveryStockKpis({ data }: any) {
                 </p>
 
                 <p className="text-2xl font-bold">
-                    {deliveryMen}
+                    {20}
                 </p>
             </Card>
 

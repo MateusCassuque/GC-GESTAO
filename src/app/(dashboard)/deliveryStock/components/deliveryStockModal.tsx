@@ -23,20 +23,22 @@ import z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { Loader2, Save } from "lucide-react"
+import { Label } from "@/components/ui/label"
 
 const schema = z.object({
     deliveryManId: z.string().nonempty(),
-    productId: z.string().nonempty(),
+    productId: z.string().optional(),
     quantity: z.string().nonempty()
 })
 
 type schemaType = z.infer<typeof schema>
-export function DeliveryStockModal({ stock }: any) {
+export function DeliveryStockModal() {
     const { currentStore } = useStore()
     const { currentUser } = useUserStore()
-    const { loading, assignStockToDeliveryMan } = useStock()
-    const { open, closeModal, typeModal } = useDeliveryStock()
+    const { loading, assignStockToDeliveryMan, transferStockTo,returnStock } = useStock()
     const { products, loadProducts } = useOrderModal()
+
+    const { open, closeModal, typeModal, deliveryStock } = useDeliveryStock()
 
     const form = useForm<schemaType>({
         resolver: zodResolver(schema),
@@ -55,8 +57,9 @@ export function DeliveryStockModal({ stock }: any) {
     const prId = form.watch('productId')
 
     const max = useMemo(() => {
-        return products.find(e => e.id === prId)?.stock || 0
-    }, [prId])
+        if (deliveryStock) { return deliveryStock.quantityRemaining }
+        else return products.find(e => e.id === prId)?.stock || 0
+    }, [prId, deliveryStock])
 
     useEffect(() => {
         if (currentStore?.id) loadProducts(currentStore.id)
@@ -64,20 +67,33 @@ export function DeliveryStockModal({ stock }: any) {
 
     // Reset ao reabrir
     useEffect(() => {
-        form.reset()
+        if (typeModal === 'RETURN') { form.setValue('deliveryManId', 'nada') }
+        else
+            form.reset()
     }, [typeModal])
 
 
     const handleSubmit = form.handleSubmit(async (data: schemaType) => {
         if (currentStore?.id) {
-            if (currentUser?.id && (currentUser.role === 'ADMIN' || currentUser.role === 'STORE_OWNER')) {
-                const res = await assignStockToDeliveryMan(data.deliveryManId, data.productId, parseInt(data.quantity), currentStore.id)
-                if (res) closeModal()
-            } else {
-                toast.error('Usuário não autorizado')
-                return
+            if (typeModal === 'ASSIGN') {
+                if (currentUser?.id && (currentUser.role === 'ADMIN' || currentUser.role === 'STORE_OWNER')) {
+                    const res = await assignStockToDeliveryMan(data.deliveryManId, data.productId || '', parseInt(data.quantity), currentStore.id)
+                    if (res) closeModal()
+                } else {
+                    toast.error('Usuário não autorizado')
+                    return
+                }
             }
-        } else {
+            else if (typeModal === 'TRANSFER') {
+                const res = await transferStockTo(deliveryStock?.id || '', data.deliveryManId, parseInt(data.quantity), currentStore.id)
+                if (res) closeModal()
+            } else if (typeModal === 'RETURN') {
+                const res = await returnStock(deliveryStock?.id||'',parseInt(data.quantity), currentStore.id)
+                if (res) closeModal()
+
+            }
+        }
+        else {
             toast.warning('ID da loja não fornecido, actualiza a página')
             return
         }
@@ -96,11 +112,16 @@ export function DeliveryStockModal({ stock }: any) {
                 </DialogHeader>
 
                 <div className="space-y-4">
+                    {typeModal === 'ASSIGN' ? undefined : <div className="">
+                        <p>{typeModal === 'RETURN' ? 'A devolver:' : 'A transferir:'} <strong>{deliveryStock?.product?.name}</strong></p>
+                        <p>de: <strong>{deliveryStock?.deliveryMan?.name}</strong></p>
+                    </div>}
+
                     <Form {...form}> <form onSubmit={handleSubmit} className="gap-4 space-y-4">
 
-                        <DeliverySearch form={form} />
+                        {typeModal === 'RETURN' ? undefined : <DeliverySearch form={form} />}
 
-                        <ProductItem
+                        {typeModal != 'ASSIGN' ? undefined : <ProductItem
                             key={'proSelect'}
                             form={form}
                             index={0}
@@ -108,13 +129,14 @@ export function DeliveryStockModal({ stock }: any) {
                             onRemove={() => { }}
                             showRemove={false}
                             productOnly
-                        />
+                        />}
 
                         <FormField
                             control={form.control}
                             name='quantity'
                             render={({ field }) => (
                                 <FormItem>
+                                    <Label>Quantidade</Label>
                                     <Input
                                         type="number"
                                         {...field}

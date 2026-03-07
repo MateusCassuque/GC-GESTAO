@@ -32,8 +32,5 @@ export interface IStockDelivery {
         id: string,
         unitCost: number
     }
-
-    _count?: { quantityRemaining: number | null, quantityAssigned: number | null },
-    _sum?: { quantityRemaining: number | null, quantityAssigned: number | null, quantitySold: number | null, quantityReturned: number | null }
 }
 

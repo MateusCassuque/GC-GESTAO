@@ -52,7 +52,21 @@ export async function assignStockToDeliveryMan(data: AssignStockInput) {
                 }
             })
 
-            const deliveryStock = await tx.deliveryStock.create({
+            const deliverS = await tx.deliveryStock.findFirst({
+                where: {
+                    deliveryManId,
+                    productId,
+                    lotId: lot.id
+                }
+            })
+
+            const deliveryStock = deliverS ? await tx.deliveryStock.update({
+                where: { id: deliverS.id },
+                data: {
+                    quantityAssigned: { increment: quantity },
+                    quantityRemaining: { increment: quantity },
+                }
+            }) : await tx.deliveryStock.create({
                 data: {
                     deliveryManId,
                     productId,

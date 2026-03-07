@@ -7,6 +7,7 @@ import { useStock, useStore } from "@/store"
 import { useEffect } from "react"
 import { DeliveryStockTable } from "./components/old/DeliveryStockTable"
 import { Plus } from "lucide-react"
+import { DeliveryStockKpis } from "./components/DeliveryStockKpis"
 
 export default function DeliveryStockPage() {
     const { OpenModal } = useDeliveryStock()
@@ -43,22 +44,9 @@ export default function DeliveryStockPage() {
                 </div>
             </div>
 
+            <DeliveryStockKpis />
             <DeliveryStockTable stock={stockDelivery} />
             <DeliveryStockModal />
         </div>
     )
 }
-
-
-// export default async function Page() {
-
-//     const data = await getDeliveryManStock('')
-
-//     return (
-//         <div className="p-6">
-
-//             <DeliveryStockDashboard data={data} />
-
-//         </div>
-//     )
-// }
