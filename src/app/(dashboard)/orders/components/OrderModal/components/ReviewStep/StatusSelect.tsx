@@ -1,9 +1,13 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
 import { useOrderModal } from '@/store/orderModalStore'
 import { TruckIcon } from '@heroicons/react/20/solid'
+import { Check, Copy } from 'lucide-react'
+import { useState } from 'react'
 
 const statusConfig = {
     PENDENTE: { label: 'Pendente', color: 'bg-yellow-500' },
@@ -62,13 +66,37 @@ export function StatusSelect({ form, mode: modeState, notBord }: { form: any, no
 export function StatusSelected() {
     const { editingOrder, mode } = useOrderModal()
     const config = Object.entries(statusConfig).find((e, con) => e[0] == editingOrder?.status)?.[1]
+    const [copy, setCopy] = useState(false)
+
     return (
         <>
             {mode === 'view' &&
-                <div className="flex items-center gap-2 -mt-2 ">
-                    <strong>Estado:</strong>
-                    <div className={`w-2 h-2 rounded-full text-sm ${config?.color}`} />
-                    {config?.label}
+                <div className="flex gap-8 not-sm:justify-between">
+                    <div className="flex items-center gap-2 -mt-2 ">
+                        <strong>Estado:</strong>
+                        <div className={`w-2 h-2 rounded-full text-sm ${config?.color}`} />
+                        {config?.label}
+                    </div>
+
+                    <Button variant={'secondary'}
+                        onPointerLeave={(e) => {
+                            setCopy(false)
+                        }}
+                        className='cursor-pointer'
+
+                        onClick={async (e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            setCopy(true)
+                            await copyObjectPretty({
+                                Cliente: editingOrder?.customer?.name,
+                                telefone: editingOrder?.customer?.user?.telefone,
+                                Produtos: editingOrder?.items.map((e) => { return `${e.quantity} - ${e.product?.name}` }),
+                                Local: editingOrder?.deliveryAddress,
+                                Horário: formatDate(editingOrder?.delivery?.startedAt || ''),
+                                Total: formatCurrency(editingOrder?.total || 0),
+                            })
+                        }}> {copy ? <Check /> : <Copy />} </Button>
                 </div>
             }
 

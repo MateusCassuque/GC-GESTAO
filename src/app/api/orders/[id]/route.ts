@@ -1,39 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
-import { assignDelivery, completeOrder, markAsRun } from '@/db'
+import { assignDelivery, completeOrder, getOrderById, markAsRun } from '@/db'
 
 
-// // GET /api/orders/[id] - Buscar pedido por ID
-// export async function GET(request: NextRequest, context: any) {
-//     try {
-//         const session = await auth()
+// GET /api/orders/[id] - Buscar pedido por ID
+export async function GET(request: NextRequest, context: any) {
+    try {
+        const session = await auth()
 
-//         if (!session) {
-//             return NextResponse.json(
-//                 { error: 'Não autorizado' },
-//                 { status: 401 }
-//             )
-//         }
+        if (!session) {
+            return NextResponse.json(
+                { error: 'Não autorizado' },
+                { status: 401 }
+            )
+        }
 
-//         const { id } = await context.params as { id: string }
-//         const result = await getOrderById(id)
+        const { id } = await context.params as { id: string }
+        const result = await getOrderById(id)
 
-//         if (!result.success) {
-//             return NextResponse.json(
-//                 { error: result.error },
-//                 { status: 404 }
-//             )
-//         }
+        if (!result.success) {
+            return NextResponse.json(
+                { error: result.error },
+                { status: 404 }
+            )
+        }
 
-//         return NextResponse.json(result)
-//     } catch (error) {
-//         console.error('Erro na API GET /orders/[id]:', error)
-//         return NextResponse.json(
-//             { error: 'Erro interno do servidor' },
-//             { status: 500 }
-//         )
-//     }
-// }
+        return NextResponse.json(result)
+    } catch (error) {
+        console.error('Erro na API GET /orders/[id]:', error)
+        return NextResponse.json(
+            { error: 'Erro interno do servidor' },
+            { status: 500 }
+        )
+    }
+}
 
 // // PUT /api/orders/[id] - Atualizar pedido
 // export async function PUT(request: NextRequest, context: any) {

@@ -68,7 +68,7 @@ export function ReviewStep({ }: ReviewStepProps) {
                 form.reset({
                     deliveryAddress: editingOrder.deliveryAddress || '',
                     deliveryFee: editingOrder.deliveryFee || 0,
-                    status: editingOrder.status.toString() as OrderStatus,
+                    status: editingOrder.status?.toString() as OrderStatus,
                 })
             } else {
                 form.reset({

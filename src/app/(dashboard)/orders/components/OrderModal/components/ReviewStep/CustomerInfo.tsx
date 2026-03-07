@@ -7,7 +7,7 @@ export function CustomerInfo() {
     const { customers, mode, editingOrder } = useOrderModal()
     const { createOrderData } = useCreateOrderModal()
     const newCustomer = (mode === 'view' && editingOrder) ? editingOrder.customer : createOrderData?.customer
-    const customerId = (mode === 'view' && editingOrder) ? editingOrder.customer.id : createOrderData?.customerId
+    const customerId = (mode === 'view' && editingOrder) ? editingOrder.customer?.id : createOrderData?.customerId
 
     return (
         <div className="border rounded-lg p-4">

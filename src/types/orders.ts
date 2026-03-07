@@ -47,6 +47,10 @@ export type OrderWithRelations = {
     customer: {
         id: string
         name: string
+        user?: {
+            telefone?: string | null
+            address?: string | null
+        }
         telefone?: string | null
         address?: string | null
     }
@@ -68,6 +72,7 @@ export type OrderWithRelations = {
     delivery: {
         id: string
         status: DeliveryStatus
+        startedAt?: Date
         deliveryMan: {
             id: string
             name: string

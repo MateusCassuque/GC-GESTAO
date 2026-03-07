@@ -37,6 +37,34 @@ export async function getOrders(storeId: string, status?: OrderStatus, dateFrom?
     }
 }
 
+export async function getOrderById(orderId: string) {
+    try {
+        const order = await prisma.order.findUnique({
+            where: {
+                id: orderId
+            },
+            include: {
+                customer: { include: { user: true } },
+                items: {
+                    include: {
+                        product: true
+                    }
+                },
+                delivery: {
+                    include: {
+                        deliveryMan: true
+                    }
+                }
+            },
+        })
+
+        return { success: true, data: order }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar pedidos' }
+    }
+}
+
+
 export async function createOrder(storeId: string, data: OrderFormData) {
     try {
 

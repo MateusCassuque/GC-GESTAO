@@ -7,6 +7,7 @@ import { useStore } from './useStore'
 
 interface OrderStore {
     orders: OrderWithRelations[]
+    currentOrder?: OrderWithRelations
     selectedOrder: OrderWithRelations | null
     isRefresh: boolean
     isSaving: boolean
@@ -37,6 +38,7 @@ interface OrderStore {
     setLoading: (loading: boolean) => void
     setFilters: (filters: Partial<OrderStore['filters']>) => void
 
+    fetchOrderById: (orderId: string) => Promise<void>
     fetchOrders: (storeId: string, isRefresh?: boolean) => Promise<void>
     fetchOrdersKPi: (storeId: string) => Promise<void>
 
@@ -85,6 +87,23 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             // console.error('Erro ao buscar pedidos:', error)
         } finally {
             isRefresh ? set({ isRefresh: false }) : set({ isLoading: false })
+        }
+    },
+
+    fetchOrderById: async (orderId) => {
+        set({ isLoading: true })
+        try {
+
+            const response = await axios.get(`/api/orders/${orderId}`)
+            if (response.data.success) {
+                const data = response.data.data
+                set({ currentOrder: data })
+            }
+        } catch (error) {
+            toast.error('Erro ao buscar pedidos')
+            // console.error('Erro ao buscar pedidos:', error)
+        } finally {
+            set({ isLoading: false })
         }
     },
 

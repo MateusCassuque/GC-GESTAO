@@ -18,7 +18,7 @@ import { createNotification } from '../user/notificationService'
  * - Atualiza BALANCE
  */
 export async function completeOrder(orderId: string) {
-    return prisma.$transaction(async (tx) => {
+    const data = await prisma.$transaction(async (tx) => {
         const order = await tx.order.findUnique({
             where: { id: orderId }, include: { items: true }
         })
@@ -88,15 +88,15 @@ export async function completeOrder(orderId: string) {
 
         await createNotification({
             title: 'Nova Entraga Concluida',
-            message: `Pedido #${order.id.substring(0, 7)} foi marcado ${status.toLowerCase()} as ${formatDate(new Date().toISOString())}`,
+            message: `Pedido #${order.id.substring(0, 7)} foi marcado ${order.status.toLowerCase()} as ${formatDate(new Date().toISOString())}`,
             link: `/orders/${order.id}`,
             // userId: deliveryManId
             storeId: order.storeId
         })
 
-
-        return { success: true }
+        return order
     })
+    return { success: true, data }
 }
 
 /**

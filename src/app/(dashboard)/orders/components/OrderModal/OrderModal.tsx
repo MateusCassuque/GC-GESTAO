@@ -28,7 +28,11 @@ const stepVariants = {
     }),
 }
 
-export function OrderModal() {
+interface IOrderModal {
+    onClose?: () => void
+}
+
+export function OrderModal({ onClose }: IOrderModal) {
     // Usando o novo store
     const {
         isOpen,
@@ -69,7 +73,7 @@ export function OrderModal() {
     }, [isOpen, mode, editingOrder])
 
     return (
-        <Dialog open={isOpen} onOpenChange={closeModal}>
+        <Dialog open={isOpen} onOpenChange={() => onClose ? onClose() : closeModal()}>
             <DialogContent className={`sm:max-w-3xl p-0 gap-0 overflow-hidden ${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' : ''}`}>
                 {(mode != 'view' && mode != 'delivery') && <>
                     <DialogHeader className="p-6 pb-0">
