@@ -18,21 +18,21 @@ export function DeliveryStockKpis() {
                 icon={BikeIcon}
                 title="Unidades com entregadores"
                 delay={0.5}
-                value={deliveryStockkpi?.totalUnidades||0}
+                value={deliveryStockkpi?.totalUnidades || 0}
             />
 
-<StatCard
+            <StatCard
                 icon={DollarSign}
                 title="Valor consignado"
                 delay={0.5}
                 value={formatCurrency(deliveryStockkpi?.totalConsigned || 0)}
             />
 
-<StatCard
+            <StatCard
                 icon={Users2}
                 title="Entregadores activos"
                 delay={0.5}
-                value={formatCurrency(deliveryStockkpi?.totalDeliverys || 0)}
+                value={deliveryStockkpi?.totalDeliverys || 0}
             />
 
         </div>
