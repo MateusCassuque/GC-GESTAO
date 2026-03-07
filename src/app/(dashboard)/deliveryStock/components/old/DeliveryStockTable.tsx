@@ -121,7 +121,7 @@ export function DeliveryStockTable({ stock }: Props) {
                         </TableHeader>
                         <TableBody className={``}>
                             {FilteredTx?.map((tx, i) => {
-                                const valor = (tx.quantityRemaining || 0) * (tx.unitCost || 0)
+                                const valor = (tx.quantityRemaining || 0) * (tx.salePrice || 0)
                                 return (
                                     <TableRow key={tx.id} className={`${Number.isInteger(i / 2) ? '' : 'bg-border/35'}`}>
                                         {/* Data */}

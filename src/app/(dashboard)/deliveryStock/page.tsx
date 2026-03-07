@@ -6,17 +6,22 @@ import { DeliveryStockModal } from "./components/deliveryStockModal"
 import { useStock, useStore } from "@/store"
 import { useEffect } from "react"
 import { DeliveryStockTable } from "./components/old/DeliveryStockTable"
-import { Plus } from "lucide-react"
+import { DollarSign, Plus } from "lucide-react"
 import { DeliveryStockKpis } from "./components/DeliveryStockKpis"
+import { StatCard } from "@/components/admin/stat-card"
+import { formatCurrency } from "@/lib/utils"
 
 export default function DeliveryStockPage() {
     const { OpenModal } = useDeliveryStock()
-    const { fetchStockDelivery, stockDelivery } = useStock()
+    const { fetchStockDelivery, fetchDeliveryKPI, stockDelivery } = useStock()
     const { currentStore } = useStore()
 
 
     useEffect(() => {
-        if (currentStore?.id) fetchStockDelivery(currentStore.id)
+        if (currentStore?.id) {
+            fetchStockDelivery(currentStore.id)
+            fetchDeliveryKPI(currentStore.id)
+        }
     }, [currentStore, fetchStockDelivery])
 
     return (

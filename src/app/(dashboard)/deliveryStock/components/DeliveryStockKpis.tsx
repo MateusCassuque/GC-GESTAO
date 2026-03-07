@@ -1,54 +1,39 @@
+'use client'
+
 import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { useDeliveryStock } from "@/store/stock/useDeliveryStockModal"
+import { useStock, useStore } from "@/store"
+import { useEffect } from "react"
+import { BikeIcon, DollarSign, Plus, Users2 } from "lucide-react"
+import { StatCard } from "@/components/admin/stat-card"
+import { formatCurrency } from "@/lib/utils"
 
-export function DeliveryStockKpis({ data }: any) {
-
-    // const totalUnits = data.reduce(
-    //     (acc: number, item: any) => acc + item.quantityRemaining,
-    //     0
-    // )
-
-    // const totalValue = data.reduce(
-    //     (acc: number, item: any) =>
-    //         acc + item.quantityRemaining * item.unitCost,
-    //     0
-    // )
-
-    // const deliveryMen = new Set(
-    //     data.map((i: any) => i.deliveryManId)
-    // ).size
+export function DeliveryStockKpis() {
+    const { deliveryStockkpi } = useStock()
 
     return (
         <div className="grid gap-4 md:grid-cols-3">
+            <StatCard
+                icon={BikeIcon}
+                title="Unidades com entregadores"
+                delay={0.5}
+                value={deliveryStockkpi?.totalUnidades||0}
+            />
 
-            <Card className="p-5">
-                <p className="text-sm text-muted-foreground">
-                    Unidades com entregadores
-                </p>
+<StatCard
+                icon={DollarSign}
+                title="Valor consignado"
+                delay={0.5}
+                value={formatCurrency(deliveryStockkpi?.totalConsigned || 0)}
+            />
 
-                <p className="text-2xl font-bold">
-                    {20}
-                </p>
-            </Card>
-
-            <Card className="p-5">
-                <p className="text-sm text-muted-foreground">
-                    Valor consignado
-                </p>
-
-                <p className="text-2xl font-bold">
-                    {20} kz
-                </p>
-            </Card>
-
-            <Card className="p-5">
-                <p className="text-sm text-muted-foreground">
-                    Entregadores activos
-                </p>
-
-                <p className="text-2xl font-bold">
-                    {20}
-                </p>
-            </Card>
+<StatCard
+                icon={Users2}
+                title="Entregadores activos"
+                delay={0.5}
+                value={formatCurrency(deliveryStockkpi?.totalDeliverys || 0)}
+            />
 
         </div>
     )

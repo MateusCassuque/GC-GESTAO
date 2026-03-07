@@ -19,12 +19,19 @@ interface StockState {
         lucros: number,
     },
 
-    fetchProducts: (storeId: string) => Promise<void>
+    deliveryStockkpi?: {
+        totalDeliverys: number,
+        totalConsigned: number,
+        totalUnidades: number
+    },
+
     fetchKPI: (storeId: string) => Promise<void>
+    fetchProducts: (storeId: string) => Promise<void>
+    fetchDeliveryKPI: (storeId: string) => Promise<void>
     fetchStockDelivery: (storeId: string) => Promise<void>
 
-    createProduct: (data: IProdutoCreate) => Promise<void | string>
     updateProduct: (id: string, data: Partial<IProduto>) => Promise<void | string>
+    createProduct: (data: IProdutoCreate) => Promise<void | string>
     deleteProduct: (id: string) => Promise<void>
 
     adjustStock: (id: string, amount: number) => Promise<void | boolean>
@@ -53,6 +60,15 @@ export const useStock = create<StockState>((set, get) => ({
             const params = new URLSearchParams({ storeId })
             const res = await axios.get(`/api/stock/kpi?${params}`)
             if (res.data.success) set({ kpi: res.data.data })
+        } finally { set({ loading: false }) }
+    },
+
+    fetchDeliveryKPI: async (storeId) => {
+        set({ loading: true })
+        try {
+            const params = new URLSearchParams({ storeId })
+            const res = await axios.get(`/api/stock/delivery/kpi?${params}`)
+            if (res.data.success) set({ deliveryStockkpi: res.data.data })
         } finally { set({ loading: false }) }
     },
 

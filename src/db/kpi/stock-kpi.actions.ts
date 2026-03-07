@@ -61,3 +61,29 @@ export async function getStockKPIs(storeId: string) {
         return { success: false, error: 'Erro ao buscar Stock-KPI' }
     }
 }
+
+export async function getDeliveryStockKPI(storeId: string) {
+    try {
+        const dlyRes = await prisma.deliveryStock.groupBy({
+            by: ['productId', 'unitCost', 'salePrice'],
+            orderBy: { salePrice: 'asc' },
+            where: {
+                product: { storeId },
+                quantityRemaining: {
+                    gt: 0
+                }
+            },
+            _count: { deliveryManId: true },
+            // _sum: { quantityRemaining: true, quantityAssigned: true, quantitySold: true, quantityReturned: true }
+            _sum: { quantityRemaining: true }
+        })
+
+        const totalConsigned = dlyRes.reduce((acc, dly) => acc + (dly.salePrice || 0) * (dly._sum.quantityRemaining || 1), 0)
+        const totalUnidades = dlyRes.reduce((acc, dly) => acc + (dly._sum.quantityRemaining || 1), 0)
+        const totalDeliverys = dlyRes.reduce((acc, dly) => acc + dly._count.deliveryManId, 0)
+
+        return { success: true, data: { totalDeliverys, totalConsigned, totalUnidades } }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar dados' }
+    }
+}
