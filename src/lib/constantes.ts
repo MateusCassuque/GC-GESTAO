@@ -1,13 +1,16 @@
-import { Store, Wallet, Users2, Box, ShoppingCart } from "lucide-react"
+import { Store, Wallet, Users2, Box, ShoppingCart, BikeIcon } from "lucide-react"
 
 export const sidebarItems = {
   STORE_OWNER: [
     // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
     { label: "Painel", href: "/perfil", icon: Store },
     { label: "Team", href: "/parceiros", icon: Users2 },
-    { label: "Produtos", href: "/products", icon: Box },
+    { label: "Stock", href: "/products", icon: Box },
+    { label: "Stock Entragadores", href: "/deliveryStock", icon: BikeIcon },
+
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },
+
 
   ],
 
