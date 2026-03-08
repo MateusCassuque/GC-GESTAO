@@ -12,22 +12,31 @@ import { motion, AnimatePresence } from "framer-motion"
 import StepProductHelp from "./StepProductHelp"
 import StepMovementType from "./StepMovementType"
 import StepProduct from "./StepProduct"
+import { ViewProduct } from "./viewProdcut"
 
-export default function StockMovementModal() {
-    const { step, typeModal, open, closeModal } = useStockMovement()
+interface props {
+    onClose?: () => void
+}
+
+export default function StockMovementModal({ onClose }: props) {
+    const { step, typeModal, open, closeModal, product } = useStockMovement()
 
     return (
-        <Dialog open={open} onOpenChange={() => { closeModal() }}>
+        <Dialog open={open} onOpenChange={() => { onClose ? onClose() : closeModal() }}>
             <DialogContent className={` overflow-auto max-h-[95%] ${(step == 1 || step === 3) ? 'min-w-[65%] ' : ''}`}>
                 <DialogHeader >
-                    <DialogTitle className="border-b p-6">
+                    {typeModal === 'CREATE' ? <DialogTitle className="border-b p-6">
                         {step === 1 ? 'Cálculo de Viabilidade do Produto'
                             : step === 2 ? 'Escolha o Tipo de Movimento'
                                 : step === 3 ? 'Detalhes do Produto' : ''}
-                    </DialogTitle>
+                    </DialogTitle> : typeModal === 'VIEW' ? <DialogTitle className="border-b p-6">
+                        Detalhes do Produto
+                    </DialogTitle> : undefined}
                 </DialogHeader>
 
-                <div className="relative">
+                <ViewProduct />
+
+                {typeModal === 'CREATE' ? <div className="relative">
                     <AnimatePresence mode="wait">
                         {step === 1 && typeModal === 'CREATE' && (
                             <motion.div key={0} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
@@ -47,7 +56,7 @@ export default function StockMovementModal() {
                             {/* <StepConfirm /> */}step 4
                         </motion.div>}
                     </AnimatePresence>
-                </div>
+                </div> : undefined}
             </DialogContent>
         </Dialog>
     )

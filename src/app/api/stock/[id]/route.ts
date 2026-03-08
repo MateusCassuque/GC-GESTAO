@@ -6,18 +6,19 @@ import { auth } from '@/lib/auth'
 
 export async function GET(req: Request, context: any) {
     const { id } = await context.params as { id: string }
-    const { storeId } = await req.json()
+    // const { storeId } = await req.json()
 
-    if (!id || JSON.stringify(storeId)) {
+    if (!id) {
         return NextResponse.json({ error: 'IDs não fornecido', success: false })
     }
-    const store = await getProductById(id, storeId)
 
-    if (!store || store instanceof Error) {
+    const product = await getProductById(id)
+
+    if (!product || product instanceof Error) {
         return NextResponse.json({ error: 'Usuário não encontrado', success: false })
     }
 
-    return NextResponse.json(store)
+    return NextResponse.json(product)
 }
 
 export async function PUT(req: Request, context: any) {

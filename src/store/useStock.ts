@@ -9,6 +9,7 @@ import { IStockDelivery } from '@/types/deliveryStock'
 interface StockState {
     stockDelivery: IStockDelivery[]
     products: IProduto[]
+    currentProduct?: IProduto
     loading: boolean
     kpi?: {
         totalProducts: number,
@@ -27,6 +28,7 @@ interface StockState {
 
     fetchKPI: (storeId: string) => Promise<void>
     fetchProducts: (storeId: string) => Promise<void>
+    getProduct: (id: string) => Promise<void>
     fetchDeliveryKPI: (storeId: string) => Promise<void>
     fetchStockDelivery: (storeId: string) => Promise<void>
 
@@ -51,6 +53,14 @@ export const useStock = create<StockState>((set, get) => ({
         try {
             const res = await axios.get(`/api/store/${storeId}/stock`)
             if (res.data.success) set({ products: res.data.data })
+        } finally { set({ loading: false }) }
+    },
+
+    getProduct: async (storeId) => {
+        set({ loading: true })
+        try {
+            const res = await axios.get(`/api/stock/${storeId}`)
+            if (res.data.success) set({ currentProduct: res.data.data })
         } finally { set({ loading: false }) }
     },
 

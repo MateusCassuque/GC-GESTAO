@@ -147,11 +147,12 @@ export async function listProducts(storeId: string) {
         const pr = await prisma.product.findMany({
             where: {
                 storeId,
-                isActive: true
+                // isActive: true
             },
             orderBy: {
                 createdAt: 'desc'
-            }
+            },
+            include: { lots: true }
         })
 
         return { success: true, data: pr }
@@ -163,13 +164,27 @@ export async function listProducts(storeId: string) {
 /**
  * Buscar produto por ID (valida loja)
  */
-export async function getProductById(productId: string, storeId: string) {
-    return prisma.product.findFirst({
-        where: {
-            id: productId,
-            storeId
-        }
-    })
+export async function getProductById(productId: string) {
+    try {
+        const product = await prisma.product.findUnique({
+            where: {
+                id: productId,
+            }, include: {
+                lots: {
+                    // where: { quantity: { gt: 0 } },
+                    orderBy: { createdAt: 'desc' },
+                    include: {
+                        stockHistories: { orderBy: { createdAt: 'desc' } },
+                        deliveryStocks: { orderBy: { createdAt: 'desc' }, where: { quantityRemaining: { gt: 0 } } }
+                    }
+                }
+            }
+        })
+        // console.log(product?.lots[0].stockHistories)
+        return { success: true, data: product }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar dados' }
+    }
 }
 
 /**

@@ -20,6 +20,7 @@ import { formatCurrency } from '@/lib/utils'
 import StockMovementModal from './components/StockMovementModal'
 import { useStockMovement } from '@/store/stock/useStockModal'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 
 
@@ -31,6 +32,7 @@ export default function StockPage() {
     const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
     const [lowStockOnly, setLowStockOnly] = useState(false)
     const [search, setSearch] = useState('')
+    const {push}=useRouter()
 
     const { OpenModal } = useStockMovement()
 
@@ -93,6 +95,7 @@ export default function StockPage() {
                     Controle e monitoramento de produtos
                 </p>
 
+                {/* KPI */}
                 <div className="grid sm:grid-cols-4 gap-2">
                     <StatCard
                         icon={Boxes}
@@ -226,10 +229,10 @@ export default function StockPage() {
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent>
-                                                <DropdownMenuItem onClick={() => OpenModal('VIEW', [], product)}><Eye /> Detalhes</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => push(`/products/${product.id}`)}><Eye /> Detalhes</DropdownMenuItem>
                                                 <Separator />
-                                                <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => OpenModal('CREATE', [], product)}><FilePen /> Ajustar Stock</DropdownMenuItem>
+                                                {/* <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem> */}
+                                                {/* <DropdownMenuItem onClick={() => OpenModal('CREATE', [], product)}><FilePen /> Ajustar Stock</DropdownMenuItem> */}
                                                 <DropdownMenuItem
                                                     // onClick={() => handleToggleActive(product)}
                                                     disabled={isLoading}

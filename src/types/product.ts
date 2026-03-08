@@ -1,6 +1,8 @@
+
 import { IStore } from "./store"
 import { ICategory } from "./category"
 import { IOrderItem } from "./orderItems"
+import { DeliveryStock, StockHistory } from "@prisma/client"
 
 
 export interface IProduto extends IProdutoCreate {
@@ -9,6 +11,7 @@ export interface IProduto extends IProdutoCreate {
     isActive: boolean
 
     store?: IStore
+    lots?: Lot[]
     category?: ICategory
     orderItems?: IOrderItem
 }
@@ -31,4 +34,17 @@ export interface IProdutoCreate {
 
     expiryAt?: Date
     cost: number
+}
+
+export interface Lot {
+    id: string
+    expiryAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    productId: string
+    unitCost: number
+    quantity: number
+
+    stockHistories: StockHistory[] | []
+    deliveryStocks: DeliveryStock[] | []
 }
