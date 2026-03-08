@@ -96,7 +96,7 @@ export default function StockPage() {
                 </p>
 
                 {/* KPI */}
-                <div className="grid sm:grid-cols-4 gap-2">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     <StatCard
                         icon={Boxes}
                         title='Total de Produtos'

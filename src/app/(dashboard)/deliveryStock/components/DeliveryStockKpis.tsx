@@ -13,7 +13,7 @@ export function DeliveryStockKpis() {
     const { deliveryStockkpi } = useStock()
 
     return (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <StatCard
                 icon={BikeIcon}
                 title="Unidades com entregadores"
