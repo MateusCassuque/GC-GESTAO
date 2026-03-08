@@ -10,7 +10,7 @@ export const ViewProduct: React.FC = () => {
     const { categories } = useCategories()
 
     return (
-        <div className="not-sm:text-sm">
+        <div className="">
             <div className="grid sm:grid-cols-2 gap-4 mb-15 overflow-auto">
                 <div className="bg-card shadow-xl border flex flex-col gap-4 p-6 rounded-2xl">
                     <p className=""> <strong>Nome:</strong> <span> {product?.name}</span> </p>
@@ -20,12 +20,12 @@ export const ViewProduct: React.FC = () => {
                     {product?.color ? <p className=""> <strong>Cor:</strong> <span> {product.color}</span> </p> : undefined}
                 </div>
 
-                <div className="bg-border flex flex-col gap-4 p-6 rounded-2xl">
-                    <p className=""> <strong>Qt em Stock:</strong> <span> {product?.stock}</span> </p>
-                    <p className=""> <strong className="">Stock Médio:</strong> <span>{product?.middleStock}</span></p>
-                    {product?.slowStock ? <p className=""> <strong> Stock Baixo:</strong> <span> {product.slowStock}</span> </p> : undefined}
-                    {product?.price ? <p className=""> <strong>Preço:</strong> <span className="text-primary"> {formatCurrency(product.price)}</span> </p> : undefined}
-                    {product?.price ? <p className=""> <strong className=""> Total Em Stock: </strong> <span className="text-green-700"> {formatCurrency(product.price * product.stock)}</span> </p> : undefined}
+                <div className="bg-border flex flex-col gap-4 p-6 rounded-2xl ">
+                    <p className="border-b border-white/45"> <strong>Qt em Stock:</strong> <span> {product?.stock}</span> </p>
+                    <p className="border-b border-white/45"> <strong className="border-b border-white/45">Stock Médio:</strong> <span>{product?.middleStock}</span></p>
+                    {product?.slowStock ? <p className="border-b border-white/45"> <strong> Stock Baixo:</strong> <span> {product.slowStock}</span> </p> : undefined}
+                    {product?.price ? <p className="border-b border-white/45"> <strong>Preço:</strong> <span className="text-primary"> {formatCurrency(product.price)}</span> </p> : undefined}
+                    {product?.price ? <p className="border-b border-white/45"> <strong className="border-b border-white/45"> Total Em Stock: </strong> <span className="text-green-700"> {formatCurrency(product.price * product.stock)}</span> </p> : undefined}
                 </div>
             </div>
 
@@ -36,8 +36,7 @@ export const ViewProduct: React.FC = () => {
                 const totalAt = lt.deliveryStocks?.reduce((acc, d) => acc + d.quantityRemaining, 0)
                 // console.log(lt.deliveryStocks)
                 return (
-                    <>
-                        <div className="bg-primary/35 gap-2 py-2 px-6 rounded-2xl w-fit">
+                        <div className="bg-primary/35 gap-2 py-2 px-6 rounded-2xl w-fit" key={lt.id}>
                             <p className="border-b border-white/25 p-1">
                                 <span className="">Lot:</span> <strong className="">#{lt.id.substring(0, 7)}</strong>
                             </p>
@@ -66,7 +65,6 @@ export const ViewProduct: React.FC = () => {
                                 <span>Total Com Entregadores: </span> <strong className="text-red-950">{totalAt}</strong>
                             </p>
                         </div>
-                    </>
                 )
             })}
         </div>

@@ -34,10 +34,10 @@ export default function StockMovementModal({ onClose }: props) {
                     </DialogTitle> : undefined}
                 </DialogHeader>
 
-                {typeModal === 'VIEW' ? <ViewProduct /> : undefined}
+                <AnimatePresence mode="wait">
+                    {typeModal === 'VIEW' ? <ViewProduct /> : undefined}
 
-                {typeModal === 'CREATE' ? <div className="relative">
-                    <AnimatePresence mode="wait">
+                    {typeModal === 'CREATE' ? <div className="relative">
                         {step === 1 && typeModal === 'CREATE' && (
                             <motion.div key={0} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                                 <StepProductHelp />
@@ -55,8 +55,8 @@ export default function StockMovementModal({ onClose }: props) {
                         {step === 5 && <motion.div key={4} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             {/* <StepConfirm /> */}step 4
                         </motion.div>}
-                    </AnimatePresence>
-                </div> : undefined}
+                    </div> : undefined}
+                </AnimatePresence>
             </DialogContent>
         </Dialog>
     )

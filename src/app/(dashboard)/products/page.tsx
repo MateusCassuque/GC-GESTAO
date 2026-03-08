@@ -21,6 +21,7 @@ import StockMovementModal from './components/StockMovementModal'
 import { useStockMovement } from '@/store/stock/useStockModal'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { ProductTable } from './components/productTable'
 
 
 
@@ -177,90 +178,9 @@ export default function StockPage() {
             </div>
 
             {/* Tabela */}
-            <motion.div layout>
-                {isLoading ? <StockTableSkeleton rows={5} /> : (
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Nome</TableHead>
-                                <TableHead className='not-sm:hidden'>Categoria</TableHead>
-                                <TableHead>Preço</TableHead>
-                                <TableHead>Stock</TableHead>
-                                <TableHead className='not-sm:hidden'>Status</TableHead>
-                                <TableHead>Ações</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {filteredStock.map(product => (
-                                <TableRow key={product.id}>
-                                    <TableCell>{product.name}</TableCell>
-
-                                    {/* Category */}
-                                    <TableCell className='not-sm:hidden'>{categories.find(c => c.id === product.categoryId)?.name || '-'}</TableCell>
-
-                                    {/* Preço */}
-                                    <TableCell>{product.price.toLocaleString('pt-AO', { style: 'currency', currency: 'AOA' })}</TableCell>
-
-                                    {/* Stock */}
-                                    <TableCell>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <Badge variant={getStockBadge(product.stock, product.slowStock, product.middleStock)}>
-                                                    {product.stock}
-                                                </Badge>
-                                            </TooltipTrigger>
-                                            <TooltipContent>{getStockLabel(product.stock, product.slowStock, product.middleStock)}</TooltipContent>
-                                        </Tooltip>
-                                    </TableCell>
-
-                                    {/* Status */}
-                                    <TableCell className='not-sm:hidden'>
-                                        <Badge variant={product.isActive ? 'secondary' : 'destructive'}>
-                                            {product.isActive ? 'Ativo' : 'Desativado'}
-                                        </Badge>
-                                    </TableCell>
-
-                                    {/* Menu dropdown */}
-                                    <TableCell>
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" className="h-8 w-8 p-0">
-                                                    <MoreHorizontal className="h-4 w-4" />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent>
-                                                <DropdownMenuItem onClick={() => push(`/products/${product.id}`)}><Eye /> Detalhes</DropdownMenuItem>
-                                                <Separator />
-                                                {/* <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem> */}
-                                                {/* <DropdownMenuItem onClick={() => OpenModal('CREATE', [], product)}><FilePen /> Ajustar Stock</DropdownMenuItem> */}
-                                                <DropdownMenuItem
-                                                    // onClick={() => handleToggleActive(product)}
-                                                    disabled={isLoading}
-                                                >
-                                                    <ShieldClose />
-                                                    {isLoading ? 'Carregando...' : product.isActive ? 'Desativar' : 'Ativar'}
-                                                </DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                )}
-            </motion.div>
+            <ProductTable products={filteredStock}/>
 
             {/* Modals */}
-
-            {/* <ProductModal
-                modalType={modalType}
-                categories={categories}
-                open={openModal}
-                setOpne={setOpenModal}
-                product={selectedProduct}
-            /> */}
-
-
             <StockMovementModal />
         </div>
     )

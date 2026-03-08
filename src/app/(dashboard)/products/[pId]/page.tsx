@@ -15,21 +15,25 @@ export default function ProductIdPage() {
     const { currentUser } = useUserStore()
     const { OpenModal, closeModal } = useStockMovement()
     const { back } = useRouter()
+
     useEffect(() => {
         getProduct(pId?.toString() || '')
-
-        OpenModal('VIEW', [], currentProduct)
     }, [pId, currentUser])
+
+
+    useEffect(() => {
+        OpenModal('VIEW', [], currentProduct)
+    }, [pId, currentUser, loading])
 
 
     if (loading) return <LogoLoading />
     return (
-        <div className="blur-xs p-6">
-            {/* {JSON.stringify(currentProduct)} */}
-            <ViewProduct />
+        <>
+            <div className="blur-xs p-6">
+                <ViewProduct />
+            </div>
 
             <StockMovementModal onClose={() => { back(); closeModal() }} />
-
-        </div>
+        </>
     )
 }
