@@ -34,7 +34,7 @@ export default function StockMovementModal({ onClose }: props) {
                     </DialogTitle> : undefined}
                 </DialogHeader>
 
-                <ViewProduct />
+                {typeModal === 'VIEW' ? <ViewProduct /> : undefined}
 
                 {typeModal === 'CREATE' ? <div className="relative">
                     <AnimatePresence mode="wait">

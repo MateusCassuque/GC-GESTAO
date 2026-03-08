@@ -106,7 +106,7 @@ export function DeliveryStockTable({ stock }: Props) {
             </div>
 
             {/* Tabela */}
-            <motion.div layout>
+            <motion.div layout className="mb-20">
                 {loading ? <StockTableSkeleton rows={5} /> : (
                     <Table>
                         <TableHeader>

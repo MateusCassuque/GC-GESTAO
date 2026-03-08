@@ -6,10 +6,8 @@ import { DeliveryStockModal } from "./components/deliveryStockModal"
 import { useStock, useStore } from "@/store"
 import { useEffect } from "react"
 import { DeliveryStockTable } from "./components/old/DeliveryStockTable"
-import { DollarSign, Plus } from "lucide-react"
+import {  Plus } from "lucide-react"
 import { DeliveryStockKpis } from "./components/DeliveryStockKpis"
-import { StatCard } from "@/components/admin/stat-card"
-import { formatCurrency } from "@/lib/utils"
 
 export default function DeliveryStockPage() {
     const { OpenModal } = useDeliveryStock()
