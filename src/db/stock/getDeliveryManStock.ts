@@ -1,6 +1,7 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
+import { IStockList } from "@/types/deliveryStock"
 
 export async function getDeliveryManStock(deliveryManId: string) {
   try {
@@ -51,44 +52,32 @@ export async function getDeliveryStock(storeId: string) {
       _sum: { quantityRemaining: true, quantityAssigned: true, quantitySold: true, quantityReturned: true }
     })
 
-    const dlyStock: {
-      _sum: { quantityRemaining: number | null, quantityAssigned: number | null, quantitySold: number | null, quantityReturned: number | null }
-
-      // product: {
-      //   id: string,
-      //   name: string,
-      //   price: number
-      // } | null,
-
-      deliveryMan: {
-        id: string,
-        name: string,
-        userId: string
-      } | null,
-
-      // id: string,
-
-      deliveryManId: string,
-      // lotId?: string | null,
-      // unitCost: number,
-      // salePrice: number,
-      // productId: string,
-    }[] = []
+    const dlyStock: IStockList[] = []
 
 
     for (let index = 0; index < dlyRes.length; index++) {
       // const pro = await prisma.product.findUnique({ where: { id: dlyRes[index].productId }, select: { name: true, id: true, price: true } })
       const del = await prisma.deliveryMan.findUnique({ where: { id: dlyRes[index].deliveryManId }, select: { name: true, id: true, userId: true } })
+      const res = await prisma.transaction.findMany({
+        where: {
+          order: {
+            delivery: { deliveryManId: dlyRes[index].deliveryManId },
+          },
+          status: 'PENDENTE',
+          type: 'ENTRADA',
+          category: 'VENDA'
+        }, select: { amount: true }
+      })
+
+      const totalPendente = res.reduce((acc, t) => acc + t.amount, 0)
 
       dlyStock.push({
         ...dlyRes[index],
-        // product: pro,
         deliveryMan: del,
-        // salePrice: dlyRes[index].salePrice || 0
+        totalPendente
       })
 
     }
-
 
     // console.log(dlyStock)
     return { success: true, data: dlyStock }

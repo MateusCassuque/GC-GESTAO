@@ -1,23 +1,12 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Input } from '@/components/ui/input'
-import { Eye, FilePen, FileText, Loader2, LockKeyhole, MoreHorizontal, MoreVertical, Search, Truck, UserPen, UserPlus, UserRoundX } from 'lucide-react'
-import { useStore, useUsers, useUserStore } from '@/store'
+import { useEffect, } from 'react'
+import { useUsers, useUserStore } from '@/store'
 import { LogoLoading } from '@/components/layout'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
-import { toast } from 'sonner'
-import { useParams } from 'next/navigation'
-import { StatCard } from '@/components/admin/stat-card'
-import { UserOrderCard } from '../components/userOrderCard'
-import { OrderModal } from '../../orders/components/OrderModal/OrderModal'
-import { useOrderModal } from '@/store/orderModalStore'
-import { OrderWithRelations } from '@/types'
+import { useParams, useRouter } from 'next/navigation'
 import { DeliveryPage } from './deliveryPage'
+import { Button } from '@/components/ui/button'
+import { ArrowLeft } from 'lucide-react'
 
 
 
@@ -36,6 +25,7 @@ export default function DeliveryShowPage() {
     const { currentParceiro, loading, fetchUserById } = useUsers()
     const { parceiroId } = useParams()
     const { currentUser } = useUserStore()
+    const { back } = useRouter()
 
 
     useEffect(() => {
@@ -49,7 +39,18 @@ export default function DeliveryShowPage() {
         <DeliveryPage deliveryMen={currentParceiro} />
     )
 
-    return (<>
-        <p>Useuário não encontrado</p>
-    </>)
+    return (<div className='h-screen w-full flex flex-col items-center justify-center'>
+        <p className='text-muted-foreground'>Useuário não encontrado</p>
+        <Button 
+        className=''
+        variant={'outline'}
+        onClick={(e) => {
+            e.stopPropagation()
+            e.preventDefault()
+            back()
+        }}>
+            <ArrowLeft />
+            voltar
+        </Button>
+    </div>)
 }

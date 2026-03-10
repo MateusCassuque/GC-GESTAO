@@ -5,7 +5,7 @@ import { useDeliveryStock } from "@/store/stock/useDeliveryStockModal"
 import { DeliveryStockModal } from "./components/deliveryStockModal"
 import { useStock, useStore } from "@/store"
 import { useEffect } from "react"
-import { DeliveryStockTable } from "./components/DeliveryStockTable"
+import { DeliveryStockCards } from "./components/DeliveryStockGridCards"
 import {  Plus } from "lucide-react"
 import { DeliveryStockKpis } from "./components/DeliveryStockKpis"
 
@@ -48,7 +48,7 @@ export default function DeliveryStockPage() {
             </div>
 
             <DeliveryStockKpis />
-            <DeliveryStockTable stock={stockDelivery} />
+            <DeliveryStockCards stock={stockDelivery} />
             <DeliveryStockModal />
         </div>
     )

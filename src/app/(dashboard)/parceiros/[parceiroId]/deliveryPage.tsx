@@ -1,6 +1,6 @@
 'use client'
 
-import { Truck, } from 'lucide-react'
+import { Grid3X3, List, Truck, } from 'lucide-react'
 import { StatCard } from '@/components/admin/stat-card'
 import { OrderModal } from '../../orders/components/OrderModal/OrderModal'
 import { useState, useMemo } from 'react'
@@ -8,6 +8,7 @@ import { UserOrderCard } from '../components/userOrderCard'
 import { useOrderModal } from '@/store/orderModalStore'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { IUser, OrderWithRelations } from '@/types'
+import { DeliveryStockTable } from '../../deliveryStock/components/DeliveryStockTable'
 
 
 interface props {
@@ -16,6 +17,7 @@ interface props {
 
 export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     const { openViewModal } = useOrderModal()
+    const [mode, setMode] = useState('list')
 
     const [search, setSearch] = useState('')
 
@@ -80,7 +82,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
             </div>
 
             {/* User KPI */}
-            <div className="grid sm:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {deliveryMen?.role === 'DELIVERY' && (<>
                     <StatCard
                         icon={Truck}
@@ -108,37 +110,53 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                 </>)}
             </div>
 
+            <Tabs defaultValue={mode} onValueChange={setMode}>
+                <div className="w-full flex justify-end">
+                    <TabsList className='gap-2'>
+                        <TabsTrigger value={'list'}> <List /> </TabsTrigger>
+                        <TabsTrigger value={'grid'}> <Grid3X3 /> </TabsTrigger>
+                    </TabsList>
+                </div>
+            </Tabs>
 
-            {[...statusType].length ? <Tabs defaultValue={status} onValueChange={setStatus}>
-                <TabsList className='w-full grid grid-cols-3'>
-                    {[...statusType].map(e => (
-                        <TabsTrigger value={e}>{e}</TabsTrigger>
-                    ))}
-                </TabsList>
 
-                <TabsContent value={status}>
-                    {filteredOrders.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {filteredOrders.map((delivery) => {
-                                const order = delivery.orders?.find((e, k) => k === 0)
+            {mode === 'grid'
+                ? <>
+                    {[...statusType].length ? <Tabs defaultValue={status} onValueChange={setStatus}>
+                        <TabsList className='w-full grid grid-cols-3'>
+                            {[...statusType].map(e => (
+                                <TabsTrigger value={e}>{e}</TabsTrigger>
+                            ))}
+                        </TabsList>
 
-                                if (!order) return null
-                                return (
-                                    <UserOrderCard
-                                        key={order.id}
-                                        order={order}
-                                        onView={() => {
-                                            openViewModal({
-                                                ...order
-                                            } as OrderWithRelations)
-                                        }}
-                                    />
-                                )
-                            })}
-                        </div>
-                    ) : <p>Nenhuma informação disponível</p>}
-                </TabsContent>
-            </Tabs> : undefined}
+                        <TabsContent value={status}>
+                            {filteredOrders.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {filteredOrders.map((delivery) => {
+                                        const order = delivery.orders?.find((e, k) => k === 0)
+
+                                        if (!order) return null
+                                        return (
+                                            <UserOrderCard
+                                                key={order.id}
+                                                order={order}
+                                                onView={() => {
+                                                    openViewModal({
+                                                        ...order
+                                                    } as OrderWithRelations)
+                                                }}
+                                            />
+                                        )
+                                    })}
+                                </div>
+                            ) : <p>Nenhuma informação disponível</p>}
+                        </TabsContent>
+                    </Tabs> : undefined}
+                </> : <>
+                    {/* <DeliveryStockTable /> */}
+                </>
+            }
+
             <OrderModal />
         </div>
     )

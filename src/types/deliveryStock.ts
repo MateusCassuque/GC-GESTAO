@@ -35,25 +35,18 @@ export interface IStockDelivery {
 }
 
 export interface IStockList {
-    _sum: { quantityRemaining: number | null, quantityAssigned: number | null, quantitySold: number | null, quantityReturned: number | null }
-
-    // product: {
-    //   id: string,
-    //   name: string,
-    //   price: number
-    // } | null,
-
+    _sum: {
+        quantityRemaining: number | null,
+        quantityAssigned: number | null,
+        quantitySold: number | null,
+        quantityReturned: number | null
+    }
     deliveryMan: {
         id: string,
         name: string,
-        userId:string
+        userId: string
     } | null,
 
-    // id: string,
-
     deliveryManId: string,
-    // lotId?: string | null,
-    // unitCost: number,
-    // salePrice: number,
-    // productId: string,
+    totalPendente: number
 }

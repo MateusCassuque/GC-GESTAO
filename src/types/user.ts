@@ -14,6 +14,7 @@ export interface IUser extends userRegister {
   address?: string | null
 
   deliveryMan?: IDeliveryMan
+  deliveryManId?: string
   customer?: ICustomer
 
   createdAt: Date
