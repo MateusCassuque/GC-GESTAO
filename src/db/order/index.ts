@@ -2,9 +2,9 @@
 
 import { createNotification } from '@/db'
 import { prisma } from '@/lib/prisma'
-import { formatDate } from '@/lib/utils'
+import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderFormData } from '@/types'
-import { DeliveryStatus, OrderStatus, UserRole } from '@prisma/client'
+import { DeliveryStatus, OrderStatus, TransactionState, UserRole } from '@prisma/client'
 import { revalidatePath } from 'next/cache'
 
 
@@ -120,7 +120,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 },
             })
 
-            const newOrderDelivery = await tx.order.update({
+            const newOrderDelivery = data.local ? null : await tx.order.update({
                 where: { id: newOrder.id },
                 data: {
                     delivery: {
@@ -143,75 +143,78 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 }
             })
 
-            await createNotification({
+            if (newOrderDelivery) await createNotification({
                 title: 'Nova Entraga agendada',
                 message: `Tens uma nova entrega em ${newOrderDelivery.deliveryAddress} aos ${formatDate(newOrderDelivery.delivery?.startedAt || '')}`,
                 link: `/orders/${newOrderDelivery.id}`,
                 userId: newOrderDelivery.delivery?.deliveryMan.userId
             })
 
+            if (data.local) {
+                // Registra transação financeira da Entrega
+                await tx.transaction.create({
+                    data: {
+                        storeId,
+                        type: 'ENTRADA',
+                        category: 'VENDA',
+                        status: TransactionState.REALIZADA,
+                        amount: totalWithDelivery,
+                        description: `Venda local #${newOrder.id.slice(0, 8)}`,
+                        orderId: newOrder.id
+                    }
+                })
 
-            // // Registra transação financeira da Entrega
-            // await tx.transaction.create({
-            //     data: {
-            //         storeId,
-            //         type: 'ENTRADA',
-            //         category: 'VENDA',
-            //         amount: totalWithDelivery,
-            //         description: `Pedido #${newOrder.id.slice(0, 8)}`,
-            //         orderId: newOrder.id
-            //     }
-            // })
+                // Cria histórico de estoque
+                for (const item of data.items) {
+                    const pr = await tx.product.findUniqueOrThrow({ where: { id: item.productId } })
 
-            // // Cria histórico de estoque
-            // for (const item of data.items) {
-            //     const pr = await tx.product.findUniqueOrThrow({ where: { id: item.productId } })
+                    if (!pr) { throw new Error('Produto não encontrado') }
 
-            //     if (!pr) { throw new Error('Produto não encontrado') }
+                    const newSt = pr.stock - item.quantity
+                    if (newSt < 0) { throw new Error('Stock indisponível') }
 
-            //     const newSt = pr.stock - item.quantity
-            //     if (newSt < 0) { throw new Error('Stock indisponível') }
+                    await tx.product.update({
+                        where: { id: item.productId },
+                        data: { stock: { decrement: item.quantity } }
+                    })
 
-            //     await tx.product.update({
-            //         where: { id: item.productId },
-            //         data: { stock: { decrement: item.quantity } }
-            //     })
+                    const lot = await tx.lot.findFirstOrThrow({
+                        where: { productId: item.productId, quantity: { gt: 0 } },
+                        orderBy: { createdAt: 'asc' }
+                    })
 
-            //     const lot = await tx.lot.findFirstOrThrow({
-            //         where: { productId: item.productId, quantity: { gt: 0 } },
-            //         orderBy: { createdAt: 'asc' }
-            //     })
+                    await tx.lot.update({
+                        where: { id: lot?.id, },
+                        data: { quantity: { decrement: item.quantity } }
+                    })
 
-            //     await tx.lot.update({
-            //         where: { id: lot?.id, },
-            //         data: { quantity: { decrement: item.quantity } }
-            //     })
+                    // Registra transação financeira da CMV
+                    await tx.transaction.create({
+                        data: {
+                            storeId,
+                            type: 'SAIDA',
+                            category: 'COMISSAO',
+                            status: TransactionState.REALIZADA,
+                            amount: -(lot.unitCost * item.quantity),
+                            description: `CMV de #${item.quantity} - ${item.name} a ${formatCurrency(lot.unitCost)}`,
+                            orderId: newOrder.id
+                        }
+                    })
 
-            //     // Registra transação financeira da CMV
-            //     await tx.transaction.create({
-            //         data: {
-            //             storeId,
-            //             type: 'SAIDA',
-            //             category: 'COMISSAO',
-            //             amount: -(lot.unitCost * item.quantity),
-            //             description: `CMV de #${item.quantity} - ${item.name} a ${formatCurrency(lot.unitCost)}`,
-            //             orderId: newOrder.id
-            //         }
-            //     })
+                    await tx.stockHistory.create({
+                        data: {
+                            productId: item.productId,
+                            quantity: -item.quantity,
+                            type: 'OUT',
+                            reason: 'ORDER_CREATE',
+                            orderId: newOrder.id,
+                            lotId: lot?.id || ''
+                        }
+                    })
+                }
+            }
 
-            //     await tx.stockHistory.create({
-            //         data: {
-            //             productId: item.productId,
-            //             quantity: -item.quantity,
-            //             type: 'OUT',
-            //             reason: 'ORDER_CREATE',
-            //             orderId: newOrder.id,
-            //             lotId: lot?.id || ''
-            //         }
-            //     })
-            // }
-
-            return newOrderDelivery
+            return newOrder
         })
 
         revalidatePath('/pedidos')

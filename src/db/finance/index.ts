@@ -61,7 +61,7 @@ export async function completeOrder(orderId: string) {
         //     }
         // })
 
-        // SAÍDA — COMISSÃO
+        // SAÍDA — COMISSÃO / ENTREGA
         await tx.transaction.create({
             data: {
                 storeId: order.storeId,

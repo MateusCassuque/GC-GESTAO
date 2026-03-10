@@ -2,12 +2,12 @@ import { create } from 'zustand'
 import axios from 'axios'
 import { IProduto, IProdutoCreate } from '@/types'
 import { toast } from 'sonner'
-import { IStockDelivery } from '@/types/deliveryStock'
+import { IStockDelivery, IStockList } from '@/types/deliveryStock'
 
 
 
 interface StockState {
-    stockDelivery: IStockDelivery[]
+    stockDelivery: IStockList[]
     products: IProduto[]
     currentProduct?: IProduto
     loading: boolean

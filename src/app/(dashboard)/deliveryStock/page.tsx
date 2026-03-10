@@ -5,7 +5,7 @@ import { useDeliveryStock } from "@/store/stock/useDeliveryStockModal"
 import { DeliveryStockModal } from "./components/deliveryStockModal"
 import { useStock, useStore } from "@/store"
 import { useEffect } from "react"
-import { DeliveryStockTable } from "./components/old/DeliveryStockTable"
+import { DeliveryStockTable } from "./components/DeliveryStockTable"
 import {  Plus } from "lucide-react"
 import { DeliveryStockKpis } from "./components/DeliveryStockKpis"
 
