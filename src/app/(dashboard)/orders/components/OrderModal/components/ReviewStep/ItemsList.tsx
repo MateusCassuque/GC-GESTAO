@@ -3,16 +3,18 @@
 import { Package } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
+import { formatCurrency } from '@/lib/utils'
 
-interface ItemsListProps {
-    total: number
-}
+// interface ItemsListProps {
+//     total: number
+// }
 
-export function ItemsList({ total }: ItemsListProps) {
+export function ItemsList() {
     const { createOrderData } = useCreateOrderModal()
     const { products, editingOrder, mode } = useOrderModal()
     const order = mode === 'view' ? editingOrder : createOrderData
-
+    const total = editingOrder?.total ? editingOrder.total : (createOrderData?.total || 0) + (createOrderData?.deliveryFee || 0)
+    const subTotal = editingOrder?.total ? editingOrder.total - (editingOrder.deliveryFee || 0) : total - (createOrderData?.deliveryFee || 0)
     return (
         <div className="border rounded-lg p-4">
             <h4 className="font-medium mb-3 flex items-center gap-2">
@@ -39,7 +41,7 @@ export function ItemsList({ total }: ItemsListProps) {
                 <div className="flex justify-between text-sm">
                     <span>Subtotal</span>
                     <span>
-                        {((order?.total || 0) - (order?.deliveryFee || 0)).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}
+                        {formatCurrency(subTotal)}
                     </span>
                 </div>
 
@@ -47,7 +49,7 @@ export function ItemsList({ total }: ItemsListProps) {
                     <div className="flex justify-between text-sm">
                         <span>Taxa de Entrega</span>
                         <span>
-                            {order?.deliveryFee.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}
+                            {formatCurrency(order.deliveryFee)}
                         </span>
                     </div>
                 ) : undefined}
@@ -55,7 +57,7 @@ export function ItemsList({ total }: ItemsListProps) {
                 <div className="flex justify-between font-medium text-base pt-2">
                     <span>Total</span>
                     <span className="text-primary">
-                        {total.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}
+                        {formatCurrency(total)}
                     </span>
                 </div>
             </div>

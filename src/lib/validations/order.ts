@@ -19,9 +19,7 @@ export const orderItemSchema = z.object({
 })
 
 export const createOrderSchemaStep3 = z.object({
-    deliveryFee: z.number(),
     status: z.nativeEnum(OrderStatus),
-    deliveryAddress: z.string().min(9, 'Endereço da entrega é obrigatário'),
 })
 
 export const createOrderSchemaStep2 = z.object({

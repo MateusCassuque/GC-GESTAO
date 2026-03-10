@@ -40,9 +40,9 @@ export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton, not
                     variant="outline"
                     onClick={step > 1 ? onPrev : onCancel}
                 >
-                    {(step > 1 && step <= 3) ? <ArrowLeft /> : undefined}
-                    {(step > 1 && step <= 3) ? 'Voltar' : 'Cancelar'}
-                    {(step > 1 && step <= 3) ? undefined : <X />}
+                    {(step > 1 && step <= 4) ? <ArrowLeft /> : undefined}
+                    {(step > 1 && step <= 4) ? 'Voltar' : 'Cancelar'}
+                    {(step > 1 && step <= 4) ? undefined : <X />}
                 </Button>
 
                 <Button

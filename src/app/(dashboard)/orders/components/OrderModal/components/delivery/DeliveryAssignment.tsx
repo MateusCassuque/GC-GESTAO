@@ -4,63 +4,73 @@ import z from 'zod'
 import { motion } from 'framer-motion'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useOrderModal } from '@/store/orderModalStore'
+import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { useOrderStore, useStore } from '@/store'
 import { ModalFooter } from '../ModalFooter'
 import { DeliverySearch } from './deliverySearch'
-import { Form, FormField, FormItem, FormMessage } from '@/components/ui/form'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { TruckIcon } from '@heroicons/react/20/solid'
+import { DollarSign, MapPin } from 'lucide-react'
+import { Textarea } from '@/components/ui/textarea'
+import { Checkbox } from '@/components/ui/checkbox'
+import { useEffect } from 'react'
+import { MenubarCheckboxItem } from '@/components/ui/menubar'
 
 const schema = z.object({
     startedAt: z.string().optional(),
     deliveryManId: z.string(),
+    deliveryAddress: z.string().optional(),
+    deliveryFee: z.number().optional(),
+    local: z.boolean().optional()
 })
 
 type schemaType = z.infer<typeof schema>
 
 export function DeliveryAssignment() {
     const { currentStore } = useStore()
-    const { mode, closeModal, editingOrder } = useOrderModal()
+    const { mode, setStep, setDirection, closeModal, editingOrder, deliveryMans } = useOrderModal()
+    const { createOrderData, setOrderData } = useCreateOrderModal()
+
     const { isSaving, assignDelivery } = useOrderStore()
+    const delivery = mode === 'delivery'
 
     const form = useForm<schemaType>({
         resolver: zodResolver(schema),
         defaultValues: {
-            deliveryManId: '',
-            startedAt: '',
+            startedAt: createOrderData?.deliveredAt?.toLocaleString() || '',
+            deliveryManId: createOrderData?.deliveryManId || '',
+            deliveryAddress: createOrderData?.deliveryAddress || '',
+            deliveryFee: createOrderData?.deliveryFee || 0,
+            local: createOrderData?.local || false
         }
     })
 
     const onSubmit = form.handleSubmit(async (data: schemaType) => {
-        if (editingOrder && currentStore?.id) {
-            const res = await assignDelivery(editingOrder.id, data.deliveryManId, currentStore.id, data.startedAt)
-            if (res) closeModal()
+        if (delivery) {
+            if (editingOrder && currentStore?.id) {
+                const res = await assignDelivery(editingOrder.id, data.deliveryManId, currentStore.id, data.startedAt)
+                if (res) closeModal()
+            }
+        } else {
+            setOrderData({
+                deliveredAt: data.startedAt,
+                deliveryManId: data.deliveryManId,
+                deliveryAddress: data.deliveryAddress,
+                deliveryFee: data.deliveryFee,
+                deliveryManName: deliveryMans.find(e => e.id === data.deliveryManId)?.name,
+                local: data.local
+            })
+
+            console.log({ createOrderData, data })
+
+            setStep(4)
+            setDirection(1)
         }
     })
 
-    // const fee = form.watch('deliveryFee')
-    // const total = (createOrderData?.subtotal || 0) + fee
-
-    // Reset ao abrir
-    // useEffect(() => {
-    //     if (isOpen) {
-    //         if ((mode === 'edit' || mode === 'view') && editingOrder) {
-    //             form.reset({
-    //                 deliveryAddress: editingOrder.deliveryAddress || '',
-    //                 deliveryFee: editingOrder.deliveryFee || 0,
-    //                 status: editingOrder.status.toString() as OrderStatus,
-    //             })
-    //         } else {
-    //             form.reset({
-    //                 deliveryAddress: '',
-    //                 deliveryFee: 0,
-    //                 status: 'PENDENTE'
-    //             })
-    //         }
-    //     }
-    // }, [isOpen, mode, editingOrder, form])
+    const local = form.watch('local')
 
     return (
         <motion.div
@@ -69,48 +79,123 @@ export function DeliveryAssignment() {
             exit={{ opacity: 0, x: -20 }}
             className="space-y-6"
         >
-            <div className="flex items-center gap-2 text-lg font-medium border-b p-2 mb-15">
+            {delivery ? <div className="flex items-center gap-2 text-lg font-medium border-b p-2 mb-15">
                 <TruckIcon className="h-5 w-5" />
                 <h3>Atribuir Entrega</h3>
-            </div>
+            </div> : undefined}
 
-            <Form {...form}> <form onSubmit={onSubmit}>
-                <div className="grid sm:grid-cols-2 gap-6">
-                    <DeliverySearch
-                        form={form}
-                    />
+            <div className="border rounded-lg p-4 space-y-4">
+                <h4 className="font-medium flex items-center gap-2 border-b">
+                    <MapPin className="h-4 w-4" />
+                    {delivery ? 'Endereço de Entrega' : 'Informações de Entrega'}
+                </h4>
+
+                <Form {...form}> <form onSubmit={onSubmit}>
+                    {!local ? <div className="grid sm:grid-cols-2 gap-6">
+                        <DeliverySearch
+                            form={form}
+                        />
+
+                        <FormField
+                            name='startedAt'
+                            control={form.control}
+                            render={({ field }) => (
+                                <FormItem>
+                                    <Label>Data e Hora da Entrega</Label>
+                                    <Input
+                                        {...field}
+                                        type='datetime-local'
+                                        // icon={CalendarDays}
+                                        // not_edit
+                                        className={`text-black dark:text-white ${false ? 'border-none' : ''}`}
+                                        readOnly={false}
+                                        autoComplete='name'
+                                        placeholder="Nome"
+                                    />
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+                        <FormField
+                            name="deliveryAddress"
+                            control={form.control}
+                            render={({ field }) => (
+                                <FormItem>
+                                    {delivery ? undefined : <FormLabel>Endereço de Entrega</FormLabel>}
+                                    <FormControl>
+                                        {delivery ? <p className='text-sm mx-4'>{field.value}</p> :
+                                            <Textarea
+                                                readOnly={delivery}
+                                                placeholder="Rua, número, bairro, complemento..."
+                                                className={`resize-none`}
+                                                {...field}
+                                            />}
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+                        <FormField
+                            name="deliveryFee"
+                            control={form.control}
+                            render={({ field }) => (
+                                <>
+                                    {delivery ? undefined :
+                                        <FormItem>
+                                            <FormLabel>Taxa de Entrega</FormLabel>
+                                            <FormControl>
+                                                <div className="relative">
+                                                    <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                                                    <Input
+                                                        type="number"
+                                                        min="0"
+                                                        step="0.01"
+                                                        className="pl-9"
+                                                        placeholder="0,00"
+                                                        {...field}
+                                                        onChange={(e) => field.onChange(Number(e.target.value))}
+                                                    />
+                                                </div>
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    }
+                                </>
+                            )}
+                        />
+                    </div> : undefined}
 
                     <FormField
-                        name='startedAt'
+                        name="local"
                         control={form.control}
                         render={({ field }) => (
-                            <FormItem>
-                                <Label>Data e Hora da Entrega</Label>
-                                <Input
-                                    {...field}
-                                    type='datetime-local'
-                                    // icon={CalendarDays}
-                                    // not_edit
-                                    className={`text-black dark:text-white ${false ? 'border-none' : ''}`}
-                                    readOnly={false}
-                                    autoComplete='name'
-                                    placeholder="Nome"
-                                />
+                            <FormItem className='mx-4 mt-6'>
+                                <FormControl>
+                                    <div className="flex gap-2 items-center">
+                                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                        <FormLabel className='text-sm text-muted-foreground'>Compra Local</FormLabel>
+                                    </div>
+                                </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
-                </div>
-            </form> </Form>
+                </form> </Form>
+
+            </div>
 
 
-            {mode !== 'view' && <ModalFooter
+
+
+            {mode !== 'delivery' && <ModalFooter
                 key={'step4'}
                 textButton='Atribuir'
                 loading={isSaving}
                 onCancel={() => { }}
                 onNext={onSubmit}
-                onPrev={closeModal}
+                onPrev={() => { setStep(2); setDirection(-1) }}
             />}
         </motion.div>
     )

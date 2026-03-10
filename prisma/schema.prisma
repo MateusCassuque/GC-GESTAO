@@ -19,6 +19,13 @@ enum UserRole {
   STORE_STOCK
 }
 
+enum AccountType {
+  BANK
+  MOBILE_MONEY
+  CASH
+  PAYMENT_GATEWAY
+}
+
 enum DeliveryStockStatus {
   ATIVO
   ESGOTADO
@@ -60,10 +67,12 @@ enum TransactionState {
 
 enum TransactionCategory {
   VENDA
+  TRANSFERENCIA
   COMISSAO
   ENTREGA
   DESPESA
   AJUSTE
+  OUTROS
 }
 
 enum ExpenseCategory {
@@ -95,6 +104,7 @@ enum StockHistoryReason {
   DELIVERY_ASSIGN
   DELIVERY_TRANSFER
   DELIVERY_RETURN
+  DELIVERY_SALLE
 }
 
 model User {
@@ -407,15 +417,37 @@ model Transaction {
   amount      Float
   description String?
 
-  orderId String?
-  order   Order?  @relation(fields: [orderId], references: [id])
+  orderId       String?
+  fromAccountId String?
+  toAccountId   String?
 
-  store Store @relation(fields: [storeId], references: [id])
+  order       Order?            @relation(fields: [orderId], references: [id])
+  fromAccount FinancialAccount? @relation("transactionFrom", fields: [fromAccountId], references: [id])
+  toAccount   FinancialAccount? @relation("transactionTo", fields: [toAccountId], references: [id])
+  store       Store             @relation(fields: [storeId], references: [id])
 
   createdAt DateTime @default(now())
 
   @@index([orderId])
   @@index([storeId])
+  @@index([fromAccountId])
+  @@index([toAccountId])
+}
+
+model FinancialAccount {
+  id        String      @id @default(cuid())
+  name      String
+  type      AccountType
+  bankName  String?
+  accountNo String?
+  currency  String      @default("AOA")
+  balance   Decimal     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactionsFrom Transaction[] @relation("transactionFrom")
+  transactionsTo   Transaction[] @relation("transactionTo")
 }
 
 model Expense {

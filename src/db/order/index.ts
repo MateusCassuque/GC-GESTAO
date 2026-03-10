@@ -2,10 +2,11 @@
 
 import { createNotification } from '@/db'
 import { prisma } from '@/lib/prisma'
-import { formatCurrency, formatDate } from '@/lib/utils'
+import { formatDate } from '@/lib/utils'
 import { OrderFormData } from '@/types'
 import { DeliveryStatus, OrderStatus, UserRole } from '@prisma/client'
 import { revalidatePath } from 'next/cache'
+
 
 export async function getOrders(storeId: string, status?: OrderStatus, dateFrom?: string, dateTo?: string) {
     try {
@@ -30,7 +31,6 @@ export async function getOrders(storeId: string, status?: OrderStatus, dateFrom?
             },
             orderBy: { createdAt: 'desc' }
         })
-
         return { success: true, data: orders }
     } catch (error) {
         return { success: false, error: 'Erro ao buscar pedidos' }
@@ -64,9 +64,9 @@ export async function getOrderById(orderId: string) {
     }
 }
 
-
 export async function createOrder(storeId: string, data: OrderFormData) {
     try {
+        const start = data.deliveredAt ? new Date(data.deliveredAt).toISOString() : undefined
 
         if (!data.customerId && !data.customer?.name) {
             return { success: false, error: 'Cliente não informado' }
@@ -109,15 +109,33 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     total: totalWithDelivery,
                     deliveryAddress: data.deliveryAddress,
                     deliveryFee: data.deliveryFee || 0,
+                    deliveredAt: start,
                     items: {
                         create: data.items.map(item => ({
                             productId: item.productId,
                             quantity: item.quantity,
                             price: item.price
                         }))
+                    },
+                },
+            })
+
+            const newOrderDelivery = await tx.order.update({
+                where: { id: newOrder.id },
+                data: {
+                    delivery: {
+                        create: {
+                            storeid: storeId,
+                            deliveryManId: data.deliveryManId || '',
+                            status: DeliveryStatus.ATRIBUIDA,
+                            startedAt: start
+                        }
                     }
                 },
                 include: {
+                    delivery: {
+                        include: { deliveryMan: { include: { user: true } } }
+                    },
                     customer: true,
                     items: {
                         include: { product: true }
@@ -125,77 +143,75 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 }
             })
 
-            // Registra transação financeira da Entrega
-            await tx.transaction.create({
-                data: {
-                    storeId,
-                    type: 'ENTRADA',
-                    category: 'VENDA',
-                    amount: totalWithDelivery,
-                    description: `Pedido #${newOrder.id.slice(0, 8)}`,
-                    orderId: newOrder.id
-                }
+            await createNotification({
+                title: 'Nova Entraga agendada',
+                message: `Tens uma nova entrega em ${newOrderDelivery.deliveryAddress} aos ${formatDate(newOrderDelivery.delivery?.startedAt || '')}`,
+                link: `/orders/${newOrderDelivery.id}`,
+                userId: newOrderDelivery.delivery?.deliveryMan.userId
             })
 
-            // // Atualiza balanço da loja
-            // await tx.balance.upsert({
-            //     where: { storeId },
-            //     update: { amount: { increment: totalWithDelivery } },
-            //     create: {
+
+            // // Registra transação financeira da Entrega
+            // await tx.transaction.create({
+            //     data: {
             //         storeId,
-            //         amount: totalWithDelivery
+            //         type: 'ENTRADA',
+            //         category: 'VENDA',
+            //         amount: totalWithDelivery,
+            //         description: `Pedido #${newOrder.id.slice(0, 8)}`,
+            //         orderId: newOrder.id
             //     }
             // })
 
-            // Cria histórico de estoque
-            for (const item of data.items) {
-                const pr = await tx.product.findUniqueOrThrow({ where: { id: item.productId } })
+            // // Cria histórico de estoque
+            // for (const item of data.items) {
+            //     const pr = await tx.product.findUniqueOrThrow({ where: { id: item.productId } })
 
-                if (!pr) { throw new Error('Produto não encontrado') }
+            //     if (!pr) { throw new Error('Produto não encontrado') }
 
-                const newSt = pr.stock - item.quantity
-                if (newSt < 0) { throw new Error('Stock indisponível') }
+            //     const newSt = pr.stock - item.quantity
+            //     if (newSt < 0) { throw new Error('Stock indisponível') }
 
-                await tx.product.update({
-                    where: { id: item.productId },
-                    data: { stock: { decrement: item.quantity } }
-                })
+            //     await tx.product.update({
+            //         where: { id: item.productId },
+            //         data: { stock: { decrement: item.quantity } }
+            //     })
 
-                const lot = await tx.lot.findFirstOrThrow({
-                    where: { productId: item.productId, quantity: { not: 0 } },
-                    orderBy: { createdAt: 'asc' }
-                })
+            //     const lot = await tx.lot.findFirstOrThrow({
+            //         where: { productId: item.productId, quantity: { gt: 0 } },
+            //         orderBy: { createdAt: 'asc' }
+            //     })
 
-                await tx.lot.update({
-                    where: { id: lot?.id, },
-                    data: { quantity: { decrement: item.quantity } }
-                })
+            //     await tx.lot.update({
+            //         where: { id: lot?.id, },
+            //         data: { quantity: { decrement: item.quantity } }
+            //     })
 
-                // Registra transação financeira da CMV
-                await tx.transaction.create({
-                    data: {
-                        storeId,
-                        type: 'SAIDA',
-                        category: 'COMISSAO',
-                        amount: -(lot.unitCost * item.quantity),
-                        description: `CMV de #${item.quantity} - ${item.name} a ${formatCurrency(lot.unitCost)}`,
-                        orderId: newOrder.id
-                    }
-                })
+            //     // Registra transação financeira da CMV
+            //     await tx.transaction.create({
+            //         data: {
+            //             storeId,
+            //             type: 'SAIDA',
+            //             category: 'COMISSAO',
+            //             amount: -(lot.unitCost * item.quantity),
+            //             description: `CMV de #${item.quantity} - ${item.name} a ${formatCurrency(lot.unitCost)}`,
+            //             orderId: newOrder.id
+            //         }
+            //     })
 
-                await tx.stockHistory.create({
-                    data: {
-                        productId: item.productId,
-                        quantity: -item.quantity,
-                        type: 'OUT',
-                        reason: 'ORDER_CREATE',
-                        orderId: newOrder.id,
-                        lotId: lot?.id || ''
-                    }
-                })
-            }
+            //     await tx.stockHistory.create({
+            //         data: {
+            //             productId: item.productId,
+            //             quantity: -item.quantity,
+            //             type: 'OUT',
+            //             reason: 'ORDER_CREATE',
+            //             orderId: newOrder.id,
+            //             lotId: lot?.id || ''
+            //         }
+            //     })
+            // }
 
-            return newOrder
+            return newOrderDelivery
         })
 
         revalidatePath('/pedidos')

@@ -1,10 +1,10 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { ExpenseCategory } from '@prisma/client'
+import { ExpenseCategory, OrderStatus, StockHistoryReason, TransactionState } from '@prisma/client'
 import { startOfMonth, endOfMonth } from 'date-fns'
 import { getFinancialKPIs } from '../kpi/financial-kpi.actions'
-import { formatDate } from '@/lib/utils'
+import { formatCurrency, formatDate } from '@/lib/utils'
 import { createNotification } from '../user/notificationService'
 
 /* ======================================================
@@ -20,7 +20,7 @@ import { createNotification } from '../user/notificationService'
 export async function completeOrder(orderId: string) {
     const data = await prisma.$transaction(async (tx) => {
         const order = await tx.order.findUnique({
-            where: { id: orderId }, include: { items: true }
+            where: { id: orderId }, include: { items: { include: { product: true } }, delivery: true }
         })
 
         if (!order) throw new Error('Pedido não encontrado')
@@ -42,24 +42,24 @@ export async function completeOrder(orderId: string) {
         })
 
         // ENTRADA — 
-        const transitionUpdate = await tx.transaction.findFirst({ where: { orderId: order.id, status: 'PENDENTE', category: 'VENDA', type: 'ENTRADA' } })
-        const transitionsCost = await tx.transaction.findMany({ where: { orderId: order.id, status: 'PENDENTE', category: 'COMISSAO', type: 'SAIDA' } })
+        // const transitionUpdate = await tx.transaction.findFirst({ where: { orderId: order.id, status: 'PENDENTE', category: 'VENDA', type: 'ENTRADA' } })
+        // const transitionsCost = await tx.transaction.findMany({ where: { orderId: order.id, status: 'PENDENTE', category: 'COMISSAO', type: 'SAIDA' } })
 
-        transitionsCost.map(async (e) => {
-            await tx.transaction.update({
-                where: { id: e.id },
-                data: {
-                    status: 'REALIZADA',
-                }
-            })
-        })
+        // transitionsCost.map(async (e) => {
+        //     await tx.transaction.update({
+        //         where: { id: e.id },
+        //         data: {
+        //             status: 'REALIZADA',
+        //         }
+        //     })
+        // })
 
-        await tx.transaction.update({
-            where: { id: transitionUpdate?.id },
-            data: {
-                status: 'REALIZADA',
-            }
-        })
+        // await tx.transaction.update({
+        //     where: { id: transitionUpdate?.id },
+        //     data: {
+        //         status: 'REALIZADA',
+        //     }
+        // })
 
         // SAÍDA — COMISSÃO
         await tx.transaction.create({
@@ -73,6 +73,103 @@ export async function completeOrder(orderId: string) {
                 description: `Entrega do Pedido #${order.id.slice(0, 8)}`,
             }
         })
+
+        // Registra transação financeira da Entrega
+        await tx.transaction.create({
+            data: {
+                storeId: order.storeId,
+                type: 'ENTRADA',
+                category: 'VENDA',
+                // status: 'REALIZADA',
+                amount: order.total,
+                description: `Pedido #${order.id.slice(0, 8)}`,
+                orderId: order.id
+            }
+        })
+
+        // Cria histórico de estoque
+        for (const item of order.items) {
+
+            const lot = await tx.lot.findFirstOrThrow({
+                where: { productId: item.productId, quantity: { gt: 0 } },
+                orderBy: { createdAt: 'asc' }
+            })
+
+            const deliveryStock = await tx.deliveryStock.findFirst({
+                where: {
+                    productId: item.productId,
+                    deliveryManId: order.delivery?.deliveryManId,
+                    lotId: lot.id
+                }
+            })
+
+            if (deliveryStock) {
+                const newSt = deliveryStock.quantityRemaining - item.quantity
+                if (newSt < 0) { throw new Error('Stock indisponível') }
+
+                await tx.deliveryStock.update({
+                    where: { id: deliveryStock.id }, data: {
+                        quantityRemaining: { decrement: item.quantity },
+                        quantitySold: { increment: item.quantity },
+                    }
+                })
+
+                await tx.stockHistory.create({
+                    data: {
+                        productId: item.productId,
+                        quantity: -item.quantity,
+                        type: 'OUT',
+                        reason: StockHistoryReason.DELIVERY_SALLE,
+                        orderId: order.id,
+                        lotId: lot?.id || ''
+                    }
+                })
+
+            } else {
+                const pr = await tx.product.findUniqueOrThrow({ where: { id: item.productId } })
+
+                if (!pr) { throw new Error('Produto não encontrado') }
+
+                const newSt = pr.stock - item.quantity
+                if (newSt < 0) { throw new Error('Stock indisponível') }
+
+                await tx.product.update({
+                    where: { id: item.productId },
+                    data: { stock: { decrement: item.quantity } }
+                })
+
+                await tx.lot.update({
+                    where: { id: lot?.id, },
+                    data: { quantity: { decrement: item.quantity } }
+                })
+
+                await tx.stockHistory.create({
+                    data: {
+                        productId: item.productId,
+                        quantity: -item.quantity,
+                        type: 'OUT',
+                        reason: StockHistoryReason.ORDER_CREATE,
+                        orderId: order.id,
+                        lotId: lot?.id || ''
+                    }
+                })
+            }
+
+
+            // Registra transação financeira da CMV
+            await tx.transaction.create({
+                data: {
+                    storeId: order.storeId,
+                    type: 'SAIDA',
+                    category: 'COMISSAO',
+                    status: TransactionState.REALIZADA,
+                    amount: -(lot.unitCost * item.quantity),
+                    description: `CMV de #${item.quantity} - ${item.product.name} a ${formatCurrency(lot.unitCost)}`,
+                    orderId: order.id
+                }
+            })
+
+        }
 
         // BALANCE
         await tx.balance.upsert({

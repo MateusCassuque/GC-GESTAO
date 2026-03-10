@@ -29,8 +29,6 @@ export function ReviewStep({ }: ReviewStepProps) {
     const form = useForm<CreateOrderInputStep3>({
         resolver: zodResolver(createOrderSchemaStep3),
         defaultValues: {
-            deliveryAddress: '',
-            deliveryFee: 0,
             status: 'PENDENTE'
         }
     })
@@ -42,8 +40,8 @@ export function ReviewStep({ }: ReviewStepProps) {
             } else {
                 if (currentStore?.id) {
                     await createOrder(currentStore.id, {
-                        deliveryAddress: data.deliveryAddress,
-                        deliveryFee: data.deliveryFee || 0,
+                        deliveryAddress: createOrderData?.deliveryAddress,
+                        deliveryFee: createOrderData?.deliveryFee || 0,
                         status: data.status,
                         items: createOrderData?.items || [],
                         ...createOrderData
@@ -58,27 +56,21 @@ export function ReviewStep({ }: ReviewStepProps) {
         }
     })
 
-    const fee = form.watch('deliveryFee')
-    const total = (createOrderData?.subtotal || 0) + fee
-
     // Reset ao abrir
     useEffect(() => {
         if (isOpen) {
             if ((mode === 'edit' || mode === 'view') && editingOrder) {
                 form.reset({
-                    deliveryAddress: editingOrder.deliveryAddress || '',
-                    deliveryFee: editingOrder.deliveryFee || 0,
                     status: editingOrder.status?.toString() as OrderStatus,
                 })
             } else {
                 form.reset({
-                    deliveryAddress: '',
-                    deliveryFee: 0,
                     status: 'PENDENTE'
                 })
             }
         }
     }, [isOpen, mode, editingOrder, form])
+
     return (
         <motion.div
             initial={{ opacity: 0, x: 20 }}
@@ -98,11 +90,9 @@ export function ReviewStep({ }: ReviewStepProps) {
 
                         <CustomerInfo />
 
-                        <DeliveryInfo form={form} />
+                        <DeliveryInfo />
 
-                        <ItemsList
-                            total={mode === 'view' ? editingOrder?.total || 0 : total}
-                        />
+                        <ItemsList />
 
                         <StatusSelect form={form} mode='create' />
                     </div>
@@ -115,7 +105,7 @@ export function ReviewStep({ }: ReviewStepProps) {
                 loading={isSaving}
                 onCancel={() => { }}
                 onNext={onSubmit}
-                onPrev={() => { setStep(2); setDirection(-1) }}
+                onPrev={() => { setStep(3); setDirection(-1) }}
             />}
         </motion.div>
     )

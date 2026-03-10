@@ -10,7 +10,7 @@ export interface IOrder extends IOrderCreate {
 
     delivery?: IDelivery | null
     deliveryAddress: string | null
-    deliveryFee: number | null
+    deliveryFee?: number | null
     deliveredAt: Date | null
 
     store?: IStore
@@ -41,9 +41,10 @@ export type OrderWithRelations = {
     status: OrderStatus
     total: number
     deliveryAddress: string | null
-    deliveryFee: number | null
+    deliveryFee?: number | null
     deliveredAt: Date | null
     createdAt: Date
+
     customer: {
         id: string
         name: string
@@ -54,10 +55,12 @@ export type OrderWithRelations = {
         telefone?: string | null
         address?: string | null
     }
+
     store: {
         id: string
         name: string
     }
+
     items: Array<{
         id: string
         quantity: number
@@ -69,10 +72,12 @@ export type OrderWithRelations = {
         name?: string
         productId?: string
     }>
+
     delivery: {
         id: string
         status: DeliveryStatus
         startedAt?: Date
+        completedAt?: Date
         deliveryMan: {
             id: string
             name: string
@@ -82,6 +87,7 @@ export type OrderWithRelations = {
 
 export type OrderFormData = {
     customerId?: string
+    local?: boolean
     subtotal?: number
     total?: number
     customer?: CustomerInlineData
@@ -96,8 +102,10 @@ export type OrderFormData = {
         }
     }>
     deliveryAddress?: string
-    deliveredAt?: Date
-    deliveryFee?: number
+    deliveryManId?: string
+    deliveryManName?: string
+    deliveredAt?: Date | string
+    deliveryFee?: number | null
     status?: OrderStatus
 
     deliveryId?: string

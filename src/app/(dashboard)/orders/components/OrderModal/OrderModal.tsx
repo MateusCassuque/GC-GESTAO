@@ -62,10 +62,10 @@ export function OrderModal({ onClose }: IOrderModal) {
     useEffect(() => {
         if (isOpen) {
             if (mode === 'view' && editingOrder) {
-                setStep(3)
+                setStep(4)
 
             } else if (mode === 'delivery') {
-                setStep(4)
+                setStep(3)
             } else { setStep(1); setShowNewCustomer(false) }
 
             setDirection(1)
@@ -115,11 +115,11 @@ export function OrderModal({ onClose }: IOrderModal) {
                                     <ProductsStep />
                                 )}
 
-                                {step === 3 && (
+                                {step === 4 && (
                                     <ReviewStep />
                                 )}
 
-                                {step === 4 && (
+                                {step === 3 && (
                                     <DeliveryAssignment />
                                 )}
                             </motion.div>

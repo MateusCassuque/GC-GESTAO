@@ -33,7 +33,7 @@ export function DeliverySearch({ form }: {
         }
     }, [deliverManSearch, deliveryMans])
 
-    // Get deliverMans
+    // Get deliver Mans
     useEffect(() => {
         if (currentStore?.id) {
             loadDeliverys(currentStore.id)

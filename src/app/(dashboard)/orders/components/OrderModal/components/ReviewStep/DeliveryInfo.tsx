@@ -1,86 +1,71 @@
 'use client'
 
-import { MapPin, DollarSign, BikeIcon } from 'lucide-react'
+import { MapPin, DollarSign, BikeIcon, MapPinned, ClockAlert, ClockFading } from 'lucide-react'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { useOrderModal } from '@/store/orderModalStore'
+import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { Separator } from '@/components/ui/separator'
+import { formatDate } from '@/lib/utils'
 
 interface DeliveryInfoProps {
-    form: any
+    // form: any
 }
 
-export const DeliveryInfo: React.FC<DeliveryInfoProps> = ({ form }) => {
+export const DeliveryInfo: React.FC<DeliveryInfoProps> = () => {
     const { mode, editingOrder } = useOrderModal()
+    const { createOrderData } = useCreateOrderModal()
+    const deliveryName = editingOrder?.delivery?.deliveryMan?.name ? editingOrder.delivery.deliveryMan.name : createOrderData?.deliveryManName
+    const deliveryAddress = editingOrder?.deliveryAddress ? editingOrder.deliveryAddress : createOrderData?.deliveryAddress
+    const horarioEntrega = editingOrder?.delivery?.startedAt ? editingOrder.delivery.startedAt : createOrderData?.deliveredAt
     const view = mode === 'view'
 
     return (
         <div className="border rounded-lg p-4 space-y-4">
             <h4 className="font-medium flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                {view ? 'Endereço de Entrega' : 'Informações de Entrega'}
+                Informações de Entrega
             </h4>
 
-            <FormField
-                control={form.control}
-                name="deliveryAddress"
-                render={({ field }) => (
-                    <FormItem>
-                        {view ? undefined : <FormLabel>Endereço de Entrega</FormLabel>}
-                        <FormControl>
-                            {view ? <p className='text-sm mx-4'>{field.value}</p> :
-                                <Textarea
-                                    readOnly={view}
-                                    placeholder="Rua, número, bairro, complemento..."
-                                    className={`resize-none`}
-                                    {...field}
-                                />}
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
-
-            {!editingOrder?.delivery?.deliveryMan?.name ? undefined : <>
+            {!deliveryName ? undefined : <>
                 <Separator />
-                <h4 className="font-medium flex items-center gap-2">
-                    <BikeIcon className="h-4 w-4" />
-                    Entragador Atribuido
-                </h4>
 
-                {editingOrder.delivery.deliveryMan.name}
+                <div className="flex justify-between text-sm">
+                    <p className=" flex items-center gap-2">
+                        <BikeIcon className="h-4 w-4" />
+                        Entragador
+                    </p>
+                    <span className="font-medium">{deliveryName}</span>
+                </div>
+
+                <div className="flex justify-between text-sm">
+                    <p className=" flex items-center gap-2">
+                        <MapPinned className="h-4 w-4" />
+                        Endereço de Entrega
+                    </p>
+                    <span className="font-medium">{deliveryAddress}</span>
+
+                </div>
+
+
+                {horarioEntrega
+                    ?
+                    <div className="flex justify-between text-sm">
+                        <p className='flex items-center gap-2'> <ClockAlert className="h-4 w-4" /> Horário da Entrega </p>
+                        {formatDate(horarioEntrega, true)}
+                    </div>
+                    : undefined
+                }
+
+                {editingOrder?.delivery?.completedAt
+                    ?
+                    <div className="flex justify-between text-sm">
+                        <p className='flex items-center gap-2'> <ClockFading className="h-4 w-4" /> Entrege Em</p>
+                        {formatDate(editingOrder.delivery.completedAt, true)}
+                    </div>
+                    : undefined
+                }
             </>}
-
-
-            <FormField
-                control={form.control}
-                name="deliveryFee"
-                render={({ field }) => (
-                    <>
-                        {view ? undefined :
-                            <FormItem>
-                                <FormLabel>Taxa de Entrega</FormLabel>
-                                <FormControl>
-                                    <div className="relative">
-                                        <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                                        <Input
-                                            type="number"
-                                            min="0"
-                                            step="0.01"
-                                            className="pl-9"
-                                            placeholder="0,00"
-                                            {...field}
-                                            onChange={(e) => field.onChange(Number(e.target.value))}
-                                        />
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        }
-                    </>
-                )}
-            />
         </div>
     )
 }
