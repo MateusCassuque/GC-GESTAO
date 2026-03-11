@@ -9,9 +9,10 @@ export async function getDeliveryManStock(deliveryManId: string) {
     const dlyRes = await prisma.deliveryStock.findMany({
       where: {
         deliveryManId,
-        quantityRemaining: {
-          // gt: 0
-        }
+        // quantityRemaining: {
+        //   gte: 0
+        // }, 
+        // quantitySold: { gte: 0 }
       },
       include: {
         product: {
@@ -60,12 +61,10 @@ export async function getDeliveryManStock(deliveryManId: string) {
         }
       })
 
-      const indexTest = tx.length
-
       return {
         ...dly,
-        totalPendente: isNaN(tx[indexTest - 1]?.total || parseInt('a')) ? 0 : tx.reduce((s, tx) => (s || 0) + (tx?.total || 0), 0),
-        totalQtPendente: isNaN(tx[indexTest - 1]?.total || parseInt('a')) ? 0 : tx.reduce((s, tx) => (s || 0) + (tx?.totalQt || 0), 0),
+        totalPendente: dly.quantitySold > 0 ? tx.reduce((s, tx) => (s || 0) + (tx?.total || 0), 0) : 0,
+        totalQtPendente: dly.quantitySold > 0 ? tx.reduce((s, tx) => (s || 0) + (tx?.totalQt || 0), 0) : 0,
       }
     })
 
@@ -90,24 +89,25 @@ export async function getDeliveryStock(storeId: string) {
     const dlyStock: IStockList[] = []
 
 
-    for (let index = 0; index < dlyRes.length; index++) {
-      // const pro = await prisma.product.findUnique({ where: { id: dlyRes[index].productId }, select: { name: true, id: true, price: true } })
-      const del = await prisma.deliveryMan.findUnique({ where: { id: dlyRes[index].deliveryManId }, select: { name: true, id: true, userId: true } })
-      const res = await prisma.transaction.findMany({
+    for (const dly of dlyRes) {
+      // const pro = await prisma.product.findUnique({ where: { id: dly.productId }, select: { name: true, id: true, price: true } })
+      const del = await prisma.deliveryMan.findUnique({ where: { id: dly.deliveryManId }, select: { name: true, id: true, userId: true } })
+
+      const res = dly._sum.quantitySold ? await prisma.transaction.findMany({
         where: {
           order: {
-            delivery: { deliveryManId: dlyRes[index].deliveryManId },
+            delivery: { deliveryManId: dly.deliveryManId },
           },
           status: 'PENDENTE',
           type: 'ENTRADA',
           category: 'VENDA'
         }, include: { order: true }
-      })
+      }) : []
 
       const totalPendente = res.reduce((acc, t) => acc + (t.amount - (t.order?.deliveryFee || 0)), 0)
 
       dlyStock.push({
-        ...dlyRes[index],
+        ...dly,
         deliveryMan: del,
         totalPendente
       })
@@ -115,7 +115,6 @@ export async function getDeliveryStock(storeId: string) {
 
     const totalPendente = dlyStock.reduce((s, p) => s + p.totalPendente, 0)
 
-    console.log(totalPendente)
     return { success: true, data: { dlyStock, totalPendente } }
   } catch (error) {
     return { success: false, error: 'Erro ao buscar dados' }
