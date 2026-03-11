@@ -5,7 +5,8 @@ import { IStockList } from "@/types/deliveryStock"
 
 export async function getDeliveryManStock(deliveryManId: string) {
   try {
-    const stocks = await prisma.deliveryStock.findMany({
+    // Buscando delivery stock
+    const dlyRes = await prisma.deliveryStock.findMany({
       where: {
         deliveryManId,
         quantityRemaining: {
@@ -21,6 +22,7 @@ export async function getDeliveryManStock(deliveryManId: string) {
             images: true
           }
         },
+        deliveryMan: true,
         lot: {
           select: {
             id: true,
@@ -34,7 +36,38 @@ export async function getDeliveryManStock(deliveryManId: string) {
       }
     })
 
-    return { success: true, data: stocks }
+    // Buscando Transações
+    const res = await prisma.transaction.findMany({
+      where: {
+        order: {
+          delivery: { deliveryManId },
+        },
+        status: 'PENDENTE',
+        type: 'ENTRADA',
+        category: 'VENDA'
+      }, include: { order: { include: { items: true } } }
+    })
+
+    // Filtrando totais
+    const stock = dlyRes.map((dly) => {
+      const tx = res.map((e) => {
+        const items = e.order?.items.filter((i) => i.productId === dly.productId)
+
+        if (items?.length) {
+          const total = items.reduce((acc, it) => acc + (it.price * it.quantity), 0)
+          const totalQt = items.reduce((acc, it) => acc + it.quantity, 0)
+          return { total, totalQt }
+        }
+      })
+
+      return {
+        ...dly,
+        totalPendente: isNaN(tx[0]?.total || parseInt('a')) ? 0 : tx.reduce((s, tx) => (s || 0) + (tx?.total || 0), 0),
+        totalQtPendente: isNaN(tx[0]?.total || parseInt('a')) ? 0 : tx.reduce((s, tx) => (s || 0) + (tx?.totalQt || 0), 0)
+      }
+    })
+
+    return { success: true, data: stock }
   } catch (error) {
     return { success: false, error: 'Erro ao buscar dados' }
   }
@@ -66,10 +99,10 @@ export async function getDeliveryStock(storeId: string) {
           status: 'PENDENTE',
           type: 'ENTRADA',
           category: 'VENDA'
-        }, select: { amount: true }
+        }, include: { order: true }
       })
 
-      const totalPendente = res.reduce((acc, t) => acc + t.amount, 0)
+      const totalPendente = res.reduce((acc, t) => acc + (t.amount - (t.order?.deliveryFee || 0)), 0)
 
       dlyStock.push({
         ...dlyRes[index],

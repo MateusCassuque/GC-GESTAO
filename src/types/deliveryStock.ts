@@ -32,6 +32,9 @@ export interface IStockDelivery {
         id: string,
         unitCost: number
     }
+
+    totalPendente: number
+    totalQtPendente: number
 }
 
 export interface IStockList {

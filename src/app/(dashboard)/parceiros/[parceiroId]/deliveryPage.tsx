@@ -8,9 +8,9 @@ import { UserOrderCard } from '../components/userOrderCard'
 import { useOrderModal } from '@/store/orderModalStore'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { IUser, OrderWithRelations } from '@/types'
-import { DeliveryStockTable } from '../../deliveryStock/components/DeliveryStockTable'
 import { useStock } from '@/store'
 import { DeliveryStockModal } from '../../deliveryStock/components/deliveryStockModal'
+import { DeliveryStockCard } from '../../deliveryStock/components/DeliveryCard'
 
 
 interface props {
@@ -85,7 +85,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                     Endereço: <span className="font-semibold">{deliveryMen?.address}</span>
                 </div>
             </div>
-            
+
             {/* User KPI */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {deliveryMen?.role === 'DELIVERY' && (<>
@@ -158,7 +158,25 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                         </TabsContent>
                     </Tabs> : undefined}
                 </> : <>
-                    <DeliveryStockTable stock={stockDeliveryMan} />
+                    {/* <DeliveryStockTable stock={stockDeliveryMan} /> */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {stockDeliveryMan.map((e) => {
+                            return (
+                                <DeliveryStockCard
+                                    deliveryManId={deliveryMen.id || ''}
+                                    qtDevolvido={e.quantityReturned}
+                                    qtInicial={e.quantityAssigned}
+                                    qtVendido={e.quantitySold}
+                                    restante={e.quantityRemaining}
+                                    titulo={e.product?.name}
+                                    key={e.id}
+                                    totalPendente={e.totalPendente}
+                                    items={e.totalQtPendente}
+                                    deliveryStock={e}
+                                />
+                            )
+                        })}
+                    </div>
                 </>
             }
 
