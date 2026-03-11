@@ -3,7 +3,6 @@
 import stream from 'stream'
 import { revalidatePath } from 'next/cache'
 import cloudinary from '@/lib/cloudinary'
-import { ImageStore } from '../file/homeImages'
 import crypto from 'crypto'
 
 interface ICloudinaryUploadResult {
@@ -28,7 +27,7 @@ async function uploadFile(formData: FormData) {
 
     // 3. Cria o upload para o Cloudinary via stream
     const upload = await cloudinary.uploader.upload_stream(
-        { folder: 'freelaao' }, // pasta onde o arquivo vai ficar
+        { folder: 'cg' }, // pasta onde o arquivo vai ficar
         (error, result) => {
             if (error) throw error
             return result
@@ -73,13 +72,15 @@ async function uploadFiles(files: File[], casaId: string): Promise<ICloudinaryUp
         files.map(file => uploadToCloudinary(file, folder))
     )
 
+
+    // Save no banco
     await Promise.all(
         uploads.map(file => {
-            ImageStore({
-                casaId,
-                fileId: file?.public_id || '',
-                url: file?.secure_url || ''
-            })
+            // ImageStore({
+            //     casaId,
+            //     fileId: file?.public_id || '',
+            //     url: file?.secure_url || ''
+            // })
         })
     )
 

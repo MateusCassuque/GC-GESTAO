@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import PropertyImagesStep from '@/components/shared/propertyImagesStep'
 
 
 
@@ -47,6 +48,8 @@ export default function UsersPage() {
     }, [fetchUsers, currentStore?.id, currentUser])
 
     if (loading) return <LogoLoading />
+
+
     return (
         <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto mb-20">
             {/* Header */}

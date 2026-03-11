@@ -15,6 +15,9 @@ export interface IStoreCreate {
     email?: string | null
     address?: string | null
     nif?: string | null
+
+    logo?: string | null
+    fileId?: string | null
 }
 
 export interface IStoreShow extends IStore {

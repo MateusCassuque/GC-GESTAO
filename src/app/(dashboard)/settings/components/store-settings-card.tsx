@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useStore, useUserStore } from '@/store'
 import { Form, FormField } from '@/components/ui/form'
 import { Textarea } from '@/components/ui/textarea'
+import { UploadProfile } from '@/components/shared/imageUploadProfile'
 
 export function StoreSettingsCard() {
     const { currentStore, loading, updateStore } = useStore()
@@ -59,6 +60,11 @@ export function StoreSettingsCard() {
                 <CardDescription>
                     Gerencie as informações da sua loja e preferências regionais
                 </CardDescription>
+
+                <UploadProfile
+                    image={currentStore?.logo}
+                    isLogo
+                />
             </CardHeader>
 
             <Form {...form}>
@@ -66,8 +72,8 @@ export function StoreSettingsCard() {
                     <CardContent className="space-y-6">
                         <div className="grid gap-4 md:grid-cols-2 space-y-2">
                             {/* Informações Básicas */}
-                            <div className="space-y-4 md:col-span-2">
-                                <h3 className="font-medium text-sm text-muted-foreground">INFORMAÇÕES BÁSICAS</h3>
+                            <div className="space-y-4 md:col-span-2 my-10">
+                                <h3 className="font-medium text-sm text-muted-foreground">INFORMAÇÕES DA EMPRESA</h3>
                                 <div className="grid gap-6 md:grid-cols-2">
                                     <FormField
                                         name='name'

@@ -17,6 +17,8 @@ import { useUsers, useUserStore } from '@/store'
 import { Form, FormField, FormMessage } from '@/components/ui/form'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
 import { UserCircleIcon } from '@heroicons/react/20/solid'
+import { UploadProfile } from '@/components/shared/imageUploadProfile'
+import { ShowImage } from '@/components/layout'
 
 
 
@@ -70,18 +72,22 @@ export function UserSettingsCard() {
                 <form onSubmit={form.handleSubmit(handleSubmit)}>
                     <CardContent className="space-y-6 m-4">
                         {/* Avatar Section */}
-                        <div className="flex items-center gap-4">
+                        {/* <div className="flex items-center gap-4">
                             <Avatar className="h-20 w-20">
                                 <AvatarImage src={currentUser?.image || ''} />
                                 <AvatarFallback className="text-lg">
                                     {currentUser?.name?.charAt(0).toUpperCase() || 'MC'}
                                 </AvatarFallback>
                             </Avatar>
-                            {false && <Button variant="outline" size="sm">
+                            {true && <Button variant="outline" size="sm">
                                 <Upload className="h-4 w-4 mr-2" />
                                 Alterar foto
                             </Button>}
-                        </div>
+                        </div> */}
+
+                        <UploadProfile
+                            image={currentUser?.image}
+                        />
 
                         {/* Form Fields */}
                         <div className="grid gap-4 space-y-6">

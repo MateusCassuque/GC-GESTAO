@@ -77,6 +77,7 @@
     "react-day-picker": "^8.10.1",
     "react-dom": "18.3.1",
     "react-hook-form": "^7.55.0",
+    "react-dropzone": "^14.3.8",
     "react-input-mask": "^2.0.4",
     "react-markdown": "^9.0.1",
     "react-resizable-panels": "^2.1.7",

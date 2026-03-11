@@ -7,6 +7,7 @@ export interface IUser extends userRegister {
   id: string
   emailVerified: Date | null
   image: string | null
+  fileId?: string | null
   status: UserStatus
 
   storeId?: string | null

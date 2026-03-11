@@ -114,6 +114,7 @@ model User {
   password      String?
   emailVerified DateTime?
   image         String?
+  fileId        String?
   role          UserRole   @default(CUSTOMER)
   status        UserStatus @default(ACTIVO)
 
@@ -222,6 +223,7 @@ model Store {
   telefone String?
   address  String?
   logo     String?
+  fileId   String?
 
   isActive Boolean @default(true)
 

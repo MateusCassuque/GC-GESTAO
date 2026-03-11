@@ -10,6 +10,8 @@ import { UserRole, UserStatus } from '@prisma/client'
 
 export interface IUserData {
     name: string
+    fileId?: string
+    image?: string
     address?: string
     telefone?: string
     email: string

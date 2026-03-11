@@ -29,7 +29,7 @@ interface iFreelaAviso {
   cancel?: () => void
   continuar?: () => void
 }
-export const FreelaAviso: React.FC<iFreelaAviso> = ({ textButton, titulo, descricao, isCancel, isContinuar, cancel, continuar, open, setOpen, Icon, loading, notFooter }) => {
+export const FreelaAviso2: React.FC<iFreelaAviso> = ({ textButton, titulo, descricao, isCancel, isContinuar, cancel, continuar, open, setOpen, Icon, loading, notFooter }) => {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
