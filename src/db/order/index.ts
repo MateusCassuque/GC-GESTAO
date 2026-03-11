@@ -220,7 +220,6 @@ export async function createOrder(storeId: string, data: OrderFormData) {
         revalidatePath('/pedidos')
         return { success: true, data: order }
     } catch (error) {
-        console.error(error)
         return { success: false, error: 'Pedido não registrado, Stock indisponível ou Produto não encontrado' }
     }
 }

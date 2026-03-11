@@ -1,11 +1,7 @@
 'use client'
 
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { useDeliveryStock } from "@/store/stock/useDeliveryStockModal"
-import { useStock, useStore } from "@/store"
-import { useEffect } from "react"
-import { BikeIcon, DollarSign, Plus, Users2 } from "lucide-react"
+import { useStock } from "@/store"
+import { BikeIcon, DollarSign, Users2 } from "lucide-react"
 import { StatCard } from "@/components/admin/stat-card"
 import { formatCurrency } from "@/lib/utils"
 

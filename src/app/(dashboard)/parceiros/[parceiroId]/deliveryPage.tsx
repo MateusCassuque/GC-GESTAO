@@ -1,6 +1,6 @@
 'use client'
 
-import { Grid3X3, List, Truck, } from 'lucide-react'
+import { Grid3X3, List, Plus, Truck, } from 'lucide-react'
 import { StatCard } from '@/components/admin/stat-card'
 import { OrderModal } from '../../orders/components/OrderModal/OrderModal'
 import { useState, useMemo, useEffect } from 'react'
@@ -11,6 +11,8 @@ import { IUser, OrderWithRelations } from '@/types'
 import { useStock } from '@/store'
 import { DeliveryStockModal } from '../../deliveryStock/components/deliveryStockModal'
 import { DeliveryStockCard } from '../../deliveryStock/components/DeliveryCard'
+import { useDeliveryStock } from '@/store/stock/useDeliveryStockModal'
+import { Button } from '@/components/ui/button'
 
 
 interface props {
@@ -21,6 +23,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     const { openViewModal } = useOrderModal()
     const [mode, setMode] = useState('list')
     const { fetchStockDeliveryMan, stockDeliveryMan } = useStock()
+    const { OpenModal } = useDeliveryStock()
 
     const [search, setSearch] = useState('')
 
@@ -116,11 +119,23 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
             </div>
 
             <Tabs defaultValue={mode} onValueChange={setMode}>
-                <div className="w-full flex justify-end">
-                    <TabsList className='gap-2'>
-                        <TabsTrigger value={'list'}> <List /> </TabsTrigger>
-                        <TabsTrigger value={'grid'}> <Grid3X3 /> </TabsTrigger>
-                    </TabsList>
+
+                <div className="w-full flex not-sm:items-center  sm:flex-col not-sm:justify-between justify-end">
+                    <div className="m-4">
+                        <Button
+                            className="w-full"
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                e.preventDefault()
+                                OpenModal('ASSIGN')
+                            }}> {'Atribuir'} <Plus /></Button>
+                    </div>
+                    <div className="sm:w-full sm: justify-end sm:flex">
+                        <TabsList className='gap-2'>
+                            <TabsTrigger value={'list'}> <List /> </TabsTrigger>
+                            <TabsTrigger value={'grid'}> <Grid3X3 /> </TabsTrigger>
+                        </TabsList>
+                    </div>
                 </div>
             </Tabs>
 

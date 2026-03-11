@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion"
 import { Badge } from "@/components/ui/badge"
-import { ArrowDownNarrowWideIcon, ArrowLeftRight, ArrowUpDown, BikeIcon, Box, Check, ChevronRight, Copy, MoreVertical } from "lucide-react"
+import { ArrowDownNarrowWideIcon, ArrowLeftRight, ArrowUpDown, BikeIcon, Box, Check, ChevronRight, Copy, DollarSign, MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
@@ -48,10 +48,13 @@ export const DeliveryStockCard: React.FC<props> = ({ deliveryStock, deliveryManI
                             <p className="font-mono text-sm text-muted-foreground">
                                 Entregador #{deliveryManId?.slice(-8)}
                             </p>
-                            <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                                {/* <Clock className="h-3 w-3" /> */}
-                                {/* {formattedDate} */}
-                            </p>
+                            {deliveryStock ?
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    <DollarSign className="h-4 w-4" />
+                                    <span className="truncate">Preço - {deliveryStock.salePrice} </span>
+                                </div>
+                                : undefined
+                            }
                         </div>
 
                         {deliveryStock ?
@@ -114,7 +117,7 @@ export const DeliveryStockCard: React.FC<props> = ({ deliveryStock, deliveryManI
                     <div className="space-y-2">
                         <div className="flex items-center gap-2 text-sm">
                             {/* <User className="h-4 w-4 text-muted-foreground" /> */}
-                            <span className="truncate"> Quantidade Inicial </span>
+                            <span className="truncate"> Total Atribuido </span>
                             <Badge className="truncate"> {qtInicial} </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground flex items-center gap-1">

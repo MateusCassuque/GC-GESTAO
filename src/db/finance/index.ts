@@ -18,182 +18,187 @@ import { createNotification } from '../user/notificationService'
  * - Atualiza BALANCE
  */
 export async function completeOrder(orderId: string) {
-    const data = await prisma.$transaction(async (tx) => {
-        const order = await tx.order.findUnique({
-            where: { id: orderId }, include: { items: { include: { product: true } }, delivery: true }
-        })
-
-        if (!order) throw new Error('Pedido não encontrado')
-
-        // const COMMISSION_RATE = 0.1
-        // const commission = order.total * COMMISSION_RATE
-        const netAmount = order.total - (order?.deliveryFee || 0)
-
-        // Atualiza status do pedido
-        await tx.order.update({
-            where: { id: orderId },
-            data: { status: 'ENTREGUE', deliveredAt: new Date().toISOString() }
-        })
-
-        // Atualiza status da Entrega
-        await tx.delivery.update({
-            where: { id: order.deliveryId || '' },
-            data: { status: 'ENTREGUE', completedAt: new Date().toISOString() }
-        })
-
-        // ENTRADA — 
-        // const transitionUpdate = await tx.transaction.findFirst({ where: { orderId: order.id, status: 'PENDENTE', category: 'VENDA', type: 'ENTRADA' } })
-        // const transitionsCost = await tx.transaction.findMany({ where: { orderId: order.id, status: 'PENDENTE', category: 'COMISSAO', type: 'SAIDA' } })
-
-        // transitionsCost.map(async (e) => {
-        //     await tx.transaction.update({
-        //         where: { id: e.id },
-        //         data: {
-        //             status: 'REALIZADA',
-        //         }
-        //     })
-        // })
-
-        // await tx.transaction.update({
-        //     where: { id: transitionUpdate?.id },
-        //     data: {
-        //         status: 'REALIZADA',
-        //     }
-        // })
-
-        // SAÍDA — COMISSÃO / ENTREGA
-        await tx.transaction.create({
-            data: {
-                storeId: order.storeId,
-                type: 'SAIDA',
-                category: 'ENTREGA',
-                status: 'REALIZADA',
-                amount: -(order?.deliveryFee || 0),
-                orderId: order.id,
-                description: `Entrega do Pedido #${order.id.slice(0, 8)}`,
-            }
-        })
-
-        // Registra transação financeira da Entrega
-        await tx.transaction.create({
-            data: {
-                storeId: order.storeId,
-                type: 'ENTRADA',
-                category: 'VENDA',
-                // status: 'REALIZADA',
-                amount: order.total,
-                description: `Pedido #${order.id.slice(0, 8)}`,
-                orderId: order.id
-            }
-        })
-
-        // Cria histórico de estoque
-        for (const item of order.items) {
-
-            const lot = await tx.lot.findFirstOrThrow({
-                where: { productId: item.productId, quantity: { gt: 0 } },
-                orderBy: { createdAt: 'asc' }
+    try {
+        const data = await prisma.$transaction(async (tx) => {
+            const order = await tx.order.findUnique({
+                where: { id: orderId }, include: { items: { include: { product: true } }, delivery: true }
             })
 
-            const deliveryStock = await tx.deliveryStock.findFirst({
-                where: {
-                    productId: item.productId,
-                    deliveryManId: order.delivery?.deliveryManId,
-                    lotId: lot.id
-                }
+            if (!order) throw new Error('Pedido não encontrado')
+
+            // const COMMISSION_RATE = 0.1
+            // const commission = order.total * COMMISSION_RATE
+            const netAmount = order.total - (order?.deliveryFee || 0)
+
+            // Atualiza status do pedido
+            await tx.order.update({
+                where: { id: orderId },
+                data: { status: 'ENTREGUE', deliveredAt: new Date().toISOString() }
             })
 
-            if (deliveryStock) {
-                const newSt = deliveryStock.quantityRemaining - item.quantity
-                if (newSt < 0) { throw new Error('Stock indisponível') }
+            // Atualiza status da Entrega
+            await tx.delivery.update({
+                where: { id: order.deliveryId || '' },
+                data: { status: 'ENTREGUE', completedAt: new Date().toISOString() }
+            })
 
-                await tx.deliveryStock.update({
-                    where: { id: deliveryStock.id }, data: {
-                        quantityRemaining: { decrement: item.quantity },
-                        quantitySold: { increment: item.quantity },
-                    }
-                })
+            // ENTRADA — 
+            // const transitionUpdate = await tx.transaction.findFirst({ where: { orderId: order.id, status: 'PENDENTE', category: 'VENDA', type: 'ENTRADA' } })
+            // const transitionsCost = await tx.transaction.findMany({ where: { orderId: order.id, status: 'PENDENTE', category: 'COMISSAO', type: 'SAIDA' } })
 
-                await tx.stockHistory.create({
-                    data: {
-                        productId: item.productId,
-                        quantity: -item.quantity,
-                        type: 'OUT',
-                        reason: StockHistoryReason.DELIVERY_SALLE,
-                        orderId: order.id,
-                        lotId: lot?.id || ''
-                    }
-                })
+            // transitionsCost.map(async (e) => {
+            //     await tx.transaction.update({
+            //         where: { id: e.id },
+            //         data: {
+            //             status: 'REALIZADA',
+            //         }
+            //     })
+            // })
 
-            } else {
-                const pr = await tx.product.findUniqueOrThrow({ where: { id: item.productId } })
+            // await tx.transaction.update({
+            //     where: { id: transitionUpdate?.id },
+            //     data: {
+            //         status: 'REALIZADA',
+            //     }
+            // })
 
-                if (!pr) { throw new Error('Produto não encontrado') }
-
-                const newSt = pr.stock - item.quantity
-                if (newSt < 0) { throw new Error('Stock indisponível') }
-
-                await tx.product.update({
-                    where: { id: item.productId },
-                    data: { stock: { decrement: item.quantity } }
-                })
-
-                await tx.lot.update({
-                    where: { id: lot?.id, },
-                    data: { quantity: { decrement: item.quantity } }
-                })
-
-                await tx.stockHistory.create({
-                    data: {
-                        productId: item.productId,
-                        quantity: -item.quantity,
-                        type: 'OUT',
-                        reason: StockHistoryReason.ORDER_CREATE,
-                        orderId: order.id,
-                        lotId: lot?.id || ''
-                    }
-                })
-            }
-
-
-            // Registra transação financeira da CMV
+            // SAÍDA — COMISSÃO / ENTREGA
             await tx.transaction.create({
                 data: {
                     storeId: order.storeId,
                     type: 'SAIDA',
-                    category: 'COMISSAO',
-                    status: TransactionState.REALIZADA,
-                    amount: -(lot.unitCost * item.quantity),
-                    description: `CMV de #${item.quantity} - ${item.product.name} a ${formatCurrency(lot.unitCost)}`,
+                    category: 'ENTREGA',
+                    status: 'REALIZADA',
+                    amount: -(order?.deliveryFee || 0),
+                    orderId: order.id,
+                    description: `Entrega do Pedido #${order.id.slice(0, 8)}`,
+                }
+            })
+
+            // Registra transação financeira da Entrega
+            await tx.transaction.create({
+                data: {
+                    storeId: order.storeId,
+                    type: 'ENTRADA',
+                    category: 'VENDA',
+                    // status: 'REALIZADA',
+                    amount: order.total,
+                    description: `Pedido #${order.id.slice(0, 8)}`,
                     orderId: order.id
                 }
             })
 
-        }
+            // Cria histórico de estoque
+            for (const item of order.items) {
 
-        // BALANCE
-        // await tx.balance.upsert({
-        //     where: { storeId: order.storeId },
-        //     create: {
-        //         storeId: order.storeId,
-        //         amount: netAmount
-        //     },
-        //     update: {
-        //         amount: { increment: netAmount }
-        //     }
-        // })
+                const lot = await tx.lot.findFirstOrThrow({
+                    where: { productId: item.productId, quantity: { gt: 0 } },
+                    orderBy: { createdAt: 'asc' }
+                })
 
-        await createNotification({
-            title: 'Nova Entraga Concluida',
-            message: `Pedido #${order.id.substring(0, 7)} foi marcado ${order.status.toLowerCase()} as ${formatDate(new Date().toISOString())}`,
-            link: `/orders/${order.id}`,
-            // userId: deliveryManId
-            storeId: order.storeId
+                const deliveryStock = await tx.deliveryStock.findFirst({
+                    where: {
+                        productId: item.productId,
+                        deliveryManId: order.delivery?.deliveryManId,
+                        lotId: lot.id,
+                        quantityRemaining: { gt: 0 }
+                    }
+                })
+
+                if (deliveryStock) {
+                    const newSt = deliveryStock.quantityRemaining - item.quantity
+                    if (newSt < 0) { throw new Error('Stock indisponível, ajusta o stock') }
+
+                    await tx.deliveryStock.update({
+                        where: { id: deliveryStock.id }, data: {
+                            quantityRemaining: { decrement: item.quantity },
+                            quantitySold: { increment: item.quantity },
+                        }
+                    })
+
+                    await tx.stockHistory.create({
+                        data: {
+                            productId: item.productId,
+                            quantity: -item.quantity,
+                            type: 'OUT',
+                            reason: StockHistoryReason.DELIVERY_SALLE,
+                            orderId: order.id,
+                            lotId: lot?.id || ''
+                        }
+                    })
+
+                } else {
+                    const pr = await tx.product.findUniqueOrThrow({ where: { id: item.productId } })
+
+                    if (!pr) { throw new Error('Produto não encontrado') }
+
+                    const newSt = pr.stock - item.quantity
+                    if (newSt < 0) { throw new Error('Stock indisponível') }
+
+                    await tx.product.update({
+                        where: { id: item.productId },
+                        data: { stock: { decrement: item.quantity } }
+                    })
+
+                    await tx.lot.update({
+                        where: { id: lot?.id, },
+                        data: { quantity: { decrement: item.quantity } }
+                    })
+
+                    await tx.stockHistory.create({
+                        data: {
+                            productId: item.productId,
+                            quantity: -item.quantity,
+                            type: 'OUT',
+                            reason: StockHistoryReason.ORDER_CREATE,
+                            orderId: order.id,
+                            lotId: lot?.id || ''
+                        }
+                    })
+                }
+
+
+                // Registra transação financeira da CMV
+                await tx.transaction.create({
+                    data: {
+                        storeId: order.storeId,
+                        type: 'SAIDA',
+                        category: 'COMISSAO',
+                        status: TransactionState.REALIZADA,
+                        amount: -(lot.unitCost * item.quantity),
+                        description: `CMV de #${item.quantity} - ${item.product.name} a ${formatCurrency(lot.unitCost)}`,
+                        orderId: order.id
+                    }
+                })
+
+            }
+
+            // BALANCE
+            // await tx.balance.upsert({
+            //     where: { storeId: order.storeId },
+            //     create: {
+            //         storeId: order.storeId,
+            //         amount: netAmount
+            //     },
+            //     update: {
+            //         amount: { increment: netAmount }
+            //     }
+            // })
+
+            await createNotification({
+                title: 'Nova Entraga Concluida',
+                message: `Pedido #${order.id.substring(0, 7)} foi marcado ${order.status.toLowerCase()} as ${formatDate(new Date().toISOString())}`,
+                link: `/orders/${order.id}`,
+                // userId: deliveryManId
+                storeId: order.storeId
+            })
+
+            return order
         })
-
-        return order
-    })
-    return { success: true, data }
+        return { success: true, data }
+    } catch (error) {
+        return { success: false, error: (error as Error).message || "Erro ao finalizar venda" }
+    }
 }
 
 /**

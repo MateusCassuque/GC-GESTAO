@@ -200,7 +200,11 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
                 toast.success('Entrega Completa.')
                 return 'ok'
             } else {
-                toast.error('Erro ao alterar estado.')
+                if (response.data.error)
+                    toast.error(response.data.error)
+                else
+                    toast.error('Erro ao alterar estado.')
+
             }
         } catch (error) {
             toast.error('Erro de servidar.')

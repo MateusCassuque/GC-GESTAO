@@ -10,7 +10,7 @@ export async function getDeliveryManStock(deliveryManId: string) {
       where: {
         deliveryManId,
         quantityRemaining: {
-          gt: 0
+          // gt: 0
         }
       },
       include: {
