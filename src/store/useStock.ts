@@ -12,6 +12,7 @@ interface StockState {
     products: IProduto[]
     currentProduct?: IProduto
     loading: boolean
+    totalPendente: number
 
     kpi?: {
         totalProducts: number,
@@ -26,6 +27,7 @@ interface StockState {
         totalDeliverys: number,
         totalConsigned: number,
         totalUnidades: number
+        totalPendente: number
     },
 
     fetchKPI: (storeId: string) => Promise<void>
@@ -51,7 +53,7 @@ export const useStock = create<StockState>((set, get) => ({
     loading: false,
     stockDelivery: [],
     stockDeliveryMan: [],
-
+    totalPendente: 0,
     fetchProducts: async (storeId) => {
         set({ loading: true })
         try {
@@ -91,7 +93,10 @@ export const useStock = create<StockState>((set, get) => ({
         try {
             const params = new URLSearchParams({ storeId })
             const res = await axios.get(`/api/stock/delivery?${params}`)
-            if (res.data.success) set({ stockDelivery: res.data.data })
+            if (res.data.success) {
+                set({ stockDelivery: res.data.data.dlyStock })
+                set({ totalPendente: res.data.data.totalPendente })
+            }
         } finally { set({ loading: false }) }
     },
 

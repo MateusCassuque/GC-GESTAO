@@ -60,10 +60,12 @@ export async function getDeliveryManStock(deliveryManId: string) {
         }
       })
 
+      const indexTest = tx.length
+
       return {
         ...dly,
-        totalPendente: isNaN(tx[0]?.total || parseInt('a')) ? 0 : tx.reduce((s, tx) => (s || 0) + (tx?.total || 0), 0),
-        totalQtPendente: isNaN(tx[0]?.total || parseInt('a')) ? 0 : tx.reduce((s, tx) => (s || 0) + (tx?.totalQt || 0), 0)
+        totalPendente: isNaN(tx[indexTest - 1]?.total || parseInt('a')) ? 0 : tx.reduce((s, tx) => (s || 0) + (tx?.total || 0), 0),
+        totalQtPendente: isNaN(tx[indexTest - 1]?.total || parseInt('a')) ? 0 : tx.reduce((s, tx) => (s || 0) + (tx?.totalQt || 0), 0),
       }
     })
 
@@ -109,11 +111,12 @@ export async function getDeliveryStock(storeId: string) {
         deliveryMan: del,
         totalPendente
       })
-
     }
 
-    // console.log(dlyStock)
-    return { success: true, data: dlyStock }
+    const totalPendente = dlyStock.reduce((s, p) => s + p.totalPendente, 0)
+
+    console.log(totalPendente)
+    return { success: true, data: { dlyStock, totalPendente } }
   } catch (error) {
     return { success: false, error: 'Erro ao buscar dados' }
   }

@@ -172,16 +172,16 @@ export async function completeOrder(orderId: string) {
         }
 
         // BALANCE
-        await tx.balance.upsert({
-            where: { storeId: order.storeId },
-            create: {
-                storeId: order.storeId,
-                amount: netAmount
-            },
-            update: {
-                amount: { increment: netAmount }
-            }
-        })
+        // await tx.balance.upsert({
+        //     where: { storeId: order.storeId },
+        //     create: {
+        //         storeId: order.storeId,
+        //         amount: netAmount
+        //     },
+        //     update: {
+        //         amount: { increment: netAmount }
+        //     }
+        // })
 
         await createNotification({
             title: 'Nova Entraga Concluida',

@@ -10,7 +10,7 @@ import { StatCard } from "@/components/admin/stat-card"
 import { formatCurrency } from "@/lib/utils"
 
 export function DeliveryStockKpis() {
-    const { deliveryStockkpi } = useStock()
+    const { deliveryStockkpi, totalPendente } = useStock()
 
     return (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -23,9 +23,9 @@ export function DeliveryStockKpis() {
 
             <StatCard
                 icon={DollarSign}
-                title="Valor consignado"
+                title="Total Pendente"
                 delay={0.5}
-                value={formatCurrency(deliveryStockkpi?.totalConsigned || 0)}
+                value={formatCurrency(totalPendente)}
             />
 
             <StatCard
@@ -35,6 +35,12 @@ export function DeliveryStockKpis() {
                 value={deliveryStockkpi?.totalDeliverys || 0}
             />
 
+            <StatCard
+                icon={DollarSign}
+                title="Valor consignado"
+                delay={0.5}
+                value={formatCurrency(deliveryStockkpi?.totalConsigned || 0)}
+            />
         </div>
     )
 }
