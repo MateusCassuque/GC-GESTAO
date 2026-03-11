@@ -8,9 +8,11 @@ import { IStockDelivery, IStockList } from '@/types/deliveryStock'
 
 interface StockState {
     stockDelivery: IStockList[]
+    stockDeliveryMan: IStockDelivery[]
     products: IProduto[]
     currentProduct?: IProduto
     loading: boolean
+
     kpi?: {
         totalProducts: number,
         lowStockProducts: number,
@@ -31,6 +33,7 @@ interface StockState {
     getProduct: (id: string) => Promise<void>
     fetchDeliveryKPI: (storeId: string) => Promise<void>
     fetchStockDelivery: (storeId: string) => Promise<void>
+    fetchStockDeliveryMan: (id: string) => Promise<void>
 
     updateProduct: (id: string, data: Partial<IProduto>) => Promise<void | string>
     createProduct: (data: IProdutoCreate) => Promise<void | string>
@@ -47,6 +50,7 @@ export const useStock = create<StockState>((set, get) => ({
     products: [],
     loading: false,
     stockDelivery: [],
+    stockDeliveryMan: [],
 
     fetchProducts: async (storeId) => {
         set({ loading: true })
@@ -88,6 +92,14 @@ export const useStock = create<StockState>((set, get) => ({
             const params = new URLSearchParams({ storeId })
             const res = await axios.get(`/api/stock/delivery?${params}`)
             if (res.data.success) set({ stockDelivery: res.data.data })
+        } finally { set({ loading: false }) }
+    },
+
+    fetchStockDeliveryMan: async (id) => {
+        set({ loading: true })
+        try {
+            const res = await axios.get(`/api/stock/delivery/${id}`)
+            if (res.data.success) set({ stockDeliveryMan: res.data.data })
         } finally { set({ loading: false }) }
     },
 

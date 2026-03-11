@@ -1,7 +1,7 @@
 
 import { NextResponse } from 'next/server'
 import { assignStockToDeliveryMan } from '@/db/stock/assignStockToDeliveryMan'
-import { getDeliveryStock } from '@/db/stock/getDeliveryManStock'
+import { getDeliveryManStock, getDeliveryStock } from '@/db/stock/getDeliveryManStock'
 import { transferDeliveryStock } from '@/db/stock/transferDeliveryStock'
 import { returnDeliveryStock } from '@/db/stock/returnStockFromDelivery'
 
@@ -34,16 +34,13 @@ export async function DELETE(req: Request, context: any) {
     return NextResponse.json(stock)
 }
 
-// export async function GET(req: Request) {
-//     try {
-//         // const { storeId } = await req.json()
+export async function GET(req: Request, context: any) {
+    try {
+        const { id } = await context.params as { id: string }
 
-//         const { searchParams } = new URL(req.url)
-//         const storeId = searchParams.get('storeId') as string
-
-//         const stores = await getDeliveryStock(storeId)
-//         return NextResponse.json(stores)
-//     } catch (err: any) {
-//         return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })
-//     }
-// }
+        const stores = await getDeliveryManStock(id)
+        return NextResponse.json(stores)
+    } catch (err: any) {
+        return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })
+    }
+}

@@ -3,12 +3,14 @@
 import { Grid3X3, List, Truck, } from 'lucide-react'
 import { StatCard } from '@/components/admin/stat-card'
 import { OrderModal } from '../../orders/components/OrderModal/OrderModal'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { UserOrderCard } from '../components/userOrderCard'
 import { useOrderModal } from '@/store/orderModalStore'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { IUser, OrderWithRelations } from '@/types'
 import { DeliveryStockTable } from '../../deliveryStock/components/DeliveryStockTable'
+import { useStock } from '@/store'
+import { DeliveryStockModal } from '../../deliveryStock/components/deliveryStockModal'
 
 
 interface props {
@@ -18,6 +20,7 @@ interface props {
 export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     const { openViewModal } = useOrderModal()
     const [mode, setMode] = useState('list')
+    const { fetchStockDeliveryMan, stockDeliveryMan } = useStock()
 
     const [search, setSearch] = useState('')
 
@@ -40,7 +43,6 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     }, [])
 
 
-
     const filteredOrders = Entregas?.filter((u) => {
         if (status === 'ATRIBUIDA') {
             if (u.status != 'EM_ENTREGA' && u.status != 'ENTREGUE') return u
@@ -50,6 +52,9 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
         // u.email.toLowerCase().includes(search.toLowerCase()))
     )
 
+    useEffect(() => {
+        if (deliveryMen.deliveryMan?.id) fetchStockDeliveryMan(deliveryMen.deliveryMan.id)
+    }, [deliveryMen])
 
     return (
         <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto mb-20">
@@ -80,7 +85,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                     Endereço: <span className="font-semibold">{deliveryMen?.address}</span>
                 </div>
             </div>
-
+            
             {/* User KPI */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {deliveryMen?.role === 'DELIVERY' && (<>
@@ -123,7 +128,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
             {mode === 'grid'
                 ? <>
                     {[...statusType].length ? <Tabs defaultValue={status} onValueChange={setStatus}>
-                        <TabsList className='w-full grid grid-cols-3'>
+                        <TabsList className=''>
                             {[...statusType].map(e => (
                                 <TabsTrigger value={e}>{e}</TabsTrigger>
                             ))}
@@ -153,11 +158,13 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                         </TabsContent>
                     </Tabs> : undefined}
                 </> : <>
-                    {/* <DeliveryStockTable /> */}
+                    <DeliveryStockTable stock={stockDeliveryMan} />
                 </>
             }
 
             <OrderModal />
+            <DeliveryStockModal />
+
         </div>
     )
 }

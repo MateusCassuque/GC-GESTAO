@@ -49,7 +49,6 @@ export default function DeliveryStockPage() {
 
             <DeliveryStockKpis />
             <DeliveryStockCards stock={stockDelivery} />
-            <DeliveryStockModal />
         </div>
     )
 }
