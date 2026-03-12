@@ -1,4 +1,5 @@
 import { ExpenseCategory, TransactionCategory, TransactionState, TransactionType } from "@prisma/client"
+import { IOrder } from "./orders"
 
 export interface ITransaction {
     id: string
@@ -11,6 +12,8 @@ export interface ITransaction {
     description: string | null
     category: TransactionCategory
     amount: number
+
+    order?:IOrder
 }
 
 export interface ITransactionCreate {

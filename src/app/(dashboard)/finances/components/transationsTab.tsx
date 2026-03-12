@@ -5,7 +5,7 @@ import { StockTableSkeleton } from "../../products/components/StockTableSkeleton
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Badge } from "@/components/ui/badge"
-import { Boxes, ChartBarDecreasing, FileText, Filter, ListFilter } from "lucide-react"
+import { ArrowUpNarrowWideIcon, Boxes, ChartBarDecreasing, FileText, Filter, ListFilter, MoreHorizontal } from "lucide-react"
 import { useFinance } from "@/store"
 import { formatCurrency, formatDate, formatDateNotTime } from "@/lib/utils"
 import { SelectWithIcon } from "@/components/lib"
@@ -14,6 +14,10 @@ import { Label } from "@/components/ui/label"
 import { Controller, useForm } from "react-hook-form"
 import { useMemo } from "react"
 import { ITransaction } from "@/types"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import { useTransactionsModal } from "./modalTransactions/useModal"
 
 interface props {
     ledger: ITransaction[]
@@ -21,6 +25,7 @@ interface props {
 
 export const TransationsTab: React.FC<props> = ({ ledger }) => {
     const { loading } = useFinance()
+    const { openModal } = useTransactionsModal()
 
     const form = useForm({
         defaultValues: {
@@ -167,6 +172,7 @@ export const TransationsTab: React.FC<props> = ({ ledger }) => {
                                 <TableHead>Tipo</TableHead>
                                 <TableHead className='not-sm:hidden'>Status</TableHead>
                                 <TableHead>Descrição</TableHead>
+                                <TableHead>Acção</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -203,6 +209,33 @@ export const TransationsTab: React.FC<props> = ({ ledger }) => {
                                     {/* Descriptions */}
                                     <TableCell>
                                         {tx.description}
+                                    </TableCell>
+
+                                    {/* Menu dropdown */}
+                                    <TableCell>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                <DropdownMenuLabel>Menu</DropdownMenuLabel>
+                                                <Separator />
+                                                {/* <DropdownMenuItem onClick={() => push(`/products/${product.id}`)}><Eye /> Detalhes</DropdownMenuItem> */}
+                                                {/* <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem> */}
+                                                {tx.status === 'PENDENTE' ? <DropdownMenuItem onClick={() => openModal('AUTORIZAR', undefined, undefined, [tx.id])}>
+                                                    <ArrowUpNarrowWideIcon /> Confirmar Pagamento
+                                                </DropdownMenuItem> : undefined}
+                                                {/* <DropdownMenuItem
+                                                    onClick={() => handleToggleActive(product)}
+                                                    disabled={isLoading}
+                                                >
+                                                    <ShieldClose />
+                                                    {isLoading ? 'Carregando...' : product.isActive ? 'Desativar' : 'Ativar'}
+                                                </DropdownMenuItem> */}
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </TableCell>
                                 </TableRow>
                             ))}

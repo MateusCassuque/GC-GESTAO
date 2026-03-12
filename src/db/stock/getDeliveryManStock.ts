@@ -57,14 +57,20 @@ export async function getDeliveryManStock(deliveryManId: string) {
         if (items?.length) {
           const total = items.reduce((acc, it) => acc + (it.price * it.quantity), 0)
           const totalQt = items.reduce((acc, it) => acc + it.quantity, 0)
-          return { total, totalQt }
+          const transId = e.id
+          return { total, totalQt, transId }
         }
       })
+
+      const transList = dly.quantitySold > 0 ? tx.map(e => {
+        if (e?.transId) return e.transId
+      }) : []
 
       return {
         ...dly,
         totalPendente: dly.quantitySold > 0 ? tx.reduce((s, tx) => (s || 0) + (tx?.total || 0), 0) : 0,
         totalQtPendente: dly.quantitySold > 0 ? tx.reduce((s, tx) => (s || 0) + (tx?.totalQt || 0), 0) : 0,
+        transactionIds: transList.filter(e => e),
       }
     })
 

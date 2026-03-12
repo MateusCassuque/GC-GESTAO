@@ -1,6 +1,6 @@
 "use client"
 
-import { DollarSign, WalletCards, ArrowUp, ArrowDown, Plus, Clock, Store, Wallet, GitPullRequestArrowIcon, GitPullRequestClosed, ChartArea } from "lucide-react"
+import { DollarSign, WalletCards, ArrowUp, ArrowDown, Plus, Clock, Store, Wallet, GitPullRequestArrowIcon, GitPullRequestClosed, ChartArea, GitBranchPlus, FolderPlus, GitBranchIcon } from "lucide-react"
 import { DashboardFilters } from "./components/DashboardFilters"
 import { DashboardSkeleton } from "../(stores)/components/DashboardSkeleton"
 import { AnimatedWrapper } from "./components/AnimatedWrapper"
@@ -36,16 +36,40 @@ export default function DashboardPage() {
     return (
         <div className="p-6 space-y-6">
             <div className="flex flex-col items-end sm:flex-row sm:justify-between gap-4">
-                <DashboardFilters value={'today'} onChange={() => { }} />
+                {/* <DashboardFilters value={'today'} onChange={() => { }} /> */}
 
-                <div>
-                    {/* <h1 className="text-3xl font-bold">Dashboard</h1> */}
-                    <Button onClick={(e) => {
-                        e.stopPropagation()
-                        e.preventDefault()
-                        openModal('CREATE')
-                    }} >Novo <Plus /></Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button
+                        size={'sm'}
+                        onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            openModal('CREATE')
+                        }} >Nova Despesa <Plus /></Button>
+
+                    <Button
+                        size={'sm'}
+                        variant={'secondary'}
+                        onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            openModal('NEW_ACCOUNT')
+                        }} >Nova Conta <FolderPlus /></Button>
+
+                    <Button
+                        size={'sm'}
+                        variant={'outline'}
+                        onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            // openModal('CREATE')
+                        }} >Gerir Contas <GitBranchIcon /></Button>
                 </div>
+
+                {/* <div>
+                    <h1 className="text-3xl font-bold">Dashboard</h1>
+                 
+                </div> */}
             </div>
 
             {loading ? (
@@ -55,7 +79,7 @@ export default function DashboardPage() {
                     <div className="space-y-6">
 
                         {/* Cards Financeiros */}
-                            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             <StatCard
                                 icon={WalletCards}
                                 title="Receitas"

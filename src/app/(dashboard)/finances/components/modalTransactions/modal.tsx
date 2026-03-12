@@ -4,21 +4,27 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { motion, AnimatePresence } from "framer-motion"
 import { useTransactionsModal } from "./useModal"
 import StepType from "./typeStep"
-import { ArrowDownUpIcon, DollarSign, FileText } from "lucide-react"
+import { ArrowDownUpIcon, Check, DollarSign, FileText, Wallet2 } from "lucide-react"
 import StepCategory from "./despesasStep"
 import StepFinaly from "./finalyStep"
+import AutorizarStep from "./autorizarStep"
+import NewAccountTypeStep from "./newAccountTypeStep"
+import NewAccountNameStep from "./newAccountNameStep"
+import NewAccountNumberStep from "./newAccountNumberStep"
 
 export default function TransactionsModal() {
     const { step, type: typeModal, open, closeModal } = useTransactionsModal()
 
     return (
         <Dialog open={open} onOpenChange={() => { closeModal() }}>
-            <DialogContent className={` overflow-auto max-h-[95%] ${(step === 5) ? 'min-w-[65%] ' : ''}`}>
+            <DialogContent className={` overflow-auto max-h-[95%] ${(step === 4) ? '' : ''}`}>
                 <DialogHeader >
                     <DialogTitle className="border-b p-6">
                         {step === 1 ? <p className="flex gap-4 items-center"><ArrowDownUpIcon /> {`Tipo de Movimento`.toUpperCase()}</p>
                             : step === 2 ? <p className="flex gap-4 items-center"><FileText /> {`Motivo`.toUpperCase()}</p>
-                                : step === 3 ? <p className="flex gap-4 items-center"><DollarSign /> {`Tipo de Transação`.toUpperCase()}</p> : ''}
+                                : step === 3 ? <p className="flex gap-4 items-center"><DollarSign /> {`Finalizar Transação`.toUpperCase()}</p>
+                                    : step === 7 ? <p className="flex gap-4 items-center"><DollarSign /> {`Confirmação Pagamento`.toUpperCase()}</p>
+                                        : (step >= 4 && step < 7) ? <p className="flex gap-4 items-center"><Wallet2 /> {`Registro de Conta`.toUpperCase()}</p> : ''}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -37,6 +43,23 @@ export default function TransactionsModal() {
                         {step === 3 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <StepFinaly />
                         </motion.div>}
+
+                        {step === 4 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                            <NewAccountTypeStep />
+                        </motion.div>}
+
+                        {step === 5 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                            <NewAccountNameStep />
+                        </motion.div>}
+
+                        {step === 6 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                            <NewAccountNumberStep />
+                        </motion.div>}
+
+                        {step === 7 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                            <AutorizarStep />
+                        </motion.div>}
+
                     </AnimatePresence>
                 </div>
             </DialogContent>

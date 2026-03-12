@@ -281,6 +281,8 @@ export async function getMonthlyKPIs(storeId: string) {
                 storeId,
             }, orderBy: {
                 createdAt: 'desc'
+            }, include: {
+                order: { include: { items: { include: { product: { select: { name: true } } } } } }
             }
         })
 
