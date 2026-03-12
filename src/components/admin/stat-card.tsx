@@ -52,7 +52,7 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, ico
     >
       <Card className={`rounded-2xl ${notBorder ? 'border-none shadow-none' : style?.color ? style?.color : ''}`}
       >
-        <CardContent className="px-5 h-19">
+        <CardContent className={`px-5 ${description ?'h-fit':'h-20'}`}>
           <div className="flex gap-6 items-center">
             <Icon className='bg-secondary w-12 h-12 p-3 rounded-3xl text-primary' />
             <div className="">
@@ -71,7 +71,9 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, ico
                   </span>
                 </div>
               )}
+
               {description}
+              
             </div>
           </div>
         </CardContent>

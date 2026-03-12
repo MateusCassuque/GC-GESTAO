@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { ArrowDown, Box, Boxes, Container, Eye, FilePen, FileText, MoreHorizontal, Search, ShieldClose, ShoppingCart, ShoppingCartIcon, } from 'lucide-react'
+import { ArrowDown, ArrowDown10, BikeIcon, Box, Boxes, ChartArea, ChartColumn, Container, Eye, EyeOff, FilePen, FileText, MoreHorizontal, Search, ShieldClose, ShoppingBag, ShoppingCart, ShoppingCartIcon, Star, Store, Truck, } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
 import { StockTableSkeleton } from './components/StockTableSkeleton'
@@ -22,35 +22,30 @@ import { useStockMovement } from '@/store/stock/useStockModal'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ProductTable } from './components/productTable'
+import { useDashboardStore } from '@/store/dashboard-store'
+import { useMediaQuery } from 'usehooks-ts'
+import { ToggleGroup } from '@/components/ui/toggle-group'
+import { Toggle } from '@/components/ui/toggle'
+import { ToggleGroupItem } from '@radix-ui/react-toggle-group'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 
 
 export default function StockPage() {
     const { categories, fetchCategories } = useCategories()
-    const { loading: isLoading, fetchKPI, fetchProducts, products, kpi } = useStock()
+    const { fetchProducts, products } = useStock()
     const { currentStore } = useStore()
+    const { KPI, loading } = useDashboardStore()
+
 
     const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
     const [lowStockOnly, setLowStockOnly] = useState(false)
     const [search, setSearch] = useState('')
-    const {push}=useRouter()
+    const [showKpi, setShowKpi] = useState<'show' | 'notShow'>('notShow')
+
+    const media = useMediaQuery('(min-width:769px)')
 
     const { OpenModal } = useStockMovement()
-
-
-    const [selectedProduct, setSelectedProduct] = useState<IProduto>()
-
-    const getStockBadge = (stock: number, low: number, medium: number) => {
-        if (stock <= low) return 'destructive'
-        if (stock <= medium) return 'outline'
-        return 'secondary'
-    }
-
-    const getStockLabel = (stock: number, low: number, medium: number) => {
-        if (stock <= low) return 'Stock Baixo'
-        if (stock <= medium) return 'Stock Médio'
-        return 'Stock Alto'
-    }
 
     const filteredStock = useMemo(() => {
         return products.filter(item => {
@@ -81,60 +76,134 @@ export default function StockPage() {
         if (currentStore?.id) {
             fetchCategories(currentStore.id)
             fetchProducts(currentStore.id)
-            fetchKPI(currentStore.id)
+            // fetchKPI(currentStore.id)
         }
     }, [fetchCategories, currentStore])
+
+    useEffect(() => {
+        setShowKpi(media ? 'show' : 'notShow')
+    }, [media])
 
     return (
         <div className="p-6 mb-20">
             {/* Header */}
-            <div className="space-y-2 mx-5 mb-10">
-                <h1 className="text-xl md:text-2xl font-bold">
-                    📦 Gestão de Stock
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Controle e monitoramento de produtos
-                </p>
-
-                {/* KPI */}
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    <StatCard
-                        icon={Boxes}
-                        title='Total de Produtos'
-                        value={kpi?.totalProducts || ''}
-                        delay={0.1}
-                        key={'stp'}
-                    // mode=''
-                    />
-
-                    <StatCard
-                        icon={ShoppingCart}
-                        title='Unidades Vendidas'
-                        value={kpi?.totalVendido || 0}
-                        delay={0.1}
-                        key={'stpVen'}
-                    />
-
-                    <StatCard
-                        icon={Container}
-                        title='Unidades em Stock'
-                        value={kpi?.totalStock || '0'}
-                        delay={0.1}
-                        key={'stU'}
-                    // mode=''
-                    />
-
-                    <StatCard
-                        icon={ArrowDown}
-                        title='Produtos com Stock Baixo'
-                        value={kpi?.lowStockProducts || '0'}
-                        delay={0.1}
-                        key={'stpSL'}
-                        mode='error'
-                    />
-
+            <div className="flex justify-between items-center mb-10">
+                <div className="space-y-2 mx-5">
+                    <h1 className="text-xl md:text-2xl font-bold">
+                        📦 Gestão de Stock
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Controle e monitoramento de produtos
+                    </p>
                 </div>
+
+                <Tabs defaultValue={media ? 'show' : 'notShow'} onValueChange={(v: any) => setShowKpi(v)}>
+                    <TabsList>
+                        <TabsTrigger value='show'><ChartColumn /></TabsTrigger>
+                        <TabsTrigger value='notShow'><EyeOff /></TabsTrigger>
+                    </TabsList>
+                </Tabs>
             </div>
+            {/* KPI */}
+            {showKpi === 'show' ? <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 mb-20">
+                <StatCard
+                    icon={Boxes}
+                    title='Produtos'
+                    value={KPI?.stock.data.totalProducts || ''}
+                    delay={0.1}
+                    key={KPI?.stock.data.totalProducts}
+                />
+
+                <StatCard
+                    icon={ArrowDown10}
+                    title='Total de Entradas'
+                    value={KPI?.stock.data.totalEntrada || ''}
+                    delay={0.1}
+                    key={KPI?.stock.data.totalEntrada}
+                />
+
+                <StatCard
+                    icon={ShoppingBag}
+                    title="Total em Stock"
+                    value={KPI?.stock.data.totalStock}
+                    growth={parseFloat(((KPI?.stock.data.totalStock || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
+                    delay={0.7}
+                    key={KPI?.stock.data.totalStock}
+                />
+                <StatCard
+                    icon={Store}
+                    title='Stock - Loja'
+                    value={KPI?.stock.data.storeStock || ''}
+                    growth={parseFloat(((KPI?.stock.data.storeStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1))}
+                    delay={0.1}
+                    key={KPI?.stock.data.storeStock}
+                />
+
+                <StatCard
+                    icon={BikeIcon}
+                    title='Stock - Entregadores'
+                    value={KPI?.stock.data.deliveryStock || ''}
+                    delay={0.1}
+                    growth={parseFloat(((KPI?.stock.data.deliveryStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1))}
+                    key={KPI?.stock.data.deliveryStock}
+                />
+
+                <StatCard
+                    icon={ChartArea}
+                    title="Total Vendidas"
+                    value={KPI?.stock.data.totalSalles}
+                    growth={parseFloat(((KPI?.stock.data.totalSalles || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
+                    description={<p className='m-0 p-0 text-sm text-muted-foreground'>{formatCurrency(KPI?.stock.data.totalSallesValue || 0)}</p>}
+                    delay={1.0}
+                    key={KPI?.stock.data.totalSalles}
+                />
+
+                <StatCard
+                    icon={ShoppingCart}
+                    title="Vendas na Loja"
+                    description={<p className='m-0 p-0 text-sm text-muted-foreground'>
+                        {formatCurrency((KPI?.stock.data.totalSallesValue || 0) - (KPI?.stock.data.deliverySallesValue || 0))}
+                    </p>}
+                    value={KPI?.stock.data.storeSalles}
+                    growth={parseFloat(((KPI?.stock.data.storeSalles || 0) / (KPI?.stock.data.totalSalles || 0) * 100).toFixed(1))}
+                    delay={1.0}
+                    key={KPI?.stock.data.storeSalles}
+                />
+
+                <StatCard
+                    icon={Truck}
+                    title="Vendas com Entregadores"
+                    value={KPI?.stock.data.deliverySalles}
+                    growth={parseFloat(((KPI?.stock.data.deliverySalles || 0) / (KPI?.stock.data.totalSalles || 0) * 100).toFixed(1))}
+                    delay={1.0}
+                    description={<p className='m-0 p-0 text-sm text-muted-foreground'>
+                        {formatCurrency((KPI?.stock.data.deliverySallesValue || 0))}
+                    </p>}
+                    key={KPI?.stock.data.deliverySalles}
+                />
+
+                <StatCard
+                    icon={Star}
+                    title="Produto mais Vendido"
+                    value={KPI?.sales.data.topProducts[0]._sum.quantity}
+                    growth={parseFloat(((KPI?.sales.data.topProducts[0]._sum.quantity || 0) / (KPI?.stock.data.totalSalles || 0) * 100).toFixed(1))}
+                    delay={1.0}
+                    description={<p className='m-0 p-0 text-sm text-muted-foreground'>
+                        {products.find(e => e.id === KPI?.sales.data.topProducts[0].productId)?.name}
+                    </p>}
+                    key={KPI?.stock.data.deliverySalles}
+                />
+
+                <StatCard
+                    icon={ArrowDown}
+                    title='Produtos com Stock Baixo'
+                    value={KPI?.stock.data.lowStockProducts || '0'}
+                    delay={0.1}
+                    key={'stpSL'}
+                    mode='error'
+                />
+
+            </div> : undefined}
 
             {/* Filtros */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-4">
@@ -178,7 +247,7 @@ export default function StockPage() {
             </div>
 
             {/* Tabela */}
-            <ProductTable products={filteredStock}/>
+            <ProductTable products={filteredStock} />
 
             {/* Modals */}
             <StockMovementModal />

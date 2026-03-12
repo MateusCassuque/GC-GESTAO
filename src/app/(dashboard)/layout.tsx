@@ -6,19 +6,28 @@ import { BackButton } from "@/components/layout/backButton"
 import Topbar from "@/components/layout/dropButton"
 import { Sidebar } from "@/components/shared"
 import { useUserStore } from "@/store"
+import { useDashboardStore } from "@/store/dashboard-store"
 import { useStore } from "@/store/useStore"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
 export default function DashboardLayout({ children, }: { children: React.ReactNode }) {
   const { authenticateUser, currentUser, loading } = useUserStore()
-  const { setUserStore } = useStore()
+  const { setUserStore, currentStore } = useStore()
+  const { fetchKpis, KPI, } = useDashboardStore()
+
 
   const [notNavigation, setNotNavigation] = useState(false)
 
   useEffect(() => {
     authenticateUser()
   }, [authenticateUser])
+
+  useEffect(() => {
+    if (currentStore?.id) {
+      fetchKpis(currentStore.id)
+    }
+  }, [fetchKpis, currentStore, currentUser])
 
   useEffect(() => {
     if (currentUser?.store?.id) setUserStore(currentUser.store)

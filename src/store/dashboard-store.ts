@@ -1,6 +1,6 @@
 'use client'
 
-import { KPI } from '@/types/dashboard'
+import { DashboardKPIs } from '@/types/kpi'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { create } from 'zustand'
@@ -8,7 +8,7 @@ import { create } from 'zustand'
 
 
 interface DashboardState {
-    KPI?: KPI
+    KPI?: DashboardKPIs
     loading: boolean
     fetchKpis: (storeId:string) => Promise<void>
 }

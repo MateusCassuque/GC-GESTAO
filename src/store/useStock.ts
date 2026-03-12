@@ -1,7 +1,8 @@
-import { create } from 'zustand'
 import axios from 'axios'
-import { IProduto, IProdutoCreate } from '@/types'
 import { toast } from 'sonner'
+import { create } from 'zustand'
+import { useDashboardStore } from '@/store/dashboard-store'
+import { IProduto, IProdutoCreate } from '@/types'
 import { IStockDelivery, IStockList } from '@/types/deliveryStock'
 
 
@@ -115,8 +116,8 @@ export const useStock = create<StockState>((set, get) => ({
             const res = await axios.post('/api/stock', data)
             if (res.data.success) {
                 toast.success('Stock adicionado com sucesso✅', { position: 'top-center' })
-                const { fetchProducts } = get()
-                await fetchProducts(data.storeId)
+                const { fetchKpis } = useDashboardStore.getState()
+                await fetchKpis(data.storeId)
                 return 'ok'
             }
 
@@ -132,8 +133,8 @@ export const useStock = create<StockState>((set, get) => ({
         try {
             const res = await axios.put(`/api/stock/${id}`, data)
             if (res.data.success) {
-                const { fetchProducts } = get()
-                fetchProducts(data.storeId || '')
+                const { fetchKpis } = useDashboardStore.getState()
+                await fetchKpis(data.storeId || '')
                 toast.success('Stock Ajustado com sucesso✅', { position: 'top-center' })
                 return 'ok'
             } else {

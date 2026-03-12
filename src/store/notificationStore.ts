@@ -4,7 +4,6 @@ import { setAppBadge, clearAppBadge } from '@/lib/pwa-badge'
 import { INotification } from '@/types/notification'
 import { markAllRead, markRead } from '@/db'
 import { toast } from 'sonner'
-import { IUserAuth } from '@/types'
 import axios from 'axios'
 import { UserRole } from '@prisma/client'
 

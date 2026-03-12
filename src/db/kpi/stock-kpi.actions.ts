@@ -4,17 +4,8 @@ import { prisma } from "@/lib/prisma"
 
 export async function getStockKPIs(storeId: string) {
     try {
-        const [products, lowStock, valueSeler, lotCost, history] = await Promise.all([
-            prisma.product.count({ where: { storeId } }),
-
-            prisma.product.count({
-                where: { storeId, stock: { lt: 5 } }
-            }),
-
-            prisma.product.findMany({
-                where: { storeId },
-                select: { price: true, stock: true }
-            }),
+        const [products, lotCost, history, deliveryKpi] = await Promise.all([
+            prisma.product.findMany({ where: { storeId } }),
 
             prisma.lot.findMany({
                 where: { product: { storeId } },
@@ -23,11 +14,13 @@ export async function getStockKPIs(storeId: string) {
 
             prisma.stockHistory.findMany({
                 where: { product: { storeId } },
-                select: { type: true, quantity: true }
-            })
+                include: { product: true }
+            }),
+
+            getDeliveryStockKPI(storeId)
         ])
 
-        const totalReceitas = valueSeler.reduce(
+        const totalReceitas = products.reduce(
             (acc, p) => acc + p.price * p.stock,
             0
         )
@@ -37,23 +30,41 @@ export async function getStockKPIs(storeId: string) {
             0
         )
 
-        const totalStock = history.reduce(
-            (acc, p) => acc + p.quantity,
+        const lowStock = products.filter((e) => e.slowStock >= e.stock).length
+
+        const storeStock = products.reduce(
+            (acc, p) => acc + p.stock,
             0
         )
 
-        const totalVendido = history.filter(e => e.type === 'OUT').reduce(
+        const totalSalles = history.filter(e => e.type === 'OUT' && (e.reason === 'ORDER_CREATE' || e.reason === 'DELIVERY_SALLE')).reduce(
             (acc, p) => acc + p.quantity,
             0
         ) * -1
 
+        const totalSallesValue = history.filter(e => e.type === 'OUT' && (e.reason === 'ORDER_CREATE' || e.reason === 'DELIVERY_SALLE')).reduce(
+            (acc, p) => acc + (p.quantity * p.product.price),
+            0
+        ) * -1
+
+        const storeSalles = history.filter(e => e.type === 'OUT' && (e.reason === 'ORDER_CREATE')).reduce(
+            (acc, p) => acc + p.quantity,
+            0
+        ) * -1
+
+        const totalEntrada = history.filter(e => e.type === 'IN' && (e.reason === 'PRODUCT_ENTRY')).reduce((acc, p) => acc + p.quantity, 0)
+
         const data = {
-            totalProducts: products,
+            totalProducts: products.length,
+            totalSalles,
+            totalSallesValue,
+            totalStock: storeStock + (deliveryKpi.data?.deliveryStock || 0),
             lowStockProducts: lowStock,
             receitas: totalReceitas,
             lucros: totalReceitas - totalCusto,
-            totalStock,
-            totalVendido
+            storeStock, totalEntrada,
+            storeSalles,
+            ...deliveryKpi.data,
         }
 
         return { success: true, data }
@@ -65,17 +76,56 @@ export async function getStockKPIs(storeId: string) {
 export async function getDeliveryStockKPI(storeId: string) {
     try {
         const dlyRes = await prisma.deliveryStock.groupBy({
-            by: ['productId', 'unitCost', 'salePrice'],
+            by: ['productId', 'salePrice'],
             orderBy: { salePrice: 'asc' },
             where: {
                 product: { storeId },
+                quantityRemaining: {
+                    gte: 0
+                }
+            },
+            _count: { deliveryManId: true, productId: true },
+            _sum: { quantityRemaining: true, quantityAssigned: true, quantitySold: true, quantityReturned: true }
+        })
+
+        const totalConsigned = dlyRes.reduce((acc, dly) => acc + (dly.salePrice || 0) * (dly._sum.quantityRemaining || 0), 0)
+
+        const deliveryStock = dlyRes.reduce((acc, dly) => acc + (dly._sum.quantityRemaining || 0), 0)
+        const totalEntrege = dlyRes.reduce((acc, dly) => acc + (dly._sum.quantityAssigned || 0), 0)
+        const deliverySalles = dlyRes.reduce((acc, dly) => acc + (dly._sum.quantitySold || 0), 0)
+        const deliverySallesValue = dlyRes.reduce((acc, dly) => acc + (dly.salePrice || 0) * (dly._sum.quantitySold || 0), 0)
+        const totalDevolvido = dlyRes.reduce((acc, dly) => acc + (dly._sum.quantityReturned || 0), 0)
+
+        const activeDeliverys = dlyRes[0]._count.deliveryManId
+        const deliveryProducts = dlyRes[0]._count.productId
+
+        const data = {
+            deliveryStock, deliveryProducts,
+            activeDeliverys, totalConsigned,
+            deliverySalles, deliverySallesValue,
+            totalDevolvido, totalEntrege,
+        }
+        return { success: true, data }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar dados' }
+    }
+}
+
+
+export async function getStockManKPI(deliveryManId: string) {
+    try {
+        const dlyRes = await prisma.deliveryStock.groupBy({
+            by: ['productId', 'unitCost', 'salePrice'],
+            orderBy: { salePrice: 'asc' },
+            where: {
+                deliveryManId,
                 quantityRemaining: {
                     gt: 0
                 }
             },
             _count: { deliveryManId: true },
             // _sum: { quantityRemaining: true, quantityAssigned: true, quantitySold: true, quantityReturned: true }
-            _sum: { quantityRemaining: true }
+            _sum: { quantityRemaining: true, quantityAssigned: true, quantityReturned: true, quantitySold: true }
         })
 
         const totalConsigned = dlyRes.reduce((acc, dly) => acc + (dly.salePrice || 0) * (dly._sum.quantityRemaining || 1), 0)

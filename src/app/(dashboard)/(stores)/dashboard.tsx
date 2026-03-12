@@ -4,7 +4,6 @@ import { StatusPieChart } from './components/StatusPieChart'
 import { TopProductsTable } from './components/TopProductsTable'
 import { TopCustomersTable } from './components/TopCustomersTable'
 import { UsersByRoleTable } from './components/UsersByRoleTable'
-import { KPI } from '@/types/dashboard'
 import { useStore, useUserStore } from '@/store'
 import { ChartArea, ShoppingBag, ShoppingCart, WalletCards } from 'lucide-react'
 import { StatCard } from '@/components/admin/stat-card'
@@ -17,21 +16,18 @@ import { DashboardSkeleton } from './components/DashboardSkeleton'
 
 
 export default function DashboardPage() {
-    const { fetchKpis, KPI, loading } = useDashboardStore()
+    const { KPI, loading } = useDashboardStore()
     const { loadCustomers, loadProducts } = useOrderModal()
 
     const { currentStore } = useStore()
     const { currentUser } = useUserStore()
 
-
-
     useEffect(() => {
         if (currentStore?.id) {
-            fetchKpis(currentStore.id)
             loadCustomers(currentStore.id)
             loadProducts(currentStore.id)
         }
-    }, [fetchKpis, currentStore])
+    }, [currentStore, currentUser])
 
     if (!currentUser?.storeId) return <SettingsPage />
     if (loading) return <DashboardSkeleton />
@@ -78,7 +74,8 @@ export default function DashboardPage() {
                     <StatCard
                         icon={WalletCards}
                         title="Receitas"
-                        growth={KPI?.financial.revenue.change}
+                        // growth={KPI?.financial.revenue.change}
+                        growth={parseFloat(((KPI?.financial.balance || 0) / (KPI?.stock.data.totalSallesValue || 0) * 100).toFixed(1))}
                         value={formatCurrency(KPI?.financial.balance || 0)}
                         delay={0.4}
                     />
@@ -87,20 +84,23 @@ export default function DashboardPage() {
                         icon={ShoppingCart}
                         title="Total Pedidos"
                         value={KPI?.sales.data.totalOrders}
+                        growth={Number.parseFloat(KPI?.deliveries.rate.toFixed(1) || '0')}
                         delay={0.5}
                     />
 
                     <StatCard
                         icon={ShoppingBag}
-                        title="Unidade em Estoque"
+                        title="Unidades em Stock"
                         value={KPI?.stock.data.totalStock}
+                        growth={parseFloat(((KPI?.stock.data.totalStock || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
                         delay={0.7}
                     />
                     <StatCard
                         icon={ChartArea}
-                        title="Pedidos Entregues"
-                        value={KPI?.deliveries.completed}
-                        growth={Number.parseInt(KPI?.deliveries.rate.toFixed() || '0')}
+                        title="Unidades Vendidas - "
+                        description={<p className='m-0 p-0 text-sm text-muted-foreground'>{formatCurrency(KPI?.stock.data.totalSallesValue || 0)}</p>}
+                        value={KPI?.stock.data.totalSalles}
+                        growth={parseFloat(((KPI?.stock.data.totalSalles || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
                         delay={1.0}
                     />
                 </div>

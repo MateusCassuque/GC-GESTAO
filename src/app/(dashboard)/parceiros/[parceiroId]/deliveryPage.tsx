@@ -8,7 +8,7 @@ import { UserOrderCard } from '../components/userOrderCard'
 import { useOrderModal } from '@/store/orderModalStore'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { IUser, OrderWithRelations } from '@/types'
-import { useStock } from '@/store'
+import { useStock, useUserStore } from '@/store'
 import { DeliveryStockModal } from '../../deliveryStock/components/deliveryStockModal'
 import { DeliveryStockCard } from '../../deliveryStock/components/DeliveryCard'
 import { useDeliveryStock } from '@/store/stock/useDeliveryStockModal'
@@ -24,6 +24,9 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     const [mode, setMode] = useState('list')
     const { fetchStockDeliveryMan, stockDeliveryMan } = useStock()
     const { OpenModal } = useDeliveryStock()
+    const { currentUser } = useUserStore()
+
+    const owner = currentUser?.id === deliveryMen.id
 
     const [search, setSearch] = useState('')
 
@@ -56,7 +59,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     )
 
     useEffect(() => {
-        if (deliveryMen.deliveryMan?.id) fetchStockDeliveryMan(deliveryMen.deliveryMan.id)
+        if (deliveryMen.deliveryMan?.id && !owner) fetchStockDeliveryMan(deliveryMen.deliveryMan.id)
     }, [deliveryMen])
 
     return (
@@ -90,7 +93,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
             </div>
 
             {/* User KPI */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {deliveryMen?.role === 'DELIVERY' && (<>
                     <StatCard
                         icon={Truck}
@@ -107,7 +110,13 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                         growth={parseFloat(((pendentes.length / Entregas.length) * 100).toFixed(2)) || 0}
                         delay={0.5}
                     />
-
+                    {/* <StatCard
+                        icon={Truck}
+                        title='Pendentes'
+                        value={pendentes.length}
+                        growth={parseFloat(((pendentes.length / Entregas.length) * 100).toFixed(2)) || 0}
+                        delay={0.5}
+                    /> */}
                     <StatCard
                         icon={Truck}
                         title='Finalizadas'
@@ -118,86 +127,91 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                 </>)}
             </div>
 
-            <Tabs defaultValue={mode} onValueChange={setMode}>
+            {!owner ?
+                <>
 
-                <div className="w-full flex not-sm:items-center  sm:flex-col not-sm:justify-between justify-end">
-                    <div className="m-4">
-                        <Button
-                            className="w-full"
-                            onClick={(e) => {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                OpenModal('ASSIGN')
-                            }}> {'Atribuir'} <Plus /></Button>
-                    </div>
-                    <div className="sm:w-full sm: justify-end sm:flex">
-                        <TabsList className='gap-2'>
-                            <TabsTrigger value={'list'}> <List /> </TabsTrigger>
-                            <TabsTrigger value={'grid'}> <Grid3X3 /> </TabsTrigger>
-                        </TabsList>
-                    </div>
-                </div>
-            </Tabs>
+                    <Tabs defaultValue={mode} onValueChange={setMode}>
+
+                        <div className="w-full flex not-sm:items-center  sm:flex-col not-sm:justify-between justify-end">
+                            <div className="m-4">
+                                <Button
+                                    className="w-full"
+                                    onClick={(e) => {
+                                        e.stopPropagation()
+                                        e.preventDefault()
+                                        OpenModal('ASSIGN')
+                                    }}> {'Atribuir'} <Plus /></Button>
+                            </div>
+                            <div className="sm:w-full sm: justify-end sm:flex">
+                                <TabsList className='gap-2'>
+                                    <TabsTrigger value={'list'}> <List /> </TabsTrigger>
+                                    <TabsTrigger value={'grid'}> <Grid3X3 /> </TabsTrigger>
+                                </TabsList>
+                            </div>
+                        </div>
+                    </Tabs>
 
 
-            {mode === 'grid'
-                ? <>
-                    {[...statusType].length ? <Tabs defaultValue={status} onValueChange={setStatus}>
-                        <TabsList className=''>
-                            {[...statusType].map(e => (
-                                <TabsTrigger value={e}>{e}</TabsTrigger>
-                            ))}
-                        </TabsList>
+                    {mode === 'grid'
+                        ? <>
+                            {[...statusType].length ? <Tabs defaultValue={status} onValueChange={setStatus}>
+                                <TabsList className=''>
+                                    {[...statusType].map(e => (
+                                        <TabsTrigger value={e}>{e}</TabsTrigger>
+                                    ))}
+                                </TabsList>
 
-                        <TabsContent value={status}>
-                            {filteredOrders.length > 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                    {filteredOrders.map((delivery) => {
-                                        const order = delivery.orders?.find((e, k) => k === 0)
+                                <TabsContent value={status}>
+                                    {filteredOrders.length > 0 ? (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                            {filteredOrders.map((delivery) => {
+                                                const order = delivery.orders?.find((e, k) => k === 0)
 
-                                        if (!order) return null
-                                        return (
-                                            <UserOrderCard
-                                                key={order.id}
-                                                order={order}
-                                                onView={() => {
-                                                    openViewModal({
-                                                        ...order
-                                                    } as OrderWithRelations)
-                                                }}
-                                            />
-                                        )
-                                    })}
-                                </div>
-                            ) : <p>Nenhuma informação disponível</p>}
-                        </TabsContent>
-                    </Tabs> : undefined}
-                </> : <>
-                    {/* <DeliveryStockTable stock={stockDeliveryMan} /> */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {stockDeliveryMan.map((e) => {
-                            return (
-                                <DeliveryStockCard
-                                    deliveryManId={deliveryMen.id || ''}
-                                    qtDevolvido={e.quantityReturned}
-                                    qtInicial={e.quantityAssigned}
-                                    qtVendido={e.quantitySold}
-                                    restante={e.quantityRemaining}
-                                    titulo={e.product?.name}
-                                    key={e.id}
-                                    totalPendente={e.totalPendente}
-                                    items={e.totalQtPendente}
-                                    deliveryStock={e}
-                                />
-                            )
-                        })}
-                    </div>
+                                                if (!order) return null
+                                                return (
+                                                    <UserOrderCard
+                                                        key={order.id}
+                                                        order={order}
+                                                        onView={() => {
+                                                            openViewModal({
+                                                                ...order
+                                                            } as OrderWithRelations)
+                                                        }}
+                                                    />
+                                                )
+                                            })}
+                                        </div>
+                                    ) : <p>Nenhuma informação disponível</p>}
+                                </TabsContent>
+                            </Tabs> : undefined}
+                        </> : <>
+                            {/* <DeliveryStockTable stock={stockDeliveryMan} /> */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {stockDeliveryMan.map((e) => {
+                                    return (
+                                        <DeliveryStockCard
+                                            deliveryManId={deliveryMen.id || ''}
+                                            qtDevolvido={e.quantityReturned}
+                                            qtInicial={e.quantityAssigned}
+                                            qtVendido={e.quantitySold}
+                                            restante={e.quantityRemaining}
+                                            titulo={e.product?.name}
+                                            key={e.id}
+                                            totalPendente={e.totalPendente}
+                                            items={e.totalQtPendente}
+                                            deliveryStock={e}
+                                        />
+                                    )
+                                })}
+                            </div>
+                        </>
+                    }
+
+                    <OrderModal />
+                    <DeliveryStockModal />
+
                 </>
-            }
-
-            <OrderModal />
-            <DeliveryStockModal />
-
+                : undefined}
         </div>
     )
 }
