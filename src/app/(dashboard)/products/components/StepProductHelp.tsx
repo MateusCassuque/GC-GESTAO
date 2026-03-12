@@ -25,7 +25,7 @@ const schema = z.object({
 type SchemaType = z.infer<typeof schema>
 
 export default function StepProductHelp() {
-    const { newProductData, setNewProductData, setStep } = useStockMovement()
+    const { newProductData, setNewProductData, setStep, closeModal, product } = useStockMovement()
     const [UnitCost, setUnitCost] = useState(0)
     const [totalCost, setTotalCost] = useState(0)
     const [unitLucro, setUnitLucro] = useState(0)
@@ -35,8 +35,8 @@ export default function StepProductHelp() {
     const form = useForm<SchemaType>({
         resolver: zodResolver(schema),
         defaultValues: {
-            name: newProductData?.name || '',
-            preco: newProductData?.price?.toFixed(),
+            name: newProductData?.name || product?.name || '',
+            preco: newProductData?.price?.toFixed() || product?.price.toFixed(),
             custoUnit: newProductData?.cost?.toFixed(),
             quantidade: newProductData?.stock?.toFixed(),
         }
@@ -87,7 +87,7 @@ export default function StepProductHelp() {
             price: parseInt(data.preco),
             stock: parseInt(data.quantidade),
         })
-        setStep(2)
+        newProductData?.notLot ? setStep(3) : setStep(2)
     })
 
     return (
@@ -272,9 +272,10 @@ export default function StepProductHelp() {
 
                 <ModalFooter
                     loading={false}
-                    onCancel={() => { }}
+                    stepSended={newProductData?.notLot ? 2 : 1}
+                    onCancel={closeModal}
                     onNext={() => { handleSubmit() }}
-                    onPrev={() => { }}
+                    onPrev={() => { setStep(1) }}
                     textButton="Proximo"
                     notSave
                 />

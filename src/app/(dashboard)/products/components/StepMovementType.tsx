@@ -1,14 +1,23 @@
 import { useStockMovement } from "@/store/stock/useStockModal"
 import { ModalFooter } from "../../orders/components/OrderModal/components/ModalFooter"
 
-export const types = [
+
+
+export const typesMove1 = [
     { label: "Entrada de estoque", value: "ENTRY" },
+]
+
+export const typesMove2 = [
     { label: "Ajuste positivo", value: "ADJUSTMENT_IN" },
     { label: "Ajuste negativo", value: "ADJUSTMENT_OUT" },
 ]
-export default function StepMovementType() {
-    const { type, setType, setStep } = useStockMovement()
 
+export const typesMove = typesMove1.concat(typesMove2)
+
+
+export default function StepMovementType() {
+    const { type, typeModal, setType, setStep } = useStockMovement()
+    const types = typeModal === 'AJUST' ? typesMove2 : typesMove1
     return (
         <>
             <div className="grid grid-cols-1 gap-4 my-4">
@@ -28,7 +37,7 @@ export default function StepMovementType() {
             <ModalFooter
                 loading={false}
                 onCancel={() => { }}
-                onNext={() => { setStep(3) }}
+                onNext={() => { typeModal === 'AJUST' ? setStep(2) : setStep(3) }}
                 onPrev={() => { setStep(1) }}
                 textButton="Proximo"
                 notSave

@@ -28,9 +28,12 @@ export interface IProdutoCreate {
     images: string[] | []
     middleStock: number
     slowStock: number
+
     categoryId?: string | null
     categoryName?: string | null
 
+    lotId?: string
+    notLot?:boolean
 
     expiryAt?: Date
     cost: number

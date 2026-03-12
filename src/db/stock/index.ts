@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma'
 import { IProduto, IProdutoCreate } from '@/types'
+import { StockHistoryReason, StockHistoryType } from '@prisma/client'
 
 
 /* ======================================================
@@ -100,31 +101,64 @@ export async function updateProduct(productId: string, data: Partial<IProdutoCre
  * amount > 0 = entrada
  * amount < 0 = saída
  */
-export async function adjustStock(productId: string, amount: number, reason?: string) {
-    if (amount === 0) return
-
-    return prisma.$transaction(async (tx) => {
-        const product = await tx.product.findUnique({
-            where: { id: productId }
-        })
-
-        if (!product) throw new Error('Produto não encontrado')
-
-        const newStock = product.stock + amount
-
-        if (newStock < 0) {
-            throw new Error('Stock insuficiente')
+export async function adjustStock(productId: string, quantity: number, lotId?: string, unitCost?: number, expiryAt?: Date, newPrice?: number) {
+    try {
+        const validade = expiryAt ? new Date(expiryAt).toISOString() : null
+        if (quantity === 0) {
+            throw new Error('Quantidade inválida')
         }
 
-        await tx.product.update({
-            where: { id: productId },
-            data: { stock: newStock }
-        })
+        return prisma.$transaction(async (tx) => {
+            const product = await tx.product.findUnique({
+                where: { id: productId }
+            })
 
-        // (opcional futuro)
-        // tx.stockMovement.create(...)
-        return { success: true }
-    })
+            if (!product) throw new Error('Produto não encontrado')
+
+            const newStock = product.stock + quantity
+
+            if (newStock < 0) {
+                throw new Error('Stock insuficiente')
+            }
+
+            await tx.product.update({
+                where: { id: productId },
+                data: { stock: { increment: quantity }, price: newPrice ? newPrice : product.price }
+            })
+
+            // Actualizar ou registrar Lot
+            const lot = lotId ? await tx.lot.update({
+                where: {
+                    id: lotId
+                },
+                data: {
+                    quantity: { increment: quantity }
+                }
+            }) : await tx.lot.create({
+                data: {
+                    productId: product.id,
+                    quantity,
+                    unitCost: unitCost || 0,
+                    expiryAt: validade
+                }
+            })
+
+
+            await tx.stockHistory.create({
+                data: {
+                    productId: product.id,
+                    lotId: lot.id,
+                    type: StockHistoryType.IN,
+                    reason: quantity > 0 ? StockHistoryReason.PRODUCT_ENTRY : StockHistoryReason.ADJUSTMENT,
+                    quantity
+                }
+            })
+
+            return { success: true }
+        })
+    } catch (error) {
+        return { success: false, error: (error as Error).message || "Erro ao Ajustar stock" }
+    }
 }
 
 /**

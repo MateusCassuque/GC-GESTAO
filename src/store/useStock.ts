@@ -37,7 +37,7 @@ interface StockState {
     fetchStockDelivery: (storeId: string) => Promise<void>
     fetchStockDeliveryMan: (id: string) => Promise<void>
 
-    updateProduct: (id: string, data: Partial<IProduto>) => Promise<void | string>
+    updateProduct: (id: string, data: Partial<IProdutoCreate>) => Promise<void | string>
     createProduct: (data: IProdutoCreate) => Promise<void | string>
     deleteProduct: (id: string) => Promise<void>
 
@@ -136,6 +136,8 @@ export const useStock = create<StockState>((set, get) => ({
                 fetchProducts(data.storeId || '')
                 toast.success('Stock Ajustado com sucesso✅', { position: 'top-center' })
                 return 'ok'
+            } else {
+                toast.error(res.data.error, { position: 'top-center' })
             }
         } catch (er) {
             toast.error('Erro ao ajustar Stock', { position: 'top-center' })

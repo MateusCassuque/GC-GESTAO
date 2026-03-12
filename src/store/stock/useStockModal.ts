@@ -15,7 +15,7 @@ export interface LotPreview {
 interface StockMovementState {
     step: number
     type?: "ENTRY" | "ADJUSTMENT_IN" | "ADJUSTMENT_OUT" | 'CREATE' | 'EDIT' | 'VIEW'
-    typeModal: 'CREATE' | 'EDIT' | 'VIEW'
+    typeModal: 'CREATE' | 'EDIT' | 'VIEW' | 'AJUST'
     lotPreview: LotPreview[]
 
 
@@ -29,7 +29,7 @@ interface StockMovementState {
     setType: (t: StockMovementState["type"]) => void
     setLotPreview: (l: LotPreview[]) => void
 
-    OpenModal: (type: 'CREATE' | 'EDIT' | 'VIEW', categories: ICategory[], product?: IProduto) => void
+    OpenModal: (type: StockMovementState['typeModal'], categories: ICategory[], product?: IProduto) => void
     closeModal: () => void
 
     setNewProductData: (data: Partial<IProdutoCreate>) => void

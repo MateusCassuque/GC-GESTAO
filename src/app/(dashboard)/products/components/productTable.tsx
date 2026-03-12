@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Eye,  FilePen,  MoreHorizontal,  ShieldClose } from 'lucide-react'
+import { ArrowUpNarrowWideIcon, Eye, FilePen, MoreHorizontal, ShieldClose } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCategories, useStock } from '@/store'
 import { IProduto } from '@/types'
@@ -16,15 +16,15 @@ import StockMovementModal from './StockMovementModal'
 import { StockTableSkeleton } from './StockTableSkeleton'
 
 
-interface props{
+interface props {
     products: IProduto[]
 }
 
-export const ProductTable: React.FC<props>=({products})=> {
+export const ProductTable: React.FC<props> = ({ products }) => {
     const { categories } = useCategories()
     const { loading: isLoading } = useStock()
 
-    const {push}=useRouter()
+    const { push } = useRouter()
 
     const { OpenModal } = useStockMovement()
 
@@ -114,7 +114,7 @@ export const ProductTable: React.FC<props>=({products})=> {
                                                 <DropdownMenuItem onClick={() => push(`/products/${product.id}`)}><Eye /> Detalhes</DropdownMenuItem>
                                                 <Separator />
                                                 {/* <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem> */}
-                                                {/* <DropdownMenuItem onClick={() => OpenModal('CREATE', [], product)}><FilePen /> Ajustar Stock</DropdownMenuItem> */}
+                                                <DropdownMenuItem onClick={() => OpenModal('AJUST', [], product)}><ArrowUpNarrowWideIcon /> Ajustar Stock</DropdownMenuItem>
                                                 <DropdownMenuItem
                                                     // onClick={() => handleToggleActive(product)}
                                                     disabled={isLoading}

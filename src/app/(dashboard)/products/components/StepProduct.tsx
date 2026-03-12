@@ -14,7 +14,7 @@ import { toast } from 'sonner'
 import { Input } from "@/components/ui/input"
 import { formatCurrency } from "@/lib/utils"
 import { ModalFooter } from "../../orders/components/OrderModal/components/ModalFooter"
-import { types } from "./StepMovementType"
+import { typesMove } from "./StepMovementType"
 import z from 'zod'
 
 
@@ -32,11 +32,17 @@ const schema = z.object({
     slowStock: z.string().optional(),
 })
 
+
+const schema2 = z.object({
+    quantity: z.string()
+})
+
 type schemaType = z.infer<typeof schema>
+type schemaType2 = z.infer<typeof schema2>
 
 export default function StepProduct() {
-    const { typeModal: type, setStep, categories, newProductData, type: typeMove, closeModal } = useStockMovement()
-
+    const { typeModal: type, setStep, setNewProductData, categories, newProductData, type: typeMove, product, closeModal } = useStockMovement()
+    const lot = product?.lots?.find((lt) => lt.id === newProductData?.lotId)
     const { loading, adjustStock, createProduct, updateProduct } = useStock()
     const [categoryName, setCategoryName] = useState(false)
     const [noEdit, setNoEdit] = useState(false)
@@ -53,429 +59,328 @@ export default function StepProduct() {
         }
     })
 
-    const handleSubmit = form.handleSubmit(async (data: schemaType) => {
-        if (currentStore?.id) {
-
-            if (!data.categoryId && !data.categoryName) {
-                form.setFocus('categoryId')
-                toast.warning('Seleciona ou informa a categória')
-                return
-            }
-
-            const normalData = {
-                middleStock: Number.parseInt(data.middleStock || ''),
-                slowStock: Number.parseInt(data.slowStock || ''),
-                categoryId: data.categoryId,
-                categoryName: data.categoryName,
-                storeId: currentStore.id,
-                color: data.color,
-                size: data.size,
-                type: data.type,
-            }
-
-            if (type === 'EDIT' && true) {
-                // const res = await updateProduct(product.id, { ...normalData })
-                // if (res) {
-                //     setOpne(false)
-                // }
-                // return
-            }
-
-            if (type === 'CREATE') {
-                const res = await createProduct({
-                    ...normalData,
-                    name: newProductData?.name || '',
-                    cost: newProductData?.cost || 0,
-                    price: newProductData?.price || 0,
-                    stock: newProductData?.stock || 0,
-                    storeId: currentStore.id,
-                    images: []
-                })
-
-                if (res) {
-                    // clearForm()
-                    closeModal()
-                    return
-                }
-            }
-        } else toast.warning('Id do Loja não fornecido, actualiza a página')
+    const form2 = useForm<schemaType2>({
+        resolver: zodResolver(schema2),
     })
 
-    // const clearForm = () => {
-    //     form.setValue('categoryId', '')
-    //     form.setValue('categoryName', '')
+    const handleSubmit = (!newProductData?.lotId && !newProductData?.notLot)
+        ? form.handleSubmit(async (data: schemaType) => {
+            if (currentStore?.id) {
 
-    //     form.setValue('slowStock', '')
-    //     form.setValue('middleStock', '')
-    //     form.setValue('type', '')
-    //     form.setValue('color', '')
-    //     form.setValue('size', '')
-    // }
+                if (type === 'CREATE' && !data.categoryId && !data.categoryName) {
+                    form.setFocus('categoryId')
+                    toast.warning('Seleciona ou informa a categória')
+                    return
+                }
 
-    // const setForm = (product: IProduto) => {
-    //     form.setValue('categoryId', product?.categoryId || '')
+                const normalData = {
+                    middleStock: Number.parseInt(data.middleStock || ''),
+                    slowStock: Number.parseInt(data.slowStock || ''),
+                    categoryId: data.categoryId,
+                    categoryName: data.categoryName,
+                    storeId: currentStore.id,
+                    color: data.color,
+                    size: data.size,
+                    type: data.type,
+                }
 
-    //     form.setValue('slowStock', product.slowStock.toString())
-    //     form.setValue('middleStock', product.middleStock.toString())
-    //     form.setValue('type', product?.type || '')
-    //     form.setValue('color', product?.color || '')
-    //     form.setValue('size', product?.size || '')
+                if (type === 'EDIT' && true) {
+                    // const res = await updateProduct(product.id, { ...normalData })
+                    // if (res) {
+                    //     setOpne(false)
+                    // }
+                    // return
+                }
 
-    //     // form.setValue('categoryName', categories.find(e => e.id === product.categoryId)?.name)
-    // }
+                if (type === 'CREATE') {
+                    const res = await createProduct({
+                        ...normalData,
+                        name: newProductData?.name || '',
+                        cost: newProductData?.cost || 0,
+                        price: newProductData?.price || 0,
+                        stock: newProductData?.stock || 0,
+                        storeId: currentStore.id,
+                        images: []
+                    })
 
+                    if (res) {
+                        // clearForm()
+                        closeModal()
+                        return
+                    }
+                }
+            } else toast.warning('Id do Loja não fornecido, actualiza a página')
+        })
+        : form2.handleSubmit(async (data: schemaType2) => {
+            if (currentStore?.id) {
 
+                if (type === 'AJUST' && product) {
+                    const res = await updateProduct(product.id, {
+                        stock: parseInt(data.quantity),
+                        lotId: newProductData.lotId,
+                        storeId: currentStore.id
+                    })
 
-    // useEffect(() => {
-    //     // fetch produtos do store
-    //     fetch("/api/products")
-    //         .then(r => r.json())
-    //         .then(setProducts)
-    // }, [])
+                    if (res) {
+                        closeModal()
+                    }
 
-    // useEffect(() => {
-    //     if (type === "ADJUSTMENT_OUT" && productId) {
-    //         fetch(`/api/stock/lot-preview?productId=${productId}`)
-    //             .then(r => r.json())
-    //             .then(setLotPreview)
-    //     }
-    // }, [type, productId])
+                    return
+                }
+            } else toast.warning('Id do Loja não fornecido, actualiza a página')
+        })
 
     return (
-        <Form {...form}>
-            <form onSubmit={handleSubmit} >
-                <div className="grid gap-2 m-5 sm:grid-cols-2 overflow-auto">
-                    <div className='grid gap-4 not-sm:space-y-2'>
-                        <FormField
-                            name="type"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    {type === 'VIEW' ?
-                                        <Label>Tipo</Label>
-                                        : undefined}
-                                    <InputWithIcon
-                                        {...field}
-                                        icon={ShoppingBag}
-                                        not_edit
-                                        className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
-                                        readOnly={noEdit}
-                                        placeholder="Tipo do Produto"
-                                    />
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            name="size"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    {type === 'VIEW' ?
-                                        <Label>Tamanho</Label>
-                                        : undefined}
-                                    <InputWithIcon
-                                        {...field}
-                                        icon={FileAxis3dIcon}
-                                        not_edit
-                                        className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
-                                        readOnly={noEdit}
-                                        placeholder="Tamanho"
-                                    />
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            name="color"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    {type === 'VIEW' ?
-                                        <Label>Cor</Label>
-                                        : undefined}
-                                    <InputWithIcon
-                                        {...field}
-                                        icon={FileChartPieIcon}
-                                        not_edit
-                                        className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
-                                        readOnly={noEdit}
-                                        placeholder="Cor"
-                                    />
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-
-                        <div className="flex gap-2">
-                            <div className="w-[90%]">
-                                {(categoryName || type === 'VIEW') ? <FormField
-                                    name="categoryName"
-                                    control={form.control}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            {type === 'VIEW' ?
-                                                <Label>Categória</Label>
-                                                : undefined}
-                                            <InputWithIcon
-                                                icon={ShoppingCart}
-                                                {...field}
-                                                className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
-                                                readOnly={noEdit}
-                                                not_edit
-                                                placeholder='Categória'
-                                            />
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                /> : <FormField
-                                    name="categoryId"
-                                    control={form.control}
-                                    render={({ field }) => (
-                                        <FormItem className='ml-7'>
-                                            <ComboSelect
-                                                {...field}
-                                                options={categories.map(c => {
-                                                    return {
-                                                        label: c.name,
-                                                        value: c.id
-                                                    }
-                                                })}
-                                                onValueChange={field.onChange}
-                                                placeholder='Categória'
-
-                                            />
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />}
-                            </div>
-                            {!noEdit && <Button type='button' size={'icon'} variant={'secondary'} onClick={(e) => {
-                                e.preventDefault()
-                                setCategoryName(!categoryName)
-                                categoryName ? form.setValue('categoryId', '') : form.setValue('categoryName', '')
-                            }}> {categoryName ? <X /> : <Plus />} </Button>}
-                        </div>
-
-                        {/* <div className="grid grid-cols-2">
-                                <FormField
-                                    name="price"
-                                    control={form.control}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            {type === 'VIEW' ?
-                                                <Label>Preço</Label>
-                                                : undefined}
-                                            <InputWithIcon
-                                                {...field}
-                                                icon={BadgeDollarSign}
-                                                type="number"
-                                                className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
-                                                not_edit
-                                                readOnly={noEdit}
-                                                placeholder="Preço"
-                                            />
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    name="stock"
-                                    control={form.control}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            {type === 'VIEW' ?
-                                                <Label>Stock</Label>
-                                                : undefined}
-                                            <InputWithIcon
-                                                {...field}
-                                                not_edit
-                                                className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
-                                                icon={Boxes}
-                                                type="number"
-                                                placeholder="Stock inicial"
-                                                readOnly={type === 'EDIT' || type === 'VIEW'}
-                                            />
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </div> */}
-
-                        <div className="grid grid-cols-2 mb-10">
+        <>
+            <div className={`${!newProductData?.notLot ? 'grid gap-2 m-5 sm:grid-cols-2 items-center' : ''} overflow-auto`}>
+                {(!newProductData?.lotId && !newProductData?.notLot) ? <Form {...form} key={'new'}>
+                    <form onSubmit={handleSubmit} >
+                        <div className='grid gap-4 not-sm:space-y-2'>
                             <FormField
-                                name="middleStock"
+                                name="type"
                                 control={form.control}
                                 render={({ field }) => (
                                     <FormItem>
                                         {type === 'VIEW' ?
-                                            <Label>Stock médio</Label>
+                                            <Label>Tipo</Label>
                                             : undefined}
                                         <InputWithIcon
                                             {...field}
-                                            icon={ShoppingBasket}
-                                            type="number"
-                                            className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
+                                            icon={ShoppingBag}
                                             not_edit
+                                            className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
                                             readOnly={noEdit}
-                                            placeholder="Stock médio"
+                                            placeholder="Tipo do Produto"
                                         />
                                         <FormMessage />
                                     </FormItem>
                                 )}
                             />
+
                             <FormField
-                                name="slowStock"
+                                name="size"
                                 control={form.control}
                                 render={({ field }) => (
                                     <FormItem>
                                         {type === 'VIEW' ?
-                                            <Label>Stock Baixo</Label>
+                                            <Label>Tamanho</Label>
                                             : undefined}
                                         <InputWithIcon
                                             {...field}
+                                            icon={FileAxis3dIcon}
                                             not_edit
                                             className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
-                                            icon={ShoppingBasket}
-                                            type="number"
-                                            placeholder="Stock baixo"
                                             readOnly={noEdit}
+                                            placeholder="Tamanho"
                                         />
                                         <FormMessage />
                                     </FormItem>
                                 )}
                             />
-                        </div>
+
+                            <FormField
+                                name="color"
+                                control={form.control}
+                                render={({ field }) => (
+                                    <FormItem>
+                                        {type === 'VIEW' ?
+                                            <Label>Cor</Label>
+                                            : undefined}
+                                        <InputWithIcon
+                                            {...field}
+                                            icon={FileChartPieIcon}
+                                            not_edit
+                                            className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
+                                            readOnly={noEdit}
+                                            placeholder="Cor"
+                                        />
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
 
 
-                        <FormField
-                            name="expiryAt"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    {type === 'VIEW' ?
-                                        <Label>Data de validade</Label>
-                                        : undefined}
-                                    <Input
-                                        {...field}
-                                        className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
-                                        type="date"
-                                        placeholder="Data de validade"
-                                        readOnly={noEdit}
-                                    />
-                                    <FormMessage />
-                                    <FormDescription>Data de válidade, se aplicavél.</FormDescription>
-                                </FormItem>
-                            )}
-                        />
-                    </div>
+                            <div className="flex gap-2">
+                                <div className="w-[90%]">
+                                    {(categoryName || type === 'VIEW') ? <FormField
+                                        name="categoryName"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                {type === 'VIEW' ?
+                                                    <Label>Categória</Label>
+                                                    : undefined}
+                                                <InputWithIcon
+                                                    icon={ShoppingCart}
+                                                    {...field}
+                                                    className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
+                                                    readOnly={noEdit}
+                                                    not_edit
+                                                    placeholder='Categória'
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    /> : <FormField
+                                        name="categoryId"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem className='ml-7'>
+                                                <ComboSelect
+                                                    {...field}
+                                                    options={categories.map(c => {
+                                                        return {
+                                                            label: c.name,
+                                                            value: c.id
+                                                        }
+                                                    })}
+                                                    onValueChange={field.onChange}
+                                                    placeholder='Categória'
 
-
-                    <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 space-y-2 not-sm:my-10">
-                        <h3 className="text-2xl text-center font-medium" >{'Resumo'.toUpperCase()}</h3>
-                        <p className="border-b p-2 flex justify-between">Produto: <span className={``}>
-                            {newProductData?.name}
-                        </span></p>
-
-                        <p className="border-b p-2 flex justify-between">Custo Unitário: <span className={"font-normal"}>
-                            {formatCurrency(newProductData?.cost || 0)}
-                        </span></p>
-
-                        <p className="border-b p-2 flex justify-between">Preço de Venda: <span className={"text-green-600"}>
-                            {formatCurrency(newProductData?.price || 0)}
-                        </span></p>
-
-                        <p className="border-b p-2 flex justify-between">
-                            <span className="">Quantidade:</span> <span className={"font-normal"}>{newProductData?.stock}</span>
-                        </p>
-
-                        <p className="border-b p-2 flex justify-between">
-                            <span className="">Tipo:</span> <span className={"font-normal"}>{types.find(e => e.value === typeMove)?.label}</span>
-                        </p>
-
-                        {/* <p className="border-b p-2 flex justify-between">
-                            <span className="">Quantidade</span> <span className={"font-normal"}>{newProductData?.stock}</span>
-                        </p> */}
-
-
-                        {/* {price ? <p className={`mx-auto m-4 flex flex-col justify-center items-center ${margin >= 25 ? " font-normal bg-green-600" : "bg-red-600"} border shadow-lg py-10 px-4 w-fit rounded-2xl text-white`}>
-                                                    <span className="">Lucro Total</span>
-                                                    <span className={`text-2xl `}>{formatCurrency(20)}</span>
-                                                </p> : undefined}
-                        
-                                                {margin && <p className={` text-center ${margin <= 14 ? 'text-red-500' : (margin > 15 && margin < 35) ? 'text-orange-500' : 'text-green-500'}`}>
-                                                    {margin <= 14
-                                                        ? <span>{margin}% de margem de Lucro, muito baixa, considere recalcular</span>
-                                                        : (margin >= 15 && margin < 35) ? <span>{margin}% de margem de Lucro, arriscado, mas está bom</span>
-                                                            : <span>{margin}% de margem de Lucro, está optímo</span>}
-                                                </p>} */}
-                    </div>
-
-                    {/* {type === 'ADJUSTMENT_IN' && (
-                        <FormField
-                            name="stock"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <InputWithIcon
-                                        {...field}
-                                        not_edit
-                                        icon={Box}
-                                        type="number"
-                                        placeholder="Stock inicial"
-                                        readOnly={loading}
-                                    />
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    )} */}
-                </div>
-
-
-                {/* <DialogFooter>
-                        {type === 'CREATE' ? <Button className='w-full' type='submit' disabled={loading} >
-                            Registrar Produto
-                            {loading ? <Loader2 className='animate-spin' /> : <Save />}
-                        </Button> : type === 'EDIT' ?
-                            noEdit ?
-                                <Button className='text-end' variant={'secondary'} type='button' onClick={(e) => {
-                                    e.preventDefault()
-                                    setNoEdit(false)
-                                }}>
-                                    Editar Produto
-                                    <FileEdit />
-                                </Button> :
-                                <div className='flex items-center justify-end gap-6'>
-                                    <Button className='text-end' variant={'destructive'} type='button' onClick={(e) => {
-                                        e.preventDefault()
-                                        setNoEdit(true)
-                                        // product ? setForm(product) : clearForm()
-                                    }}>
-                                        Cancelar
-                                        <X />
-                                    </Button>
-                                    <Button className='' type='submit' disabled={loading}>
-                                        Salvar
-                                        {loading ? <Loader2 className='animate-spin' /> : <Save />}
-                                    </Button>
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />}
                                 </div>
-                            : undefined}
-                    </DialogFooter> */}
+                                {!noEdit && <Button type='button' size={'icon'} variant={'secondary'} onClick={(e) => {
+                                    e.preventDefault()
+                                    setCategoryName(!categoryName)
+                                    categoryName ? form.setValue('categoryId', '') : form.setValue('categoryName', '')
+                                }}> {categoryName ? <X /> : <Plus />} </Button>}
+                            </div>
 
-                <ModalFooter
-                    loading={loading}
-                    onCancel={() => { }}
-                    onPrev={() => { setStep(2) }}
-                    onNext={() => { handleSubmit() }}
-                    textButton="Proximo"
-                    notSave
-                    stepSended={2}
-                />
-            </form>
-        </Form>
+                            <div className="grid grid-cols-2 mb-10">
+                                <FormField
+                                    name="middleStock"
+                                    control={form.control}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            {type === 'VIEW' ?
+                                                <Label>Stock médio</Label>
+                                                : undefined}
+                                            <InputWithIcon
+                                                {...field}
+                                                icon={ShoppingBasket}
+                                                type="number"
+                                                className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
+                                                not_edit
+                                                readOnly={noEdit}
+                                                placeholder="Stock médio"
+                                            />
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    name="slowStock"
+                                    control={form.control}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            {type === 'VIEW' ?
+                                                <Label>Stock Baixo</Label>
+                                                : undefined}
+                                            <InputWithIcon
+                                                {...field}
+                                                not_edit
+                                                className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
+                                                icon={ShoppingBasket}
+                                                type="number"
+                                                placeholder="Stock baixo"
+                                                readOnly={noEdit}
+                                            />
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+
+
+                            <FormField
+                                name="expiryAt"
+                                control={form.control}
+                                render={({ field }) => (
+                                    <FormItem>
+                                        {type === 'VIEW' ?
+                                            <Label>Data de validade</Label>
+                                            : undefined}
+                                        <Input
+                                            {...field}
+                                            className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
+                                            type="date"
+                                            placeholder="Data de validade"
+                                            readOnly={noEdit}
+                                        />
+                                        <FormMessage />
+                                        <FormDescription>Data de válidade, se aplicavél.</FormDescription>
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+
+                    </form>
+                </Form> : newProductData.lotId ? <Form {...form2} key={'ajust'}>
+                    <form onSubmit={handleSubmit} >
+                        <div className='grid gap-4 not-sm:space-y-2'>
+                            <FormField
+                                name="quantity"
+                                control={form2.control}
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <Label>Quantidade:</Label>
+                                        <InputWithIcon
+                                            type="number"
+                                            min={1}
+                                            {...field}
+                                            icon={ShoppingBag}
+                                            not_edit
+                                            className={`text-black dark:text-white ${type === 'VIEW' ? 'border-none' : ''}`}
+                                            readOnly={noEdit}
+                                            placeholder="Quantidade"
+                                        />
+                                        <FormMessage />
+                                        <FormDescription>Quantidade a adicionar no stock</FormDescription>
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+
+                    </form>
+                </Form> : null}
+
+                <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 space-y-2 not-sm:my-10">
+                    <h3 className="text-2xl text-center font-medium" >{'Resumo'.toUpperCase()}</h3>
+                    <p className="border-b p-2 flex justify-between">Produto: <span className={``}>
+                        {newProductData?.name || product?.name}
+                    </span></p>
+
+                    <p className="border-b p-2 flex justify-between">Custo Unitário: <span className={"font-normal"}>
+                        {formatCurrency(newProductData?.cost || lot?.unitCost || 0)}
+                    </span></p>
+
+                    <p className="border-b p-2 flex justify-between">Preço de Venda: <span className={"text-green-600"}>
+                        {formatCurrency(newProductData?.price || product?.price || 0)}
+                    </span></p>
+
+                    {!newProductData?.lotId ? <p className="border-b p-2 flex justify-between">
+                        <span className="">Quantidade:</span> <span className={"font-normal"}>{newProductData?.stock}</span>
+                    </p> : null}
+
+                    <p className="border-b p-2 flex justify-between">
+                        <span className="">Tipo:</span> <span className={"font-normal"}>{typesMove.find(e => e.value === typeMove)?.label}</span>
+                    </p>
+                </div>
+            </div>
+
+            <ModalFooter
+                loading={loading}
+                onCancel={() => { }}
+                onPrev={() => { typeMove === 'ENTRY' ? setStep(1) : setStep(2) }}
+                onNext={() => { handleSubmit() }}
+                textButton="Proximo"
+                notSave
+                stepSended={2}
+            />
+        </>
     )
 }
