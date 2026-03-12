@@ -115,13 +115,13 @@ export const ProductTable: React.FC<props> = ({ products }) => {
                                                 <Separator />
                                                 {/* <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem> */}
                                                 <DropdownMenuItem onClick={() => OpenModal('AJUST', [], product)}><ArrowUpNarrowWideIcon /> Ajustar Stock</DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                    // onClick={() => handleToggleActive(product)}
+                                                {/* <DropdownMenuItem
+                                                    onClick={() => handleToggleActive(product)}
                                                     disabled={isLoading}
                                                 >
                                                     <ShieldClose />
                                                     {isLoading ? 'Carregando...' : product.isActive ? 'Desativar' : 'Ativar'}
-                                                </DropdownMenuItem>
+                                                </DropdownMenuItem> */}
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>

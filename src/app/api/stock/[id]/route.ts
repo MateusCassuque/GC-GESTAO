@@ -28,7 +28,7 @@ export async function PUT(req: Request, context: any) {
             return NextResponse.json({ error: 'ID não fornecido', success: false })
         }
 
-        const { name, price, middleStock, slowStock, color, size, type, stock, lotId, unitCost, expiryAt, newPrice } =
+        const { name, price, middleStock, slowStock, color, size, type, stock, lotId, cost: unitCost, expiryAt, price: newPrice } =
             await req.json()
 
         if (stock) {

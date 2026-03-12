@@ -186,7 +186,7 @@ export async function listProducts(storeId: string) {
             orderBy: {
                 createdAt: 'desc'
             },
-            include: { lots: true }
+            include: { lots: { orderBy: { createdAt: 'asc' } }, }
         })
 
         return { success: true, data: pr }
@@ -206,7 +206,7 @@ export async function getProductById(productId: string) {
             }, include: {
                 lots: {
                     // where: { quantity: { gt: 0 } },
-                    orderBy: { createdAt: 'desc' },
+                    orderBy: { createdAt: 'asc' },
                     include: {
                         stockHistories: { orderBy: { createdAt: 'desc' } },
                         deliveryStocks: { orderBy: { createdAt: 'desc' }, where: { quantityRemaining: { gt: 0 } } }

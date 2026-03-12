@@ -111,7 +111,7 @@ export default function StepProduct() {
                 }
             } else toast.warning('Id do Loja não fornecido, actualiza a página')
         })
-        : form2.handleSubmit(async (data: schemaType2) => {
+        : newProductData.lotId ? form2.handleSubmit(async (data: schemaType2) => {
             if (currentStore?.id) {
 
                 if (type === 'AJUST' && product) {
@@ -128,11 +128,29 @@ export default function StepProduct() {
                     return
                 }
             } else toast.warning('Id do Loja não fornecido, actualiza a página')
-        })
+        }) : async() => {
+            if (currentStore?.id) {
+
+                if (type === 'AJUST' && product) {
+                    const res = await updateProduct(product.id, {
+                        stock: newProductData.stock,
+                        cost: newProductData.cost,
+                        price: newProductData.price,
+                        storeId: currentStore.id
+                    })
+
+                    if (res) {
+                        closeModal()
+                    }
+
+                    return
+                }
+            } else toast.warning('Id do Loja não fornecido, actualiza a página')
+        }
 
     return (
         <>
-            <div className={`${!newProductData?.notLot ? 'grid gap-2 m-5 sm:grid-cols-2 items-center' : ''} overflow-auto`}>
+            <div className={`${!newProductData?.notLot ? 'grid gap-2 m-5 sm:grid-cols-2 items-center' : ''} my-4 overflow-auto`}>
                 {(!newProductData?.lotId && !newProductData?.notLot) ? <Form {...form} key={'new'}>
                     <form onSubmit={handleSubmit} >
                         <div className='grid gap-4 not-sm:space-y-2'>

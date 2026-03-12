@@ -28,7 +28,7 @@ export async function completeOrder(orderId: string) {
 
             // const COMMISSION_RATE = 0.1
             // const commission = order.total * COMMISSION_RATE
-            const netAmount = order.total - (order?.deliveryFee || 0)
+            // const netAmount = order.total - (order?.deliveryFee || 0)
 
             // Atualiza status do pedido
             await tx.order.update({

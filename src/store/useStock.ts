@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { useDashboardStore } from '@/store/dashboard-store'
 import { IProduto, IProdutoCreate } from '@/types'
 import { IStockDelivery, IStockList } from '@/types/deliveryStock'
+import { useUserStore } from './userStore'
 
 
 
@@ -133,8 +134,8 @@ export const useStock = create<StockState>((set, get) => ({
         try {
             const res = await axios.put(`/api/stock/${id}`, data)
             if (res.data.success) {
-                const { fetchKpis } = useDashboardStore.getState()
-                await fetchKpis(data.storeId || '')
+                const { authenticateUser } = useUserStore.getState()
+                await authenticateUser(true)
                 toast.success('Stock Ajustado com sucesso✅', { position: 'top-center' })
                 return 'ok'
             } else {

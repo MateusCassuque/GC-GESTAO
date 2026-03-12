@@ -24,7 +24,7 @@ export default function StockMovementModal({ onClose }: props) {
 
     return (
         <Dialog open={open} onOpenChange={() => { onClose ? onClose() : closeModal() }}>
-            <DialogContent className={` overflow-auto max-h-[95%] ${((step == 1 && typeModal === 'CREATE') || (step === 3 && !newProductData?.notLot) || (newProductData?.notLot && step === 2)) ? 'min-w-[65%] ' : ''}`}>
+            <DialogContent className={` overflow-auto max-h-[95%] ${((step == 1 && (typeModal === 'CREATE' || typeModal === 'VIEW')) || (step === 3 && !newProductData?.notLot) || (newProductData?.notLot && step === 2)) ? 'min-w-[65%] ' : ''}`}>
                 <DialogHeader >
                     {typeModal === 'CREATE' ? <DialogTitle className="border-b p-6">
                         {step === 1 ? 'Cálculo de Viabilidade do Produto'
@@ -49,12 +49,6 @@ export default function StockMovementModal({ onClose }: props) {
                         </motion.div>}
                         {step === 3 && <motion.div key={2} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <StepProduct />
-                        </motion.div>}
-                        {step === 4 && <motion.div key={3} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
-                            {/* <StepDetails /> */}step 3
-                        </motion.div>}
-                        {step === 5 && <motion.div key={4} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
-                            {/* <StepConfirm /> */}step 4
                         </motion.div>}
                     </div> : undefined}
 

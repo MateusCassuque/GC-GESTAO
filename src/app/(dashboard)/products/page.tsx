@@ -104,6 +104,7 @@ export default function StockPage() {
                     </TabsList>
                 </Tabs>
             </div>
+            
             {/* KPI */}
             {showKpi === 'show' ? <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 mb-20">
                 <StatCard
@@ -118,7 +119,7 @@ export default function StockPage() {
                     icon={ArrowDown10}
                     title='Total de Entradas'
                     value={KPI?.stock.data.totalEntrada || ''}
-                    delay={0.1}
+                    delay={0.2}
                     key={KPI?.stock.data.totalEntrada}
                 />
 
@@ -127,7 +128,7 @@ export default function StockPage() {
                     title="Total em Stock"
                     value={KPI?.stock.data.totalStock}
                     growth={parseFloat(((KPI?.stock.data.totalStock || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
-                    delay={0.7}
+                    delay={0.3}
                     key={KPI?.stock.data.totalStock}
                 />
                 <StatCard
@@ -135,7 +136,7 @@ export default function StockPage() {
                     title='Stock - Loja'
                     value={KPI?.stock.data.storeStock || ''}
                     growth={parseFloat(((KPI?.stock.data.storeStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1))}
-                    delay={0.1}
+                    delay={0.4}
                     key={KPI?.stock.data.storeStock}
                 />
 
@@ -143,7 +144,7 @@ export default function StockPage() {
                     icon={BikeIcon}
                     title='Stock - Entregadores'
                     value={KPI?.stock.data.deliveryStock || ''}
-                    delay={0.1}
+                    delay={0.5}
                     growth={parseFloat(((KPI?.stock.data.deliveryStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1))}
                     key={KPI?.stock.data.deliveryStock}
                 />
@@ -154,7 +155,7 @@ export default function StockPage() {
                     value={KPI?.stock.data.totalSalles}
                     growth={parseFloat(((KPI?.stock.data.totalSalles || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
                     description={<p className='m-0 p-0 text-sm text-muted-foreground'>{formatCurrency(KPI?.stock.data.totalSallesValue || 0)}</p>}
-                    delay={1.0}
+                    delay={0.5}
                     key={KPI?.stock.data.totalSalles}
                 />
 
@@ -166,7 +167,7 @@ export default function StockPage() {
                     </p>}
                     value={KPI?.stock.data.storeSalles}
                     growth={parseFloat(((KPI?.stock.data.storeSalles || 0) / (KPI?.stock.data.totalSalles || 0) * 100).toFixed(1))}
-                    delay={1.0}
+                    delay={0.4}
                     key={KPI?.stock.data.storeSalles}
                 />
 
@@ -175,7 +176,7 @@ export default function StockPage() {
                     title="Vendas com Entregadores"
                     value={KPI?.stock.data.deliverySalles}
                     growth={parseFloat(((KPI?.stock.data.deliverySalles || 0) / (KPI?.stock.data.totalSalles || 0) * 100).toFixed(1))}
-                    delay={1.0}
+                    delay={0.3}
                     description={<p className='m-0 p-0 text-sm text-muted-foreground'>
                         {formatCurrency((KPI?.stock.data.deliverySallesValue || 0))}
                     </p>}
@@ -187,7 +188,7 @@ export default function StockPage() {
                     title="Produto mais Vendido"
                     value={KPI?.sales.data.topProducts[0]._sum.quantity}
                     growth={parseFloat(((KPI?.sales.data.topProducts[0]._sum.quantity || 0) / (KPI?.stock.data.totalSalles || 0) * 100).toFixed(1))}
-                    delay={1.0}
+                    delay={0.2}
                     description={<p className='m-0 p-0 text-sm text-muted-foreground'>
                         {products.find(e => e.id === KPI?.sales.data.topProducts[0].productId)?.name}
                     </p>}
