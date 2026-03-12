@@ -1,4 +1,4 @@
 export * from './tema'
 export * from './footer'
 export * from './navbar'
-export * from './sidebar'
+export * from '../layout/OnUse/sidebar'

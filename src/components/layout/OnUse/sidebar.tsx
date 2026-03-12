@@ -6,8 +6,9 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { sidebarItems } from "@/lib/constantes"
 import { useState, useTransition } from "react"
-import { Progress } from "../ui/progress"
+import { Progress } from "../../ui/progress"
 import Image from "next/image"
+import { useStore } from "@/store"
 
 
 
@@ -15,6 +16,7 @@ export function Sidebar({ role, }: { role: string }) {
   const pathname = usePathname()
   const [padding, StartTransition] = useTransition()
   const [count, setCount] = useState(0)
+  const { currentStore } = useStore()
 
   const handleCount = (value: number) => {
     setInterval(() => {
@@ -35,8 +37,8 @@ export function Sidebar({ role, }: { role: string }) {
     >
       <div className="px-4 flex flex-col items-center justify-center border-b mb-1">
         <Image
-          alt={"Logotipo do GC"}
-          src={'/placeholder.png'}
+          alt={"Logotipo do GC ou da Loja"}
+          src={currentStore?.logo ? currentStore.logo : '/placeholder.png'}
           width={200}
           height={200}
           className={``}
