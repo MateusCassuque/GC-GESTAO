@@ -275,3 +275,55 @@ export async function listProductsByCategory(storeId: string, categoryId: string
         }
     })
 }
+
+
+/**
+ * busca avancada / marktplace
+ */
+
+export interface propsSearch { query?: string, minPrice?: number, maxPrice?: number, category?: string, sort?: string }
+export async function searchProducts({ query, minPrice, maxPrice, category, sort }: propsSearch) {
+    try {
+        const products = await prisma.product.findMany({
+            where: {
+                AND: [
+
+                    query
+                        ? {
+                            name: {
+                                contains: query,
+                                mode: "insensitive"
+                            }
+                        }
+                        : {},
+
+                    category
+                        ? { category: { name: category } }
+                        : {},
+
+                    minPrice
+                        ? { price: { gte: minPrice } }
+                        : {},
+
+                    maxPrice
+                        ? { price: { lte: maxPrice } }
+                        : {}
+
+                ],
+                isActive: true,
+                stock: { gt: 0 }
+            },
+
+            orderBy:
+                sort === "price_asc"
+                    ? { price: "asc" }
+                    : sort === "price_desc"
+                        ? { price: "desc" }
+                        : { createdAt: "desc" }
+
+        })
+        return { success: true, data: products }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar produtos' }
+    }
+}

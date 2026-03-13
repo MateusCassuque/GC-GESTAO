@@ -6,19 +6,18 @@ import { DeliveryStockModal } from "./components/deliveryStockModal"
 import { useStock, useStore } from "@/store"
 import { useEffect } from "react"
 import { DeliveryStockCards } from "./components/DeliveryStockGridCards"
-import {  Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import { DeliveryStockKpis } from "./components/DeliveryStockKpis"
 
 export default function DeliveryStockPage() {
     const { OpenModal } = useDeliveryStock()
-    const { fetchStockDelivery, fetchDeliveryKPI, stockDelivery } = useStock()
+    const { fetchStockDelivery, stockDelivery } = useStock()
     const { currentStore } = useStore()
 
 
     useEffect(() => {
         if (currentStore?.id) {
             fetchStockDelivery(currentStore.id)
-            fetchDeliveryKPI(currentStore.id)
         }
     }, [currentStore, fetchStockDelivery])
 

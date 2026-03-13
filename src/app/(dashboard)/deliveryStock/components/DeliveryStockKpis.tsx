@@ -4,9 +4,11 @@ import { useStock } from "@/store"
 import { BikeIcon, DollarSign, Users2 } from "lucide-react"
 import { StatCard } from "@/components/admin/stat-card"
 import { formatCurrency } from "@/lib/utils"
+import { useDashboardStore } from "@/store/dashboard-store"
 
 export function DeliveryStockKpis() {
-    const { deliveryStockkpi, totalPendente } = useStock()
+    const { totalPendente } = useStock()
+    const { KPI } = useDashboardStore()
 
     return (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -14,7 +16,7 @@ export function DeliveryStockKpis() {
                 icon={BikeIcon}
                 title="Unidades com entregadores"
                 delay={0.5}
-                value={deliveryStockkpi?.totalUnidades || 0}
+                value={KPI?.stock.data.deliveryStock || 0}
             />
 
             <StatCard
@@ -28,14 +30,14 @@ export function DeliveryStockKpis() {
                 icon={Users2}
                 title="Entregadores activos"
                 delay={0.5}
-                value={deliveryStockkpi?.totalDeliverys || 0}
+                value={KPI?.stock.data.activeDeliverys || 0}
             />
 
             <StatCard
                 icon={DollarSign}
                 title="Valor consignado"
                 delay={0.5}
-                value={formatCurrency(deliveryStockkpi?.totalConsigned || 0)}
+                value={formatCurrency(KPI?.stock.data.totalConsigned || 0)}
             />
         </div>
     )
