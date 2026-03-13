@@ -11,6 +11,7 @@ import AutorizarStep from "./autorizarStep"
 import NewAccountTypeStep from "./newAccountTypeStep"
 import NewAccountNameStep from "./newAccountNameStep"
 import NewAccountNumberStep from "./newAccountNumberStep"
+import AutorizarStepAccount from "./autorizarStepAccount"
 
 export default function TransactionsModal() {
     const { step, type: typeModal, open, closeModal } = useTransactionsModal()
@@ -23,7 +24,7 @@ export default function TransactionsModal() {
                         {step === 1 ? <p className="flex gap-4 items-center"><ArrowDownUpIcon /> {`Tipo de Movimento`.toUpperCase()}</p>
                             : step === 2 ? <p className="flex gap-4 items-center"><FileText /> {`Motivo`.toUpperCase()}</p>
                                 : step === 3 ? <p className="flex gap-4 items-center"><DollarSign /> {`Finalizar Transação`.toUpperCase()}</p>
-                                    : step === 7 ? <p className="flex gap-4 items-center"><DollarSign /> {`Confirmação Pagamento`.toUpperCase()}</p>
+                                    : (step >= 7 && step <= 8) ? <p className="flex gap-4 items-center"><DollarSign /> {`Confirmação Pagamento`.toUpperCase()}</p>
                                         : (step >= 4 && step < 7) ? <p className="flex gap-4 items-center"><Wallet2 /> {`Registro de Conta`.toUpperCase()}</p> : ''}
                     </DialogTitle>
                 </DialogHeader>
@@ -40,24 +41,28 @@ export default function TransactionsModal() {
                             <StepCategory />
                         </motion.div>}
 
-                        {step === 3 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                        {step === 3 && <motion.div key={2} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <StepFinaly />
                         </motion.div>}
 
-                        {step === 4 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                        {step === 4 && <motion.div key={3} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <NewAccountTypeStep />
                         </motion.div>}
 
-                        {step === 5 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                        {step === 5 && <motion.div key={4} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <NewAccountNameStep />
                         </motion.div>}
 
-                        {step === 6 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                        {step === 6 && <motion.div key={5} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <NewAccountNumberStep />
                         </motion.div>}
 
-                        {step === 7 && <motion.div key={1} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                        {step === 7 && <motion.div key={6} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <AutorizarStep />
+                        </motion.div>}
+
+                        {step === 8 && <motion.div key={7} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                            <AutorizarStepAccount />
                         </motion.div>}
 
                     </AnimatePresence>

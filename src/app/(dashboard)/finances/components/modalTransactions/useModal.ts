@@ -15,7 +15,9 @@ interface StockMovementState {
     transactio?: ITransaction
     expense?: IDespesas
     ids?: string[]
+
     id?: string
+    contaId?: string
 
     newTransactionData?: Partial<ITransactionCreate>
     open: boolean
@@ -24,6 +26,8 @@ interface StockMovementState {
     setBankName: (s: StockMovementState['bankName']) => void
     setStep: (s: number) => void
     setId: (s: string) => void
+    setContaId: (s: string) => void
+
     setTypeOp: (s: StockMovementState["typeOp"]) => void
 
     openModal: (type: StockMovementState["type"], transactio?: ITransaction, expense?: IDespesas, ids?: string[]) => void
@@ -38,6 +42,7 @@ export const useTransactionsModal = create<StockMovementState>((set) => ({
 
     setStep: (s) => set({ step: s }),
     setId: (s) => set({ id: s }),
+    setContaId: (s) => set({ contaId: s }),
     setTypeOp: (s) => set({ typeOp: s }),
     setBankType: (s) => set({ bankType: s }),
     setBankName: (s) => set({ bankName: s }),
@@ -55,14 +60,15 @@ export const useTransactionsModal = create<StockMovementState>((set) => ({
     },
 
     closeModal: () => {
-        set({ 
-            open: false, 
-            transactio: undefined, 
-            expense: undefined, 
-            ids: undefined, 
-            id: undefined, 
-            bankName: undefined, 
-            bankType: undefined 
+        set({
+            open: false,
+            transactio: undefined,
+            expense: undefined,
+            ids: undefined,
+            id: undefined,
+            bankName: undefined,
+            bankType: undefined,
+            contaId: undefined
         })
     },
 

@@ -19,7 +19,7 @@ import { useTransactionsModal } from "./components/modalTransactions/useModal"
 
 
 export default function DashboardPage() {
-    const { loading, fetchKPI, ledger, despesas, KPI } = useFinance()
+    const { loading, fetchKPI, ledger, despesas, KPI,fetchContas } = useFinance()
     const { fetchKPI: fetchStockKPI, kpi: stockKpi } = useStock()
     const { currentStore } = useStore()
     const { openModal } = useTransactionsModal()
@@ -29,6 +29,7 @@ export default function DashboardPage() {
         if (currentStore?.id) {
             fetchKPI(currentStore.id)
             fetchStockKPI(currentStore.id)
+            fetchContas(currentStore.id)
         }
 
     }, [currentStore])

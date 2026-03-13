@@ -8,7 +8,8 @@ import { LogoLoading } from "@/components/layout"
 import { ITransaction } from "@/types"
 import { formatCurrency } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Check } from "lucide-react"
+import { ArrowRight, Check } from "lucide-react"
+import { toast } from "sonner"
 
 export const types = [
     // { label: "Entrada", value: "ENTRADA" },
@@ -16,7 +17,7 @@ export const types = [
     // { label: "Transferência de Contas", value: "TR" },
 ]
 export default function AutorizarStep() {
-    const { id, setId, ids } = useTransactionsModal()
+    const { id, setId, ids, setStep } = useTransactionsModal()
     const { loading, fetchKPI, ledger, despesas, KPI } = useFinance()
     const { currentStore } = useStore()
     const [transa, setTransa] = useState<(ITransaction | undefined)[]>([])
@@ -67,7 +68,13 @@ export default function AutorizarStep() {
                 ))}
 
 
-                <Button>{`Confirmar`.toUpperCase()} <Check /> </Button>
+                <Button size={'sm'}
+                    onClick={(e) => {
+                        if (!id) return toast.warning('Seleciona uma operação!')
+                        e.stopPropagation()
+                        e.preventDefault()
+                        setStep(8)
+                    }}>{`Seguir`.toUpperCase()} <ArrowRight /> </Button>
             </div>
         </>
     )
