@@ -1,13 +1,17 @@
 import { create } from 'zustand'
 import axios from 'axios'
-import { IDespesas, ITransaction } from '@/types';
+import { IDespesas, IFinanceAccount, ITransaction } from '@/types';
 import { toast } from 'sonner';
 import { PeriodRevenue } from '@/db/kpi/financial-kpi.actions';
+import { AccountType } from '@prisma/client';
 
 
 interface FinanceState {
     ledger: ITransaction[]
     despesas: IDespesas[]
+
+    contas: IFinanceAccount[]
+
     KPI?: {
         totalEntradasPendentes: number,
         despesas: IDespesas[],
@@ -45,13 +49,16 @@ interface FinanceState {
 
     fetchLedger: (storeId: string) => Promise<void>
     fetchKPI: (storeId: string) => Promise<void>
+    fetchContas: (storeId: string) => Promise<void>
 
     createExpense: (storeId: string, amount: number, category: string, note?: string) => Promise<void | string>
+    createAccount: (storeId: string, name: string, bankName: string, type: AccountType, accountNo: string,) => Promise<void | string>
 }
 
 export const useFinance = create<FinanceState>((set, get) => ({
     ledger: [],
     despesas: [],
+    contas: [],
     loading: false,
     isSaving: false,
 
@@ -83,6 +90,20 @@ export const useFinance = create<FinanceState>((set, get) => ({
         } finally { set({ loading: false }) }
     },
 
+    fetchContas: async (storeId) => {
+        set({ loading: true })
+        try {
+            const params = new URLSearchParams({ storeId })
+            const res = await axios.get(`/api/finance/accounts?${params}`)
+
+            if (res.data.success) {
+                set({ contas: res.data.data })
+                return
+            }
+            toast.error(res.data.error)
+        } finally { set({ loading: false }) }
+    },
+
     createExpense: async (storeId, amount, category, note) => {
         set({ isSaving: true })
         try {
@@ -95,6 +116,23 @@ export const useFinance = create<FinanceState>((set, get) => ({
                 return 'ok'
             } else {
                 toast.error('Erro ao realizar Despesa')
+                return
+            }
+        } finally { set({ isSaving: false }) }
+    },
+
+    createAccount: async (storeId, name, bankName, type, accountNo,) => {
+        set({ isSaving: true })
+        try {
+            const res = await axios.post('/api/finance/accounts', { storeId, name, bankName, type, accountNo })
+            if (res.data.success) {
+                set(state => ({ contas: [...state.contas, res.data.data] }))
+                const { fetchContas } = get()
+                await fetchContas(storeId)
+                toast.success('conta registrada com sucesso ✅')
+                return 'ok'
+            } else {
+                toast.error('Erro ao realizar fazer registra')
                 return
             }
         } finally { set({ isSaving: false }) }

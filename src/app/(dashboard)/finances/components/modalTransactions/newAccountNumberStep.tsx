@@ -8,27 +8,36 @@ import z from "zod"
 import { Form, FormField, FormItem } from "@/components/ui/form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { InputWithIcon } from "@/components/lib"
-
-export const Nemes = [
-    'BFA', 'BAI', 'Atlantico', 'Caixa Angola', 'Standerd Bank', 'BIC', 'BCH', 'BIR'
-]
+import { useFinance, useStore } from "@/store"
+import { toast } from "sonner"
 
 
 const schema = z.object({
     name: z.string().min(1, 'Nome é obrigatório'),
     accountNo: z.string().min(1, 'Nome é obrigatório')
 })
+
 type schemaType = z.infer<typeof schema>
 
 export default function NewAccountNumberStep() {
-    const { bankName, bankType, setStep } = useTransactionsModal()
+    const { bankName, bankType, setStep, closeModal } = useTransactionsModal()
+    const { currentStore } = useStore()
+    const { createAccount, isSaving } = useFinance()
 
     const form = useForm<schemaType>({
         resolver: zodResolver(schema)
     })
 
-    const handleSubmit = form.handleSubmit((data: schemaType) => {
-        console.table({ data, bankName, bankType })
+    const handleSubmit = form.handleSubmit(async (data: schemaType) => {
+        if (currentStore?.id) {
+            const res = await createAccount(
+                currentStore.id, data.name, bankName as string, bankType as AccountType, data.accountNo
+            )
+
+            if (res) closeModal()
+        } else {
+            toast.warning('ID não fornecido, actualiza a página')
+        }
     })
 
     return (
@@ -69,7 +78,7 @@ export default function NewAccountNumberStep() {
             </div>
 
             <ModalFooter
-                loading={false}
+                loading={isSaving}
                 onCancel={() => { }}
                 onNext={handleSubmit}
                 onPrev={() => { setStep(5) }}

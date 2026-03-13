@@ -1,4 +1,4 @@
-import { ExpenseCategory, TransactionCategory, TransactionState, TransactionType } from "@prisma/client"
+import { AccountType, ExpenseCategory, TransactionCategory, TransactionState, TransactionType } from "@prisma/client"
 import { IOrder } from "./orders"
 
 export interface ITransaction {
@@ -13,7 +13,7 @@ export interface ITransaction {
     category: TransactionCategory
     amount: number
 
-    order?:IOrder
+    order?: IOrder
 }
 
 export interface ITransactionCreate {
@@ -26,4 +26,22 @@ export interface ITransactionCreate {
     category: TransactionCategory
     expenseCategory: ExpenseCategory
     amount: number
+}
+
+export interface IFinanceAccount extends IFinanceAccountCreate {
+    id: string
+
+    currency: string
+    balance: number
+
+    createdAt: Date
+    updatedAt: Date
+}
+
+export interface IFinanceAccountCreate {
+    name: string
+    storeId: string
+    type: AccountType
+    bankName: string | null
+    accountNo: string | null
 }

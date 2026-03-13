@@ -31,7 +31,3 @@ export async function GET(req: Request) {
         return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })
     }
 }
-
-// export async function PATCH(req:Request) {
-    
-// }

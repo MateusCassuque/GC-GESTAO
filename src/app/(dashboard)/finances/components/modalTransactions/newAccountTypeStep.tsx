@@ -5,9 +5,9 @@ import { Check } from "lucide-react"
 
 export const types = [
     'BANK',
-    'MOBILE_MONEY',
-    'CASH',
-    'PAYMENT_GATEWAY',
+    // 'MOBILE_MONEY',
+    // 'CASH',
+    // 'PAYMENT_GATEWAY',
 ]
 
 export default function NewAccountTypeStep() {

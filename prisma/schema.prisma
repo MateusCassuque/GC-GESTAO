@@ -240,6 +240,8 @@ model Store {
   createdAt DateTime @default(now())
 
   deliveries Delivery[]
+
+  financialAccounts FinancialAccount[]
 }
 
 model ProductCategory {
@@ -442,14 +444,20 @@ model FinancialAccount {
   type      AccountType
   bankName  String?
   accountNo String?
-  currency  String      @default("AOA")
-  balance   Decimal     @default(0)
+  storeId   String?
+
+  currency String  @default("AOA")
+  balance  Decimal @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   transactionsFrom Transaction[] @relation("transactionFrom")
   transactionsTo   Transaction[] @relation("transactionTo")
+
+  store Store? @relation(fields: [storeId], references: [id])
+
+  @@index([storeId])
 }
 
 model Expense {
