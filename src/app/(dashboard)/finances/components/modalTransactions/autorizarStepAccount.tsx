@@ -4,13 +4,13 @@ import { useFinance, useStore } from "@/store"
 import { useTransactionsModal } from "./useModal"
 import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Check } from "lucide-react"
+import { ArrowLeft, Check, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 
 export default function AutorizarStepAccount() {
-    const { contaId, setBankName, setStep, setContaId } = useTransactionsModal()
-    const { contas, fetchContas } = useFinance()
+    const { contaId, id, closeModal, setStep, setContaId } = useTransactionsModal()
+    const { contas, isSaving, fetchContas, aproveTransaction } = useFinance()
     const { currentStore } = useStore()
 
 
@@ -21,11 +21,33 @@ export default function AutorizarStepAccount() {
         }
     }, [currentStore])
 
-
+    const handleAProve = async () => {
+        if (currentStore?.id && id) {
+            const res = await aproveTransaction(currentStore.id, id, contaId)
+            if (res) closeModal()
+        } else {
+            toast.warning('ID não fornecido, actualiza a página')
+        }
+    }
 
     return (
         <>
             <div className="grid grid-cols-1 gap-4 my-4">
+                <div
+                    key={'caixa'}
+                    onClick={(e) => {
+                        e.stopPropagation()
+                        e.preventDefault()
+                        setContaId(undefined)
+                        // setStep(6)
+                    }}
+                    className={`p-4 border overflow-auto text-sm text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
+                                    ${contaId === undefined ? "border-primary bg-primary/10" : "border-gray-200"}`}
+                >
+
+                    CAIXA - CASH / LOJA
+                </div>
+
                 {contas.map((t) => (
                     <div
                         key={t.id}
@@ -51,6 +73,7 @@ export default function AutorizarStepAccount() {
                             e.preventDefault()
                             setStep(7)
                         }}
+                        disabled={isSaving}
                         variant={'outline'} size={'sm'}>
                         <ArrowLeft />
                         {`voltar`.toUpperCase()}
@@ -59,14 +82,14 @@ export default function AutorizarStepAccount() {
                     <Button
                         onClick={(e) => {
                             if (!contaId) return toast.warning('Seleciona uma operação!')
-
                             e.stopPropagation()
                             e.preventDefault()
-                            setStep(8)
+                            handleAProve()
                         }}
-                        size={'sm'}>
+                        size={'sm'}
+                        disabled={isSaving}>
                         {`Confirmar`.toUpperCase()}
-                        <Check />
+                        {isSaving ? <Loader2 className="animate-spin" /> : <Check />}
                     </Button>
                 </div>
             </div>

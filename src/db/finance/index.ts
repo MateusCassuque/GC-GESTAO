@@ -276,23 +276,38 @@ export async function manualAdjustment(storeId: string, amount: number, descript
 export async function getMonthlyKPIs(storeId: string) {
     try {
 
-        const transactions = await prisma.transaction.findMany({
-            where: {
-                storeId,
-            }, orderBy: {
-                createdAt: 'desc'
-            }, include: {
-                order: { include: { items: { include: { product: { select: { name: true } } } } } }
-            }
-        })
+        const [transactions, despesas, balance, contas] = await Promise.all([
+            prisma.transaction.findMany({
+                where: {
+                    storeId,
+                }, orderBy: {
+                    createdAt: 'desc'
+                }, include: {
+                    order: { include: { items: { include: { product: { select: { name: true } } } } } }
+                }
+            }),
 
-        const despesas = await prisma.expense.findMany({
-            where: {
-                storeId,
-            }, orderBy: {
-                createdAt: 'desc'
-            }
-        })
+            prisma.expense.findMany({
+                where: {
+                    storeId,
+                }, orderBy: {
+                    createdAt: 'desc'
+                }
+            }),
+
+            prisma.balance.findFirst({
+                where: {
+                    storeId,
+                },
+            }),
+
+            prisma.financialAccount.findMany({
+                where: {
+                    storeId,
+                },
+            }),
+
+        ])
 
         const totalDespesas = despesas.reduce((acc, d) => acc + d.amount, 0)
 
@@ -311,7 +326,7 @@ export async function getMonthlyKPIs(storeId: string) {
         const totalCustos = transactions.filter(t => t.type === 'SAIDA'
             && t.status === 'REALIZADA').reduce((acc, tr) => acc + tr.amount, 0)
 
-        const receitas = totalEntradas + totalSaidas - totalDespesas
+        const receitas = (balance?.amount || 0) + contas.reduce((acc, c) => acc + parseInt(c.balance.toFixed(1)), 0)
         const lucro = totalEntradas + totalCustos
 
         const margem = totalEntradas > 0 ? (lucro / totalEntradas) * 100 : 0

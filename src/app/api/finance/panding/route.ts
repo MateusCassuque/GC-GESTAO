@@ -1,18 +1,19 @@
 
 import { NextResponse } from 'next/server'
-import { createExpense, getFinancialLedger, getMonthlyPandingKPIs } from '@/db'
+import { getMonthlyPandingKPIs } from '@/db'
+import { aproveTransaction } from '@/db/finance/aprov'
 
 
-// export async function POST(req: Request,) {
-//     const { storeId, amount, category, note } = await req.json()
+export async function POST(req: Request,) {
+    const { storeId, transactionId, accountId } = await req.json()
 
-//     const store = await createExpense(storeId, amount, category, note)
+    const store = await aproveTransaction(storeId, transactionId, accountId)
 
-//     if (store instanceof Error) {
-//         return NextResponse.json({ error: { message: 'Erro ao registar loja', status: 400 } })
-//     }
-//     return NextResponse.json(store)
-// }
+    if (store instanceof Error) {
+        return NextResponse.json({ error: { message: 'Erro ao registar loja', status: 400 } })
+    }
+    return NextResponse.json(store)
+}
 
 export async function GET(req: Request) {
     try {

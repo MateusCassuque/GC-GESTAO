@@ -15,7 +15,7 @@ export async function getFinancialKPI(storeId: string, dateRange?: any) {
     const previousRange = getPreviousPeriod(dateRange)
     const previousFilter = buildDateFilter(previousRange)
 
-    const [current, previous, expenses, balance] = await Promise.all([
+    const [current, previous, expenses, balance, contas] = await Promise.all([
         prisma.transaction.aggregate({
             where: { storeId, type: "ENTRADA", ...filter },
             _sum: { amount: true }
@@ -33,6 +33,10 @@ export async function getFinancialKPI(storeId: string, dateRange?: any) {
 
         prisma.balance.findUnique({
             where: { storeId }
+        }),
+
+        prisma.financialAccount.findMany({
+            where: { storeId }
         })
     ])
 
@@ -44,7 +48,9 @@ export async function getFinancialKPI(storeId: string, dateRange?: any) {
         revenue: calculateTrend(revenue, previousRevenue),
         expenses: totalExpenses,
         netProfit: revenue - totalExpenses,
-        balance: balance?.amount ?? 0
+        balance: (balance?.amount || 0) + contas.reduce((acc, c) => acc + parseInt(c.balance.toFixed(1)), 0),
+        caixa: balance?.amount || 0,
+        contas
     }
 }
 

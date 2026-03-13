@@ -26,7 +26,7 @@ interface StockMovementState {
     setBankName: (s: StockMovementState['bankName']) => void
     setStep: (s: number) => void
     setId: (s: string) => void
-    setContaId: (s: string) => void
+    setContaId: (s?: string) => void
 
     setTypeOp: (s: StockMovementState["typeOp"]) => void
 

@@ -4,6 +4,7 @@ import { IDespesas, IFinanceAccount, ITransaction } from '@/types';
 import { toast } from 'sonner';
 import { PeriodRevenue } from '@/db/kpi/financial-kpi.actions';
 import { AccountType } from '@prisma/client';
+import { useUserStore } from './userStore';
 
 
 interface FinanceState {
@@ -53,6 +54,8 @@ interface FinanceState {
 
     createExpense: (storeId: string, amount: number, category: string, note?: string) => Promise<void | string>
     createAccount: (storeId: string, name: string, bankName: string, type: AccountType, accountNo: string,) => Promise<void | string>
+
+    aproveTransaction: (storeId: string, transactionId: string, accountId?: string) => Promise<void | string>
 }
 
 export const useFinance = create<FinanceState>((set, get) => ({
@@ -129,6 +132,22 @@ export const useFinance = create<FinanceState>((set, get) => ({
                 set(state => ({ contas: [...state.contas, res.data.data] }))
                 const { fetchContas } = get()
                 await fetchContas(storeId)
+                toast.success('conta registrada com sucesso ✅')
+                return 'ok'
+            } else {
+                toast.error('Erro ao realizar fazer registra')
+                return
+            }
+        } finally { set({ isSaving: false }) }
+    },
+
+    aproveTransaction: async (storeId, transactionId, accountId) => {
+        set({ isSaving: true })
+        try {
+            const res = await axios.post('/api/finance/panding', { storeId, transactionId, accountId })
+            if (res.data.success) {
+                const { authenticateUser } = useUserStore.getState()
+                await authenticateUser(true)
                 toast.success('conta registrada com sucesso ✅')
                 return 'ok'
             } else {
