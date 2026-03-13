@@ -24,7 +24,7 @@ export default function ProductCard({ product }: props) {
 
             <Card className="p-3 hover:shadow-xl transition">
 
-                <Link href={`/products/${product.id}`}>
+                <Link href={`/store/products/${product.id}`}>
 
                     <div className="relative">
 

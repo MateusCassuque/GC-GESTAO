@@ -279,8 +279,8 @@ export async function listProductsByCategory(storeId: string, categoryId: string
 
 /**
  * busca avancada / marktplace
+ * @author Mateus Cassuque
  */
-
 export interface propsSearch { query?: string, minPrice?: number, maxPrice?: number, category?: string, sort?: string }
 export async function searchProducts({ query, minPrice, maxPrice, category, sort }: propsSearch) {
     try {
@@ -323,6 +323,22 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
 
         })
         return { success: true, data: products }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar produtos' }
+    }
+}
+
+
+/**
+ * busca produto por id para o cliente
+ * @author Mateus Cassuque
+ */
+export async function GetProductId(id: string) {
+    try {
+        const product = await prisma.product.findUnique({
+            where: { id },
+        })
+        return { success: true, data: product }
     } catch (error) {
         return { success: false, error: 'Erro ao buscar produtos' }
     }

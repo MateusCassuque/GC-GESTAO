@@ -1,8 +1,9 @@
 "use client"
 
+import { InputWithIcon } from "@/components/lib"
 import { Input } from "@/components/ui/input"
 import { useMarketplace } from "@/store/stock/useMarktplace"
-import { Search } from "lucide-react"
+import { Search, X } from "lucide-react"
 import { useState } from "react"
 
 
@@ -13,10 +14,9 @@ export default function ProductSearch() {
 
     return (
         <div className="relative w-full">
-
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-
-            <Input
+            <InputWithIcon
+                icon={Search}
+                not_edit
                 placeholder="Pesquisar produtos..."
                 className="pl-9"
                 onChange={(e) => {
@@ -27,7 +27,6 @@ export default function ProductSearch() {
                     if (e.key === 'Enter') setFilters({ query: search })
                 }}
             />
-
         </div>
     )
 }

@@ -1,6 +1,6 @@
 
 import { NextResponse } from 'next/server'
-import { createProduct, listProducts, searchProducts } from '@/db'
+import { searchProducts } from '@/db'
 
 
 

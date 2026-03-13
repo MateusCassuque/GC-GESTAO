@@ -15,6 +15,7 @@ export default function ProductsPage() {
     useEffect(() => {
         fetchMarktplace()
     }, [filters])
+
     if (loading) return <LogoLoading />
 
     return (
@@ -25,13 +26,14 @@ export default function ProductsPage() {
                 Produtos
             </h1>
 
-            <ProductSearch />
-
-            <ProductFilters onSort={() => { }} />
+            <div className="flex items-center gap-4">
+                <ProductSearch />
+                <ProductFilters onSort={(e) => { setFilters({ sort: e }) }} />
+            </div>
 
             <ProductGrid products={products || []} />
 
         </div>
 
     )
-}
+} 

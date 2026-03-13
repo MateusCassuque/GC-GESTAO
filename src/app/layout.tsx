@@ -6,6 +6,7 @@ import { EasterEggs } from "@/components/layout/OnUse/EasterEggs"
 // import NotificationProvider from "@/components/notification/NotificationProvider"
 // import OneSignalManager from "@/components/notification/OneSignalManager"
 import { auth } from "@/lib/auth"
+import Topbar from "@/components/layout/dropButton"
 
 
 export const metadata = {
@@ -49,8 +50,11 @@ export default async function RootLayout({
           >
             {/* {userId && <NotificationProvider userId={userId} />} */}
             {/* {userId && <OneSignalManager userId={userId} />} */}
+            <>
+              <Topbar/>
+              {children}
+            </>
 
-            {children}
 
             <EasterEggs />
             <Toaster richColors position="top-right" closeButton />
