@@ -4,14 +4,15 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { useUserStore } from "@/store"
 import { signOut } from "next-auth/react"
 import Link from "next/link"
-import { LogIn, LogOut,  Settings2, User } from "lucide-react"
+import { LogIn, LogOut, Settings2, User } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Tema } from "../shared"
 import NotificationBell from "../notification/NotificationBell"
 import { ReloadButton } from "./reload-button"
 import { usePathname } from "next/navigation"
 import { sidebarItems } from "@/lib/constantes"
-
+import Image from "next/image"
+import { useMediaQuery } from "usehooks-ts"
 
 export const DropMenu: React.FC = () => {
   const { currentUser } = useUserStore()
@@ -105,19 +106,29 @@ export const DropMenu: React.FC = () => {
 export default function Topbar() {
   const pathname = usePathname()
   sidebarItems
+  const moble = useMediaQuery('(max-width:600px)')
+
   return (
     <>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur md:px-6">
-
-        <span className="text-sm font-medium">{sidebarItems.ADMIN.find(i => i.href == pathname)?.label.toUpperCase() || 'Dashboard'}</span>
+        <div className="flex items-center gap-2">
+          <Link href={'/'}>
+            <Image
+              alt={"Logotipo do GC"}
+              src={'/placeholder.png'}
+              width={moble ? 35 : 70}
+              height={moble ? 35 : 70}
+              className={``}
+            />
+          </Link>
+          <span className="text-sm font-medium">{sidebarItems.ADMIN.find(i => i.href == pathname)?.label.toUpperCase() || 'Dashboard'}</span>
+        </div>
 
         <div className="flex items-center gap-4">
           <DropMenu />
 
         </div>
       </header>
-
-      {/* <MobileSidebar open={open} onClose={() => setOpen(false)} /> */}
     </>
   )
 }

@@ -1,15 +1,18 @@
-import { Store, Wallet, Users2, Box, ShoppingCart, BikeIcon } from "lucide-react"
+import { Store, Wallet, Users2, Box, ShoppingCart, BikeIcon, LayoutDashboard } from "lucide-react"
 
 export const sidebarItems = {
   STORE_OWNER: [
     // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
-    { label: "Painel", href: "/perfil", icon: Store },
+    { label: "Painel", href: "/perfil", icon: LayoutDashboard },
     { label: "Team", href: "/parceiros", icon: Users2 },
     { label: "Stock", href: "/products", icon: Box },
     { label: "E-Stock", href: "/deliveryStock", icon: BikeIcon },
 
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },
+
+    { label: "Loja", href: "/", icon: Store },
+
 
 
   ],
@@ -24,10 +27,13 @@ export const sidebarItems = {
   ],
 
   ADMIN: [
-    { label: "Painel", href: "/stores", icon: Store },
+    { label: "Painel", href: "/stores", icon: LayoutDashboard },
     { label: "Team", href: "/parceiros", icon: Users2 },
     { label: "Produtos", href: "/products", icon: Box },
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },
+
+    { label: "Loja", href: "/", icon: Store },
+
   ],
 }

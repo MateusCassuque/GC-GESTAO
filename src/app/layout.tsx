@@ -51,7 +51,6 @@ export default async function RootLayout({
             {/* {userId && <NotificationProvider userId={userId} />} */}
             {/* {userId && <OneSignalManager userId={userId} />} */}
             <>
-              <Topbar/>
               {children}
             </>
 
