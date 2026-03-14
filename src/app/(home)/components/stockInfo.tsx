@@ -4,7 +4,7 @@ export default function StockInfo({ stock }: { stock: number }) {
         return <p className="text-red-500">Produto esgotado</p>
     }
 
-    if (stock < 5) {
+    if (stock <= 5) {
         return (
             <p className="text-orange-500">
                 Restam apenas {stock} unidades

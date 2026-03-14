@@ -104,7 +104,7 @@ export default function StockPage() {
                     </TabsList>
                 </Tabs>
             </div>
-            
+
             {/* KPI */}
             {showKpi === 'show' ? <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 mb-20">
                 <StatCard
@@ -112,7 +112,7 @@ export default function StockPage() {
                     title='Produtos'
                     value={KPI?.stock.data.totalProducts || ''}
                     delay={0.1}
-                    key={KPI?.stock.data.totalProducts}
+                    key={1}
                 />
 
                 <StatCard
@@ -120,7 +120,7 @@ export default function StockPage() {
                     title='Total de Entradas'
                     value={KPI?.stock.data.totalEntrada || ''}
                     delay={0.2}
-                    key={KPI?.stock.data.totalEntrada}
+                    key={2}
                 />
 
                 <StatCard
@@ -129,7 +129,7 @@ export default function StockPage() {
                     value={KPI?.stock.data.totalStock}
                     growth={parseFloat(((KPI?.stock.data.totalStock || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
                     delay={0.3}
-                    key={KPI?.stock.data.totalStock}
+                    key={3}
                 />
                 <StatCard
                     icon={Store}
@@ -137,7 +137,7 @@ export default function StockPage() {
                     value={KPI?.stock.data.storeStock || ''}
                     growth={parseFloat(((KPI?.stock.data.storeStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1))}
                     delay={0.4}
-                    key={KPI?.stock.data.storeStock}
+                    key={4}
                 />
 
                 <StatCard
@@ -146,7 +146,7 @@ export default function StockPage() {
                     value={KPI?.stock.data.deliveryStock || ''}
                     delay={0.5}
                     growth={parseFloat(((KPI?.stock.data.deliveryStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1))}
-                    key={KPI?.stock.data.deliveryStock}
+                    key={5}
                 />
 
                 <StatCard
@@ -156,10 +156,10 @@ export default function StockPage() {
                     growth={parseFloat(((KPI?.stock.data.totalSalles || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
                     description={<p className='m-0 p-0 text-sm text-muted-foreground'>{formatCurrency(KPI?.stock.data.totalSallesValue || 0)}</p>}
                     delay={0.5}
-                    key={KPI?.stock.data.totalSalles}
+                    key={6}
                 />
 
-                <StatCard
+                {KPI?.stock.data.totalSallesValue ? <StatCard
                     icon={ShoppingCart}
                     title="Vendas na Loja"
                     description={<p className='m-0 p-0 text-sm text-muted-foreground'>
@@ -168,10 +168,10 @@ export default function StockPage() {
                     value={KPI?.stock.data.storeSalles}
                     growth={parseFloat(((KPI?.stock.data.storeSalles || 0) / (KPI?.stock.data.totalSalles || 0) * 100).toFixed(1))}
                     delay={0.4}
-                    key={KPI?.stock.data.storeSalles}
-                />
+                    key={7}
+                /> : undefined}
 
-                <StatCard
+                {KPI?.stock.data.deliverySallesValue ? <StatCard
                     icon={Truck}
                     title="Vendas com Entregadores"
                     value={KPI?.stock.data.deliverySalles}
@@ -180,27 +180,27 @@ export default function StockPage() {
                     description={<p className='m-0 p-0 text-sm text-muted-foreground'>
                         {formatCurrency((KPI?.stock.data.deliverySallesValue || 0))}
                     </p>}
-                    key={KPI?.stock.data.deliverySalles}
+                    key={8}
                 />
-
-                <StatCard
+                    : undefined}
+                {KPI?.sales.data.topProducts.length ? <StatCard
                     icon={Star}
                     title="Produto mais Vendido"
-                    value={KPI?.sales.data.topProducts[0]._sum.quantity}
-                    growth={parseFloat(((KPI?.sales.data.topProducts[0]._sum.quantity || 0) / (KPI?.stock.data.totalSalles || 0) * 100).toFixed(1))}
+                    value={KPI?.sales.data.topProducts[0]?._sum.quantity}
+                    growth={parseFloat(((KPI?.sales.data.topProducts[0]?._sum.quantity || 0) / (KPI?.stock.data.totalSalles || 0) * 100).toFixed(1))}
                     delay={0.2}
                     description={<p className='m-0 p-0 text-sm text-muted-foreground'>
-                        {products.find(e => e.id === KPI?.sales.data.topProducts[0].productId)?.name}
+                        {products.find(e => e.id === KPI?.sales.data.topProducts[0]?.productId)?.name}
                     </p>}
-                    key={KPI?.stock.data.deliverySalles}
-                />
+                    key={9}
+                /> : undefined}
 
                 <StatCard
                     icon={ArrowDown}
                     title='Produtos com Stock Baixo'
                     value={KPI?.stock.data.lowStockProducts || '0'}
                     delay={0.1}
-                    key={'stpSL'}
+                    key={10}
                     mode='error'
                 />
 

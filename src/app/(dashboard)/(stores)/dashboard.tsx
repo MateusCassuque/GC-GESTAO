@@ -75,7 +75,7 @@ export default function DashboardPage() {
                         icon={WalletCards}
                         title="Receitas"
                         // growth={KPI?.financial.revenue.change}
-                        growth={parseFloat(((KPI?.financial.balance || 0) / (KPI?.stock.data.totalSallesValue || 0) * 100).toFixed(1))}
+                        growth={parseFloat(((KPI?.financial.balance || 0) / (KPI?.stock.data.totalSallesValue || 1) * 100).toFixed(1))}
                         value={formatCurrency(KPI?.financial.balance || 0)}
                         delay={0.4}
                     />
@@ -92,7 +92,7 @@ export default function DashboardPage() {
                         icon={ShoppingBag}
                         title="Unidades em Stock"
                         value={KPI?.stock.data.totalStock}
-                        growth={parseFloat(((KPI?.stock.data.totalStock || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
+                        growth={parseFloat(((KPI?.stock.data.totalStock || 0) / (KPI?.stock.data.totalEntrada || 1) * 100).toFixed(1))}
                         delay={0.7}
                     />
                     <StatCard
@@ -100,7 +100,7 @@ export default function DashboardPage() {
                         title="Unidades Vendidas - "
                         description={<p className='m-0 p-0 text-sm text-muted-foreground'>{formatCurrency(KPI?.stock.data.totalSallesValue || 0)}</p>}
                         value={KPI?.stock.data.totalSalles}
-                        growth={parseFloat(((KPI?.stock.data.totalSalles || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
+                        growth={parseFloat(((KPI?.stock.data.totalSalles || 0) / (KPI?.stock.data.totalEntrada || 1) * 100).toFixed(1))}
                         delay={1.0}
                     />
                 </div>
