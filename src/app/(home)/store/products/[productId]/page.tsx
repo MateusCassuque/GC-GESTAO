@@ -3,7 +3,7 @@
 import ProductGallery from "@/app/(home)/components/product-gallery"
 import ProductInfo from "@/app/(home)/components/product-buy-box"
 import { LogoLoading } from "@/components/layout"
-import { useMarketplace } from "@/store/stock/useMarktplace"
+import { useMarketplace } from "@/store/store/useMarktplace"
 import { useParams } from "next/navigation"
 import { useEffect } from "react"
 import ProductBuyBox from "@/app/(home)/components/product-buy-box"
@@ -13,7 +13,7 @@ import RelatedProducts from "@/app/(home)/components/related-products"
 
 export default function ProductDetails() {
     const { productId } = useParams()
-    const { loading, currentProduct, products, fetchProduct } = useMarketplace()
+    const { loading, currentProduct, relacionados, fetchProduct } = useMarketplace()
 
 
     useEffect(() => {
@@ -46,7 +46,7 @@ export default function ProductDetails() {
                 { rating: 5, comment: 'Produto bom de mais', id: '457fg' }
             ]} />
 
-            <RelatedProducts products={products?.filter(e => e.id != currentProduct.id) || []} />
+            <RelatedProducts products={relacionados} />
 
         </div>
 

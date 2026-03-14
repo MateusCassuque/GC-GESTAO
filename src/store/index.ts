@@ -7,3 +7,5 @@ export * from './ordersStore'
 export * from './useParceiros'
 export * from './useStock'
 export * from './useDeliveryStore'
+
+export * from './store'

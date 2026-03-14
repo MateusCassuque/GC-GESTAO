@@ -17,10 +17,11 @@ interface MarktplaceState {
     loading: boolean
     filters: IFilters,
     products?: IProduto[]
+    relacionados: IProduto[]
     currentProduct?: IProduto
 
     fetchMarktplace: () => Promise<void>
-    fetchProduct: (id:string) => Promise<void>
+    fetchProduct: (id: string) => Promise<void>
     setFilters: (filters: IFilters) => void
 
 }
@@ -28,6 +29,8 @@ interface MarktplaceState {
 export const useMarketplace = create<MarktplaceState>((set, get) => ({
     loading: false,
     filters: {},
+    relacionados: [],
+
 
     setFilters(filters) {
         set((st) => ({ filters: { ...st.filters, ...filters } }))
@@ -59,7 +62,10 @@ export const useMarketplace = create<MarktplaceState>((set, get) => ({
             const res = await axios.get(`/api/store/products/${id}`)
 
             if (res.data.success) {
-                set({ currentProduct: res.data.data })
+                set({
+                    currentProduct: res.data.data.product,
+                    relacionados: res.data.data.relacionados,
+                })
             }
         } finally { set({ loading: false }) }
     },

@@ -9,3 +9,5 @@ export * from './store/customers'
 export * from './store'
 export * from './delivery'
 export * from './delivery/deliveryMan'
+
+export * from './store/product'

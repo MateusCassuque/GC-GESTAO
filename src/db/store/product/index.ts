@@ -1,0 +1,118 @@
+'use server'
+
+import { prisma } from "@/lib/prisma"
+
+
+
+/**
+ * busca avancada / marktplace
+ * @author Mateus Cassuque
+ */
+export interface propsSearch { query?: string, minPrice?: number, maxPrice?: number, category?: string, sort?: string }
+export async function searchProducts({ query, minPrice, maxPrice, category, sort }: propsSearch) {
+    try {
+        const products = await prisma.product.findMany({
+            where: {
+                AND: [
+
+                    query
+                        ? {
+                            name: {
+                                contains: query,
+                                mode: "insensitive"
+                            }
+                        }
+                        : {},
+
+                    category
+                        ? {
+                            category: {
+                                name: {
+                                    contains: category,
+                                    mode: "insensitive"
+                                }
+                            }
+                        }
+                        : {},
+
+                    minPrice
+                        ? { price: { gte: minPrice } }
+                        : {},
+
+                    maxPrice
+                        ? { price: { lte: maxPrice } }
+                        : {}
+
+                ],
+                isActive: true,
+                stock: { gt: 0 }
+            },
+
+            orderBy:
+                sort === "price_asc"
+                    ? { price: "asc" }
+                    : sort === "price_desc"
+                        ? { price: "desc" }
+                        : { createdAt: "desc" }
+
+        })
+        return { success: true, data: products }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar produtos' }
+    }
+}
+
+
+/**
+ * busca produto por id para o cliente
+ * @author Mateus Cassuque
+ */
+export async function GetProductId(id: string) {
+    try {
+
+        const product = await prisma.product.findUniqueOrThrow({
+            where: { id },
+            include: { category: { select: { name: true } } }
+        })
+
+        // Get Relationad Products
+        const relacionados = await prisma.product.findMany({
+            where: {
+                id: { not: id },
+                category: { name: { contains: product?.category?.name, mode: 'insensitive' } },
+                isActive: true,
+                stock: { gt: 0 }
+            },
+            orderBy: {
+                // price: 'asc',
+                createdAt: 'desc'
+            }
+        })
+        return { success: true, data: { product, relacionados } }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar produtos' }
+    }
+}
+
+
+/**
+ * busca todas as categorias de produto para o cliente
+ * @author Mateus Cassuque
+ * @returns categorys: string []
+ * @description Busca todas as categórias registradas do sistema para poder filtar na loja
+ */
+export async function GetProductCategorys() {
+    try {
+        const resC = await prisma.productCategory.findMany({
+            select: { name: true }
+        })
+
+        const categorySet = new Set(
+            resC.flatMap(e => e.name.toUpperCase() || [])
+        )
+
+        return { success: true, data: [...categorySet] }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar produtos' }
+    }
+}

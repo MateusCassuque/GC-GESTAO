@@ -25,7 +25,7 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
 
             <StockInfo stock={product.stock} />
 
-            <div className="flex items-center gap-4">
+            {/* <div className="flex items-center gap-4">
                 <Button size="sm" variant="outline">
                     <ShoppingCart className="mr-2 h-5 w-5" />
                     Adicionar ao Carrinho
@@ -35,7 +35,7 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
                     Comprar Agora
                     <ShoppingBag />
                 </Button>
-            </div>
+            </div> */}
 
             <p className="text-sm text-muted-foreground">
                 {product.color}

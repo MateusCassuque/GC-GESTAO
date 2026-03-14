@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { toast } from 'sonner'
 import { create } from 'zustand'
-import { useDashboardStore } from '@/store/dashboard-store'
+import { useDashboardStore } from '@/store/stock/dashboard-store'
 import { IProduto, IProdutoCreate } from '@/types'
 import { IStockDelivery, IStockList } from '@/types/deliveryStock'
 import { useUserStore } from './userStore'

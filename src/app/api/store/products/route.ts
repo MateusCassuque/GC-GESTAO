@@ -14,7 +14,16 @@ export async function GET(req: Request) {
         const category = searchParams.get('category') as string
         const sort = searchParams.get('sort') as string
 
-        const products = await searchProducts({ query, minPrice: parseInt(minPrice), maxPrice: parseInt(maxPrice), category, sort, })
+        const categoryClean = category === ' ' ? undefined : category
+        const sortClean = sort === ' ' ? undefined : sort
+
+        const products = await searchProducts({
+            query,
+            minPrice: parseInt(minPrice),
+            maxPrice: parseInt(maxPrice),
+            category: categoryClean,
+            sort: sortClean,
+        })
         return NextResponse.json(products)
     } catch (err: any) {
         return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })

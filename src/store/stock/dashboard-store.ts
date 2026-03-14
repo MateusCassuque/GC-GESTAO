@@ -10,7 +10,7 @@ import { create } from 'zustand'
 interface DashboardState {
     KPI?: DashboardKPIs
     loading: boolean
-    fetchKpis: (storeId:string) => Promise<void>
+    fetchKpis: (storeId: string) => Promise<void>
 }
 
 export const useDashboardStore = create<DashboardState>((set) => ({
@@ -28,4 +28,4 @@ export const useDashboardStore = create<DashboardState>((set) => ({
             toast.error(res.data.error)
         } finally { set({ loading: false }) }
     }
-}))
+})) 

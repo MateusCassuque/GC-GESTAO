@@ -4,7 +4,7 @@ import { useStock } from "@/store"
 import { BikeIcon, DollarSign, Users2 } from "lucide-react"
 import { StatCard } from "@/components/admin/stat-card"
 import { formatCurrency } from "@/lib/utils"
-import { useDashboardStore } from "@/store/dashboard-store"
+import { useDashboardStore } from "@/store/stock/dashboard-store"
 
 export function DeliveryStockKpis() {
     const { totalPendente } = useStock()

@@ -2,7 +2,7 @@
 
 import { InputWithIcon } from "@/components/lib"
 import { Input } from "@/components/ui/input"
-import { useMarketplace } from "@/store/stock/useMarktplace"
+import { useMarketplace } from "@/store/store/useMarktplace"
 import { Search, X } from "lucide-react"
 import { useState } from "react"
 
