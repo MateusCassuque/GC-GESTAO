@@ -237,17 +237,6 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                             orderId: newOrder.id
                         }
                     })
-
-                    await tx.stockHistory.create({
-                        data: {
-                            productId: item.productId,
-                            quantity: -item.quantity,
-                            type: 'OUT',
-                            reason: 'ORDER_CREATE',
-                            orderId: newOrder.id,
-                            lotId: lot?.id || ''
-                        }
-                    })
                 }
             }
 

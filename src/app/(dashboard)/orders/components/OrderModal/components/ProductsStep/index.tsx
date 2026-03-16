@@ -39,13 +39,12 @@ export function ProductsStep({ }: ProductsStepProps) {
     const subtotal = watchedItems.reduce((acc: any, item: any) => acc + (item.price * item.quantity), 0)
     const total = subtotal
 
-    const handleProductSelect = (index: number, productId: string, id?: string) => {
+    const handleProductSelect = (index: number, productId: string) => {
         const product = products.find(p => p.id === productId)
         if (product) {
             form.setValue(`items.${index}.productId`, productId)
             form.setValue(`items.${index}.price`, product.price)
             form.setValue(`items.${index}.name`, product.name)
-            form.setValue(`items.${index}.id`, id)
         }
     }
 
@@ -105,7 +104,7 @@ export function ProductsStep({ }: ProductsStepProps) {
                                     key={field.id}
                                     form={form}
                                     index={index}
-                                    onProductSelect={() => handleProductSelect(index, field.productId, field.id)}
+                                    onProductSelect={handleProductSelect}
                                     onRemove={() => remove(index)}
                                     showRemove={fields.length > 1}
                                 />

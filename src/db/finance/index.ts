@@ -68,7 +68,7 @@ export async function completeOrder(orderId: string) {
                     storeId: order.storeId,
                     type: 'SAIDA',
                     category: 'ENTREGA',
-                    status: 'REALIZADA',
+                    status: 'PENDENTE',
                     amount: -(order?.deliveryFee || 0),
                     orderId: order.id,
                     description: `Entrega do Pedido #${order.id.slice(0, 8)}`,
