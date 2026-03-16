@@ -102,7 +102,7 @@ export function ReviewStep({ }: ReviewStepProps) {
 
                         <ItemsList />
 
-                        <StatusSelect form={form} mode='create' />
+                        {mode === 'create' ? <StatusSelect form={form} mode='create' /> : null}
                     </div>
                 </form>
             </Form>

@@ -48,8 +48,6 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
     const applyFilters = () => {
         setFilters({
             status: selectedStatus.length === 1 ? selectedStatus[0] as OrderStatus : undefined,
-            dateFrom: customDateRange.start ? new Date(customDateRange.start) : undefined,
-            dateTo: customDateRange.end ? new Date(customDateRange.end) : undefined
         })
     }
 
