@@ -19,10 +19,11 @@ const statusConfig = {
     CANCELADA: { label: 'Cancelada', color: 'bg-red-500' },
 }
 
-export function StatusSelect({ form, mode: modeState, notBord }: { form: any, notBord?: boolean, mode: 'create' | 'run' | 'stop' }) {
+export function StatusSelect({ form, mode: modeState, notBord }: { form: any, notBord?: boolean, mode: 'create' | 'run' | 'stop' | 'active' }) {
     const statusList = modeState === 'create' ? Object.entries(statusConfig).filter(([key, conf]) => key === 'PENDENTE' || key === 'EM_PREPARACAO' || key === 'CONFIRMADA')
-        : modeState === 'run' ? Object.entries(statusConfig).filter(([key, conf]) => key === 'EM_ENTREGA')
-            : Object.entries(statusConfig).filter(([key, conf]) => key === 'ENTREGUE' || key === 'CANCELADA')
+        : modeState === 'run' ? Object.entries(statusConfig).filter(([key, conf]) => key === 'EM_ENTREGA' || key === 'CANCELADA')
+            : modeState === 'active' ? Object.entries(statusConfig).filter(([key, conf]) => key === 'EM_ENTREGA')
+                : Object.entries(statusConfig).filter(([key, conf]) => key === 'ENTREGUE' || key === 'CANCELADA')
 
     const { mode } = useOrderModal()
 

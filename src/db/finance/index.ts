@@ -332,6 +332,7 @@ export async function getMonthlyKPIs(storeId: string) {
         const margem = totalEntradas > 0 ? (lucro / totalEntradas) * 100 : 0
 
         const data = {
+            caixa: balance?.amount || 0,
             balance: receitas,
             Ledge: transactions.filter(e => e.category != 'COMISSAO'),
             CMV: transactions.filter(e => e.category === 'COMISSAO'),

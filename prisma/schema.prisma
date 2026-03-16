@@ -52,6 +52,7 @@ enum DeliveryStatus {
   ATRIBUIDA
   EM_ENTREGA
   ENTREGUE
+  CANCELADA
 }
 
 enum TransactionType {

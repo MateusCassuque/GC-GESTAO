@@ -20,7 +20,8 @@ import {
     Truck,
     CopyCheck,
     Copy,
-    Check
+    Check,
+    RouteOff
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -128,7 +129,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
     const status = statusConfig[order.status as keyof typeof statusConfig]
     const StatusIcon = status.icon
     const formattedDate = format(new Date(order.createdAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
-    const { marcarEntrega, completarEntrega } = useOrderStore()
+    const { marcarEntrega, cancelar, completarEntrega } = useOrderStore()
     const [copy, setCopy] = useState(false)
 
     const form = useForm({ defaultValues: { status: '' as OrderStatus } })
@@ -140,13 +141,17 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
             if (statusSchange === 'EM_ENTREGA') {
                 const confirm = window.confirm(`Tem certeza que deseja  alterar o estado da entrega?`)
                 if (!confirm) return
-                const res = marcarEntrega(order.id)
+                marcarEntrega(order.id)
                 return
             } else if (statusSchange === 'ENTREGUE') {
                 const confirm = window.confirm(`Tem certeza que deseja  finalizar a entrega?`)
                 if (!confirm) return
-                const res = completarEntrega(order.id)
+                completarEntrega(order.id)
                 return
+            } else if (statusSchange === 'CANCELADA') {
+                const confirm = window.confirm(`Tem certeza que deseja cancelar a entrega?`)
+                if (!confirm) return
+                cancelar(order.id)
             }
         }
 
@@ -273,7 +278,8 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                                             order.delivery ?
                                                 order.delivery.status === 'ATRIBUIDA' ? <StatusSelect form={form} mode='run' notBord />
                                                     : order.delivery.status === 'EM_ENTREGA' ? <StatusSelect form={form} mode='stop' notBord />
-                                                        : undefined
+                                                        : order.delivery.status === 'CANCELADA' ? <StatusSelect form={form} mode='active' notBord />
+                                                            : undefined
                                                 : <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDeliveryAssignment() }}>
                                                     <TruckIcon className="h-4 w-4 mr-1 text-orange-500" />
                                                     Agendar Entrega
@@ -288,18 +294,16 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                                         <Eye className="mr-2 h-4 w-4" />
                                         Detalhes
                                     </DropdownMenuItem>
-                                    {order.status === 'PENDENTE' ? <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit() }}>
-                                        <Edit className="mr-2 h-4 w-4" />
-                                        Editar
-                                    </DropdownMenuItem> : undefined}
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                        onClick={(e) => { e.stopPropagation(); onDelete() }}
-                                        className="text-red-600 focus:text-red-600"
-                                    >
-                                        <Trash2 className="mr-2 h-4 w-4" />
-                                        Excluir
-                                    </DropdownMenuItem>
+                                    {/* <DropdownMenuSeparator /> */}
+                                    {order.status != 'ENTREGUE' ?
+                                        <>
+                                            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit() }}>
+                                                <Edit className="mr-2 h-4 w-4" />
+                                                Editar
+                                            </DropdownMenuItem>
+                                        </>
+                                        : undefined}
+
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>

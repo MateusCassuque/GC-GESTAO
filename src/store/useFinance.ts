@@ -22,6 +22,7 @@ interface FinanceState {
         margem: number
 
         balance: number,
+        caixa: number,
         Ledge: ITransaction[],
         CMV: ITransaction[],
         revenue: {

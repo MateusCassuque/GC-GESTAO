@@ -413,6 +413,45 @@ export async function markAsRun(orderId: string) {
     }
 }
 
+export async function markAsCancel(orderId: string) {
+    try {
+        const order = await prisma.$transaction(async (tx) => {
+            const or = await tx.order.update({
+                where: { id: orderId },
+                data: {
+                    status: 'CANCELADA',
+                    delivery: {
+                        update: {
+                            status: 'CANCELADA',
+                            startedAt: new Date().toISOString()
+                        }
+                    }
+                },
+                include: {
+                    delivery: {
+                        include: { deliveryMan: { include: { user: true } } }
+                    }
+                }
+            })
+
+            await createNotification({
+                title: 'Entrega cancelada',
+                message: `Pedido #${or.id.substring(0, 7)} foi cancelado as ${formatDate(or.delivery?.startedAt || '')}`,
+                link: `/orders/${or.id}`,
+                // userId: deliveryManId
+                storeId: or.storeId
+            })
+
+            return or
+        })
+
+        revalidatePath('/orders')
+        return { success: true, data: order }
+    } catch (error) {
+        return { success: false, error: 'Erro ao atribuir entregador' }
+    }
+}
+
 export async function updateDeliveryStatus(deliveryId: string, orderId: string, status: DeliveryStatus) {
     try {
         const delivery = await prisma.$transaction(async (tx) => {

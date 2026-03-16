@@ -303,7 +303,7 @@ export default function OrdersPage() {
                         >
                             {ordersByState._count}
                         </Badge>
-                        <span className="text-xs truncate">{ordersByState.status.toUpperCase()}</span>
+                        <span className="text-xs truncate">{ordersByState.status.toUpperCase() === 'EM_ENTREGA' ? 'EM ROTA' : ordersByState.status.toUpperCase()}</span>
                     </Button>
                 ))}
             </div>

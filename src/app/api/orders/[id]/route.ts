@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
-import { assignDelivery, completeOrder, getOrderById, markAsRun } from '@/db'
+import { assignDelivery, completeOrder, getOrderById, markAsCancel, markAsRun } from '@/db'
 
 
 // GET /api/orders/[id] - Buscar pedido por ID
@@ -127,6 +127,9 @@ export async function PATCH(request: NextRequest, context: any) {
             return NextResponse.json(res)
         } else if (mode === 'stop') {
             const res = await completeOrder(id)
+            return NextResponse.json(res)
+        } else if (mode === 'cancel') {
+            const res = await markAsCancel(id)
             return NextResponse.json(res)
         }
 

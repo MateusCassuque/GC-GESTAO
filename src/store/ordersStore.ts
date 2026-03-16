@@ -47,6 +47,9 @@ interface OrderStore {
     marcarEntrega: (orderId: string) => Promise<void | string>
     completarEntrega: (orderId: string) => Promise<void | string>
 
+    cancelar: (orderId: string) => Promise<void | string>
+
+
 }
 
 export const useOrderStore = create<OrderStore>((set, get) => ({
@@ -172,6 +175,30 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
                 const { fetchOrders } = get()
                 fetchOrders(currentStore?.id || '')
                 toast.info('Entrega em andamento.')
+                return 'ok'
+            } else {
+                toast.error('Erro ao alterar estado.')
+            }
+        } catch (error) {
+            toast.error('Erro de servidar.')
+            console.log(error)
+        } finally {
+            set({ isSaving: false })
+        }
+    },
+
+    cancelar: async (orderId) => {
+        set({ isSaving: true })
+        try {
+            const response = await axios.patch(`/api/orders/${orderId}`, {
+                mode: 'cancel'
+            })
+
+            if (response.data.success) {
+                const { currentStore } = useStore.getState()
+                const { fetchOrders } = get()
+                fetchOrders(currentStore?.id || '')
+                toast.error('Entrega Cancelada.')
                 return 'ok'
             } else {
                 toast.error('Erro ao alterar estado.')
