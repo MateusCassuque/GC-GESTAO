@@ -8,13 +8,20 @@ import { DeliveryStatus, OrderStatus, TransactionState, UserRole } from '@prisma
 import { revalidatePath } from 'next/cache'
 
 
-export async function getOrders(storeId: string, status?: OrderStatus, dateFrom?: string, dateTo?: string) {
+export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string, dateTo?: string) {
+    const agora = Date.now()
+    const hoje = new Date(agora).toISOString()
     try {
         const orders = await prisma.order.findMany({
             where: {
                 storeId,
                 // createdAt: dateFrom,
-                ...(status && { status })
+                ...(status ? { status } : { status: { not: 'ENTREGUE' } }),
+                ... (deliveredAt ? { deliveredAt } : {
+                    deliveredAt: {
+                        lte: hoje
+                    }
+                })
             },
             include: {
                 customer: { include: { user: true } },
