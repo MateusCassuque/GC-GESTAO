@@ -92,6 +92,7 @@ export type OrderFormData = {
     total?: number
     customer?: CustomerInlineData
     items: Array<{
+        id?: string
         name: string
         productId: string
         quantity: number

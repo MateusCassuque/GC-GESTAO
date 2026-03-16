@@ -36,8 +36,16 @@ export function ReviewStep({ }: ReviewStepProps) {
     const onSubmit = form.handleSubmit(async (data: CreateOrderInputStep3) => {
         try {
             if (mode === 'edit' && editingOrder) {
-                // await updateOrder(editingOrder.id, data)
-            } else {
+                console.table(createOrderData)
+                await updateOrder(editingOrder.id, editingOrder.delivery?.id || '', {
+                    items: createOrderData?.items,
+                    total: createOrderData?.total,
+                    deliveryManId: createOrderData?.deliveryManId,
+                    deliveryFee: createOrderData?.deliveryFee,
+                    deliveredAt: createOrderData?.deliveredAt,
+                    deliveryAddress: createOrderData?.deliveryAddress,
+                })
+            } else if (mode === 'create') {
                 if (currentStore?.id) {
                     await createOrder(currentStore.id, {
                         deliveryAddress: createOrderData?.deliveryAddress,
@@ -106,6 +114,7 @@ export function ReviewStep({ }: ReviewStepProps) {
                 onCancel={() => { }}
                 onNext={onSubmit}
                 onPrev={() => { setStep(3); setDirection(-1) }}
+                textButton={mode === 'edit' ? 'Salvar' : undefined}
             />}
         </motion.div>
     )

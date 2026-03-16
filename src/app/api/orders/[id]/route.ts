@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
-import { assignDelivery, completeOrder, getOrderById, markAsCancel, markAsRun } from '@/db'
+import { assignDelivery, completeOrder, getOrderById, markAsCancel, markAsRun, updateOrder } from '@/db'
 
 
 // GET /api/orders/[id] - Buscar pedido por ID
@@ -36,41 +36,39 @@ export async function GET(request: NextRequest, context: any) {
 }
 
 // // PUT /api/orders/[id] - Atualizar pedido
-// export async function PUT(request: NextRequest, context: any) {
-//     try {
-//         const session = await auth()
+export async function PUT(request: NextRequest, context: any) {
+    try {
+        const session = await auth()
 
-//         if (!session) {
-//             return NextResponse.json(
-//                 { error: 'Não autorizado' },
-//                 { status: 401 }
-//             )
-//         }
+        if (!session) {
+            return NextResponse.json(
+                { error: 'Não autorizado' },
+                { status: 401 }
+            )
+        }
 
-//         const { id } = await context.params as { id: string }
-//         const body = await request.json()
+        const { id } = await context.params as { id: string }
+        const body = await request.json()
+        const { deliveryId } = body
 
-//         const result = await updateOrder({
-//             id,
-//             ...body,
-//         })
+        const result = await updateOrder(id, deliveryId, { ...body },)
 
-//         if (!result.success) {
-//             return NextResponse.json(
-//                 { error: result.error, details: result.details },
-//                 { status: 400 }
-//             )
-//         }
+        if (!result.success) {
+            return NextResponse.json(
+                { error: result.error, details: result },
+                { status: 400 }
+            )
+        }
 
-//         return NextResponse.json(result)
-//     } catch (error) {
-//         console.error('Erro na API PUT /orders/[id]:', error)
-//         return NextResponse.json(
-//             { error: 'Erro interno do servidor' },
-//             { status: 500 }
-//         )
-//     }
-// }
+        return NextResponse.json(result)
+    } catch (error) {
+        console.error('Erro na API PUT /orders/[id]:', error)
+        return NextResponse.json(
+            { error: 'Erro interno do servidor' },
+            { status: 500 }
+        )
+    }
+}
 
 // // DELETE /api/orders/[id] - Deletar pedido
 // export async function DELETE(request: NextRequest, context: any) {

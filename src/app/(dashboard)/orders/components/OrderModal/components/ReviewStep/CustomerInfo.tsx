@@ -6,8 +6,9 @@ import { User } from 'lucide-react'
 export function CustomerInfo() {
     const { customers, mode, editingOrder } = useOrderModal()
     const { createOrderData } = useCreateOrderModal()
-    const newCustomer = (mode === 'view' && editingOrder) ? editingOrder.customer : createOrderData?.customer
-    const customerId = (mode === 'view' && editingOrder) ? editingOrder.customer?.id : createOrderData?.customerId
+    const newCustomer = ((mode === 'view' ) && editingOrder) ? editingOrder.customer : createOrderData?.customer
+    const customerId = ((mode === 'view' || mode === 'edit') && editingOrder) ? editingOrder.customer?.id : createOrderData?.customerId
+
 
     return (
         <div className="border rounded-lg p-4">
@@ -15,7 +16,7 @@ export function CustomerInfo() {
                 <User className="h-4 w-4" />
                 Cliente
             </h4>
-            {newCustomer?.telefone ? (
+            {(newCustomer?.telefone) ? (
                 <div className="space-y-1 text-sm">
                     <p><span className="text-muted-foreground">Nome:</span> {newCustomer.name}</p>
                     <p><span className="text-muted-foreground">Telefone:</span> {newCustomer.telefone}</p>

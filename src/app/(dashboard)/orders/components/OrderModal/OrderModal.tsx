@@ -66,6 +66,8 @@ export function OrderModal({ onClose }: IOrderModal) {
 
             } else if (mode === 'delivery') {
                 setStep(3)
+            } else if (mode === 'edit') {
+                setStep(2)
             } else { setStep(1); setShowNewCustomer(false) }
 
             setDirection(1)

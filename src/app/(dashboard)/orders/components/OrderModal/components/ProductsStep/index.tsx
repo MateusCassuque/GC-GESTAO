@@ -25,7 +25,7 @@ export function ProductsStep({ }: ProductsStepProps) {
     const form = useForm<CreateOrderInputStep2>({
         resolver: zodResolver(createOrderSchemaStep2),
         defaultValues: {
-            items: createOrderData?.items || [{ productId: '', quantity: 1, price: 0 }],
+            items: createOrderData?.items || [{ productId: '', quantity: 1, price: 0, id: '' }],
         },
     })
 
@@ -37,17 +37,18 @@ export function ProductsStep({ }: ProductsStepProps) {
 
     const watchedItems = form.watch('items')
     const subtotal = watchedItems.reduce((acc: any, item: any) => acc + (item.price * item.quantity), 0)
-    const total = subtotal 
+    const total = subtotal
 
-    const handleProductSelect = (index: number, productId: string) => {
+    const handleProductSelect = (index: number, productId: string, id?: string) => {
         const product = products.find(p => p.id === productId)
         if (product) {
             form.setValue(`items.${index}.productId`, productId)
             form.setValue(`items.${index}.price`, product.price)
             form.setValue(`items.${index}.name`, product.name)
+            form.setValue(`items.${index}.id`, id)
         }
     }
-    
+
     // Reset ao abrir
     useEffect(() => {
         if (isOpen) {
@@ -104,7 +105,7 @@ export function ProductsStep({ }: ProductsStepProps) {
                                     key={field.id}
                                     form={form}
                                     index={index}
-                                    onProductSelect={handleProductSelect}
+                                    onProductSelect={() => handleProductSelect(index, field.productId, field.id)}
                                     onRemove={() => remove(index)}
                                     showRemove={fields.length > 1}
                                 />

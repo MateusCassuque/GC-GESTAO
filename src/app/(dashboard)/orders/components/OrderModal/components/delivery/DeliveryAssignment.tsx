@@ -17,6 +17,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useEffect } from 'react'
 import { MenubarCheckboxItem } from '@/components/ui/menubar'
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
+import { formatDate } from '@/lib/utils'
 
 const schema = z.object({
     startedAt: z.string().optional(),
@@ -32,7 +35,6 @@ export function DeliveryAssignment() {
     const { currentStore } = useStore()
     const { mode, setStep, setDirection, closeModal, editingOrder, deliveryMans } = useOrderModal()
     const { createOrderData, setOrderData } = useCreateOrderModal()
-
     const { isSaving, assignDelivery } = useOrderStore()
     const delivery = mode === 'delivery'
 
@@ -40,9 +42,9 @@ export function DeliveryAssignment() {
         resolver: zodResolver(schema),
         defaultValues: {
             startedAt: createOrderData?.deliveredAt?.toLocaleString() || '',
-            deliveryManId: createOrderData?.deliveryManId || '',
-            deliveryAddress: createOrderData?.deliveryAddress || '',
-            deliveryFee: createOrderData?.deliveryFee || 0,
+            deliveryManId: createOrderData?.deliveryManId || editingOrder?.delivery?.deliveryMan?.id || '',
+            deliveryAddress: createOrderData?.deliveryAddress || editingOrder?.deliveryAddress || '',
+            deliveryFee: createOrderData?.deliveryFee || editingOrder?.deliveryFee || 0,
             local: createOrderData?.local || false
         }
     })
@@ -62,8 +64,6 @@ export function DeliveryAssignment() {
                 deliveryManName: deliveryMans.find(e => e.id === data.deliveryManId)?.name,
                 local: data.local
             })
-
-            console.log({ createOrderData, data })
 
             setStep(4)
             setDirection(1)

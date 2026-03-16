@@ -51,7 +51,7 @@ interface OrderModalActions {
 
     // CRUD operations
     createOrder: (storeId: string, data: OrderFormData) => Promise<void>
-    updateOrder: (orderId: string, data: Partial<OrderFormData>) => Promise<void>
+    updateOrder: (orderId: string, delivery: string, data: Partial<OrderFormData>) => Promise<void>
 
     // Gerenciamento de estado
     setOrderData: (data: Partial<OrderFormData>) => void
@@ -253,10 +253,10 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
     },
 
     // Atualizar pedido
-    updateOrder: async (orderId: string, data: Partial<OrderFormData>) => {
+    updateOrder: async (orderId: string, deliveryId, data: Partial<OrderFormData>) => {
         set({ isSaving: true, error: null })
         try {
-            const response = await axios.put(`/api/orders/${orderId}`, data)
+            const response = await axios.put(`/api/orders/${orderId}`, { ...data, deliveryId })
 
             if (response.data.success) {
                 toast.success('Pedido atualizado com sucesso!')
@@ -313,7 +313,7 @@ export const useOrderModal = () => {
         loadCustomers: store.loadCustomers,
         loadDeliverys: store.loadDeliverys,
         loadProducts: store.loadProducts,
-        
+
         createOrder: store.createOrder,
         updateOrder: store.updateOrder,
         setProductSearch: store.setProductSearch,

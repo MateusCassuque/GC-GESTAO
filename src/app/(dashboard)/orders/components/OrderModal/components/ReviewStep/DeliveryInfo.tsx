@@ -17,7 +17,7 @@ export const DeliveryInfo: React.FC<DeliveryInfoProps> = () => {
     const { createOrderData } = useCreateOrderModal()
     const deliveryName = editingOrder?.delivery?.deliveryMan?.name ? editingOrder.delivery.deliveryMan.name : createOrderData?.deliveryManName
     const deliveryAddress = editingOrder?.deliveryAddress ? editingOrder.deliveryAddress : createOrderData?.deliveryAddress
-    const horarioEntrega = editingOrder?.delivery?.startedAt ? editingOrder.delivery.startedAt : createOrderData?.deliveredAt
+    const horarioEntrega = createOrderData?.deliveredAt ? createOrderData?.deliveredAt: editingOrder?.delivery?.startedAt 
     const view = mode === 'view'
 
     return (

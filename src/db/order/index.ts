@@ -261,61 +261,10 @@ export async function createOrder(storeId: string, data: OrderFormData) {
     }
 }
 
-export async function updateOrder(orderId: string, data: Partial<OrderFormData>) {
+export async function updateOrder(orderId: string, deliveryId: string, data: Partial<OrderFormData>) {
     try {
         const order = await prisma.$transaction(async (tx) => {
             const existingOrder = await tx.order.findUnique({
-                where: { id: orderId },
-                include: { items: true }
-            })
-
-            if (!existingOrder) throw new Error('Pedido não encontrado')
-
-            // Se status mudou para ENTREGUE
-            if (data.status === 'ENTREGUE' && existingOrder.status !== 'ENTREGUE') {
-                await tx.order.update({
-                    where: { id: orderId },
-                    data: {
-                        customerId: data.customerId || '',
-                        deliveryAddress: data.deliveryAddress,
-                        deliveryFee: data.deliveryFee,
-                        status: data.status,
-                        deliveredAt: new Date(),
-                    }
-                })
-            } else {
-                await tx.order.update({
-                    where: { id: orderId },
-                    data: {
-                        customerId: data.customerId || '',
-                        deliveryAddress: data.deliveryAddress,
-                        deliveryFee: data.deliveryFee,
-                        // items: data.items ,
-                        status: data.status,
-                    }
-                })
-            }
-
-            // Se items foram alterados, ajusta estoque
-            // if (data.items) {
-            //     // Reverte estoque antigo
-            //     for (const item of existingOrder.items) {
-            //         await tx.product.update({
-            //             where: { id: item.productId },
-            //             data: { stock: { increment: item.quantity } }
-            //         })
-            //     }
-
-            //     // Aplica novo estoque
-            //     for (const item of data.items) {
-            //         await tx.product.update({
-            //             where: { id: item.productId },
-            //             data: { stock: { decrement: item.quantity } }
-            //         })
-            //     }
-            // }
-
-            return tx.order.findUnique({
                 where: { id: orderId },
                 include: {
                     customer: true,
@@ -323,12 +272,31 @@ export async function updateOrder(orderId: string, data: Partial<OrderFormData>)
                     delivery: { include: { deliveryMan: { include: { user: true } } } }
                 }
             })
+
+            if (!existingOrder) throw new Error('Pedido não encontrado')
+
+            await tx.order.update({
+                where: { id: orderId },
+                data: {
+                    deliveryAddress: data.deliveryAddress,
+                    deliveryFee: data.deliveryFee,
+                    deliveredAt: new Date(data.deliveredAt || '').toISOString(),
+                    delivery: { update: { deliveryManId: data.deliveryManId } },
+                }
+            })
+
+            await tx.delivery.update({
+                where: { id: deliveryId },
+                data: { startedAt: new Date(data.deliveredAt || '').toISOString() }
+            })
+
+            return existingOrder
         })
 
         revalidatePath('/pedidos')
         return { success: true, data: order }
     } catch (error) {
-        return { success: false, error: 'Erro ao atualizar pedido' }
+        return { success: false, error: (error as Error).message || "Erro ao atualizar pedido" }
     }
 }
 
