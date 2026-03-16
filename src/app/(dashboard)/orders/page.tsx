@@ -33,6 +33,7 @@ import {
     Package,
     ShoppingBag,
     Boxes,
+    Calendar,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn, formatCurrency } from '@/lib/utils'
@@ -54,13 +55,14 @@ const statusFilterOptions = [
     { value: 'CONFIRMADA', label: 'Confirmada' },
     { value: 'EM_PREPARACAO', label: 'Em Preparação' },
     { value: 'PRONTA', label: 'Pronta' },
-    { value: 'EM_ENTREGA', label: 'Em Entrega' },
+    { value: 'EM_ENTREGA', label: 'Em Rota' },
     { value: 'ENTREGUE', label: 'Entregue' },
     { value: 'CANCELADA', label: 'Cancelada' },
 ]
 
 export default function OrdersPage() {
     const [search, setSearch] = useState('')
+    const [data, setdata] = useState('')
     const [statusFilter, setStatusFilter] = useState('all')
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
     const { currentStore } = useStore()
@@ -103,11 +105,13 @@ export default function OrdersPage() {
 
     // Aplica filtros quando mudam
     useEffect(() => {
+        console.log(data)
         setFilters({ status: statusFilter === 'all' ? undefined : statusFilter as OrderStatus })
+        setFilters({ deliveredAt: data })
         // setFilters({ dateFrom: new Date(startDate) })
         // setFilters({ dateTo: statusFilter === 'all' ? undefined : endDate })
         if (currentStore?.id) fetchOrders(currentStore.id)
-    }, [statusFilter, fetchOrders])
+    }, [statusFilter, fetchOrders, data])
 
     // Filtro de busca local
     const filteredOrders = useMemo(() => {
@@ -119,16 +123,16 @@ export default function OrdersPage() {
     }, [orders, search])
 
     // Contagem por status
-    const statusCounts = useMemo(() => {
-        const counts: Record<string, number> = {}
-        orders.forEach((order: any) => {
-            counts[order.status] = (counts[order.status] || 0) + 1
-        })
-        return counts
-    }, [orders])
+    // const statusCounts = useMemo(() => {
+    //     const counts: Record<string, number> = {}
+    //     orders.forEach((order: any) => {
+    //         counts[order.status] = (counts[order.status] || 0) + 1
+    //     })
+    //     return counts
+    // }, [orders])
 
     const handleRefresh = async () => {
-        setFilters({ status: undefined, dateFrom: undefined, dateTo: undefined })
+        setFilters({ status: undefined, deliveredAt: undefined })
         if (currentStore?.id) await fetchOrders(currentStore.id, true)
         toast.success('Pedidos atualizados!')
     }
@@ -213,6 +217,21 @@ export default function OrdersPage() {
                     />
                 </div>
 
+                <Select onValueChange={e => setdata(e)}>
+                    <SelectTrigger className="w-37.5">
+                        <Calendar className="h-4 w-4 mr-2" />
+                        <SelectValue placeholder="Período" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todos</SelectItem>
+                        <SelectItem value="today">Hoje</SelectItem>
+                        <SelectItem value="week">Esta semana</SelectItem>
+                        <SelectItem value="month">Este mês</SelectItem>
+                    </SelectContent>
+                </Select>
+
+
+
                 <div className="flex flex-wrap gap-4 space-y-4">
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
                         <SelectTrigger className="w-45">
@@ -228,52 +247,16 @@ export default function OrdersPage() {
                         </SelectContent>
                     </Select>
 
-                    {/* <Select value={dateFilter} onValueChange={setDateFilter}>
-                        <SelectTrigger className="w-37.5">
-                            <Calendar className="h-4 w-4 mr-2" />
-                            <SelectValue placeholder="Período" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Todos</SelectItem>
-                            <SelectItem value="today">Hoje</SelectItem>
-                            <SelectItem value="week">Esta semana</SelectItem>
-                            <SelectItem value="month">Este mês</SelectItem>
-                        </SelectContent>
-                    </Select> */}
-
-                    <Form {...form}>
-                        <form className='flex gap-2 items-start -mt-4'>
-                            {/* <div className="flex flex-col gap-1">
-                                <Label className='not-sm:text-xs'>Data do Pedido</Label>
-                                <div className="relative">
-                                    <CalendarDays className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                                    <Input
-                                        {...form.register('startDate')}
-                                        type="date"
-                                        className="pl-9"
-                                    // {...field}
-                                    // onChange={(e) => field.onChange(Number(e.target.value))}
-                                    />
-                                </div>
-                            </div> */}
-
-                            {/* <div className="flex flex-col gap-1">
-                                <Label className='not-sm:text-xs'>Data da Entrega</Label>
-                                <div className="relative">
-                                    <CalendarDays className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                                    <Input
-                                        {...form.register('endDate')}
-                                        type="date"
-                                        className="pl-9"
-                                        placeholder="Data da Entrega"
-                                    // {...field}
-                                    // onChange={(e) => field.onChange(Number(e.target.value))}
-                                    />
-                                </div>
-                            </div> */}
-
-                        </form>
-                    </Form>
+                    <div className="">
+                        <Input
+                            type='date'
+                            onChange={(e) => {
+                                e.stopPropagation()
+                                e.preventDefault()
+                                setdata(e.target.value)
+                            }}
+                        />
+                    </div>
 
                     {/* <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
                         <SelectTrigger className="w-37.5">
@@ -298,6 +281,8 @@ export default function OrdersPage() {
                         </TabsList>
                     </Tabs>
                 </div>
+
+
             </div>
 
             {/* Status Summary Cards */}

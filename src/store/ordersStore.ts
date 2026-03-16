@@ -29,8 +29,7 @@ interface OrderStore {
 
     filters: {
         status?: OrderStatus
-        dateFrom?: Date
-        dateTo?: Date
+        deliveredAt?: string
     }
 
     setOrders: (orders: OrderWithRelations[]) => void
@@ -74,8 +73,8 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             const params = new URLSearchParams({ storeId })
 
             if (filters.status) params.append('status', filters.status)
-            if (filters.dateFrom) params.append('startDate', filters.dateFrom.toISOString())
-            if (filters.dateTo) params.append('endDate', filters.dateTo.toISOString())
+            if (filters.deliveredAt) params.append('deliveredAt', filters.deliveredAt)
+            // if (filters.dateTo) params.append('endDate', filters.dateTo.toISOString())
 
             const response = await axios.get(`/api/orders?${params}`)
             if (response.data.success) {
@@ -114,8 +113,8 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             const params = new URLSearchParams({ storeId })
 
             if (filters.status) params.append('status', filters.status)
-            if (filters.dateFrom) params.append('startDate', filters.dateFrom.toISOString())
-            if (filters.dateTo) params.append('endDate', filters.dateTo.toISOString())
+            // if (filters.dateFrom) params.append('startDate', filters.dateFrom.toISOString())
+            // if (filters.dateTo) params.append('endDate', filters.dateTo.toISOString())
 
             const response = await axios.get(`/api/orders/kpi?${params}`)
 

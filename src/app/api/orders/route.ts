@@ -11,7 +11,8 @@ export async function GET(request: Request) {
         }
 
         const { searchParams } = new URL(request.url)
-        const dateFrom = searchParams.get('startDate') || undefined
+        // const diferenca = searchParams.get('diferenca') || undefined
+        const deliveredAt = searchParams.get('deliveredAt') || undefined
         const storeId = searchParams.get('storeId')
         const status = searchParams.get('status') as OrderStatus | undefined
 
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
             return NextResponse.json({ error: 'storeId é obrigatório' }, { status: 400 })
         }
 
-        const orders = await getOrders(storeId, status, dateFrom)
+        const orders = await getOrders(storeId, status, deliveredAt)
 
         return NextResponse.json(orders)
     } catch (error) {

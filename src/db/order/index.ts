@@ -5,23 +5,53 @@ import { prisma } from '@/lib/prisma'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderFormData } from '@/types'
 import { DeliveryStatus, OrderStatus, TransactionState, UserRole } from '@prisma/client'
+import { subDays, subMonths } from 'date-fns'
 import { revalidatePath } from 'next/cache'
 
 
-export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string, dateTo?: string) {
+export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string, diferenca?: string) {
     const agora = Date.now()
+
     const hoje = new Date(agora).toISOString()
+    const estaSemana = subDays(hoje, 7).toISOString()
+    const esteMes = subMonths(hoje, 1).toISOString()
+    const ontem = deliveredAt && (deliveredAt != 'today' && deliveredAt != 'week' && deliveredAt != 'month' && deliveredAt != 'all') ?
+        subDays(deliveredAt, 1).toISOString() : subDays(hoje, 1).toISOString()
+
     try {
         const orders = await prisma.order.findMany({
             where: {
                 storeId,
-                // createdAt: dateFrom,
-                ...(status ? { status } : { status: { not: 'ENTREGUE' } }),
-                ... (deliveredAt ? { deliveredAt } : {
-                    deliveredAt: {
-                        lte: hoje
+
+                AND: [
+                    status ? {
+                        status
+                    } : {
+                        status: { not: 'ENTREGUE' }
+                    },
+
+                    deliveredAt ? {
+                        deliveredAt: deliveredAt === 'today' ? {
+                            gte: ontem,
+                            lte: hoje
+                        } : deliveredAt === 'week' ? {
+                            gte: estaSemana,
+                            lte: hoje
+                        } : deliveredAt === 'month' ? {
+                            gte: esteMes,
+                            lte: hoje
+                        } : deliveredAt === 'all' ? undefined
+                            : {
+                                gte: ontem,
+                                lte: new Date(deliveredAt).toISOString()
+                            }
+                    } : {
+                        deliveredAt: {
+                            gte: ontem,
+                            lte: hoje
+                        }
                     }
-                })
+                ]
             },
             include: {
                 customer: { include: { user: true } },
