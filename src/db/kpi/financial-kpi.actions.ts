@@ -60,13 +60,9 @@ export type PeriodRevenue = {
 }
 
 export type KPIResponse = {
-    balance: number,
-    Ledge: ITransaction[],
-    revenue: {
-        value: number
-        growth: number
-    }
     revenueList: {
+        hoje: PeriodRevenue
+        ontem: PeriodRevenue
         last7Days: PeriodRevenue
         last30Days: PeriodRevenue
         last3Months: PeriodRevenue
@@ -93,11 +89,12 @@ async function calculateNet(
 
     const [income, expense] = await Promise.all([
         prisma.transaction.aggregate({
-            where: { ...whereBase, type: "ENTRADA", status: 'REALIZADA' },
+            where: { ...whereBase, type: "ENTRADA", status: 'REALIZADA', category: 'VENDA' },
             _sum: { amount: true },
         }),
+
         prisma.transaction.aggregate({
-            where: { ...whereBase, type: "SAIDA", status: 'REALIZADA' },
+            where: { ...whereBase, type: "SAIDA", status: 'REALIZADA', category: 'COMISSAO' },
             _sum: { amount: true },
         }),
     ])
@@ -107,8 +104,12 @@ async function calculateNet(
     return incomeValue + expenseValue
 }
 
-async function _getFinancialKPI(storeId: string): Promise<KPIResponse> {
+export async function getFinancialKPIs(storeId: string): Promise<KPIResponse> {
     const now = new Date()
+
+    const date1 = subDays(now, 1)
+    const prevDate1 = subDays(date1, 1)
+    const prevDate2 = subDays(date1, 1)
 
     const date7 = subDays(now, 7)
     const prevDate7 = subDays(date7, 7)
@@ -123,6 +124,9 @@ async function _getFinancialKPI(storeId: string): Promise<KPIResponse> {
     const prevDate12m = subMonths(date12m, 12)
 
     const [
+        hoje,
+        ontem,
+        anteontem,
         current7,
         previous7,
         current30,
@@ -131,10 +135,11 @@ async function _getFinancialKPI(storeId: string): Promise<KPIResponse> {
         previous3m,
         current12m,
         previous12m,
-        balance,
-        Ledge,
     ] = await Promise.all([
-        calculateNet(storeId, date7),
+        calculateNet(storeId, date1, now),
+        calculateNet(storeId, prevDate1, date1),
+        calculateNet(storeId, prevDate2, prevDate1),
+        calculateNet(storeId, date7, now),
         calculateNet(storeId, prevDate7, date7),
         calculateNet(storeId, date30),
         calculateNet(storeId, prevDate30, date30),
@@ -142,26 +147,18 @@ async function _getFinancialKPI(storeId: string): Promise<KPIResponse> {
         calculateNet(storeId, prevDate3m, date3m),
         calculateNet(storeId, date12m),
         calculateNet(storeId, prevDate12m, date12m),
-
-        prisma.balance.findUnique({
-            where: { storeId }, select: { amount: true }
-        }),
-
-        prisma.transaction.findMany({
-            where: { storeId, status: 'REALIZADA' },
-        }),
     ])
 
-
-
     return {
-        balance: balance?.amount || 0,
-        Ledge,
-        revenue: {
-            value: current12m,
-            growth: calculateGrowth(current12m, previous12m),
-        },
         revenueList: {
+            hoje: {
+                value: hoje,
+                growth: calculateGrowth(hoje, ontem)
+            },
+            ontem: {
+                value: ontem,
+                growth: calculateGrowth(ontem, anteontem)
+            },
             last7Days: {
                 value: current7,
                 growth: calculateGrowth(current7, previous7),
@@ -181,15 +178,3 @@ async function _getFinancialKPI(storeId: string): Promise<KPIResponse> {
         },
     }
 }
-
-export const getFinancialKPIs = unstable_cache(
-    async (storeId: string) => {
-        if (!storeId) throw new Error("Store ID is required")
-        return _getFinancialKPI(storeId)
-    },
-    ["financial-kpi"],
-    {
-        revalidate: 300, // 🔥 5 minutos
-        tags: ["financial-kpi"],
-    }
-)

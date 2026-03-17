@@ -1,20 +1,19 @@
-'use client';
+'use client'
 
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
-import { motion } from 'framer-motion';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts'
+import { motion } from 'framer-motion'
 
 interface StatusPieChartProps {
-    data: Array<{ status: string; _count: number }>;
+    data: Array<{ status: string, _count: number }>
 }
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AA336A'];
-// const COLORS = ["#16a34a", "#facc15", "#ef4444", '#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AA336A']
+const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AA336A']
 
 export function StatusPieChart({ data }: StatusPieChartProps) {
     const chartData = data.map((item) => ({
         name: item.status,
         value: item._count,
-    }));
+    }))
 
     return (
         <motion.div
@@ -46,5 +45,5 @@ export function StatusPieChart({ data }: StatusPieChartProps) {
                 </PieChart>
             </ResponsiveContainer>
         </motion.div>
-    );
+    )
 }

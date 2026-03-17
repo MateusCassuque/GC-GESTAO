@@ -18,7 +18,7 @@ export default function TransactionsModal() {
 
     return (
         <Dialog open={open} onOpenChange={() => { closeModal() }}>
-            <DialogContent className={` overflow-auto max-h-[95%] ${(step === 4) ? '' : ''}`}>
+            <DialogContent className={`border-primary/35 bg-card overflow-auto max-h-[95%] ${(step === 4) ? '' : ''}`}>
                 <DialogHeader >
                     <DialogTitle className="border-b p-6">
                         {step === 1 ? <p className="flex gap-4 items-center"><ArrowDownUpIcon /> {`Tipo de Movimento`.toUpperCase()}</p>

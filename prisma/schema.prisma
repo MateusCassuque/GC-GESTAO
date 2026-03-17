@@ -262,14 +262,15 @@ model ProductCategory {
 model Product {
   id       String  @id @default(cuid())
   name     String
-  price    Float
+  price    Float?
   stock    Int
   isActive Boolean @default(true)
 
-  type   String?
-  size   String?
-  color  String?
-  images String[] @default([])
+  type  String?
+  size  String?
+  color String?
+
+  description String? @db.Text()
 
   middleStock Int @default(2)
   slowStock   Int @default(1)
@@ -287,17 +288,35 @@ model Product {
   stockHistories StockHistory[]
   deliveryStocks DeliveryStock[]
   lots           Lot[]
+  productImages  productImages[]
 
   @@index([storeId])
   @@index([categoryId])
 }
 
+model productImages {
+  id String @id @default(uuid())
+
+  product   Product @relation(fields: [productid], references: [id])
+  productid String
+
+  url      String
+  position Int
+
+  @@index([productid])
+}
+
 model Lot {
-  id        String    @id @default(cuid())
+  id        String  @id @default(cuid())
   productId String
   quantity  Int
-  unitCost  Float
-  expiryAt  DateTime?
+  imageUrl  String?
+
+  unitCost    Float
+  sallerPrice Float?
+  expiryAt    DateTime?
+
+  variante Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -305,6 +324,7 @@ model Lot {
   product        Product         @relation(fields: [productId], references: [id])
   stockHistories StockHistory[]
   deliveryStocks DeliveryStock[]
+  orderItems     OrderItem[]
 
   @@index([productId])
 }
@@ -337,6 +357,8 @@ model Order {
   customerId String
   status     OrderStatus @default(PENDENTE)
   total      Float
+  desconto   Float?
+  promocao   Float?
 
   // Dados de entrega (simples por enquanto)
   deliveryAddress String?
@@ -361,21 +383,25 @@ model Order {
 }
 
 model OrderItem {
-  id        String @id @default(cuid())
+  id       String @id @default(cuid())
+  quantity Int
+  price    Float
+
+  // cost      Float?   // 🔥 custo unitário congelado (FIFO)
   orderId   String
   productId String
-  quantity  Int
-  price     Float
-  // cost      Float?   // 🔥 custo unitário congelado (FIFO)
+  lotId     String?
 
   order   Order   @relation(fields: [orderId], references: [id])
   product Product @relation(fields: [productId], references: [id])
+  lot     Lot?    @relation(fields: [lotId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([orderId])
   @@index([productId])
+  @@index([lotId])
 }
 
 model Delivery {
@@ -431,7 +457,8 @@ model Transaction {
   toAccount   FinancialAccount? @relation("transactionTo", fields: [toAccountId], references: [id])
   store       Store             @relation(fields: [storeId], references: [id])
 
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
 
   @@index([orderId])
   @@index([storeId])

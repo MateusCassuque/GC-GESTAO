@@ -1,29 +1,42 @@
 'use client'
 
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import { useFinance } from '@/store';
+import { ITransaction } from '@/types'
+import { motion } from 'framer-motion';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 
-export default function RelatoriosTab({ finance }: any) {
+export default function RelatoriosTab() {
+  const { KPI } = useFinance()
+  const ex = KPI?.expensesChart || []
 
   const grouped = Object.values(
-    finance.financeData.reduce((acc: any, item: any) => {
+    ex.reduce((acc: any, item: any) => {
       if (!acc[item.category]) {
         acc[item.category] = { category: item.category, total: 0 }
       }
-      acc[item.category].total += item.amount
+      acc[item.category].total += item.value
       return acc
     }, {})
   )
 
   return (
-    <div className="h-64 w-full">
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5 }}
+      className="rounded-2xl shadow flex flex-col h-96 justify-center border bg-card p-4"
+    >
+      <h3 className="mb-4 text-lg font-semibold">Despesas por Categória</h3>
       <ResponsiveContainer>
         <BarChart data={grouped}>
+          {/* <CartesianGrid strokeDasharray="5 5" /> */}
+
           <XAxis dataKey="category" />
           <YAxis />
           <Tooltip />
-          <Bar dataKey="total" className='text-primary' fill='currentColor' radius={[8,8,0,0]} />
+          <Bar dataKey="total" className='text-primary' fill='currentColor' radius={[8, 8, 0, 0]} barSize={50} />
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </motion.div>
   )
 }

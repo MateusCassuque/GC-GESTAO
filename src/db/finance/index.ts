@@ -1,10 +1,10 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { ExpenseCategory, OrderStatus, StockHistoryReason, TransactionState } from '@prisma/client'
-import { startOfMonth, endOfMonth } from 'date-fns'
+import { StockHistoryReason } from '@prisma/client'
+import { startOfMonth, endOfMonth, subDays } from 'date-fns'
 import { getFinancialKPIs } from '../kpi/financial-kpi.actions'
-import { formatCurrency, formatDate } from '@/lib/utils'
+import { formatDate } from '@/lib/utils'
 import { createNotification } from '../user/notificationService'
 
 /* ======================================================
@@ -17,7 +17,7 @@ import { createNotification } from '../user/notificationService'
  * - Saída (COMISSÃO)
  * - Atualiza BALANCE
  */
-export async function completeOrder(orderId: string) {
+export async function completeOrder(orderId: string, countId: string) {
     try {
         const data = await prisma.$transaction(async (tx) => {
             const order = await tx.order.findUnique({
@@ -68,7 +68,7 @@ export async function completeOrder(orderId: string) {
                     storeId: order.storeId,
                     type: 'SAIDA',
                     category: 'ENTREGA',
-                    status: 'PENDENTE',
+                    status: 'REALIZADA',
                     amount: -(order?.deliveryFee || 0),
                     orderId: order.id,
                     description: `Entrega do Pedido #${order.id.slice(0, 8)}`,
@@ -81,7 +81,7 @@ export async function completeOrder(orderId: string) {
                     storeId: order.storeId,
                     type: 'ENTRADA',
                     category: 'VENDA',
-                    // status: 'REALIZADA',
+                    status: 'REALIZADA',
                     amount: order.total,
                     description: `Pedido #${order.id.slice(0, 8)}`,
                     orderId: order.id
@@ -156,20 +156,6 @@ export async function completeOrder(orderId: string) {
                         }
                     })
                 }
-
-
-                // Registra transação financeira da CMV
-                await tx.transaction.create({
-                    data: {
-                        storeId: order.storeId,
-                        type: 'SAIDA',
-                        category: 'COMISSAO',
-                        status: TransactionState.REALIZADA,
-                        amount: -(lot.unitCost * item.quantity),
-                        description: `CMV de #${item.quantity} - ${item.product.name} a ${formatCurrency(lot.unitCost)}`,
-                        orderId: order.id
-                    }
-                })
 
             }
 
@@ -276,7 +262,7 @@ export async function manualAdjustment(storeId: string, amount: number, descript
 export async function getMonthlyKPIs(storeId: string) {
     try {
 
-        const [transactions, despesas, balance, contas] = await Promise.all([
+        const [transactions, despesas, balance, contas, despesasKPI, custosKPI,] = await Promise.all([
             prisma.transaction.findMany({
                 where: {
                     storeId,
@@ -307,11 +293,36 @@ export async function getMonthlyKPIs(storeId: string) {
                 },
             }),
 
+            prisma.transaction.groupBy({
+                by: ['category'],
+                where: {
+                    storeId,
+                    type: 'SAIDA',
+                    AND: [
+                        { category: { not: 'COMISSAO' } },
+                        { category: { not: 'TRANSFERENCIA' } }
+                    ]
+                },
+                _sum: {
+                    amount: true
+                }
+            }),
+
+            prisma.expense.groupBy({
+                by: ['category'],
+                where: {
+                    storeId,
+                },
+                _sum: {
+                    amount: true
+                }
+            }),
+
         ])
 
         const totalDespesas = despesas.reduce((acc, d) => acc + d.amount, 0)
 
-        // const responseKpi = await getFinancialKPIs(storeId)
+        const responseKpi = await getFinancialKPIs(storeId)
 
         const totalEntradas = transactions.filter(t => t.type === 'ENTRADA'
             && t.status === 'REALIZADA').reduce((acc, tr) => acc + tr.amount, 0)
@@ -326,27 +337,48 @@ export async function getMonthlyKPIs(storeId: string) {
         const totalCustos = transactions.filter(t => t.type === 'SAIDA'
             && t.status === 'REALIZADA').reduce((acc, tr) => acc + tr.amount, 0)
 
-        const receitas = (balance?.amount || 0) + contas.reduce((acc, c) => acc + parseInt(c.balance.toFixed(1)), 0)
+        const receitas = (balance?.amount || 0) + (contas.reduce((acc, c) => acc + parseInt(c.balance.toFixed(1)), 0))
         const lucro = totalEntradas + totalCustos
 
-        const margem = totalEntradas > 0 ? (lucro / totalEntradas) * 100 : 0
+        const margem = totalEntradas > 0 ? (((lucro) / receitas) * 100).toFixed(2) : 0
+
+        const despesasDate = despesasKPI.map(e => {
+            return {
+                category: e.category as string,
+                value: (e._sum.amount || 0) * -1
+            }
+        })
+
+
+        const custosDate = custosKPI.map(e => {
+            return {
+                category: e.category as string,
+                value: (e._sum.amount || 0)
+            }
+        })
+
+        const expensesChart = despesasDate.concat(custosDate)
+        const { data: dataLine } = await getLine(storeId)
 
         const data = {
+            revenue: {
+                value: lucro,
+                growth: margem
+            },
+            dataLine,
             caixa: balance?.amount || 0,
             balance: receitas,
             Ledge: transactions.filter(e => e.category != 'COMISSAO'),
             CMV: transactions.filter(e => e.category === 'COMISSAO'),
-            revenue: {
-                value: lucro,
-                growth: parseFloat(margem.toFixed(2))
-            },
+            expensesChart,
+
             totalEntradas,
             totalSaidas,
             totalEntradasPendentes,
             despesas: despesas,
             totalDespesas,
             totalCustos,
-            margem: parseFloat(margem.toFixed(2))
+            ...responseKpi
         }
 
         return { success: true, data }
@@ -354,6 +386,69 @@ export async function getMonthlyKPIs(storeId: string) {
         return { success: false, error: 'Erro ao buscar KPI' }
     }
 }
+
+
+export async function getLine(storeId: string) {
+    try {
+        const now = new Date()
+
+        const subdays7 = subDays(now, 7)
+
+        const [transactions] = await Promise.all([
+            prisma.transaction.findMany({
+                where: {
+                    storeId,
+                    createdAt: {
+                        gte: subdays7,
+                        lte: now
+                    }
+                }, orderBy: {
+                    createdAt: 'asc'
+                }, include: {
+                    order: { include: { items: { include: { product: { select: { name: true } } } } } }
+                }
+            }),
+        ])
+
+        const tx = transactions.map(t => {
+            return {
+                date: t.createdAt.toLocaleDateString('pt-PT', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                }),
+
+                entradas: (t.type === 'ENTRADA' && t.status === 'REALIZADA') ? t.amount : 0,
+                saida: (t.type === 'SAIDA' && t.status === 'REALIZADA' && t.category != 'COMISSAO') ? t.amount : 0,
+                pendente: t.status === 'PENDENTE' ? t.amount : 0
+            }
+        })
+
+        const timeLine = Object.values(
+            tx.reduce((acc: any, item: any) => {
+                if (!acc[item.date]) {
+                    acc[item.date] = { date: item.date }
+                }
+                return acc
+            }, { date: '' })
+        )
+
+        const line = timeLine.map((tl: any) => {
+            return {
+                date: tl.date as string,
+                entrada: tx.filter(e => (e.entradas && e.date === tl.date)).reduce((acc, t) => acc + t.entradas, 0),
+                saida: tx.filter(e => (e.saida && e.date === tl.date)).reduce((acc, t) => acc + (t.saida < 0 ? t.saida * -1 : t.saida), 0),
+                pendente: tx.filter(e => (e.pendente && e.date === tl.date)).reduce((acc, t) => acc + (t.pendente), 0)
+            }
+        })
+
+        const data = line.filter(e => e.date)
+        return { success: true, data }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar KPI' }
+    }
+}
+
 
 export async function getMonthlyPandingKPIs(storeId: string) {
     try {

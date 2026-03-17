@@ -1,6 +1,6 @@
 "use client"
 
-import { DollarSign, WalletCards, ArrowUp, ArrowDown, Plus, Clock, Store, Wallet, GitPullRequestArrowIcon, GitPullRequestClosed, ChartArea, GitBranchPlus, FolderPlus, GitBranchIcon, ListMusicIcon, Wallet2 } from "lucide-react"
+import { DollarSign, WalletCards, ArrowUp, ArrowDown, Plus, Clock, Store, Wallet, GitPullRequestArrowIcon, GitPullRequestClosed, ChartArea, GitBranchPlus, FolderPlus, GitBranchIcon, ListMusicIcon, Wallet2, ArrowLeftRight } from "lucide-react"
 import { DashboardFilters } from "./components/DashboardFilters"
 import { DashboardSkeleton } from "../(stores)/components/DashboardSkeleton"
 import { AnimatedWrapper } from "./components/AnimatedWrapper"
@@ -14,6 +14,9 @@ import { DespesasTab } from "./components/expensesTab"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import TransactionsModal from "./components/modalTransactions/modal"
 import { useTransactionsModal } from "./components/modalTransactions/useModal"
+import { OrdersChart } from "./components/OrdersChart"
+import RelatoriosTab from "./components/RelatoriosTab"
+import { GraphycLine } from "./components/transactionsLine"
 
 
 
@@ -22,8 +25,8 @@ export default function DashboardPage() {
     const { loading, contas, ledger, despesas, KPI, fetchContas, fetchKPI } = useFinance()
     const { fetchKPI: fetchStockKPI, kpi: stockKpi } = useStock()
     const { currentStore } = useStore()
-    // const { openModal } = useTransactionsModal()
-    const [page, setPage] = useState<'contas' | 'despesas' | 'Relatórios' | 'Movimentos'>('Relatórios')
+    const { openModal } = useTransactionsModal()
+    const [page, setPage] = useState<'contas' | 'Pagamentos' | 'Relatórios' | 'Movimentos'>('Relatórios')
 
 
     useEffect(() => {
@@ -53,12 +56,12 @@ export default function DashboardPage() {
 
                     <Button
                         size={'sm'}
-                        variant={page === 'despesas' ? 'default' : 'outline'}
+                        variant={page === 'Pagamentos' ? 'default' : 'outline'}
                         onClick={(e) => {
                             e.stopPropagation()
                             e.preventDefault()
-                            setPage('despesas')
-                        }} >Despesas <ArrowDown />
+                            setPage('Pagamentos')
+                        }} >Pagamentos <ArrowDown />
                     </Button>
 
                     <Button
@@ -121,7 +124,7 @@ export default function DashboardPage() {
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                                     <StatCard
                                         icon={WalletCards}
-                                        title="Receitas"
+                                        title="Receitas Actual"
                                         growth={KPI?.margem}
                                         value={formatCurrency(KPI?.balance || 0)}
                                         delay={0.4}
@@ -129,7 +132,7 @@ export default function DashboardPage() {
 
                                     <StatCard
                                         icon={DollarSign}
-                                        title="Lucros"
+                                        title="Total de Lucros"
                                         value={formatCurrency(KPI?.revenue.value || 0)}
                                         growth={KPI?.revenue.growth}
                                         delay={0.5}
@@ -142,39 +145,34 @@ export default function DashboardPage() {
                                         value={formatCurrency(KPI?.totalEntradas || 0)}
                                         delay={0.7}
                                     />
-                                    <StatCard
-                                        icon={ArrowUp}
-                                        title="Total de Saidas"
-                                        value={formatCurrency((KPI?.totalSaidas || 0) * -1)}
-                                        // growth={Number.parseInt(KPI?.deliveries.rate.toFixed() || '0')}
-                                        delay={1.0}
-                                        mode="error"
-                                    // notBorder
-                                    />
 
 
-                                    <StatCard
+
+                                    {KPI?.totalEntradasPendentes ? <StatCard
                                         icon={Clock}
                                         title="Total Pendente"
                                         value={formatCurrency(KPI?.totalEntradasPendentes || 0)}
                                         delay={0.7}
-                                        mode="panding"
-                                    />
+                                        mode="error"
+                                    /> : null}
 
-                                    <StatCard
-                                        icon={Store}
-                                        title="Total Despesas"
-                                        value={formatCurrency(KPI?.totalDespesas || 0)}
-                                        delay={0.7}
-                                    />
+
+                                </div>
+                                    
+
+                                <div className="grid sm:grid-cols-2 mx-auto my-10 gap-4">
+                                    <OrdersChart />
+                                    <RelatoriosTab />
+
+                                    <GraphycLine /> 
                                 </div>
                             </div>
                             : null
                         }
 
+                        {/* Contas*/}
                         {page === 'contas' ?
                             <div className="">
-                                {/* Cards Financeiros */}
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                                     {contas.map((fc) => (
                                         <StatCard
@@ -222,11 +220,52 @@ export default function DashboardPage() {
 
                         {page === 'Movimentos' ?
                             <Tabs defaultValue="transactions">
-                                <TabsList className="flex justify-end dark:bg-primary">
-                                    <TabsTrigger value="transactions">Movimentos<GitPullRequestArrowIcon /> </TabsTrigger>
-                                    <TabsTrigger value="despesas">Despesas <GitPullRequestClosed /> </TabsTrigger>
-                                    <TabsTrigger value="CMV">CMV <ChartArea /> </TabsTrigger>
-                                </TabsList>
+                                <div className="sm:flex items-center justify-between">
+
+                                    <TabsList className="flex justify-end dark:bg-primary my-5">
+                                        <TabsTrigger value="transactions">Movimentos<GitPullRequestArrowIcon /> </TabsTrigger>
+                                        <TabsTrigger value="despesas">Despesas <GitPullRequestClosed /> </TabsTrigger>
+                                        <TabsTrigger value="CMV">CMV <ChartArea /> </TabsTrigger>
+                                    </TabsList>
+
+                                    <div className="flex flex-wrap items-center gap-4">
+                                        <Button
+                                            variant={'default'}
+                                            size={'sm'}
+                                            onClick={e => {
+                                                e.stopPropagation()
+                                                e.preventDefault()
+                                                openModal('CREATE')
+                                            }}>
+                                            Nova Despesa
+                                            <Plus />
+                                        </Button>
+
+                                        <Button
+                                            variant={'outline'}
+                                            size={'sm'}
+                                            onClick={e => {
+                                                e.stopPropagation()
+                                                e.preventDefault()
+                                                // openModal('')
+                                            }}>
+                                            Transferir
+                                            <ArrowLeftRight />
+                                        </Button>
+
+                                        <Button
+                                            variant={'outline'}
+                                            size={'sm'}
+                                            onClick={e => {
+                                                e.stopPropagation()
+                                                e.preventDefault()
+                                                openModal('NEW_ACCOUNT')
+                                            }}>
+                                            Nova Conta
+                                            <Wallet />
+                                        </Button>
+                                    </div>
+                                </div>
 
                                 <TabsContent value="transactions" className="mb-16"> <TransationsTab ledger={ledger} /> </TabsContent>
                                 <TabsContent value="despesas" className="mb-16"> <DespesasTab despesas={despesas} /> </TabsContent>
