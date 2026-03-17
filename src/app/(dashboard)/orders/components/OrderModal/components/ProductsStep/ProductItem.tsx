@@ -96,7 +96,7 @@ export const ProductItem: React.FC<props> = ({ form, index, onProductSelect, onR
                                                     <div className="flex-1">
                                                         <p className="font-medium">{product.name}</p>
                                                         <p className="text-sm text-muted-foreground">
-                                                            {product.price.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })} • Estoque: {product.stock}
+                                                            {product.price?.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })} • Estoque: {product.stock}
                                                         </p>
                                                     </div>
                                                     {product.id === field.value && (

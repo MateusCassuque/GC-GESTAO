@@ -21,7 +21,7 @@ export async function getStockKPIs(storeId: string) {
         ])
 
         const totalReceitas = products.reduce(
-            (acc, p) => acc + p.price * p.stock,
+            (acc, p) => acc + (p?.price||0) * p.stock,
             0
         )
 
@@ -43,7 +43,7 @@ export async function getStockKPIs(storeId: string) {
         ) * -1
 
         const totalSallesValue = history.filter(e => e.type === 'OUT' && (e.reason === 'ORDER_CREATE' || e.reason === 'DELIVERY_SALLE')).reduce(
-            (acc, p) => acc + (p.quantity * p.product.price),
+            (acc, p) => acc + (p.quantity * (p.product?.price||0)),
             0
         ) * -1
 

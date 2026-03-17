@@ -5,9 +5,6 @@ import { Separator } from '@/components/ui/separator'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { formatCurrency } from '@/lib/utils'
 
-// interface ItemsListProps {
-//     total: number
-// }
 
 export function ItemsList() {
     const { createOrderData } = useCreateOrderModal()
@@ -28,10 +25,7 @@ export function ItemsList() {
                             {item.quantity}x {item.name || item.product?.name || products.find(p => p.id === item.productId)?.name}
                         </span>
                         <span>
-                            {(item.price * item.quantity).toLocaleString('pt-AO', {
-                                currency: 'AOA',
-                                style: 'currency'
-                            })}
+                            {formatCurrency(item.price)}
                         </span>
                     </div>
                 ))}

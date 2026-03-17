@@ -14,6 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { useEffect } from 'react'
 import { Form } from '@/components/ui/form'
+import { POSProductSelector } from '@/components/shared/superComboBox'
 
 interface ProductsStepProps {
 }
@@ -25,7 +26,7 @@ export function ProductsStep({ }: ProductsStepProps) {
     const form = useForm<CreateOrderInputStep2>({
         resolver: zodResolver(createOrderSchemaStep2),
         defaultValues: {
-            items: createOrderData?.items || [{ productId: '', quantity: 1, price: 0, id: '' }],
+            items: createOrderData?.items || [{ productId: '', quantity: 1, price: 0, lotId: '' }],
         },
     })
 
@@ -34,17 +35,15 @@ export function ProductsStep({ }: ProductsStepProps) {
         name: 'items',
     })
 
-
-    const watchedItems = form.watch('items')
-    const subtotal = watchedItems.reduce((acc: any, item: any) => acc + (item.price * item.quantity), 0)
-    const total = subtotal
-
-    const handleProductSelect = (index: number, productId: string) => {
+    const handleProductSelect = (index: number, productId: string, lotId: string, price: number, quantity: number) => {
         const product = products.find(p => p.id === productId)
+
         if (product) {
             form.setValue(`items.${index}.productId`, productId)
-            form.setValue(`items.${index}.price`, product.price)
+            form.setValue(`items.${index}.lotId`, lotId)
+            form.setValue(`items.${index}.price`, price || 0)
             form.setValue(`items.${index}.name`, product.name)
+            form.setValue(`items.${index}.quantity`, quantity)
         }
     }
 
@@ -71,8 +70,6 @@ export function ProductsStep({ }: ProductsStepProps) {
     const nextSubmit = form.handleSubmit((data: CreateOrderInputStep2) => {
         setOrderData({
             items: data.items,
-            total,
-            subtotal
         })
         setStep(3)
         setDirection(1)
@@ -99,7 +96,7 @@ export function ProductsStep({ }: ProductsStepProps) {
                 <form onSubmit={nextSubmit}>
                     <div className="space-y-4">
                         <AnimatePresence>
-                            {fields.map((field, index) => (
+                            {/* {fields.map((field, index) => (
                                 <ProductItem
                                     key={field.id}
                                     form={form}
@@ -108,10 +105,20 @@ export function ProductsStep({ }: ProductsStepProps) {
                                     onRemove={() => remove(index)}
                                     showRemove={fields.length > 1}
                                 />
-                            ))}
+                            ))} */}
+
+                            <POSProductSelector products={products} onChange={(data) => {
+                                handleProductSelect(0, data.productId, data.lotId, data.price, data.quantity)
+                                setOrderData({
+                                    total: data.subtotal,
+                                    subtotal: data.subtotal,
+                                })
+                            }}
+                            />
+
                         </AnimatePresence>
 
-                        <Button
+                        {/* <Button
                             type="button"
                             variant="outline"
                             className="w-full"
@@ -119,7 +126,7 @@ export function ProductsStep({ }: ProductsStepProps) {
                         >
                             <Plus className="mr-2 h-4 w-4" />
                             Adicionar Produto
-                        </Button>
+                        </Button> */}
                     </div>
                 </form>
             </Form>

@@ -124,7 +124,7 @@ export async function PATCH(request: NextRequest, context: any) {
             const res = await markAsRun(id)
             return NextResponse.json(res)
         } else if (mode === 'stop') {
-            const res = await completeOrder(id)
+            const res = await completeOrder(id, "")
             return NextResponse.json(res)
         } else if (mode === 'cancel') {
             const res = await markAsCancel(id)

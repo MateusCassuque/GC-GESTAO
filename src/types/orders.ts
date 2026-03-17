@@ -95,6 +95,7 @@ export type OrderFormData = {
         id?: string
         name: string
         productId: string
+        lotId: string
         quantity: number
         price: number
         product?: {

@@ -1,11 +1,11 @@
 'use client'
 
-import { useFinance } from '@/store';
+import { useFinance } from '@/store'
 import { ITransaction } from '@/types'
-import { motion } from 'framer-motion';
+import { motion } from 'framer-motion'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 
-export default function RelatoriosTab() {
+export default function ExpensesGrafic() {
   const { KPI } = useFinance()
   const ex = KPI?.expensesChart || []
 

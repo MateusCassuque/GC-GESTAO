@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { OrderWithRelations, OrderFormData, ICustomer, IDeliveryMan, } from '@/types'
+import { OrderWithRelations, OrderFormData, ICustomer, IDeliveryMan, IProduto, } from '@/types'
 import { Product } from '@prisma/client'
 import axios from 'axios'
 import { toast } from 'sonner'
@@ -18,7 +18,7 @@ interface OrderModalState {
     editingOrder: OrderWithRelations | null
     customers: ICustomer[]
     deliveryMans: IDeliveryMan[]
-    products: Product[]
+    products: IProduto[]
 
     // UI States
     step: number

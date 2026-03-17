@@ -15,8 +15,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import TransactionsModal from "./components/modalTransactions/modal"
 import { useTransactionsModal } from "./components/modalTransactions/useModal"
 import { OrdersChart } from "./components/OrdersChart"
-import RelatoriosTab from "./components/RelatoriosTab"
 import { GraphycLine } from "./components/transactionsLine"
+import ExpensesGrafic from "./components/graficExpenses"
+import { FinanceContasChart } from "./components/contasChart"
 
 
 
@@ -158,13 +159,14 @@ export default function DashboardPage() {
 
 
                                 </div>
-                                    
+
 
                                 <div className="grid sm:grid-cols-2 mx-auto my-10 gap-4">
-                                    <OrdersChart />
-                                    <RelatoriosTab />
+                                    <OrdersChart key={'lucros'} />
+                                    <ExpensesGrafic />
 
-                                    <GraphycLine /> 
+                                    <GraphycLine />
+                                    <FinanceContasChart key={12} />
                                 </div>
                             </div>
                             : null

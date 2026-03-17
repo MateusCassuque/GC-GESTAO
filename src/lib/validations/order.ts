@@ -13,6 +13,7 @@ export const newCustomerSchema = z.object({
 
 export const orderItemSchema = z.object({
     productId: z.string().min(1, 'Produto é obrigatório'),
+    lotId: z.string().min(1, 'Produto é obrigatório'),
     quantity: z.number().int().positive('Quantidade deve ser maior que 0'),
     price: z.number().positive('Preço deve ser maior que 0'),
     name: z.string(),

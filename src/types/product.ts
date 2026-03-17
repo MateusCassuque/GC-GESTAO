@@ -11,7 +11,7 @@ export interface IProduto extends IProdutoCreate {
     isActive: boolean
 
     store?: IStore
-    lots?: Lot[]
+    lots: Lot[] | []
     category?: ICategory
     orderItems?: IOrderItem
 }
@@ -33,7 +33,7 @@ export interface IProdutoCreate {
     categoryName?: string | null
 
     lotId?: string
-    notLot?:boolean
+    notLot?: boolean
 
     expiryAt?: Date
     cost: number
@@ -47,6 +47,8 @@ export interface Lot {
     productId: string
     unitCost: number
     quantity: number
+    sallerPrice: number
+    variante?:any
 
     stockHistories: StockHistory[] | []
     deliveryStocks: DeliveryStock[] | []
