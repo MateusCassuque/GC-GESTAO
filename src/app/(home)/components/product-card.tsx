@@ -29,7 +29,7 @@ export default function ProductCard({ product }: props) {
                     <div className="relative">
 
                         <img
-                            src={product.images[0] || '/placeholder.png'}
+                            src={'/placeholder.png'}
                             className="w-full h-44 object-cover rounded-lg"
                         />
 
