@@ -35,7 +35,7 @@ export async function registerDeliverySale({
             throw new Error("Quantidade insuficiente")
         }
 
-        const price = deliveryStock.product.price
+        const price = deliveryStock.product?.price || 0
 
         const total = price * quantity
 

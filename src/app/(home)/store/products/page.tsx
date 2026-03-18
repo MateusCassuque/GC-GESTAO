@@ -41,7 +41,7 @@ export default function ProductsPage() {
                 <ProductFilterPrice />
                 <Button
                     variant={'outline'}
-                    className="m-4 text-red-950 cursor-pointer"
+                    className="m-4 cursor-pointer"
                     onClick={e => {
                         e.stopPropagation()
                         e.preventDefault()
