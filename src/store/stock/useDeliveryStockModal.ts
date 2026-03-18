@@ -13,12 +13,12 @@ interface StockMovementState {
 
 
     deliveryStock?: IStockDelivery
-
+    deliveryManId?:string
     // newProductData?: Partial<IProdutoCreate>
     open: boolean
 
 
-    OpenModal: (type: 'ASSIGN' | 'TRANSFER' | 'RETURN', deliveryStock?: IStockDelivery) => void
+    OpenModal: (type: 'ASSIGN' | 'TRANSFER' | 'RETURN', deliveryStock?: IStockDelivery, deliveryManId?: string) => void
     closeModal: () => void
 
     // setNewProductData: (data: Partial<IProdutoCreate>) => void
@@ -28,11 +28,12 @@ export const useDeliveryStock = create<StockMovementState>((set) => ({
     open: false,
     typeModal: 'ASSIGN',
 
-    OpenModal: (type, deliveryStock) => {
+    OpenModal: (type, deliveryStock, deliveryManId) => {
         set({
             open: true,
             typeModal: type,
-            deliveryStock: deliveryStock
+            deliveryStock: deliveryStock,
+            deliveryManId
         })
     },
 

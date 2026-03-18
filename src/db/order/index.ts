@@ -310,15 +310,15 @@ export async function updateOrder(orderId: string, deliveryId: string, data: Par
                     deliveryAddress: data.deliveryAddress,
                     deliveryFee: data.deliveryFee,
                     deliveredAt: new Date(data.deliveredAt || '').toISOString(),
-                    delivery: { update: { deliveryManId: data.deliveryManId } },
+                    delivery: { update: { deliveryManId: data.deliveryManId, startedAt: new Date(data.deliveredAt || '').toISOString() } },
                     total: total ? total : existingOrder.total
                 }
             })
 
-            await tx.delivery.update({
-                where: { id: deliveryId },
-                data: { startedAt: new Date(data.deliveredAt || '').toISOString() }
-            })
+            // await tx.delivery.update({
+            //     where: { id: deliveryId },
+            //     data: {}
+            // })
 
             if (data?.items)
                 await tx.orderItem.deleteMany({

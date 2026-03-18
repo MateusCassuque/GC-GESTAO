@@ -223,7 +223,7 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
                 // const storeId = get().orders[0]?.store?.id
                 const { currentStore } = useStore.getState()
                 const { fetchOrders } = get()
-                fetchOrders(currentStore?.id || '')
+                await fetchOrders(currentStore?.id || '')
                 toast.success('Entrega Completa.')
                 return 'ok'
             } else {

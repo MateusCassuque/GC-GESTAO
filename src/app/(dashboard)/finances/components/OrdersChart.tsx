@@ -11,8 +11,9 @@ import {
 import { motion } from 'framer-motion'
 import { useFinance } from "@/store"
 import { useEffect, useState } from "react"
+import { formatCurrency } from "@/lib/utils"
 
-const COLORS = ["#16a34a", "#facc15", "#ef4444", '#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AA336A']
+const COLORS = ["#0088FE", "#00C49F", "#ef4444", '#16a34a']
 
 interface Props {
     data: { category: string; value: number }[]
@@ -44,8 +45,8 @@ export function OrdersChart() {
             transition={{ duration: 0.5 }}
             className="rounded-2xl shadow flex flex-col h-96 justify-center border bg-card p-4"
         >
-            <h3 className="mb-4 text-lg font-semibold">Resumo </h3>
-            <ResponsiveContainer width="100%" height={250}>
+            <h3 className="mb-4 text-lg font-semibold">Geral </h3>
+            <ResponsiveContainer width="100%" height={320}>
                 <PieChart>
                     <Pie
                         data={data}
@@ -55,7 +56,7 @@ export function OrdersChart() {
                         outerRadius={100}
                         fill="#8884d8"
                         dataKey="value"
-                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        label={({ value, percent }) => `${formatCurrency(value)} ${(percent * 100).toFixed(0)}%`}
                     >
                         {data.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

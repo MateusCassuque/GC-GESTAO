@@ -65,12 +65,12 @@ export async function completeOrder(orderId: string, contaId?: string) {
                         deliveryManId: order.delivery?.deliveryManId,
                         lotId: lot.id,
                         quantityRemaining: { gt: 0 }
-                    }
+                    }, include: { deliveryMan: true }
                 })
 
                 if (deliveryStock) {
                     const newSt = deliveryStock.quantityRemaining - item.quantity
-                    if (newSt < 0) { throw new Error('Stock indisponível, ajusta o stock') }
+                    if (newSt < 0) { throw new Error(`Stock indisponível, ajusta o stock do ${deliveryStock.deliveryMan.name}`) }
 
                     await tx.deliveryStock.update({
                         where: { id: deliveryStock.id }, data: {
@@ -414,7 +414,7 @@ export async function getLine(storeId: string) {
                 date: tl.date as string,
                 entrada: tx.filter(e => (e.entradas && e.date === tl.date)).reduce((acc, t) => acc + t.entradas, 0),
                 saida: tx.filter(e => (e.saida && e.date === tl.date)).reduce((acc, t) => acc + (t.saida < 0 ? t.saida * -1 : t.saida), 0),
-                pendente: tx.filter(e => (e.pendente && e.date === tl.date)).reduce((acc, t) => acc + (t.pendente), 0)
+                pendente: tx.filter(e => (e.pendente && e.date === tl.date)).reduce((acc, t) => acc + (t.pendente < 0 ? t.pendente * -1 : t.pendente), 0)
             }
         })
 

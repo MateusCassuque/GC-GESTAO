@@ -24,9 +24,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { Loader2, Save } from "lucide-react"
 import { Label } from "@/components/ui/label"
+import { POSProductSelector } from "@/components/shared/superComboBox"
 
 const schema = z.object({
     deliveryManId: z.string().nonempty(),
+    lotId: z.string().optional(),
     productId: z.string().optional(),
     quantity: z.string().nonempty()
 })
@@ -35,16 +37,17 @@ type schemaType = z.infer<typeof schema>
 export function DeliveryStockModal() {
     const { currentStore } = useStore()
     const { currentUser } = useUserStore()
-    const { loading, assignStockToDeliveryMan, transferStockTo,returnStock } = useStock()
+    const { loading, assignStockToDeliveryMan, transferStockTo, returnStock } = useStock()
     const { products, loadProducts } = useOrderModal()
 
-    const { open, closeModal, typeModal, deliveryStock } = useDeliveryStock()
+    const { open, closeModal, typeModal, deliveryStock, deliveryManId } = useDeliveryStock()
 
     const form = useForm<schemaType>({
         resolver: zodResolver(schema),
         defaultValues: {
-            deliveryManId: '',
+            deliveryManId: deliveryManId || '',
             productId: '',
+            lotId: '',
             quantity: '0'
         }
     })
@@ -68,6 +71,7 @@ export function DeliveryStockModal() {
     // Reset ao reabrir
     useEffect(() => {
         if (typeModal === 'RETURN') { form.setValue('deliveryManId', 'nada') }
+        if (typeModal === 'ASSIGN') { form.setValue('deliveryManId', deliveryManId || '') }
         else
             form.reset()
     }, [typeModal])
@@ -88,7 +92,7 @@ export function DeliveryStockModal() {
                 const res = await transferStockTo(deliveryStock?.id || '', data.deliveryManId, parseInt(data.quantity), currentStore.id)
                 if (res) closeModal()
             } else if (typeModal === 'RETURN') {
-                const res = await returnStock(deliveryStock?.id||'',parseInt(data.quantity), currentStore.id)
+                const res = await returnStock(deliveryStock?.id || '', parseInt(data.quantity), currentStore.id)
                 if (res) closeModal()
 
             }
@@ -121,17 +125,28 @@ export function DeliveryStockModal() {
 
                         {typeModal === 'RETURN' ? undefined : <DeliverySearch form={form} />}
 
-                        {typeModal != 'ASSIGN' ? undefined : <ProductItem
-                            key={'proSelect'}
-                            form={form}
-                            index={0}
-                            onProductSelect={handleProductSelect}
-                            onRemove={() => { }}
-                            showRemove={false}
-                            productOnly
-                        />}
+                        {typeModal != 'ASSIGN' ? undefined :
+                            <>
+                                <POSProductSelector products={products} onChange={(data) => {
+                                    form.setValue('lotId', data.lotId)
+                                    form.setValue('quantity', data.quantity.toFixed())
+                                    form.setValue('productId', data.productId)
+                                }} />
 
-                        <FormField
+                                {/* <ProductItem
+                                    key={'proSelect'}
+                                    form={form}
+                                    index={0}
+                                    onProductSelect={handleProductSelect}
+                                    onRemove={() => { }}
+                                    showRemove={false}
+                                    productOnly
+                                /> */}
+                            </>
+                        }
+
+
+                        {typeModal != 'ASSIGN' ? <FormField
                             control={form.control}
                             name='quantity'
                             render={({ field }) => (
@@ -147,7 +162,7 @@ export function DeliveryStockModal() {
                                 </FormItem>
                             )}
                         />
-
+                            : undefined}
                         <Button
                             className="w-full"
                             type="submit"

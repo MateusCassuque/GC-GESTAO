@@ -139,7 +139,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                                     onClick={(e) => {
                                         e.stopPropagation()
                                         e.preventDefault()
-                                        OpenModal('ASSIGN')
+                                        OpenModal('ASSIGN', undefined, deliveryMen.deliveryManId)
                                     }}> {'Atribuir'} <Plus /></Button>
                             </div>
                             <div className="sm:w-full sm: justify-end sm:flex">
