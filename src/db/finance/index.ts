@@ -47,6 +47,7 @@ export async function completeOrder(orderId: string, contaId?: string) {
                 where: { orderId: order.id, category: 'VENDA', type: 'ENTRADA' },
                 data: {
                     status: 'REALIZADA',
+                    fromAccountId: contaId
                 }
             })
 

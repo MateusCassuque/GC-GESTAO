@@ -175,6 +175,36 @@ export default function DashboardPage() {
                         {/* Contas*/}
                         {page === 'contas' ?
                             <div className="">
+                                <div className="sm:flex items-center justify-between">
+
+                                    <div className=""></div>
+
+                                    <div className="flex flex-wrap items-center gap-4">
+                                        <Button
+                                            variant={'outline'}
+                                            size={'sm'}
+                                            onClick={e => {
+                                                e.stopPropagation()
+                                                e.preventDefault()
+                                                // openModal('')
+                                            }}>
+                                            Transferir
+                                            <ArrowLeftRight />
+                                        </Button>
+
+                                        <Button
+                                            variant={'default'}
+                                            size={'sm'}
+                                            onClick={e => {
+                                                e.stopPropagation()
+                                                e.preventDefault()
+                                                openModal('NEW_ACCOUNT')
+                                            }}>
+                                            Nova Conta
+                                            <Wallet />
+                                        </Button>
+                                    </div>
+                                </div>
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                                     {contas.map((fc) => (
                                         <StatCard
@@ -220,7 +250,7 @@ export default function DashboardPage() {
                             </div>
                         </div> */}
 
-                            {/* Movimentos*/}
+                        {/* Movimentos*/}
                         {page === 'Movimentos' ?
                             <Tabs defaultValue="transactions">
                                 <div className="sm:flex items-center justify-between">
