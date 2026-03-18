@@ -12,8 +12,8 @@ import StepProductHelp from "./StepProductHelp"
 
 
 export default function StepMovementLot() {
-    const { setNewProductData, newProductData, setStep, product } = useStockMovement()
-    
+    const { setNewProductData, newProductData, setStep, setLarge, product } = useStockMovement()
+
     const form = useForm({
         defaultValues: {
             notLot: newProductData?.notLot
@@ -28,8 +28,10 @@ export default function StepMovementLot() {
             price: undefined,
             stock: undefined,
             lotId: undefined,
-            notLot
+            notLot,
         })
+
+        setLarge(notLot || false)
     }, [notLot])
 
     return (
@@ -58,7 +60,7 @@ export default function StepMovementLot() {
                         <FormItem>
                             <div className="flex items-center gap-2 m-2">
                                 <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                                <Label className="text-sm text-muted-foreground font-normal"> Custo mudou, registrar novo lote </Label>
+                                <Label className="text-sm text-muted-foreground font-normal"> Nova Variante </Label>
                             </div>
                         </FormItem>
                     )}

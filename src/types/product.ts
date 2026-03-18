@@ -35,6 +35,9 @@ export interface IProdutoCreate {
     lotId?: string
     notLot?: boolean
 
+    variante?: any
+
+
     expiryAt?: Date
     cost: number
 }

@@ -1,30 +1,25 @@
 "use client"
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useStockMovement } from "@/store/stock/useStockModal"
-// import { useStockMovement } from "./hooks/useStockMovement"
-// import StepProductHelp from "./steps/StepProductHelp"
-// import StepMovementType from "./steps/StepMovementType"
-// import StepProduct from "./steps/StepProduct"
-// import StepDetails from "./steps/StepDetails"
-// import StepConfirm from "./steps/StepConfirm"
 import { motion, AnimatePresence } from "framer-motion"
 import StepProductHelp from "./StepProductHelp"
 import StepMovementType from "./StepMovementType"
 import StepProduct from "./StepProduct"
 import { ViewProduct } from "./viewProdcut"
 import StepMovementLot from "./lotStep"
+import StepReview from "./StepReview"
 
 interface props {
     onClose?: () => void
 }
 
 export default function StockMovementModal({ onClose }: props) {
-    const { step, typeModal, type, open, closeModal, newProductData } = useStockMovement()
+    const { step, typeModal, large, open, closeModal, newProductData } = useStockMovement()
 
     return (
         <Dialog open={open} onOpenChange={() => { onClose ? onClose() : closeModal() }}>
-            <DialogContent className={` overflow-auto max-h-[95%] ${((step == 1 && (typeModal === 'CREATE' || typeModal === 'VIEW')) || (step === 3 && !newProductData?.notLot) || (newProductData?.notLot && step === 2)) ? 'min-w-[65%] ' : ''}`}>
+            <DialogContent className={` overflow-auto max-h-[95%] ${large ? 'min-w-[65%] ' : 'min-w-fit'}`}>
                 <DialogHeader >
                     {typeModal === 'CREATE' ? <DialogTitle className="border-b p-6">
                         {step === 1 ? 'Cálculo de Viabilidade do Produto'
@@ -50,6 +45,10 @@ export default function StockMovementModal({ onClose }: props) {
                         {step === 3 && <motion.div key={2} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <StepProduct />
                         </motion.div>}
+
+                        {step === 4 && <motion.div key={2} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                            <StepReview />
+                        </motion.div>}
                     </div> : undefined}
 
 
@@ -66,10 +65,10 @@ export default function StockMovementModal({ onClose }: props) {
                             <StepProduct />
                         </motion.div>}
                         {step === 4 && <motion.div key={3} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
-                            {/* <StepDetails /> */}step 3
+                            {/* <StepDetails /> */}
                         </motion.div>}
                         {step === 5 && <motion.div key={4} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
-                            {/* <StepConfirm /> */}step 4
+                            <StepReview />
                         </motion.div>}
                     </div> : undefined}
                 </AnimatePresence>

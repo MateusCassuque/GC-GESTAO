@@ -23,9 +23,11 @@ interface StockMovementState {
     product?: IProduto
 
     newProductData?: Partial<IProdutoCreate>
+    large: boolean
     open: boolean
 
     setStep: (s: number) => void
+    setLarge: (s: boolean) => void
     setType: (t: StockMovementState["type"]) => void
     setLotPreview: (l: LotPreview[]) => void
 
@@ -39,9 +41,11 @@ export const useStockMovement = create<StockMovementState>((set) => ({
     step: 1,
     lotPreview: [],
     open: false,
+    large: false,
     categories: [],
     typeModal: 'CREATE',
 
+    setLarge: (s) => set({ large: s }),
     setStep: (s) => set({ step: s }),
     setType: (t) => set({ type: t }),
     setLotPreview: (l) => set({ lotPreview: l }),
@@ -56,11 +60,12 @@ export const useStockMovement = create<StockMovementState>((set) => ({
             type: undefined,
             lotPreview: [],
             newProductData: undefined,
+            large: type === 'CREATE' ? true : type === 'VIEW' ? true : false
         })
     },
 
     closeModal: () => {
-        set({ open: false, typeModal: undefined, categories: [], product: undefined })
+        set({ open: false, typeModal: undefined, categories: [], product: undefined, large: false })
     },
 
     setNewProductData: (data) => set((s) => ({ newProductData: { ...s.newProductData, ...data } })),

@@ -101,10 +101,24 @@ export async function updateProduct(productId: string, data: Partial<IProdutoCre
  * amount > 0 = entrada
  * amount < 0 = saída
  */
-export async function adjustStock(productId: string, quantity: number, lotId?: string, unitCost?: number, expiryAt?: Date, newPrice?: number) {
+interface ajustdata {
+    lotId?: string
+    imageUrl?: string
+    type: 'ENTRY' | 'ADJUSTMENT_IN' | 'ADJUSTMENT_OUT'
+
+    unitCost?: number
+    expiryAt?: Date
+
+    newPrice?: number
+
+    variante?: any
+}
+export async function adjustStock(productId: string, quantity: number, data: ajustdata) {
+    const { lotId, unitCost, expiryAt, newPrice, variante, type, imageUrl } = data
+    const formatedQuantity = type === 'ADJUSTMENT_OUT' ? quantity * -1 : quantity
     try {
         const validade = expiryAt ? new Date(expiryAt).toISOString() : null
-        if (quantity === 0) {
+        if (formatedQuantity === 0) {
             throw new Error('Quantidade inválida')
         }
 
@@ -115,7 +129,7 @@ export async function adjustStock(productId: string, quantity: number, lotId?: s
 
             if (!product) throw new Error('Produto não encontrado')
 
-            const newStock = product.stock + quantity
+            const newStock = product.stock + formatedQuantity
 
             if (newStock < 0) {
                 throw new Error('Stock insuficiente')
@@ -123,7 +137,7 @@ export async function adjustStock(productId: string, quantity: number, lotId?: s
 
             await tx.product.update({
                 where: { id: productId },
-                data: { stock: { increment: quantity }, price: newPrice ? newPrice : product.price }
+                data: { stock: { increment: formatedQuantity }, price: newPrice ? newPrice : product.price }
             })
 
             // Actualizar ou registrar Lot
@@ -132,14 +146,19 @@ export async function adjustStock(productId: string, quantity: number, lotId?: s
                     id: lotId
                 },
                 data: {
-                    quantity: { increment: quantity }
+                    quantity: { increment: formatedQuantity },
+                    sallerPrice: newPrice ? newPrice : undefined,
+                    unitCost
                 }
             }) : await tx.lot.create({
                 data: {
                     productId: product.id,
-                    quantity,
+                    quantity: formatedQuantity,
                     unitCost: unitCost || 0,
-                    expiryAt: validade
+                    expiryAt: validade,
+                    sallerPrice: newPrice,
+                    variante: JSON.stringify(variante),
+                    imageUrl
                 }
             })
 
@@ -148,9 +167,9 @@ export async function adjustStock(productId: string, quantity: number, lotId?: s
                 data: {
                     productId: product.id,
                     lotId: lot.id,
-                    type: StockHistoryType.IN,
-                    reason: quantity > 0 ? StockHistoryReason.PRODUCT_ENTRY : StockHistoryReason.ADJUSTMENT,
-                    quantity
+                    type: formatedQuantity > 0 ? StockHistoryType.IN : StockHistoryType.OUT,
+                    reason: formatedQuantity > 0 ? StockHistoryReason.PRODUCT_ENTRY : StockHistoryReason.ADJUSTMENT,
+                    quantity: formatedQuantity
                 }
             })
 
@@ -209,9 +228,10 @@ export async function getProductById(productId: string) {
                     orderBy: { createdAt: 'asc' },
                     include: {
                         stockHistories: { orderBy: { createdAt: 'desc' } },
-                        deliveryStocks: { orderBy: { createdAt: 'desc' }, where: { quantityRemaining: { gt: 0 } } }
+                        deliveryStocks: { orderBy: { createdAt: 'desc' }, where: { quantityRemaining: { gt: 0 } } },
                     }
-                }
+                },
+                category:true
             }
         })
         // console.log(product?.lots[0].stockHistories)

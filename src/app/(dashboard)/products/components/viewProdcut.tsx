@@ -47,7 +47,7 @@ export const ViewProduct: React.FC = () => {
                             </p>
 
                             <p className="border-b border-white/25 p-1">
-                                <span className="">Qt Inicial: </span> <strong className="">{totalA}</strong>
+                                <span className="">Total até agora: </span> <strong className="">{totalA}</strong>
                             </p>
 
                             <p className="border-b border-white/25 p-1">

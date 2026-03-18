@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useStockMovement } from "@/store/stock/useStockModal"
 import { Button } from '@/components/ui/button'
 import { FileAxis3dIcon, FileChartPieIcon, Plus, ShoppingBag, ShoppingBasket, ShoppingCart, X } from 'lucide-react'
@@ -16,6 +16,8 @@ import { formatCurrency } from "@/lib/utils"
 import { ModalFooter } from "../../orders/components/OrderModal/components/ModalFooter"
 import { typesMove } from "./StepMovementType"
 import z from 'zod'
+import { Checkbox } from "@/components/ui/checkbox"
+import StepProductHelp from "./StepProductHelp"
 
 
 const schemaCategories = z.object({ name: z.string() })
@@ -34,16 +36,18 @@ const schema = z.object({
 
 
 const schema2 = z.object({
-    quantity: z.string()
+    quantity: z.string(),
+    newCost: z.boolean().optional()
+
 })
 
 type schemaType = z.infer<typeof schema>
 type schemaType2 = z.infer<typeof schema2>
 
 export default function StepProduct() {
-    const { typeModal: type, setStep, setNewProductData, categories, newProductData, type: typeMove, product, closeModal } = useStockMovement()
+    const { typeModal: type, setStep, setLarge, setNewProductData, categories, newProductData, type: typeMove, product, closeModal } = useStockMovement()
     const lot = product?.lots?.find((lt) => lt.id === newProductData?.lotId)
-    const { loading, adjustStock, createProduct, updateProduct } = useStock()
+    const { loading, createProduct } = useStock()
     const [categoryName, setCategoryName] = useState(false)
     const [noEdit, setNoEdit] = useState(false)
 
@@ -63,7 +67,15 @@ export default function StepProduct() {
         resolver: zodResolver(schema2),
     })
 
-    const handleSubmit = (!newProductData?.lotId && !newProductData?.notLot)
+    const newCost = form2.watch('newCost')
+
+
+    useEffect(() => {
+        setLarge(newCost || false)
+    }, [newCost])
+
+
+    const handleSubmit = (newProductData?.notLot)
         ? form.handleSubmit(async (data: schemaType) => {
             if (currentStore?.id) {
 
@@ -111,46 +123,21 @@ export default function StepProduct() {
                 }
             } else toast.warning('Id do Loja não fornecido, actualiza a página')
         })
-        : newProductData.lotId ? form2.handleSubmit(async (data: schemaType2) => {
+        : !newCost ? form2.handleSubmit(async (data: schemaType2) => {
             if (currentStore?.id) {
 
                 if (type === 'AJUST' && product) {
-                    const res = await updateProduct(product.id, {
-                        stock: parseInt(data.quantity),
-                        lotId: newProductData.lotId,
-                        storeId: currentStore.id
-                    })
-
-                    if (res) {
-                        closeModal()
-                    }
-
+                    setNewProductData({ stock: parseInt(data.quantity) })
+                    setStep(4)
                     return
                 }
             } else toast.warning('Id do Loja não fornecido, actualiza a página')
-        }) : async() => {
-            if (currentStore?.id) {
+        }) : undefined
 
-                if (type === 'AJUST' && product) {
-                    const res = await updateProduct(product.id, {
-                        stock: newProductData.stock,
-                        cost: newProductData.cost,
-                        price: newProductData.price,
-                        storeId: currentStore.id
-                    })
-
-                    if (res) {
-                        closeModal()
-                    }
-
-                    return
-                }
-            } else toast.warning('Id do Loja não fornecido, actualiza a página')
-        }
 
     return (
         <>
-            <div className={`${!newProductData?.notLot ? 'grid gap-2 m-5 sm:grid-cols-2 items-center' : ''} my-4 overflow-auto`}>
+            <div className={`${!newProductData?.notLot ? 'grid gap-2 m-5 items-center' : ''} my-4 overflow-auto`}>
                 {(!newProductData?.lotId && !newProductData?.notLot) ? <Form {...form} key={'new'}>
                     <form onSubmit={handleSubmit} >
                         <div className='grid gap-4 not-sm:space-y-2'>
@@ -340,7 +327,7 @@ export default function StepProduct() {
                 </Form> : newProductData.lotId ? <Form {...form2} key={'ajust'}>
                     <form onSubmit={handleSubmit} >
                         <div className='grid gap-4 not-sm:space-y-2'>
-                            <FormField
+                            {newCost ? <StepProductHelp /> : <FormField
                                 name="quantity"
                                 control={form2.control}
                                 render={({ field }) => (
@@ -360,45 +347,36 @@ export default function StepProduct() {
                                         <FormDescription>Quantidade a adicionar no stock</FormDescription>
                                     </FormItem>
                                 )}
+                            />}
+
+                            <FormField
+                                name="newCost"
+                                control={form2.control}
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <div className="flex items-center gap-2 m-2">
+                                            <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                            <Label className="text-sm text-muted-foreground font-normal"> Novo Preço / custos </Label>
+                                        </div>
+                                    </FormItem>
+                                )}
                             />
                         </div>
 
                     </form>
                 </Form> : null}
-
-                <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 space-y-2 not-sm:my-10">
-                    <h3 className="text-2xl text-center font-medium" >{'Resumo'.toUpperCase()}</h3>
-                    <p className="border-b p-2 flex justify-between">Produto: <span className={``}>
-                        {newProductData?.name || product?.name}
-                    </span></p>
-
-                    <p className="border-b p-2 flex justify-between">Custo Unitário: <span className={"font-normal"}>
-                        {formatCurrency(newProductData?.cost || lot?.unitCost || 0)}
-                    </span></p>
-
-                    <p className="border-b p-2 flex justify-between">Preço de Venda: <span className={"text-green-600"}>
-                        {formatCurrency(newProductData?.price || product?.price || 0)}
-                    </span></p>
-
-                    {!newProductData?.lotId ? <p className="border-b p-2 flex justify-between">
-                        <span className="">Quantidade:</span> <span className={"font-normal"}>{newProductData?.stock}</span>
-                    </p> : null}
-
-                    <p className="border-b p-2 flex justify-between">
-                        <span className="">Tipo:</span> <span className={"font-normal"}>{typesMove.find(e => e.value === typeMove)?.label}</span>
-                    </p>
-                </div>
             </div>
 
-            <ModalFooter
+            {handleSubmit ? <ModalFooter
                 loading={loading}
                 onCancel={() => { }}
                 onPrev={() => { typeMove === 'ENTRY' ? setStep(1) : setStep(2) }}
                 onNext={() => { handleSubmit() }}
+
                 textButton="Proximo"
                 notSave
                 stepSended={2}
-            />
+            /> : undefined}
         </>
     )
 }

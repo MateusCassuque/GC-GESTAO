@@ -25,7 +25,7 @@ const schema = z.object({
 type SchemaType = z.infer<typeof schema>
 
 export default function StepProductHelp() {
-    const { newProductData, setNewProductData, setStep, closeModal, product } = useStockMovement()
+    const { newProductData, setNewProductData, setStep, step, typeModal, closeModal, product } = useStockMovement()
     const [UnitCost, setUnitCost] = useState(0)
     const [totalCost, setTotalCost] = useState(0)
     const [unitLucro, setUnitLucro] = useState(0)
@@ -87,7 +87,7 @@ export default function StepProductHelp() {
             price: parseInt(data.preco),
             stock: parseInt(data.quantidade),
         })
-        newProductData?.notLot ? setStep(3) : setStep(2)
+        typeModal != 'CREATE' ? setStep(step + 1) : setStep(2)
     })
 
     return (
@@ -275,7 +275,7 @@ export default function StepProductHelp() {
                     stepSended={newProductData?.notLot ? 2 : 1}
                     onCancel={closeModal}
                     onNext={() => { handleSubmit() }}
-                    onPrev={() => { setStep(1) }}
+                    onPrev={() => { typeModal != 'CREATE' ? setStep(step - 1) : setStep(1) }}
                     textButton="Proximo"
                     notSave
                 />
