@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { ArrowUpNarrowWideIcon, Eye, FilePen, MoreHorizontal, ShieldClose } from 'lucide-react'
+import { ArrowUpNarrowWideIcon, Eye, FilePen, ImagePlus, MoreHorizontal, ShieldClose } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCategories, useStock } from '@/store'
 import { IProduto } from '@/types'
@@ -115,6 +115,9 @@ export const ProductTable: React.FC<props> = ({ products }) => {
                                                 <Separator />
                                                 {/* <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem> */}
                                                 <DropdownMenuItem onClick={() => OpenModal('AJUST', [], product)}><ArrowUpNarrowWideIcon /> Ajustar Stock</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => OpenModal('IMAGE', [], product)}><ImagePlus />
+                                                    {product.productImages?.length ? 'Alterar Imagens' : 'Adicionar Imagens'}
+                                                </DropdownMenuItem>
                                                 {/* <DropdownMenuItem
                                                     onClick={() => handleToggleActive(product)}
                                                     disabled={isLoading}

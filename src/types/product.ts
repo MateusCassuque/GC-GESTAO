@@ -3,6 +3,7 @@ import { IStore } from "./store"
 import { ICategory } from "./category"
 import { IOrderItem } from "./orderItems"
 import { DeliveryStock, StockHistory } from "@prisma/client"
+import { IProductImage } from "./image"
 
 
 export interface IProduto extends IProdutoCreate {
@@ -11,7 +12,11 @@ export interface IProduto extends IProdutoCreate {
     isActive: boolean
 
     store?: IStore
+
+    productImages: IProductImage[] | []
+
     lots: Lot[] | []
+
     category?: ICategory
     orderItems?: IOrderItem
 }
@@ -36,8 +41,7 @@ export interface IProdutoCreate {
     notLot?: boolean
 
     variante?: any
-
-    description?:string
+    description?: string
     expiryAt?: Date
     cost: number
 }
@@ -51,8 +55,8 @@ export interface Lot {
     unitCost: number
     quantity: number
     sallerPrice: number
-    
-    variante?:any
+
+    variante?: any
 
     stockHistories: StockHistory[] | []
     deliveryStocks: DeliveryStock[] | []

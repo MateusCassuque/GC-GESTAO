@@ -9,13 +9,14 @@ import StepProduct from "./StepProduct"
 import { ViewProduct } from "./viewProdcut"
 import StepMovementLot from "./lotStep"
 import StepReview from "./StepReview"
+import PropertyImagesStep from "@/components/shared/propertyImagesStep"
 
 interface props {
     onClose?: () => void
 }
 
 export default function StockMovementModal({ onClose }: props) {
-    const { step, typeModal, large, open, closeModal, newProductData } = useStockMovement()
+    const { step, typeModal, large, open, closeModal } = useStockMovement()
 
     return (
         <Dialog open={open} onOpenChange={() => { onClose ? onClose() : closeModal() }}>
@@ -51,6 +52,11 @@ export default function StockMovementModal({ onClose }: props) {
                         </motion.div>}
                     </div> : undefined}
 
+                    {typeModal === 'IMAGE' && step === 5 ?
+                        <>
+                            <PropertyImagesStep />
+                        </>
+                        : undefined}
 
                     {typeModal === 'CREATE' ? <div className="relative">
                         {step === 1 && typeModal === 'CREATE' && (
@@ -67,9 +73,9 @@ export default function StockMovementModal({ onClose }: props) {
                         {step === 4 && <motion.div key={3} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <StepReview />
                         </motion.div>}
-                        {step === 5 && <motion.div key={4} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                        {/* {step === 5 && <motion.div key={4} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <StepReview />
-                        </motion.div>}
+                        </motion.div>} */}
                     </div> : undefined}
                 </AnimatePresence>
             </DialogContent>

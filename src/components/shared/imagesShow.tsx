@@ -5,11 +5,11 @@ import Image from "next/image"
 import { ChevronLeft, ChevronRight, X, Download } from 'lucide-react'
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
-import { ICasaImagetore } from "@/types/image"
+import {  IProductImagetore } from "@/types/image"
 import { QuetionDialog } from "./quetionDialog"
 
 interface IImagesShowProps {
-    images: ICasaImagetore[]
+    images: IProductImagetore[]
     owner?: boolean
 }
 
@@ -41,7 +41,7 @@ export default function ImagesShow({ images, owner }: IImagesShowProps) {
         window.URL.revokeObjectURL(url)
     }
 
-    const deleteImage = async (image: ICasaImagetore) => {
+    const deleteImage = async (image: IProductImagetore) => {
         alert(image.fileId)
     }
 
@@ -53,7 +53,7 @@ export default function ImagesShow({ images, owner }: IImagesShowProps) {
                     <div className="relative aspect-video">
                         <Image
                             src={images[currentImageIndex].url}
-                            alt={images[currentImageIndex].casaId}
+                            alt={images[currentImageIndex].productId}
                             fill
                             className="object-cover rounded-md cursor-pointer"
                             onClick={() => setIsExpanded(true)}
@@ -116,7 +116,7 @@ export default function ImagesShow({ images, owner }: IImagesShowProps) {
                             >
                                 <Image
                                     src={image.url}
-                                    alt={image.casaId}
+                                    alt={image.productId}
                                     width={80}
                                     height={60}
                                     className="object-cover rounded-sm"
@@ -143,7 +143,7 @@ export default function ImagesShow({ images, owner }: IImagesShowProps) {
                         <div className="relative w-full h-full bg-black">
                             <Image
                                 src={images[currentImageIndex].url}
-                                alt={images[currentImageIndex].casaId}
+                                alt={images[currentImageIndex].productId}
                                 fill
                                 className="object-contain"
                                 sizes="100vw"

@@ -4,6 +4,7 @@ import stream from 'stream'
 import { revalidatePath } from 'next/cache'
 import cloudinary from '@/lib/cloudinary'
 import crypto from 'crypto'
+import { prisma } from '@/lib/prisma'
 
 interface ICloudinaryUploadResult {
     asset_id?: string,
@@ -26,7 +27,7 @@ async function uploadFile(formData: FormData) {
     const buffer = Buffer.from(arrayBuffer)
 
     // 3. Cria o upload para o Cloudinary via stream
-    const upload = await cloudinary.uploader.upload_stream(
+    const upload = cloudinary.uploader.upload_stream(
         { folder: 'cg' }, // pasta onde o arquivo vai ficar
         (error, result) => {
             if (error) throw error
@@ -167,3 +168,19 @@ export async function getCloudinarySignature() {
 //       api_key: '648636973872933'
 //     }
 //   ]
+
+export async function createImage(url: string, fileId: string, productid: string, position: number) {
+    try {
+        const data=await prisma.productImages.create({
+            data: {
+                url,
+                fileId,
+                productid,
+                position
+            }
+        })
+        return { success: true, data }
+    } catch (error) {
+        return { success: false, error: (error as Error).message || "Erro ao salvar IMG" }
+    }
+}

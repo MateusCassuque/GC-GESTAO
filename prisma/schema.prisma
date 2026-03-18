@@ -302,6 +302,7 @@ model productImages {
 
   url      String
   position Int
+  fileId   String
 
   @@index([productid])
 }

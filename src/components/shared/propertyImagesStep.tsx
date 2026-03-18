@@ -4,12 +4,14 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
-import { useParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { ChevronLeft, ImagePlus, Loader2, Send, Trash2 } from 'lucide-react'
 import { getCloudinarySignature } from '@/db/user/cloudinary'
 import ImagesShow from './imagesShow'
 import { ImageDropzone } from './imageDropzone'
+import { useStockMovement } from '@/store/stock/useStockModal'
+import { useStock } from '@/store'
 
 export interface UploadedFile {
     file: File
@@ -20,12 +22,23 @@ export interface UploadedFile {
 
 
 export default function PropertyImagesStep() {
-    // const { propertyId, reset, currentCasa, fetchCasaById } = useCasaStore()
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isSendImage, setIsSendImage] = useState(false)
     const [images, setImages] = useState<UploadedFile[]>([])
-    const route = useRouter()
-    const { id } = useParams()
+    const [imagesP, setImagesP] = useState<string[]>([])
+    const { product, closeModal } = useStockMovement()
+    const { createImages } = useStock()
+
+    useEffect(() => {
+        if (product?.productImages?.length) {
+
+            const imgs = product.productImages.map(img => {
+                return img.url
+            })
+
+            setImagesP(imgs)
+        }
+    }, [product])
 
     // 🔥 Handle upload all
     const handleUploadAll = async () => {
@@ -77,11 +90,12 @@ export default function PropertyImagesStep() {
                 if (xhr.status === 200) {
                     const response = JSON.parse(xhr.responseText)
 
-                    // const newsFile = await ImageStore({
-                    //     url: response.secure_url as string,
-                    //     fileId: response.public_id as string,
-                    //     casaId: id?.toString() ? id.toString() : propertyId || '',
-                    // })
+                    await createImages(
+                        response.secure_url as string,
+                        response.public_id as string,
+                        product?.id || '',
+                        index
+                    )
 
                     setImages((prev) => {
                         const copy = [...prev]
@@ -131,12 +145,6 @@ export default function PropertyImagesStep() {
         setImages((prev) => prev.filter((_, i) => i !== index))
     }
 
-    // useEffect(() => {
-    //     if (id?.toString()) {
-    //         fetchCasaById(id.toString())
-    //     }
-    // }, [])
-
     return (
         <motion.section
             key="step2"
@@ -156,7 +164,7 @@ export default function PropertyImagesStep() {
         />
       </div> */}
 
-            {false && isSendImage == false
+            {product?.productImages?.length && isSendImage
                 ?
                 // Se existir imagens na propriedade
                 <>
@@ -168,7 +176,7 @@ export default function PropertyImagesStep() {
                                 setIsSendImage(true)
                             }}> Adicionar Imagens <ImagePlus /> </Button>
 
-                            <ImagesShow images={[]} />
+                            <ImagesShow images={product?.productImages} />
                         </div>
                     </div>
                 </>
@@ -199,43 +207,19 @@ export default function PropertyImagesStep() {
                                         Cancelar
                                     </Button>
                                     :
-                                    <>
-                                        {id?.toString() ?
-                                            <Button
-                                                disabled={isSubmitting}
-                                                className="p-2 rounded-xl"
-                                                variant={'outline'}
-                                                asChild
-                                            >
-                                                <Link href={'#'}
-                                                    onClick={e => {
-                                                        e.preventDefault()
-                                                        route.push('/home')
-                                                    }}
-                                                >
-                                                    <ChevronLeft />
-                                                    Voltar
-                                                </Link>
-                                            </Button>
-                                            :
-                                            <Button
-                                                disabled={isSubmitting}
-                                                className="p-2 rounded-xl"
-                                                variant={'outline'}
-                                                asChild
-                                            >
-                                                <Link href={'#'}
-                                                    onClick={e => {
-                                                        e.preventDefault()
-                                                        route.replace('/products')
-                                                    }}
-                                                >
-                                                    Deixar para Depois
-                                                </Link>
-                                            </Button>
-                                        }
-
-                                    </>
+                                    <Button
+                                        disabled={isSubmitting}
+                                        className="p-2 rounded-xl"
+                                        variant={'outline'}
+                                        onClick={(e) => {
+                                            e.stopPropagation()
+                                            e.preventDefault()
+                                            closeModal()
+                                        }}
+                                    >
+                                        <ChevronLeft />
+                                        Voltar
+                                    </Button>
                                 }
 
                                 <Button
@@ -244,13 +228,7 @@ export default function PropertyImagesStep() {
                                     className="p-2 rounded-Xl"
                                 >
                                     {isSubmitting ? 'Enviando...' : 'Enviar'}
-                                    {
-                                        isSubmitting
-                                            ?
-                                            <Loader2 className='animate-spin' />
-                                            :
-                                            <Send />
-                                    }
+                                    {isSubmitting ? <Loader2 className='animate-spin' /> : <Send />}
                                 </Button>
                             </div>
                         </div>

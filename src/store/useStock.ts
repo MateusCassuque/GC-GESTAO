@@ -11,8 +11,10 @@ import { useUserStore } from './userStore'
 interface StockState {
     stockDelivery: IStockList[]
     stockDeliveryMan: IStockDelivery[]
+
     products: IProduto[]
     currentProduct?: IProduto
+
     loading: boolean
     totalPendente: number
 
@@ -48,6 +50,8 @@ interface StockState {
     assignStockToDeliveryMan: (deliveryManId: string, productId: string, quantity: number, storeId: string) => Promise<void | string>
     transferStockTo: (stockId: string, deliveryManId: string, quantity: number, storeId: string) => Promise<void | string>
     returnStock: (stockId: string, quantity: number, storeId: string) => Promise<void | string>
+
+    createImages: (url: string, fileId: string, productid: string, position: number) => Promise<void | string>
 }
 
 export const useStock = create<StockState>((set, get) => ({
@@ -56,6 +60,7 @@ export const useStock = create<StockState>((set, get) => ({
     stockDelivery: [],
     stockDeliveryMan: [],
     totalPendente: 0,
+
     fetchProducts: async (storeId) => {
         set({ loading: true })
         try {
@@ -211,6 +216,24 @@ export const useStock = create<StockState>((set, get) => ({
                 const { fetchStockDelivery } = get()
                 await fetchStockDelivery(storeId)
                 toast.success('Stock devolvido com sucesso✅', { position: 'top-center' })
+                return 'ok'
+            } else (
+                toast.error(res.data.error)
+            )
+        } catch (er) {
+            toast.error('Erro ao ajustar Stock', { position: 'top-center' })
+        } finally { set({ loading: false }) }
+    },
+
+    createImages: async (url, fileId, productid, position) => {
+        set({ loading: true })
+        try {
+
+            const res = await axios.post(`/api/stock/${productid}/img`, { url, fileId, position })
+            if (res.data.success) {
+                // const { fetchProducts } = get()
+                // await fetchProducts(productid)
+                toast.success('Imagem salva com sucesso✅', { position: 'top-center' })
                 return 'ok'
             } else (
                 toast.error(res.data.error)

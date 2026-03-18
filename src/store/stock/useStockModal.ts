@@ -15,7 +15,7 @@ export interface LotPreview {
 interface StockMovementState {
     step: number
     type?: "ENTRY" | "ADJUSTMENT_IN" | "ADJUSTMENT_OUT" | 'CREATE' | 'EDIT' | 'VIEW'
-    typeModal: 'CREATE' | 'EDIT' | 'VIEW' | 'AJUST'
+    typeModal: 'CREATE' | 'EDIT' | 'VIEW' | 'AJUST' | 'IMAGE'
     lotPreview: LotPreview[]
 
 
@@ -56,11 +56,11 @@ export const useStockMovement = create<StockMovementState>((set) => ({
             typeModal: type,
             categories,
             product,
-            step: 1,
+            step: type === 'IMAGE' ? 5 : 1,
             type: undefined,
             lotPreview: [],
             newProductData: undefined,
-            large: type === 'CREATE' ? true : type === 'VIEW' ? true : false
+            large: type === 'CREATE' ? true : (type === 'VIEW' || type === 'IMAGE') ? true : false
         })
     },
 
