@@ -25,20 +25,8 @@ export default function PropertyImagesStep() {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isSendImage, setIsSendImage] = useState(false)
     const [images, setImages] = useState<UploadedFile[]>([])
-    const [imagesP, setImagesP] = useState<string[]>([])
     const { product, closeModal } = useStockMovement()
     const { createImages } = useStock()
-
-    useEffect(() => {
-        if (product?.productImages?.length) {
-
-            const imgs = product.productImages.map(img => {
-                return img.url
-            })
-
-            setImagesP(imgs)
-        }
-    }, [product])
 
     // 🔥 Handle upload all
     const handleUploadAll = async () => {
