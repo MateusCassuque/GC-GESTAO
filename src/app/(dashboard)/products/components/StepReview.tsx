@@ -22,7 +22,7 @@ import StepProductHelp from "./StepProductHelp"
 
 
 export default function StepReview() {
-    const { typeModal: type, setStep, newProductData, type: typeMove, product, closeModal } = useStockMovement()
+    const { typeModal: type, setStep, step, newProductData, type: typeMove, product, closeModal } = useStockMovement()
     const lot = product?.lots?.find((lt) => lt.id === newProductData?.lotId)
     const { loading, createProduct, updateProduct } = useStock()
 
@@ -57,7 +57,9 @@ export default function StepReview() {
                     images: [],
 
                     expiryAt: newProductData?.expiryAt,
-                    variante: newProductData?.variante
+                    variante: newProductData?.variante,
+                    description: newProductData?.description
+
                 })
 
                 if (res) {
@@ -96,6 +98,10 @@ export default function StepReview() {
                         {newProductData?.name || product?.name}
                     </span></p>
 
+                    {newProductData?.categoryName ? <p className="border-b p-2 flex justify-between">
+                        <span className="">Categória:</span> <span className={"font-medium"}>#{newProductData.categoryName}</span>
+                    </p> : null}
+
                     <p className="border-b p-2 flex justify-between">Custo Unitário: <span className={"font-normal"}>
                         {formatCurrency(newProductData?.cost || lot?.unitCost || 0)}
                     </span></p>
@@ -115,13 +121,31 @@ export default function StepReview() {
                     {newProductData?.lotId ? <p className="border-b p-2 flex justify-between">
                         <span className="">Lot / Variante:</span> <span className={"font-medium"}>#{newProductData.lotId.substring(0, 12)}</span>
                     </p> : null}
+
+                    {newProductData?.middleStock ? <p className="border-b p-2 flex justify-between">
+                        <span className="">Stock médio:</span> <span className={"font-medium"}>#{newProductData.middleStock}</span>
+                    </p> : null}
+
+                    {newProductData?.slowStock ? <p className="border-b p-2 flex justify-between">
+                        <span className="">Stock baixo:</span> <span className={"font-medium"}>#{newProductData.slowStock}</span>
+                    </p> : null}
+
+                    {newProductData?.variante?.map((vr: { key: string, valor: string }) => (
+                        <p className="border-b p-2 flex justify-between">
+                            <span className="">{vr.key}</span> <span className={"font-medium"}>{vr.valor}</span>
+                        </p>
+                    ))}
+
+                    {newProductData?.description ? <p className="p-2">
+                        {newProductData.description}
+                    </p> : null}
                 </div>
             </div>
 
             <ModalFooter
                 loading={loading}
                 onCancel={() => { }}
-                onPrev={() => { typeMove === 'ENTRY' ? setStep(1) : setStep(2) }}
+                onPrev={() => { typeMove === 'ENTRY' && type != 'CREATE' ? setStep(1) : type === 'CREATE' ? setStep(step - 1) : setStep(2) }}
                 onNext={() => { handleSubmit() }}
                 textButton="Salvar"
                 notSave

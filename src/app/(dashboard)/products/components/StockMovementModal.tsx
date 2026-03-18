@@ -65,7 +65,7 @@ export default function StockMovementModal({ onClose }: props) {
                             <StepProduct />
                         </motion.div>}
                         {step === 4 && <motion.div key={3} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
-                            {/* <StepDetails /> */}
+                            <StepReview />
                         </motion.div>}
                         {step === 5 && <motion.div key={4} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <StepReview />

@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react"
 import { useStockMovement } from "@/store/stock/useStockModal"
 import { Button } from '@/components/ui/button'
-import { FileAxis3dIcon, FileChartPieIcon, Plus, ShoppingBag, ShoppingBasket, ShoppingCart, X } from 'lucide-react'
-import { InputWithIcon } from '@/components/lib'
+import { FileAxis3dIcon, FileChartPieIcon, FileText, Plus, ShoppingBag, ShoppingBasket, ShoppingCart, Text, Trash2, X } from 'lucide-react'
+import { InputWithIcon, TextAreaWithIcon } from '@/components/lib'
 import { Form, FormDescription, FormField, FormItem, FormMessage } from '@/components/ui/form'
-import { useForm } from 'react-hook-form'
+import { useFieldArray, useForm } from 'react-hook-form'
 import { ComboSelect } from './comboSelect'
 import { useStock, useStore } from '@/store'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -15,13 +15,19 @@ import { Input } from "@/components/ui/input"
 import { formatCurrency } from "@/lib/utils"
 import { ModalFooter } from "../../orders/components/OrderModal/components/ModalFooter"
 import { typesMove } from "./StepMovementType"
-import z from 'zod'
+import z, { string } from 'zod'
 import { Checkbox } from "@/components/ui/checkbox"
 import StepProductHelp from "./StepProductHelp"
 
 
 const schemaCategories = z.object({ name: z.string() })
 type schemaCategoriesTypes = z.infer<typeof schemaCategories>
+
+
+const items = z.object({
+    key: z.string().optional(),
+    valor: z.string().optional(),
+})
 
 const schema = z.object({
     categoryId: z.string().optional(),
@@ -32,6 +38,8 @@ const schema = z.object({
     color: z.string().optional(),
     middleStock: z.string().optional(),
     slowStock: z.string().optional(),
+    description: z.string().optional(),
+    variante: z.array(items).optional()
 })
 
 
@@ -56,12 +64,20 @@ export default function StepProduct() {
     const form = useForm<schemaType>({
         resolver: zodResolver(schema),
         defaultValues: {
-            categoryId: '',
-            type: '',
-            size: '',
-            color: '',
+            categoryId: newProductData?.categoryId || newProductData?.categoryName || '',
+            type: newProductData?.type || '',
+            size: newProductData?.size || '',
+            color: newProductData?.color || '',
+            variante: [{ key: '', valor: '' }],
+            description: newProductData?.description || ''
         }
     })
+
+    const { fields, append, remove } = useFieldArray({
+        control: form.control,
+        name: 'variante',
+    })
+
 
     const form2 = useForm<schemaType2>({
         resolver: zodResolver(schema2),
@@ -75,7 +91,7 @@ export default function StepProduct() {
     }, [newCost])
 
 
-    const handleSubmit = (newProductData?.notLot)
+    const handleSubmit = (newProductData?.notLot || type === 'CREATE')
         ? form.handleSubmit(async (data: schemaType) => {
             if (currentStore?.id) {
 
@@ -85,16 +101,24 @@ export default function StepProduct() {
                     return
                 }
 
+                const variante = data.variante
+                variante?.unshift({ key: 'cor', valor: data.color })
+                variante?.unshift({ key: 'tamanho', valor: data.size })
+                variante?.unshift({ key: 'tipo', valor: data.type })
+
                 const normalData = {
                     middleStock: Number.parseInt(data.middleStock || ''),
                     slowStock: Number.parseInt(data.slowStock || ''),
                     categoryId: data.categoryId,
                     categoryName: data.categoryName,
                     storeId: currentStore.id,
+                    variante,
+
                     color: data.color,
                     size: data.size,
                     type: data.type,
                 }
+
 
                 if (type === 'EDIT' && true) {
                     // const res = await updateProduct(product.id, { ...normalData })
@@ -105,21 +129,13 @@ export default function StepProduct() {
                 }
 
                 if (type === 'CREATE') {
-                    const res = await createProduct({
+                    setNewProductData({
                         ...normalData,
-                        name: newProductData?.name || '',
-                        cost: newProductData?.cost || 0,
-                        price: newProductData?.price || 0,
-                        stock: newProductData?.stock || 0,
-                        storeId: currentStore.id,
-                        images: []
+                        images: [],
+                        description: data.description
                     })
 
-                    if (res) {
-                        // clearForm()
-                        closeModal()
-                        return
-                    }
+                    setStep(4)
                 }
             } else toast.warning('Id do Loja não fornecido, actualiza a página')
         })
@@ -204,6 +220,54 @@ export default function StepProduct() {
                                 )}
                             />
 
+                            {fields.map((field, index) => (
+                                <div className="flex items-center gap-2">
+                                    <FormField
+                                        name="variante"
+                                        control={form.control}
+                                        render={() => (
+                                            <FormItem>
+                                                <div className="grid grid-cols-2" key={field.id}>
+                                                    <InputWithIcon
+                                                        key={`${field.id}-${index}`}
+                                                        icon={Text}
+                                                        not_edit
+                                                        className=""
+                                                        placeholder="nome"
+                                                        onChange={(e) => {
+                                                            form.setValue(`variante.${index}.key`, e.target.value)
+                                                        }}
+                                                    />
+
+                                                    <InputWithIcon
+                                                        key={`${field.id}-${index}`}
+                                                        icon={Text}
+                                                        not_edit
+                                                        className=""
+                                                        placeholder="Valor"
+                                                        onChange={(e) => {
+                                                            form.setValue(`variante.${index}.valor`, e.target.value)
+                                                        }}
+                                                    />
+                                                </div>
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <Button
+                                        size={'icon'}
+                                        variant={'outline'}
+                                        onClick={(e) => {
+                                            e.stopPropagation()
+                                            e.preventDefault()
+
+                                            fields.length && (fields.length - (index + 1)) != 0
+                                                ? remove(index)
+                                                : append({ key: '', valor: '' })
+                                        }}
+                                    > {(fields.length && (fields.length - (index + 1)) != 0) ? <Trash2 /> : <Plus />} </Button>
+                                </div>
+                            ))}
+
 
                             <div className="flex gap-2">
                                 <div className="w-[90%]">
@@ -254,6 +318,26 @@ export default function StepProduct() {
                                     categoryName ? form.setValue('categoryId', '') : form.setValue('categoryName', '')
                                 }}> {categoryName ? <X /> : <Plus />} </Button>}
                             </div>
+
+                            <FormField
+                                name="description"
+                                control={form.control}
+                                render={({ field }) => (
+                                    <FormItem>
+                                        {type === 'VIEW' ?
+                                            <Label>Detalhes</Label>
+                                            : undefined}
+                                        <TextAreaWithIcon
+                                            icon={FileText}
+                                            not_edit
+                                            className=""
+                                            {...field}
+                                            placeholder="Detalhes do Produto"
+                                        />
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
 
                             <div className="grid grid-cols-2 mb-10">
                                 <FormField
@@ -370,7 +454,7 @@ export default function StepProduct() {
             {handleSubmit ? <ModalFooter
                 loading={loading}
                 onCancel={() => { }}
-                onPrev={() => { typeMove === 'ENTRY' ? setStep(1) : setStep(2) }}
+                onPrev={() => { typeMove === 'ENTRY' && type != 'CREATE' ? setStep(1) : setStep(2) }}
                 onNext={() => { handleSubmit() }}
 
                 textButton="Proximo"

@@ -1,5 +1,6 @@
 import { useStockMovement } from "@/store/stock/useStockModal"
 import { ModalFooter } from "../../orders/components/OrderModal/components/ModalFooter"
+import { useEffect } from "react"
 
 
 
@@ -16,8 +17,13 @@ export const typesMove = typesMove1.concat(typesMove2)
 
 
 export default function StepMovementType() {
-    const { type, typeModal, setType, setStep } = useStockMovement()
+    const { type, typeModal, step, setLarge, setType, setStep } = useStockMovement()
     const types = typeModal === 'AJUST' ? typesMove2 : typesMove1
+
+    useEffect(() => {
+        setLarge(false)
+    }, [step])
+
     return (
         <>
             <div className="grid grid-cols-1 gap-4 my-4">

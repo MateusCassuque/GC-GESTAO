@@ -15,7 +15,11 @@ import { StockHistoryReason, StockHistoryType } from '@prisma/client'
  */
 export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>) {
     try {
-        const { name, price, stock, categoryId, storeId, middleStock, slowStock, color, size, type, categoryName, cost, expiryAt } = dataRecevid
+        const { name, price, stock, categoryId, storeId, middleStock, slowStock, variante: vBruto, categoryName, cost, expiryAt,description } = dataRecevid
+
+        const variante = vBruto?.map((e: { key: string, valor: string }) => {
+            return `${e.key}: ${e.valor}`
+        })
 
         if (stock < 0) throw new Error('Stock inválido')
         if (price < 0) throw new Error('Preço inválido')
@@ -29,9 +33,7 @@ export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>)
             isActive: true,
             middleStock,
             slowStock,
-            color,
-            size,
-            type
+            description
         }
 
         const response = await prisma.$transaction(async (tx) => {
@@ -49,6 +51,8 @@ export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>)
                     productId: product.id,
                     quantity: stock,
                     unitCost: cost,
+                    sallerPrice:price,
+                    variante,
                     expiryAt
                 }
             })
@@ -231,7 +235,7 @@ export async function getProductById(productId: string) {
                         deliveryStocks: { orderBy: { createdAt: 'desc' }, where: { quantityRemaining: { gt: 0 } } },
                     }
                 },
-                category:true
+                category: true
             }
         })
         // console.log(product?.lots[0].stockHistories)

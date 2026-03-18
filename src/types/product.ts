@@ -37,7 +37,7 @@ export interface IProdutoCreate {
 
     variante?: any
 
-
+    description?:string
     expiryAt?: Date
     cost: number
 }
@@ -51,6 +51,7 @@ export interface Lot {
     unitCost: number
     quantity: number
     sallerPrice: number
+    
     variante?:any
 
     stockHistories: StockHistory[] | []
