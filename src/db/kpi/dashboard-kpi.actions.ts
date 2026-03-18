@@ -1,6 +1,6 @@
 "use server"
 
-import { getFinancialKPI, getFinancialKPIs } from "./financial-kpi.actions"
+import { getFinancialKPI } from "./financial-kpi.actions"
 import { getSalesKPIs } from "./sales-kpi.actions"
 import { getStockKPIs } from "./stock-kpi.actions"
 import { getCustomerKPIs } from "./customer-kpi.actions"
