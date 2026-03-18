@@ -69,7 +69,7 @@ export const GraphycLine = () => {
                     <CartesianGrid strokeDasharray="5 5" />
                     <XAxis dataKey="date" />
                     <YAxis />
-                    <Tooltip labelStyle={{ color: '#8884d8' }} />
+                    <Tooltip labelStyle={{ color: '#8884d8' }}  />
 
                     <Legend onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} />
 

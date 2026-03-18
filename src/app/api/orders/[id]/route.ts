@@ -53,13 +53,6 @@ export async function PUT(request: NextRequest, context: any) {
 
         const result = await updateOrder(id, deliveryId, { ...body },)
 
-        if (!result.success) {
-            return NextResponse.json(
-                { error: result.error, details: result },
-                { status: 400 }
-            )
-        }
-
         return NextResponse.json(result)
     } catch (error) {
         console.error('Erro na API PUT /orders/[id]:', error)
@@ -135,14 +128,6 @@ export async function PATCH(request: NextRequest, context: any) {
             return NextResponse.json({ error: 'mode não fornecido' })
         }
 
-        // const result = await updateOrderStatus(id, status)
-
-        // if (!result.success) {
-        //     return NextResponse.json(
-        //         { error: result.error },
-        //         { status: 400 }
-        //     )
-        // }
         return NextResponse.json({ success: false, error: 'no avaleble mode' })
 
     } catch (error) {

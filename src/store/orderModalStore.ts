@@ -109,7 +109,7 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
     openEditModal: (order) => set({
         isOpen: true,
         mode: 'edit',
-        editingOrder: order,
+        editingOrder: { ...order, items: [] },
         error: null
     }),
 

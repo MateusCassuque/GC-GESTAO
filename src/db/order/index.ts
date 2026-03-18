@@ -9,7 +9,7 @@ import { subDays, subMonths } from 'date-fns'
 import { revalidatePath } from 'next/cache'
 
 
-export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string, diferenca?: string) {
+export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string) {
     const agora = Date.now()
 
     const hoje = new Date(agora).toISOString()
@@ -303,7 +303,7 @@ export async function updateOrder(orderId: string, deliveryId: string, data: Par
             })
 
             if (!existingOrder) throw new Error('Pedido não encontrado')
-
+            const total = data.items?.reduce((acc, it) => acc + (it.quantity * it.price), 0)
             await tx.order.update({
                 where: { id: orderId },
                 data: {
@@ -311,6 +311,7 @@ export async function updateOrder(orderId: string, deliveryId: string, data: Par
                     deliveryFee: data.deliveryFee,
                     deliveredAt: new Date(data.deliveredAt || '').toISOString(),
                     delivery: { update: { deliveryManId: data.deliveryManId } },
+                    total: total ? total : existingOrder.total
                 }
             })
 
@@ -319,7 +320,35 @@ export async function updateOrder(orderId: string, deliveryId: string, data: Par
                 data: { startedAt: new Date(data.deliveredAt || '').toISOString() }
             })
 
-            return existingOrder
+            if (data?.items)
+                await tx.orderItem.deleteMany({
+                    where: {
+                        orderId: existingOrder.id
+                    }
+                })
+
+            if (data?.items)
+                for (const item of data?.items) {
+                    await tx.orderItem.create({
+                        data: {
+                            orderId: existingOrder.id,
+                            productId: item.productId,
+                            lotId: item.lotId,
+                            quantity: item.quantity,
+                            price: item.price,
+                        }
+                    })
+                }
+
+
+            return await tx.order.findUnique({
+                where: { id: orderId },
+                include: {
+                    customer: true,
+                    items: { include: { product: true } },
+                    delivery: { include: { deliveryMan: { include: { user: true } } } }
+                }
+            })
         })
 
         revalidatePath('/pedidos')

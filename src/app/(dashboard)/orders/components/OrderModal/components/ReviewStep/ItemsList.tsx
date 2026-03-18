@@ -10,8 +10,8 @@ export function ItemsList() {
     const { createOrderData } = useCreateOrderModal()
     const { products, editingOrder, mode } = useOrderModal()
     const order = mode === 'view' ? editingOrder : createOrderData
-    const total = editingOrder?.total ? editingOrder.total : (createOrderData?.total || 0) + (createOrderData?.deliveryFee || 0)
-    const subTotal = editingOrder?.total ? editingOrder.total - (editingOrder.deliveryFee || 0) : total - (createOrderData?.deliveryFee || 0)
+    const total = createOrderData?.total ? createOrderData.total + (createOrderData?.deliveryFee || 0) : (editingOrder?.total || 0)
+    const subTotal = createOrderData?.total ? total - (createOrderData?.deliveryFee || 0) : (editingOrder?.total || 0) - (editingOrder?.deliveryFee || 0)
     return (
         <div className="border rounded-lg p-4">
             <h4 className="font-medium mb-3 flex items-center gap-2">

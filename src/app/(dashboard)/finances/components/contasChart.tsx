@@ -11,6 +11,7 @@ import {
 import { motion } from 'framer-motion'
 import { useFinance } from "@/store"
 import { useEffect, useState } from "react"
+import { formatCurrency } from "@/lib/utils"
 
 const COLORS = ['#0088FE', '#00C49F', '#FF8042', '#AA336A']
 
@@ -37,22 +38,22 @@ export function FinanceContasChart() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
-            className="rounded-2xl shadow flex flex-col h-96 justify-center border bg-card p-4"
+            className="rounded-2xl shadow flex flex-col justify-center border bg-card p-4"
         >
             <h3 className="mb-4 text-lg font-semibold">Saldo das Contas </h3>
             
             {data.length ?
-                <ResponsiveContainer width="100%" height={250} key={'contas-42'}>
+                <ResponsiveContainer width="100%" height={350} key={'contas-42'}>
                     <PieChart>
                         <Pie
                             data={data}
                             cx="50%"
-                            cy="50%"
+                            cy="40%"
                             labelLine={true}
                             outerRadius={100}
                             fill="#8884d8"
                             dataKey="value"
-                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                            label={({ value, percent }) => `${formatCurrency(value)} - ${(percent * 100).toFixed(0)}%`}
                         >
                             {data.map((entry, index) => (
                                 <Cell key={`conta-${entry.name}`} fill={COLORS[index % COLORS.length]} />
