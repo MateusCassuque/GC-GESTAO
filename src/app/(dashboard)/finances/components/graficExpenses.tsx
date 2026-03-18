@@ -27,7 +27,7 @@ export default function ExpensesGrafic() {
       className="rounded-2xl shadow flex flex-col h-96 justify-center border bg-card p-4"
     >
       <h3 className="mb-4 text-lg font-semibold">Despesas por Categória</h3>
-      <ResponsiveContainer>
+      <ResponsiveContainer className={`text-red-500`}>
         <BarChart data={grouped}>
           {/* <CartesianGrid strokeDasharray="5 5" /> */}
 
