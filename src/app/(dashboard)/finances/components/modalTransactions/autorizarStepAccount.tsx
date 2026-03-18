@@ -1,6 +1,6 @@
 'use client'
 
-import { useFinance, useStore } from "@/store"
+import { useFinance, useOrderStore, useStore } from "@/store"
 import { useTransactionsModal } from "./useModal"
 import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
@@ -9,9 +9,10 @@ import { toast } from "sonner"
 
 
 export default function AutorizarStepAccount() {
-    const { contaId, id, closeModal, setStep, setContaId } = useTransactionsModal()
+    const { contaId, id, type, closeModal, setStep, setContaId } = useTransactionsModal()
     const { contas, isSaving, fetchContas, aproveTransaction } = useFinance()
     const { currentStore } = useStore()
+    const { completarEntrega } = useOrderStore()
 
 
     useEffect(() => {
@@ -23,8 +24,14 @@ export default function AutorizarStepAccount() {
 
     const handleAProve = async () => {
         if (currentStore?.id && id) {
-            const res = await aproveTransaction(currentStore.id, id, contaId)
-            if (res) closeModal()
+            if (type === 'COMPLETE_ORDER') {
+                const res = await completarEntrega(id, contaId)
+                if (res) closeModal()
+
+            } else if (type === 'AUTORIZAR') {
+                const res = await aproveTransaction(currentStore.id, id, contaId)
+                if (res) closeModal()
+            }
         } else {
             toast.warning('ID não fornecido, actualiza a página')
         }
@@ -66,8 +73,8 @@ export default function AutorizarStepAccount() {
                 ))}
 
 
-                <div className="flex flex-wrap items-center justify-between">
-                    <Button
+                <div className={`flex flex-wrap items-center justify-between`}>
+                    {type != 'COMPLETE_ORDER' ? <Button
                         onClick={(e) => {
                             e.stopPropagation()
                             e.preventDefault()
@@ -77,11 +84,12 @@ export default function AutorizarStepAccount() {
                         variant={'outline'} size={'sm'}>
                         <ArrowLeft />
                         {`voltar`.toUpperCase()}
-                    </Button>
+                    </Button> : undefined}
 
                     <Button
+                        className={`${type === 'COMPLETE_ORDER' ? 'w-full' : ''}`}
                         onClick={(e) => {
-                            if (!contaId) return toast.warning('Seleciona uma operação!')
+                            // if (!contaId) return toast.warning('Seleciona uma operação!')
                             e.stopPropagation()
                             e.preventDefault()
                             handleAProve()

@@ -115,7 +115,7 @@ export async function PATCH(request: NextRequest, context: any) {
 
         const { id } = await context.params as { id: string }
         const body = await request.json()
-        const { deliveryManId, startedAt, storeId, mode } = body
+        const { deliveryManId, startedAt, storeId, mode, contaId } = body
 
         if (mode === 'create') {
             const res = await assignDelivery(id, deliveryManId, storeId, startedAt)
@@ -124,7 +124,7 @@ export async function PATCH(request: NextRequest, context: any) {
             const res = await markAsRun(id)
             return NextResponse.json(res)
         } else if (mode === 'stop') {
-            const res = await completeOrder(id, "")
+            const res = await completeOrder(id, contaId)
             return NextResponse.json(res)
         } else if (mode === 'cancel') {
             const res = await markAsCancel(id)

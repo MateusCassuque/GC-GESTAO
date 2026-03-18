@@ -20,7 +20,7 @@ export async function getDeliveryManStock(deliveryManId: string) {
             id: true,
             name: true,
             price: true,
-            images: true
+            // images: true
           }
         },
         deliveryMan: true,

@@ -48,6 +48,7 @@ import { Form } from '@/components/ui/form'
 import { LogoLoading } from '@/components/layout'
 import { StatCard } from '@/components/admin/stat-card'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import TransactionsModal from '../finances/components/modalTransactions/modal'
 
 const statusFilterOptions = [
     { value: 'all', label: 'Todos os status' },
@@ -371,6 +372,7 @@ export default function OrdersPage() {
                 </div>
             )}
             <OrderModal />
+            <TransactionsModal />
         </div>
     )
 }

@@ -46,9 +46,11 @@ import { StatusSelect } from './OrderModal/components/ReviewStep/StatusSelect'
 import { Form } from '@/components/ui/form'
 import { useForm } from 'react-hook-form'
 import { OrderStatus } from '@prisma/client'
-import { useOrderStore } from '@/store'
+import { useFinance, useOrderStore } from '@/store'
 import { useEffect, useState } from 'react'
 import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
+import TransactionsModal from '../../finances/components/modalTransactions/modal'
+import { useTransactionsModal } from '../../finances/components/modalTransactions/useModal'
 
 const statusConfig = {
     PENDENTE: {
@@ -129,8 +131,11 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
     const status = statusConfig[order.status as keyof typeof statusConfig]
     const StatusIcon = status.icon
     const formattedDate = format(new Date(order.createdAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
-    const { marcarEntrega, cancelar, completarEntrega } = useOrderStore()
+    const { marcarEntrega, cancelar } = useOrderStore()
     const [copy, setCopy] = useState(false)
+    const { openModal } = useTransactionsModal()
+    const { loading } = useFinance()
+
 
     const form = useForm({ defaultValues: { status: '' as OrderStatus } })
 
@@ -146,8 +151,8 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
             } else if (statusSchange === 'ENTREGUE') {
                 const confirm = window.confirm(`Tem certeza que deseja  finalizar a entrega?`)
                 if (!confirm) return
-                completarEntrega(order.id)
-                return
+
+                openModal('COMPLETE_ORDER', undefined, undefined, undefined, order.id)
             } else if (statusSchange === 'CANCELADA') {
                 const confirm = window.confirm(`Tem certeza que deseja cancelar a entrega?`)
                 if (!confirm) return

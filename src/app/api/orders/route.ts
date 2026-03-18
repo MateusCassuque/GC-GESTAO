@@ -40,8 +40,10 @@ export async function POST(request: Request) {
 
         const order = await createOrder(storeId, data)
 
+        console.log(order)
         return NextResponse.json(order)
     } catch (error) {
+        console.log(error)
         return NextResponse.json({ error: 'Erro ao criar pedido' }, { status: 500 })
     }
 }

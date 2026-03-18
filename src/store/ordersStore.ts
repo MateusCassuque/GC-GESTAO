@@ -45,7 +45,7 @@ interface OrderStore {
 
     assignDelivery: (orderId: string, deliveryManId: string, storeId: string, startedAt?: string | null) => Promise<void | string>
     marcarEntrega: (orderId: string) => Promise<void | string>
-    completarEntrega: (orderId: string) => Promise<void | string>
+    completarEntrega: (orderId: string, contaId?: string) => Promise<void | string>
 
     cancelar: (orderId: string) => Promise<void | string>
 
@@ -211,11 +211,12 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
         }
     },
 
-    completarEntrega: async (orderId) => {
+    completarEntrega: async (orderId, contaId) => {
         set({ isSaving: true })
         try {
             const response = await axios.patch(`/api/orders/${orderId}`, {
-                mode: 'stop'
+                mode: 'stop',
+                contaId
             })
 
             if (response.data.success) {

@@ -7,7 +7,7 @@ import { create } from "zustand"
 
 interface StockMovementState {
     step: number
-    type?: 'CREATE' | 'EDIT' | 'VIEW' | 'AUTORIZAR' | 'NEW_ACCOUNT'
+    type?: 'CREATE' | 'EDIT' | 'VIEW' | 'AUTORIZAR' | 'NEW_ACCOUNT' | 'COMPLETE_ORDER'
     bankName?: 'BFA' | 'BAI' | 'Atlantico' | 'Caixa Angola' | 'Standerd Bank' | 'BIC' | 'BCH' | 'BIR'
     bankType?: AccountType
     typeOp?: "ENTRADA" | "SAIDA" | "TR"
@@ -30,7 +30,7 @@ interface StockMovementState {
 
     setTypeOp: (s: StockMovementState["typeOp"]) => void
 
-    openModal: (type: StockMovementState["type"], transactio?: ITransaction, expense?: IDespesas, ids?: string[]) => void
+    openModal: (type: StockMovementState["type"], transactio?: ITransaction, expense?: IDespesas, ids?: string[], trId?: string) => void
     closeModal: () => void
 
     setTransactionData: (data: Partial<ITransactionCreate>) => void
@@ -49,13 +49,16 @@ export const useTransactionsModal = create<StockMovementState>((set) => ({
 
 
 
-    openModal: (type, transactio, expense, ids) => {
+    openModal: (type, transactio, expense, ids, trId) => {
 
         set({
             open: true,
-            step: type === 'AUTORIZAR' ? 7 : type === 'NEW_ACCOUNT' ? 4 : 1, type, ids,
+            step: type === 'AUTORIZAR' ? 7 : type === 'COMPLETE_ORDER' ? 8 : type === 'NEW_ACCOUNT' ? 4 : 1,
+            type,
+            ids,
             transactio, expense,
             newTransactionData: undefined,
+            id: trId
         })
     },
 

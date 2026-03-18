@@ -17,7 +17,7 @@ import { createNotification } from '../user/notificationService'
  * - Saída (COMISSÃO)
  * - Atualiza BALANCE
  */
-export async function completeOrder(orderId: string, countId: string) {
+export async function completeOrder(orderId: string, contaId?: string) {
     try {
         const data = await prisma.$transaction(async (tx) => {
             const order = await tx.order.findUnique({
@@ -42,59 +42,22 @@ export async function completeOrder(orderId: string, countId: string) {
                 data: { status: 'ENTREGUE', completedAt: new Date().toISOString() }
             })
 
-            // ENTRADA — 
-            // const transitionUpdate = await tx.transaction.findFirst({ where: { orderId: order.id, status: 'PENDENTE', category: 'VENDA', type: 'ENTRADA' } })
-            // const transitionsCost = await tx.transaction.findMany({ where: { orderId: order.id, status: 'PENDENTE', category: 'COMISSAO', type: 'SAIDA' } })
-
-            // transitionsCost.map(async (e) => {
-            //     await tx.transaction.update({
-            //         where: { id: e.id },
-            //         data: {
-            //             status: 'REALIZADA',
-            //         }
-            //     })
-            // })
-
-            // await tx.transaction.update({
-            //     where: { id: transitionUpdate?.id },
-            //     data: {
-            //         status: 'REALIZADA',
-            //     }
-            // })
-
-            // SAÍDA — COMISSÃO / ENTREGA
-            await tx.transaction.create({
+            // ENTRADA / SAIDA
+            await tx.transaction.updateMany({
+                where: { orderId: order.id, category: 'VENDA', type: 'ENTRADA' },
                 data: {
-                    storeId: order.storeId,
-                    type: 'SAIDA',
-                    category: 'ENTREGA',
                     status: 'REALIZADA',
-                    amount: -(order?.deliveryFee || 0),
-                    orderId: order.id,
-                    description: `Entrega do Pedido #${order.id.slice(0, 8)}`,
                 }
             })
 
-            // Registra transação financeira da Entrega
-            await tx.transaction.create({
-                data: {
-                    storeId: order.storeId,
-                    type: 'ENTRADA',
-                    category: 'VENDA',
-                    status: 'REALIZADA',
-                    amount: order.total,
-                    description: `Pedido #${order.id.slice(0, 8)}`,
-                    orderId: order.id
-                }
-            })
 
             // Cria histórico de estoque
             for (const item of order.items) {
 
                 const lot = await tx.lot.findFirstOrThrow({
-                    where: { productId: item.productId, quantity: { gt: 0 } },
-                    orderBy: { createdAt: 'asc' }
+                    where: { id: item?.lotId || '' },
                 })
+
 
                 const deliveryStock = await tx.deliveryStock.findFirst({
                     where: {
@@ -135,13 +98,16 @@ export async function completeOrder(orderId: string, countId: string) {
                     const newSt = pr.stock - item.quantity
                     if (newSt < 0) { throw new Error('Stock indisponível') }
 
+                    const newStL = lot.quantity - item.quantity
+                    if (newStL < 0) { throw new Error('Stock indisponível, seleciona outro lot') }
+
                     await tx.product.update({
                         where: { id: item.productId },
                         data: { stock: { decrement: item.quantity } }
                     })
 
                     await tx.lot.update({
-                        where: { id: lot?.id, },
+                        where: { id: lot.id, },
                         data: { quantity: { decrement: item.quantity } }
                     })
 
@@ -159,17 +125,27 @@ export async function completeOrder(orderId: string, countId: string) {
 
             }
 
-            // BALANCE
-            // await tx.balance.upsert({
-            //     where: { storeId: order.storeId },
-            //     create: {
-            //         storeId: order.storeId,
-            //         amount: netAmount
-            //     },
-            //     update: {
-            //         amount: { increment: netAmount }
-            //     }
-            // })
+            if (contaId) {
+                await tx.financialAccount.update({
+                    where: { id: contaId }, data: {
+                        balance: { increment: order.total }
+                    }
+                })
+            } else {
+
+                // BALANCE
+                await tx.balance.upsert({
+                    where: { storeId: order.storeId },
+                    create: {
+                        storeId: order.storeId,
+                        amount: order.total
+                    },
+                    update: {
+                        amount: { increment: order.total }
+                    }
+                })
+            }
+
 
             await createNotification({
                 title: 'Nova Entraga Concluida',

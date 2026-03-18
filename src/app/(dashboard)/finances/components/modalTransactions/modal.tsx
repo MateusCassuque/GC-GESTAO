@@ -24,7 +24,9 @@ export default function TransactionsModal() {
                         {step === 1 ? <p className="flex gap-4 items-center"><ArrowDownUpIcon /> {`Tipo de Movimento`.toUpperCase()}</p>
                             : step === 2 ? <p className="flex gap-4 items-center"><FileText /> {`Motivo`.toUpperCase()}</p>
                                 : step === 3 ? <p className="flex gap-4 items-center"><DollarSign /> {`Finalizar Transação`.toUpperCase()}</p>
-                                    : (step >= 7 && step <= 8) ? <p className="flex gap-4 items-center"><DollarSign /> {`Confirmação Pagamento`.toUpperCase()}</p>
+                                    : (step >= 7 && step <= 8) ? <p className="flex gap-4 items-center"><DollarSign />
+                                        {`${typeModal === 'COMPLETE_ORDER' ? 'Como foi pago?' : 'Confirmação Pagamento'}`.toUpperCase()}
+                                    </p>
                                         : (step >= 4 && step < 7) ? <p className="flex gap-4 items-center"><Wallet2 /> {`Registro de Conta`.toUpperCase()}</p> : ''}
                     </DialogTitle>
                 </DialogHeader>

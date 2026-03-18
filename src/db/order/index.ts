@@ -4,7 +4,7 @@ import { createNotification } from '@/db'
 import { prisma } from '@/lib/prisma'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderFormData } from '@/types'
-import { DeliveryStatus, OrderStatus, TransactionState, UserRole } from '@prisma/client'
+import { DeliveryStatus, OrderStatus, StockHistoryReason, TransactionState, UserRole } from '@prisma/client'
 import { subDays, subMonths } from 'date-fns'
 import { revalidatePath } from 'next/cache'
 
@@ -103,7 +103,7 @@ export async function getOrderById(orderId: string) {
 
 export async function createOrder(storeId: string, data: OrderFormData) {
     try {
-        const start = data.deliveredAt ? new Date(data.deliveredAt).toISOString() : undefined
+        const start = data.deliveredAt ? new Date(data.deliveredAt).toISOString() : new Date().toISOString()
 
         if (!data.customerId && !data.customer?.name) {
             return { success: false, error: 'Cliente não informado' }
@@ -135,23 +135,24 @@ export async function createOrder(storeId: string, data: OrderFormData) {
             })).customer?.id
 
             if (!customerId) {
-                return { success: false, error: 'Cliente não informado' }
+                throw new Error('Cliente não informado')
             }
 
             const newOrder = await tx.order.create({
                 data: {
                     storeId,
                     customerId,
-                    status: data.status || 'PENDENTE',
+                    status: data.local ? 'ENTREGUE' : data.status || 'PENDENTE',
                     total: totalWithDelivery,
-                    deliveryAddress: data.deliveryAddress,
+                    deliveryAddress: !data.local ? data.deliveryAddress : undefined,
                     deliveryFee: data.deliveryFee || 0,
                     deliveredAt: start,
                     items: {
                         create: data.items.map(item => ({
                             productId: item.productId,
                             quantity: item.quantity,
-                            price: item.price
+                            price: item.price,
+                            lotId: item.lotId
                         }))
                     },
                 },
@@ -187,42 +188,69 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 userId: newOrderDelivery.delivery?.deliveryMan.userId
             })
 
-            if (data.local) {
-                // Registra transação financeira da Entrega
-                await tx.transaction.create({
-                    data: {
-                        storeId,
-                        type: 'ENTRADA',
-                        category: 'VENDA',
-                        status: TransactionState.REALIZADA,
-                        amount: totalWithDelivery,
-                        description: `Venda local #${newOrder.id.slice(0, 8)}`,
-                        orderId: newOrder.id
-                    }
-                })
+            // Registra transação financeira da Entrega
+            if (!data.local) await tx.transaction.create({
+                data: {
+                    storeId: newOrder.storeId,
+                    type: 'SAIDA',
+                    category: 'ENTREGA',
+                    status: TransactionState.PENDENTE,
+                    amount: -(newOrder?.deliveryFee || 0),
+                    orderId: newOrder.id,
+                    description: `Entrega do Pedido #${newOrder.id.slice(0, 8)}`,
+                }
+            })
 
+            // Registra transação financeira da Venda
+            await tx.transaction.create({
+                data: {
+                    storeId,
+                    type: 'ENTRADA',
+                    category: 'VENDA',
+                    status: data.local ? TransactionState.REALIZADA : TransactionState.PENDENTE,
+                    amount: totalWithDelivery,
+                    description: data.local ? `Venda local #${newOrder.id.slice(0, 8)}` : `Pedido #${newOrder.id.slice(0, 8)}`,
+                    orderId: newOrder.id
+                }
+            })
+
+
+            if (data.local) {
                 // Cria histórico de estoque
                 for (const item of data.items) {
                     const pr = await tx.product.findUniqueOrThrow({ where: { id: item.productId } })
 
                     if (!pr) { throw new Error('Produto não encontrado') }
 
+                    const lot = await tx.lot.findFirstOrThrow({
+                        where: { id: item.lotId }
+                    })
+
                     const newSt = pr.stock - item.quantity
                     if (newSt < 0) { throw new Error('Stock indisponível') }
+
+                    const newStL = lot.quantity - item.quantity
+                    if (newStL < 0) { throw new Error('Stock insuficiente') }
 
                     await tx.product.update({
                         where: { id: item.productId },
                         data: { stock: { decrement: item.quantity } }
                     })
 
-                    const lot = await tx.lot.findFirstOrThrow({
-                        where: { productId: item.productId, quantity: { gt: 0 } },
-                        orderBy: { createdAt: 'asc' }
-                    })
-
                     await tx.lot.update({
                         where: { id: lot?.id, },
                         data: { quantity: { decrement: item.quantity } }
+                    })
+
+                    await tx.stockHistory.create({
+                        data: {
+                            productId: item.productId,
+                            quantity: -item.quantity,
+                            type: 'OUT',
+                            reason: StockHistoryReason.ORDER_CREATE,
+                            orderId: newOrder.id,
+                            lotId: lot?.id || ''
+                        }
                     })
 
                     // Registra transação financeira da CMV
@@ -238,6 +266,18 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                         }
                     })
                 }
+
+                // BALANCE
+                await tx.balance.upsert({
+                    where: { storeId: newOrder.storeId },
+                    create: {
+                        storeId: newOrder.storeId,
+                        amount: totalWithDelivery
+                    },
+                    update: {
+                        amount: { increment: totalWithDelivery }
+                    }
+                })
             }
 
             return newOrder
@@ -246,7 +286,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
         revalidatePath('/pedidos')
         return { success: true, data: order }
     } catch (error) {
-        return { success: false, error: 'Pedido não registrado, Stock indisponível ou Produto não encontrado' }
+        return { success: false, error: (error as Error).message || "Erro ao finalizar venda" }
     }
 }
 
