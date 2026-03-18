@@ -49,6 +49,7 @@ import { LogoLoading } from '@/components/layout'
 import { StatCard } from '@/components/admin/stat-card'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import TransactionsModal from '../finances/components/modalTransactions/modal'
+import { setDate } from 'date-fns'
 
 const statusFilterOptions = [
     { value: 'all', label: 'Todos os status' },
@@ -65,21 +66,12 @@ export default function OrdersPage() {
     const [search, setSearch] = useState('')
     const [data, setdata] = useState('')
     const [statusFilter, setStatusFilter] = useState('all')
+    const [dayFilter, setDayFilter] = useState<'today' | 'yesterday' | 'tomorrow' | 'future' | 'nextMonth'>('today')
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
     const { currentStore } = useStore()
     const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment, loadProducts, products } = useOrderModal()
     const { fetchOrders, fetchOrdersKPi, KPi, isLoading: loading, isRefresh, isSaving, orders, setFilters, } = useOrderStore()
-    const [top, setTOp] = useState<{ name: string, quantity: number }[]>()
 
-    const form = useForm({
-        defaultValues: {
-            startDate: '',
-            endDate: ''
-        }
-    })
-
-    // const startDate = form.watch('startDate')
-    // const endDate = form.watch('endDate')
 
     // Carrega pedidos iniciais
     useEffect(() => {
@@ -90,23 +82,9 @@ export default function OrdersPage() {
         }
     }, [currentStore])
 
-    useEffect(() => {
-        const newtTop = KPi?.topProducts.map(topP => {
-            const proName = products.find(e => e.id === topP.productId)?.name
-
-            return {
-                name: proName || '',
-                quantity: topP._sum.quantity
-            }
-        })
-
-        setTOp(newtTop)
-    }, [products])
-
 
     // Aplica filtros quando mudam
     useEffect(() => {
-        console.log(data)
         setFilters({ status: statusFilter === 'all' ? undefined : statusFilter as OrderStatus })
         setFilters({ deliveredAt: data })
         // setFilters({ dateFrom: new Date(startDate) })
@@ -218,35 +196,39 @@ export default function OrdersPage() {
                     />
                 </div>
 
-                <Select onValueChange={e => setdata(e)}>
-                    <SelectTrigger className="w-37.5">
-                        <Calendar className="h-4 w-4 mr-2" />
-                        <SelectValue placeholder="Período" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Todos</SelectItem>
-                        <SelectItem value="today">Hoje</SelectItem>
-                        <SelectItem value="week">Esta semana</SelectItem>
-                        <SelectItem value="month">Este mês</SelectItem>
-                    </SelectContent>
-                </Select>
-
-
 
                 <div className="flex flex-wrap gap-4 space-y-4">
-                    <Select value={statusFilter} onValueChange={setStatusFilter}>
-                        <SelectTrigger className="w-45">
-                            <Filter className="h-4 w-4 mr-2" />
-                            <SelectValue placeholder="Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {statusFilterOptions.map((option) => (
-                                <SelectItem key={option.value} value={option.value}>
-                                    {option.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+
+
+                    <div className=" flex gap-2">
+                        <Select onValueChange={e => setdata(e)}>
+                            <SelectTrigger className="w-37.5">
+                                <Calendar className="h-4 w-4 mr-2" />
+                                <SelectValue placeholder="Período" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Todos</SelectItem>
+                                <SelectItem value="today">Hoje</SelectItem>
+                                <SelectItem value="week">Esta semana</SelectItem>
+                                <SelectItem value="month">Este mês</SelectItem>
+                            </SelectContent>
+                        </Select>
+
+                        <Select value={statusFilter} onValueChange={setStatusFilter}>
+                            <SelectTrigger className="w-45">
+                                <Filter className="h-4 w-4 mr-2" />
+                                <SelectValue placeholder="Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {statusFilterOptions.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
 
                     <div className="">
                         <Input
@@ -258,18 +240,6 @@ export default function OrdersPage() {
                             }}
                         />
                     </div>
-
-                    {/* <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
-                        <SelectTrigger className="w-37.5">
-                            <ArrowUpDown className="h-4 w-4 mr-2" />
-                            <SelectValue placeholder="Ordenar" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="date">Data</SelectItem>
-                            <SelectItem value="total">Total</SelectItem>
-                            <SelectItem value="status">Status</SelectItem>
-                        </SelectContent>
-                    </Select> */}
 
                     <Tabs value={viewMode} onValueChange={(v: any) => setViewMode(v)}>
                         <TabsList>
@@ -284,6 +254,44 @@ export default function OrdersPage() {
                 </div>
 
 
+            </div>
+
+            {/* Buttons filters */}
+            <div className="flex flex-wrap gap-4">
+                <Button size={'sm'} variant={dayFilter === 'yesterday' ? 'default' : 'outline'} onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setDayFilter('yesterday')
+                    setdata('yesterday')
+                }}>Ontem</Button>
+
+                <Button size={'sm'} variant={dayFilter === 'today' ? 'default' : 'outline'} onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setdata('today')
+                    setDayFilter('today')
+                }}>Hoje</Button>
+
+                <Button size={'sm'} variant={dayFilter === 'tomorrow' ? 'default' : 'outline'} onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setDayFilter('tomorrow')
+                    setdata('tomorrow')
+                }}>Amanhã</Button>
+
+                <Button size={'sm'} variant={dayFilter === 'future' ? 'default' : 'outline'} onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setDayFilter('future')
+                    setdata('future')
+                }}>Esta Semana</Button>
+
+                <Button size={'sm'} variant={dayFilter === 'nextMonth' ? 'default' : 'outline'} onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setDayFilter('nextMonth')
+                    setdata('nextMonth')
+                }}>Esta Mês</Button>
             </div>
 
             {/* Status Summary Cards */}

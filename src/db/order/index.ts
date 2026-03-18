@@ -5,18 +5,34 @@ import { prisma } from '@/lib/prisma'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderFormData } from '@/types'
 import { DeliveryStatus, OrderStatus, StockHistoryReason, TransactionState, UserRole } from '@prisma/client'
-import { subDays, subMonths } from 'date-fns'
+import { subDays, subMonths, addDays, addMonths } from 'date-fns'
 import { revalidatePath } from 'next/cache'
 
 
 export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string) {
-    const agora = Date.now()
+    const agora = new Date()
 
     const hoje = new Date(agora).toISOString()
-    const estaSemana = subDays(hoje, 7).toISOString()
-    const esteMes = subMonths(hoje, 1).toISOString()
-    const ontem = deliveredAt && (deliveredAt != 'today' && deliveredAt != 'week' && deliveredAt != 'month' && deliveredAt != 'all') ?
-        subDays(deliveredAt, 1).toISOString() : subDays(hoje, 1).toISOString()
+    const amanha = addDays(hoje, 1)
+
+    const semanaPassada = subDays(hoje, 7).toISOString()
+    const estaSemana = addDays(hoje, 7).toISOString()
+
+    const mesPassado = subMonths(hoje, 1).toISOString()
+    const esteMes = addMonths(hoje, 1).toISOString()
+
+    const ontem = deliveredAt &&
+        (deliveredAt != 'today'
+            && deliveredAt != 'week'
+            && deliveredAt != 'month'
+            && deliveredAt != 'yesterday'
+            && deliveredAt != 'tomorrow'
+            && deliveredAt != 'future'
+            && deliveredAt != 'nextMonth'
+            && deliveredAt != 'all'
+        ) ? subDays(deliveredAt, 1).toISOString() : subDays(hoje, 1).toISOString()
+    const anteontem = subDays(ontem, 1)
+
 
     try {
         const orders = await prisma.order.findMany({
@@ -35,11 +51,23 @@ export async function getOrders(storeId: string, status?: OrderStatus, delivered
                             gte: ontem,
                             lte: hoje
                         } : deliveredAt === 'week' ? {
-                            gte: estaSemana,
+                            gte: semanaPassada,
                             lte: hoje
+                        } : deliveredAt === 'yesterday' ? {
+                            gte: anteontem,
+                            lte: ontem
+                        } : deliveredAt === 'tomorrow' ? {
+                            gte: hoje,
+                            lte: amanha
+                        } : deliveredAt === 'future' ? {
+                            gte: hoje,
+                            lte: estaSemana
                         } : deliveredAt === 'month' ? {
-                            gte: esteMes,
+                            gte: mesPassado,
                             lte: hoje
+                        } : deliveredAt === 'nextMonth' ? {
+                            gte: hoje,
+                            lte: esteMes
                         } : deliveredAt === 'all' ? undefined
                             : {
                                 gte: ontem,
