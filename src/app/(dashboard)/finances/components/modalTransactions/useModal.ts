@@ -7,7 +7,7 @@ import { create } from "zustand"
 
 interface StockMovementState {
     step: number
-    type?: 'CREATE' | 'EDIT' | 'VIEW' | 'AUTORIZAR' | 'NEW_ACCOUNT' | 'COMPLETE_ORDER'
+    type?: 'CREATE' | 'EDIT' | 'VIEW' | 'AUTORIZAR' | 'NEW_ACCOUNT' | 'COMPLETE_ORDER' | 'TRANSFER'
     bankName?: 'BFA' | 'BAI' | 'Atlantico' | 'Caixa Angola' | 'Standerd Bank' | 'BIC' | 'BCH' | 'BIR'
     bankType?: AccountType
     typeOp?: "ENTRADA" | "SAIDA" | "TR"
@@ -18,6 +18,7 @@ interface StockMovementState {
 
     id?: string
     contaId?: string
+    contaIdPara?: string
 
     newTransactionData?: Partial<ITransactionCreate>
     open: boolean
@@ -27,6 +28,7 @@ interface StockMovementState {
     setStep: (s: number) => void
     setId: (s: string) => void
     setContaId: (s?: string) => void
+    setContaIdPara: (s?: string) => void
 
     setTypeOp: (s: StockMovementState["typeOp"]) => void
 
@@ -43,6 +45,7 @@ export const useTransactionsModal = create<StockMovementState>((set) => ({
     setStep: (s) => set({ step: s }),
     setId: (s) => set({ id: s }),
     setContaId: (s) => set({ contaId: s }),
+    setContaIdPara: (s) => set({ contaIdPara: s }),
     setTypeOp: (s) => set({ typeOp: s }),
     setBankType: (s) => set({ bankType: s }),
     setBankName: (s) => set({ bankName: s }),
@@ -53,7 +56,10 @@ export const useTransactionsModal = create<StockMovementState>((set) => ({
 
         set({
             open: true,
-            step: type === 'AUTORIZAR' ? 7 : type === 'COMPLETE_ORDER' ? 8 : type === 'NEW_ACCOUNT' ? 4 : 1,
+            step: type === 'AUTORIZAR' ? 7
+                : type === 'COMPLETE_ORDER' ? 8
+                    : type === 'TRANSFER' ? 9
+                        : type === 'NEW_ACCOUNT' ? 4 : 1,
             type,
             ids,
             transactio, expense,
@@ -71,7 +77,8 @@ export const useTransactionsModal = create<StockMovementState>((set) => ({
             id: undefined,
             bankName: undefined,
             bankType: undefined,
-            contaId: undefined
+            contaId: undefined,
+            contaIdPara: undefined
         })
     },
 

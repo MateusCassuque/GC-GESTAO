@@ -2,11 +2,11 @@
 
 import { useFinance, } from "@/store"
 import { Button } from "@/components/ui/button"
-import { DespesasTab } from "./components/expensesTab"
-import { TransationsTab } from "./components/transationsTab"
+import { DespesasTab } from "./expensesTab"
+import { TransationsTab } from "./transationsTab"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useTransactionsModal } from "./components/modalTransactions/useModal"
-import { Plus, Wallet, GitPullRequestArrowIcon, GitPullRequestClosed, ChartArea, ArrowLeftRight } from "lucide-react"
+import { useTransactionsModal } from "./modalTransactions/useModal"
+import { Plus, GitPullRequestArrowIcon, GitPullRequestClosed, ChartArea } from "lucide-react"
 
 
 

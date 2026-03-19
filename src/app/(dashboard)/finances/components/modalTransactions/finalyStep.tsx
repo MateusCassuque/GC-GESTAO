@@ -19,23 +19,39 @@ const schema = z.object({
 type schemaType = z.infer<typeof schema>
 
 export default function StepFinaly() {
-    const { setStep, newTransactionData, closeModal } = useTransactionsModal()
+    const { setStep, newTransactionData, setTransactionData, typeOp, type, closeModal } = useTransactionsModal()
     const { createExpense, isSaving } = useFinance()
     const { currentStore } = useStore()
 
     const form = useForm<schemaType>({
         resolver: zodResolver(schema),
+        defaultValues: {
+            amount: newTransactionData?.amount?.toFixed(),
+            note: newTransactionData?.description || ''
+        }
     })
 
     const handleSubmit = form.handleSubmit(async (data: schemaType) => {
         if (currentStore?.id) {
-            const res = await createExpense(
-                currentStore.id, parseFloat(data.amount),
-                newTransactionData?.expenseCategory || '',
-                data.note
-            )
+            if (type === 'CREATE') {
 
-            if (res) return closeModal()
+                if (typeOp === 'SAIDA') {
+                    const res = await createExpense(
+                        currentStore.id, parseFloat(data.amount),
+                        newTransactionData?.expenseCategory || '',
+                        data.note
+                    )
+
+                    if (res) return closeModal()
+                }
+
+            } else if (type === 'TRANSFER') {
+                setTransactionData({
+                    amount: parseInt(data.amount),
+                    description: data.note
+                })
+                setStep(11)
+            }
         } else return toast.warning('Id da loja não fornecido, actualiza a página')
     })
 
@@ -81,10 +97,11 @@ export default function StepFinaly() {
                 <ModalFooter
                     loading={isSaving}
                     onCancel={() => { }}
-                    onPrev={() => { setStep(2) }}
+                    onPrev={() => { type === 'TRANSFER' ? setStep(9) : setStep(2) }}
                     onNext={() => { handleSubmit() }}
                     stepSended={3}
-                    textButton="Registrar"
+                    textButton={type === 'TRANSFER' ? 'Proxímo' : 'Registrar'}
+                    notSave
                 />
             </form> </Form>
         </div>

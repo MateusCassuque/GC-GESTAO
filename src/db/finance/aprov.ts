@@ -44,8 +44,8 @@ export async function aproveTransaction(storeId: string, transactionId: string, 
                 await tx.transaction.update({
                     where: { id: transaction.id },
                     data: {
-                        fromAccountId: amount < 0 ? undefined : conta.id,
-                        toAccountId: amount < 0 ? conta.id : undefined
+                        toAccountId: amount < 0 ? undefined : conta.id,
+                        fromAccountId: amount < 0 ? conta.id : undefined
                     }
                 })
 

@@ -5,12 +5,12 @@ import { useFinance, useStore } from "@/store"
 import { StatCard } from "@/components/admin/stat-card"
 import { formatCurrency } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { useTransactionsModal } from "./components/modalTransactions/useModal"
+import { useTransactionsModal } from "./modalTransactions/useModal"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { TransationsTab } from "./components/transationsTab"
+import { TransationsTab } from "./transationsTab"
 import { useMemo, useState } from "react"
-import { IFinanceAccount, ITransaction } from "@/types"
-import { DespesasTab } from "./components/expensesTab"
+import { IFinanceAccount } from "@/types"
+import { DespesasTab } from "./expensesTab"
 
 
 
@@ -26,7 +26,7 @@ export default function Contas() {
         if (selectedMode === 'caixa') {
             return ledger.filter(e => e.status === 'REALIZADA' && e.type === 'ENTRADA')
         } else {
-            return selectedConta?.transactionsFrom?.filter(e => e.status === 'REALIZADA' && e.type === 'ENTRADA')
+            return selectedConta?.transactionsTo?.filter(e => e.status === 'REALIZADA' && e.type === 'ENTRADA')
         }
     }, [selectedMode, selectedConta])
 
@@ -34,7 +34,7 @@ export default function Contas() {
         if (selectedMode === 'caixa') {
             return ledger.filter(e => e.status === 'REALIZADA' && e.type === 'SAIDA' && e.category != 'COMISSAO')
         } else {
-            return selectedConta?.transactionsTo?.filter(e => e.status === 'REALIZADA' && e.type === 'SAIDA' && e.category != 'COMISSAO')
+            return selectedConta?.transactionsFrom?.filter(e => e.status === 'REALIZADA' && e.type === 'SAIDA' && e.category != 'COMISSAO')
         }
     }, [selectedMode, selectedConta])
 
@@ -59,7 +59,7 @@ export default function Contas() {
                         onClick={e => {
                             e.stopPropagation()
                             e.preventDefault()
-                            // openModal('')
+                            openModal('TRANSFER')
                         }}>
                         Transferir
                         <ArrowLeftRight />

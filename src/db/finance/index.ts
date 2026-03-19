@@ -47,7 +47,7 @@ export async function completeOrder(orderId: string, contaId?: string) {
                 where: { orderId: order.id, category: 'VENDA', type: 'ENTRADA' },
                 data: {
                     status: 'REALIZADA',
-                    fromAccountId: contaId
+                    toAccountId: contaId
                 }
             })
 
@@ -239,7 +239,7 @@ export async function manualAdjustment(storeId: string, amount: number, descript
 export async function getMonthlyKPIs(storeId: string) {
     try {
 
-        const [transactions, despesas, balance, contas, despesasKPI, custosKPI,] = await Promise.all([
+        const [transactions, despesas, balance, contas, despesasKPI, custosKPI, deleteTrash] = await Promise.all([
             prisma.transaction.findMany({
                 where: {
                     storeId,
@@ -292,6 +292,12 @@ export async function getMonthlyKPIs(storeId: string) {
                 },
                 _sum: {
                     amount: true
+                }
+            }),
+
+            prisma.transaction.deleteMany({
+                where: {
+                    amount: 0
                 }
             }),
 

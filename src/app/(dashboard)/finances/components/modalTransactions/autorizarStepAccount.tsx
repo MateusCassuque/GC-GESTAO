@@ -2,15 +2,15 @@
 
 import { useFinance, useOrderStore, useStore } from "@/store"
 import { useTransactionsModal } from "./useModal"
-import { useEffect } from "react"
+import { useEffect, useMemo } from "react"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Check, Loader2 } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 
 export default function AutorizarStepAccount() {
-    const { contaId, id, type, closeModal, setStep, setContaId } = useTransactionsModal()
-    const { contas, isSaving, fetchContas, aproveTransaction } = useFinance()
+    const { contaId, id, type, step, contaIdPara, newTransactionData, setContaIdPara, closeModal, setStep, setContaId } = useTransactionsModal()
+    const { contas, isSaving, fetchContas, aproveTransaction, transferTo } = useFinance()
     const { currentStore } = useStore()
     const { completarEntrega } = useOrderStore()
 
@@ -22,15 +22,32 @@ export default function AutorizarStepAccount() {
         }
     }, [currentStore])
 
+    const contasSelect = useMemo(() => {
+        if (type === 'TRANSFER' && step === 11) return contas.filter(c => c.id != contaId)
+
+        return contas
+    }, [])
+
     const handleAProve = async () => {
-        if (currentStore?.id && id) {
+        if (currentStore?.id) {
             if (type === 'COMPLETE_ORDER') {
+                if (!id) return toast.warning('ID não fornecido, actualiza a página')
+
                 const res = await completarEntrega(id, contaId)
                 if (res) closeModal()
 
             } else if (type === 'AUTORIZAR') {
+                if (!id) return toast.warning('ID não fornecido, actualiza a página')
+
                 const res = await aproveTransaction(currentStore.id, id, contaId)
                 if (res) closeModal()
+            } else if (type === 'TRANSFER') {
+                if (step === 9) return setStep(step + 1)
+
+                const res = await transferTo(newTransactionData?.amount || 0, newTransactionData?.description || '', contaId, contaIdPara)
+
+                if (res) closeModal()
+
             }
         } else {
             toast.warning('ID não fornecido, actualiza a página')
@@ -40,45 +57,51 @@ export default function AutorizarStepAccount() {
     return (
         <>
             <div className="grid grid-cols-1 gap-4 my-4">
-                <div
+                {type === 'TRANSFER' && step === 11 && contaId === undefined ? null : <div
                     key={'caixa'}
                     onClick={(e) => {
                         e.stopPropagation()
                         e.preventDefault()
-                        setContaId(undefined)
-                        // setStep(6)
+                        if (type === 'TRANSFER') {
+                            step === 9 ? setContaId(undefined) : setContaIdPara(undefined)
+                        } else {
+                            setContaId(undefined)
+                        }
                     }}
                     className={`p-4 border overflow-auto text-sm text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
-                                    ${contaId === undefined ? "border-primary bg-primary/10" : "border-gray-200"}`}
+                                    ${((contaId === undefined || contaIdPara === undefined) && (!contaId)) ? "border-primary bg-primary/10" : "border-gray-200"}`}
                 >
 
                     CAIXA - CASH / LOJA
-                </div>
+                </div>}
 
-                {contas.map((t) => (
+                {contasSelect.map((t) => (
                     <div
                         key={t.id}
                         onClick={(e) => {
                             e.stopPropagation()
                             e.preventDefault()
-                            setContaId(t.id)
-                            // setStep(6)
+
+                            if (type === 'TRANSFER') {
+                                step === 9 ? setContaId(t.id) : setContaIdPara(t.id)
+                            } else {
+                                setContaId(t.id)
+                            }
                         }}
                         className={`p-4 border overflow-auto text-sm text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
-                                    ${contaId === t.id ? "border-primary bg-primary/10" : "border-gray-200"}`}
-                    >
+                                    ${contaId === t.id || contaIdPara === t.id ? "border-primary bg-primary/10" : "border-gray-200"}`} >
 
                         {t.bankName?.toUpperCase()} - {t.name.toUpperCase()}
                     </div>
                 ))}
 
 
-                <div className={`flex flex-wrap items-center justify-between`}>
-                    {type != 'COMPLETE_ORDER' ? <Button
+                <div className={`flex flex-wrap items-center ${step != 9 ? 'justify-between' : 'justify-end'}`}>
+                    {type != 'COMPLETE_ORDER' && step != 9 ? <Button
                         onClick={(e) => {
                             e.stopPropagation()
                             e.preventDefault()
-                            setStep(7)
+                            step === 11 ? setStep(10) : setStep(7)
                         }}
                         disabled={isSaving}
                         variant={'outline'} size={'sm'}>
@@ -96,8 +119,8 @@ export default function AutorizarStepAccount() {
                         }}
                         size={'sm'}
                         disabled={isSaving}>
-                        {`Confirmar`.toUpperCase()}
-                        {isSaving ? <Loader2 className="animate-spin" /> : <Check />}
+                        {`${step === 9 ? 'Proxímo' : 'Confirmar'}`.toUpperCase()}
+                        {isSaving ? <Loader2 className="animate-spin" /> : step === 9 ? <ArrowRight /> : <Check />}
                     </Button>
                 </div>
             </div>

@@ -39,14 +39,76 @@ export async function GetFinanceAccount(storeId: string) {
         const accounts = await prisma.financialAccount.findMany({
             where: { storeId },
             include: {
-                transactionsFrom: true,
-                transactionsTo: true,
-                expenses:true
+                transactionsFrom: { orderBy: { updatedAt: 'desc' } },
+                transactionsTo: { orderBy: { updatedAt: 'desc' } },
+                expenses: { orderBy: { createdAt: 'desc' } }
             }
         })
 
         return { success: true, data: accounts }
     } catch (error) {
         return { success: false, error: 'Erro ao registrar conta.' }
+    }
+}
+
+export async function FinanceAccountTransfer(amount: number, note?: string, accountId?: string, accountIdPara?: string) {
+    try {
+        const transfer = await prisma.$transaction(async (tx) => {
+            const remetente = accountId ? await tx.financialAccount.findUnique({ where: { id: accountId } }) : undefined
+            const beneficiario = accountIdPara ? await tx.financialAccount.findUnique({ where: { id: accountIdPara } }) : undefined
+
+            if (!beneficiario && !remetente) throw new Error('Contas não encontradas')
+
+            remetente ? await tx.financialAccount.update({
+                where: { id: remetente.id }, data: {
+                    balance: { decrement: amount }
+                }
+            }) : await tx.balance.update({
+                where: { storeId: beneficiario?.storeId || '' }, data: {
+                    amount: { decrement: amount }
+                }
+            })
+
+            beneficiario ? await tx.financialAccount.update({
+                where: { id: beneficiario.id }, data: {
+                    balance: { increment: amount }
+                }
+            }) : await tx.balance.update({
+                where: { storeId: remetente?.storeId || '' }, data: {
+                    amount: { increment: amount }
+                }
+            })
+
+            const send = await tx.transaction.create({
+                data: {
+                    storeId: remetente?.storeId || beneficiario?.storeId || '',
+                    type: 'SAIDA',
+                    category: 'TRANSFERENCIA',
+                    status: 'REALIZADA',
+                    description: `Trasferência de ${beneficiario ? beneficiario.bankName : '45 - caixa'} - ${note}`,
+                    amount: - amount,
+                    fromAccountId: beneficiario ? beneficiario.id : undefined
+                }
+            })
+
+            await tx.transaction.create({
+                data: {
+                    storeId: remetente?.storeId || beneficiario?.storeId || '',
+                    type: 'ENTRADA',
+                    category: 'TRANSFERENCIA',
+                    status: 'REALIZADA',
+                    description: `Trasferência para ${remetente ? remetente.bankName : '45 - caixa'} - ${note}`,
+                    amount: amount,
+                    toAccountId: remetente ? remetente.id : undefined
+                }
+            })
+
+            return send
+        })
+
+
+        return { success: true, data: transfer }
+    } catch (error) {
+        return { success: false, error: (error as Error).message || "Erro ao finalizar Transferência" }
     }
 }

@@ -65,6 +65,7 @@ interface FinanceState {
     createAccount: (storeId: string, name: string, bankName: string, type: AccountType, accountNo: string,) => Promise<void | string>
 
     aproveTransaction: (storeId: string, transactionId: string, accountId?: string) => Promise<void | string>
+    transferTo: (amount: number, note: string, accountId?: string, accountIdPara?: string) => Promise<void | string>
 }
 
 export const useFinance = create<FinanceState>((set, get) => ({
@@ -158,6 +159,22 @@ export const useFinance = create<FinanceState>((set, get) => ({
                 const { authenticateUser } = useUserStore.getState()
                 await authenticateUser(true)
                 toast.success('Pagamento realizado com sucesso ✅')
+                return 'ok'
+            } else {
+                toast.error('Erro ao realizar operação')
+                return
+            }
+        } finally { set({ isSaving: false }) }
+    },
+
+    transferTo: async (amount, note, accountId, accountIdPara) => {
+        set({ isSaving: true })
+        try {
+            const res = await axios.patch(`/api/finance/accounts/${accountId}`, { accountIdPara, amount, note })
+            if (res.data.success) {
+                const { authenticateUser } = useUserStore.getState()
+                await authenticateUser(true)
+                toast.success('Transferência realizada com sucesso ✅')
                 return 'ok'
             } else {
                 toast.error('Erro ao realizar operação')

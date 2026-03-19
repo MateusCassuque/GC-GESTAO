@@ -15,8 +15,8 @@ import TransactionsModal from "./components/modalTransactions/modal"
 import { useTransactionsModal } from "./components/modalTransactions/useModal"
 import FinaceRelatorio from "./components/relatorios"
 import Pagamentos from "./components/pagamentos"
-import Contas from "./contas"
-import Movimentos from "./movimentos"
+import Contas from "./components/contas"
+import Movimentos from "./components/movimentos"
 
 
 
