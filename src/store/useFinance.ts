@@ -19,15 +19,15 @@ interface FinanceState {
         totalEntradas: number
         totalSaidas: number
         margem: number
-        
+
         expensesChart: {
             category: string,
             value: number
         }[]
-        
+
         balance: number
         caixa: number
-        
+
         Ledge: ITransaction[]
         despesas: IDespesas[]
         CMV: ITransaction[]
@@ -157,10 +157,10 @@ export const useFinance = create<FinanceState>((set, get) => ({
             if (res.data.success) {
                 const { authenticateUser } = useUserStore.getState()
                 await authenticateUser(true)
-                toast.success('conta registrada com sucesso ✅')
+                toast.success('Pagamento realizado com sucesso ✅')
                 return 'ok'
             } else {
-                toast.error('Erro ao realizar fazer registra')
+                toast.error('Erro ao realizar operação')
                 return
             }
         } finally { set({ isSaving: false }) }

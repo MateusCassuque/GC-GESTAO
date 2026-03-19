@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { motion, AnimatePresence } from "framer-motion"
 import { useTransactionsModal } from "./useModal"
 import StepType from "./typeStep"
-import { ArrowDownUpIcon, Check, DollarSign, FileText, Wallet2 } from "lucide-react"
+import { ArrowDownUpIcon, DollarSign, FileText, Wallet2 } from "lucide-react"
 import StepCategory from "./despesasStep"
 import StepFinaly from "./finalyStep"
 import AutorizarStep from "./autorizarStep"

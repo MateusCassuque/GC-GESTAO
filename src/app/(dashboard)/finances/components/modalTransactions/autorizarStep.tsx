@@ -2,20 +2,15 @@
 
 import { useFinance, useStore } from "@/store"
 import { useTransactionsModal } from "./useModal"
-import { TransactionType } from "@prisma/client"
 import { useEffect, useState } from "react"
 import { LogoLoading } from "@/components/layout"
 import { ITransaction } from "@/types"
 import { formatCurrency } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Check } from "lucide-react"
+import { ArrowRight, } from "lucide-react"
 import { toast } from "sonner"
 
-export const types = [
-    // { label: "Entrada", value: "ENTRADA" },
-    { label: "Saida", value: "SAIDA" },
-    // { label: "Transferência de Contas", value: "TR" },
-]
+
 export default function AutorizarStep() {
     const { id, setId, ids, setStep } = useTransactionsModal()
     const { loading, fetchKPI, ledger, despesas, KPI } = useFinance()

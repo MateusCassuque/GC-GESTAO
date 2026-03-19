@@ -8,6 +8,7 @@ export const types = [
     { label: "ALUGUEL", value: "ALUGUEL" },
     { label: "SALARIO", value: "SALARIO" },
     { label: "INTERNET", value: "INTERNET" },
+    { label: "MARKTIGN", value: "MARKTIGN" },
     { label: "TRANSPORTE", value: "TRANSPORTE" },
 ]
 export default function StepCategory() {

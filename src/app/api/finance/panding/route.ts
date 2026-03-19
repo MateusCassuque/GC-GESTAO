@@ -9,10 +9,7 @@ export async function POST(req: Request,) {
 
     const store = await aproveTransaction(storeId, transactionId, accountId)
 
-    if (store instanceof Error) {
-        return NextResponse.json({ error: { message: 'Erro ao registar loja', status: 400 } })
-    }
-    return NextResponse.json(store)
+        return NextResponse.json(store) 
 }
 
 export async function GET(req: Request) {

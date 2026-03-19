@@ -5,7 +5,7 @@ import { StockTableSkeleton } from "../../products/components/StockTableSkeleton
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Badge } from "@/components/ui/badge"
-import { ArrowUpNarrowWideIcon, Boxes, ChartBarDecreasing, FileText, Filter, ListFilter, MoreHorizontal } from "lucide-react"
+import { ArrowUpNarrowWideIcon, Boxes, ChartBarDecreasing, Eye, FileText, Filter, ListFilter, MoreHorizontal } from "lucide-react"
 import { useFinance } from "@/store"
 import { formatCurrency, formatDate, formatDateNotTime } from "@/lib/utils"
 import { SelectWithIcon } from "@/components/lib"
@@ -18,6 +18,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useTransactionsModal } from "./modalTransactions/useModal"
+import { useRouter } from "next/navigation"
 
 interface props {
     ledger: ITransaction[]
@@ -26,7 +27,7 @@ interface props {
 export const TransationsTab: React.FC<props> = ({ ledger }) => {
     const { loading } = useFinance()
     const { openModal } = useTransactionsModal()
-
+    const { push } = useRouter()
     const form = useForm({
         defaultValues: {
             categorias: '',
@@ -222,11 +223,12 @@ export const TransationsTab: React.FC<props> = ({ ledger }) => {
                                             <DropdownMenuContent>
                                                 <DropdownMenuLabel>Menu</DropdownMenuLabel>
                                                 <Separator />
-                                                {/* <DropdownMenuItem onClick={() => push(`/products/${product.id}`)}><Eye /> Detalhes</DropdownMenuItem> */}
+                                                <DropdownMenuItem onClick={() => push(`/orders/${tx.orderId}`)}><Eye /> Detalhes</DropdownMenuItem>
                                                 {/* <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem> */}
-                                                {tx.status === 'PENDENTE' ? <DropdownMenuItem onClick={() => openModal('AUTORIZAR', undefined, undefined, [tx.id])}>
-                                                    <ArrowUpNarrowWideIcon /> Confirmar Pagamento
-                                                </DropdownMenuItem> : undefined}
+                                                {tx.status === 'PENDENTE' && tx.order?.status === 'ENTREGUE' ?
+                                                    <DropdownMenuItem onClick={() => openModal('AUTORIZAR', undefined, undefined, [tx.id])}>
+                                                        <ArrowUpNarrowWideIcon /> Confirmar Pagamento
+                                                    </DropdownMenuItem> : undefined}
                                                 {/* <DropdownMenuItem
                                                     onClick={() => handleToggleActive(product)}
                                                     disabled={isLoading}

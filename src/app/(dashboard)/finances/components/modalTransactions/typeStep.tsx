@@ -2,7 +2,7 @@ import { useTransactionsModal } from "./useModal"
 import { TransactionType } from "@prisma/client"
 
 export const types = [
-    // { label: "Entrada", value: "ENTRADA" },
+    { label: "Entrada", value: "ENTRADA" },
     { label: "Saida", value: "SAIDA" },
     // { label: "Transferência de Contas", value: "TR" },
 ]
@@ -22,8 +22,8 @@ export default function StepType() {
                             setTypeOp(t.value as "ENTRADA" | "SAIDA" | "TR")
                             setStep(2)
                         }}
-                        className={`p-4 border text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
-          ${type === t.value ? "border-primary bg-primary/10" : "border-gray-200"}`}
+                        className={`p-4 border text-center rounded-lg cursor-pointer transition hover:bg-card-foreground/90 hover:text-secondary
+                            ${type === t.value ? "border-primary bg-primary/10" : "border-gray-200"}`}
                     >
                         {t.label.toUpperCase()}
                     </div>

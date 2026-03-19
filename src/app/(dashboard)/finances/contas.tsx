@@ -26,15 +26,15 @@ export default function Contas() {
         if (selectedMode === 'caixa') {
             return ledger.filter(e => e.status === 'REALIZADA' && e.type === 'ENTRADA')
         } else {
-            return selectedConta?.transactionsFrom
+            return selectedConta?.transactionsFrom?.filter(e => e.status === 'REALIZADA' && e.type === 'ENTRADA')
         }
     }, [selectedMode, selectedConta])
 
     const saidas = useMemo(() => {
         if (selectedMode === 'caixa') {
-            return ledger.filter(e => e.status === 'REALIZADA' && e.type === 'SAIDA' && e.category !== 'COMISSAO')
+            return ledger.filter(e => e.status === 'REALIZADA' && e.type === 'SAIDA' && e.category != 'COMISSAO')
         } else {
-            return selectedConta?.transactionsTo
+            return selectedConta?.transactionsTo?.filter(e => e.status === 'REALIZADA' && e.type === 'SAIDA' && e.category != 'COMISSAO')
         }
     }, [selectedMode, selectedConta])
 
