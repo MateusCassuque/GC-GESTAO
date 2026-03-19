@@ -1,6 +1,6 @@
 "use client"
 
-import { WalletCards, Wallet, Wallet2, ArrowLeftRight, ArrowDown, ArrowUp, GitPullRequestClosed, ChartArea } from "lucide-react"
+import { WalletCards, Wallet, Wallet2, ArrowLeftRight, ArrowDown, ArrowUp, GitPullRequestClosed, ChartArea, Plus } from "lucide-react"
 import { useFinance, useStore } from "@/store"
 import { StatCard } from "@/components/admin/stat-card"
 import { formatCurrency } from "@/lib/utils"
@@ -13,7 +13,6 @@ import { IFinanceAccount } from "@/types"
 import { DespesasTab } from "./expensesTab"
 
 
-
 export default function Contas() {
     const { contas, KPI, ledger, despesas: despesasCaixa } = useFinance()
     const { currentStore } = useStore()
@@ -24,17 +23,17 @@ export default function Contas() {
 
     const entradas = useMemo(() => {
         if (selectedMode === 'caixa') {
-            return ledger.filter(e => e.status === 'REALIZADA' && e.type === 'ENTRADA')
+            return ledger.filter(e => e.status === 'REALIZADA' && e.type === 'ENTRADA' && e.fromAccountId === null && e.toAccountId === null)
         } else {
-            return selectedConta?.transactionsTo?.filter(e => e.status === 'REALIZADA' && e.type === 'ENTRADA')
+            return selectedConta?.transactionsTo
         }
     }, [selectedMode, selectedConta])
 
     const saidas = useMemo(() => {
         if (selectedMode === 'caixa') {
-            return ledger.filter(e => e.status === 'REALIZADA' && e.type === 'SAIDA' && e.category != 'COMISSAO')
+            return ledger.filter(e => e.status === 'REALIZADA' && e.type === 'SAIDA' && e.category != 'COMISSAO' && e.fromAccountId === null && e.toAccountId === null)
         } else {
-            return selectedConta?.transactionsFrom?.filter(e => e.status === 'REALIZADA' && e.type === 'SAIDA' && e.category != 'COMISSAO')
+            return selectedConta?.transactionsFrom
         }
     }, [selectedMode, selectedConta])
 
@@ -52,7 +51,19 @@ export default function Contas() {
             <div className="sm:flex items-center justify-between">
                 <div className=""></div>
 
-                <div className="flex flex-wrap items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4 mb-10 not-sm:border-t not-sm:p-2">
+                    <Button
+                        variant={'secondary'}
+                        size={'sm'}
+                        onClick={e => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            openModal('CREATE')
+                        }}>
+                        Nova Operação
+                        <Plus />
+                    </Button>
+
                     <Button
                         variant={'outline'}
                         size={'sm'}

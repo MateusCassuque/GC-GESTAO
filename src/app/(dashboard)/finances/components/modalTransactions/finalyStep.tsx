@@ -34,16 +34,11 @@ export default function StepFinaly() {
     const handleSubmit = form.handleSubmit(async (data: schemaType) => {
         if (currentStore?.id) {
             if (type === 'CREATE') {
-
-                if (typeOp === 'SAIDA') {
-                    const res = await createExpense(
-                        currentStore.id, parseFloat(data.amount),
-                        newTransactionData?.expenseCategory || '',
-                        data.note
-                    )
-
-                    if (res) return closeModal()
-                }
+                setTransactionData({
+                    amount: parseInt(data.amount),
+                    description: data.note
+                })
+                setStep(8)
 
             } else if (type === 'TRANSFER') {
                 setTransactionData({
@@ -97,7 +92,7 @@ export default function StepFinaly() {
                 <ModalFooter
                     loading={isSaving}
                     onCancel={() => { }}
-                    onPrev={() => { type === 'TRANSFER' ? setStep(9) : setStep(2) }}
+                    onPrev={() => { type === 'TRANSFER' ? setStep(9) : typeOp === 'SAIDA' ? setStep(2) : setStep(1) }}
                     onNext={() => { handleSubmit() }}
                     stepSended={3}
                     textButton={type === 'TRANSFER' ? 'Proxímo' : 'Registrar'}

@@ -63,7 +63,7 @@ export default function Pagamentos() {
                                 e.preventDefault()
                                 openModal('CREATE')
                             }}>
-                            Nova Despesa
+                            Nova Operação
                             <Plus />
                         </Button>
                     </div>

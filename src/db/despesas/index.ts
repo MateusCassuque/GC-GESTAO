@@ -18,14 +18,19 @@ import { ExpenseCategory } from "@prisma/client"
 
  * }
  */
-export async function createExpense(storeId: string, amount: number, category: ExpenseCategory, note?: string) {
+export async function createExpense(storeId: string, amount: number, category: ExpenseCategory, note?: string, accountId?: string) {
     try {
         const response = await prisma.$transaction(async (tx) => {
             const e = await tx.expense.create({
-                data: { storeId, amount, category, note }
+                data: { storeId, amount, category, note, accountFromid: accountId }
             })
 
-            await tx.balance.update({
+            accountId ? await tx.financialAccount.update({
+                where: { id: accountId }, data: {
+                    balance: { decrement: amount }
+
+                }
+            }) : await tx.balance.update({
                 where: { storeId },
                 data: {
                     amount: { decrement: amount }

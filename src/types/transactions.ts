@@ -14,6 +14,10 @@ export interface ITransaction {
     category: TransactionCategory
     amount: number
 
+
+    fromAccountId?: string
+    toAccountId?: string
+
     order?: IOrder
 }
 

@@ -1,12 +1,13 @@
 "use client"
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { ArrowDownUpIcon, DollarSign, FileText, Wallet2 } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useTransactionsModal } from "./useModal"
+
 import StepType from "./typeStep"
-import { ArrowDownUpIcon, DollarSign, FileText, Wallet2 } from "lucide-react"
-import StepCategory from "./despesasStep"
 import StepFinaly from "./finalyStep"
+import StepCategory from "./despesasStep"
 import AutorizarStep from "./autorizarStep"
 import NewAccountTypeStep from "./newAccountTypeStep"
 import NewAccountNameStep from "./newAccountNameStep"

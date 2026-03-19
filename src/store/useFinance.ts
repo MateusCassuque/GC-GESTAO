@@ -61,7 +61,7 @@ interface FinanceState {
     fetchKPI: (storeId: string) => Promise<void>
     fetchContas: (storeId: string) => Promise<void>
 
-    createExpense: (storeId: string, amount: number, category: string, note?: string) => Promise<void | string>
+    createExpense: (storeId: string, amount: number, category: string, note?: string, accountId?: string) => Promise<void | string>
     createAccount: (storeId: string, name: string, bankName: string, type: AccountType, accountNo: string,) => Promise<void | string>
 
     aproveTransaction: (storeId: string, transactionId: string, accountId?: string) => Promise<void | string>
@@ -117,10 +117,10 @@ export const useFinance = create<FinanceState>((set, get) => ({
         } finally { set({ loading: false }) }
     },
 
-    createExpense: async (storeId, amount, category, note) => {
+    createExpense: async (storeId, amount, category, note, accountId) => {
         set({ isSaving: true })
         try {
-            const res = await axios.post('/api/expenses', { storeId, amount, category, note })
+            const res = await axios.post('/api/expenses', { storeId, amount, category, note, accountId })
             if (res.data.success) {
                 set(state => ({ despesas: [...state.despesas, res.data.data] }))
                 const { fetchKPI } = get()

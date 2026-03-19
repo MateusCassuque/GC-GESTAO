@@ -11,9 +11,9 @@ export async function POST(request: Request) {
         }
 
         const body = await request.json()
-        const { storeId, amount, category, note } = body
+        const { storeId, amount, category, note, accountId } = body
 
-        const order = await createExpense(storeId, amount, category, note)
+        const order = await createExpense(storeId, amount, category, note, accountId)
 
         return NextResponse.json(order)
     } catch (error) {

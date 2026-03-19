@@ -11,6 +11,7 @@ export const types = [
     { label: "MARKTIGN", value: "MARKTIGN" },
     { label: "TRANSPORTE", value: "TRANSPORTE" },
 ]
+
 export default function StepCategory() {
     const { setTransactionData, setStep, setTypeOp, newTransactionData } = useTransactionsModal()
 

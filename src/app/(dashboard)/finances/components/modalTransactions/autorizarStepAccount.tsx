@@ -9,11 +9,16 @@ import { toast } from "sonner"
 
 
 export default function AutorizarStepAccount() {
-    const { contaId, id, type, step, contaIdPara, newTransactionData, setContaIdPara, closeModal, setStep, setContaId } = useTransactionsModal()
+    const { contaId, id, type, typeOp, step, contaIdPara, newTransactionData, setContaIdPara, closeModal, setStep, setContaId } = useTransactionsModal()
     const { contas, isSaving, fetchContas, aproveTransaction, transferTo } = useFinance()
     const { currentStore } = useStore()
     const { completarEntrega } = useOrderStore()
+    const { createExpense, isSaving: isSavingExpense } = useFinance()
 
+    const saving = useMemo(() => {
+        if (isSaving) return isSaving
+        if (isSavingExpense) return isSavingExpense
+    }, [isSaving, isSavingExpense])
 
     useEffect(() => {
         if (currentStore?.id) {
@@ -48,6 +53,19 @@ export default function AutorizarStepAccount() {
 
                 if (res) closeModal()
 
+            } else if (type === 'CREATE') {
+                if (typeOp === 'SAIDA') {
+                    const res = await createExpense(
+                        currentStore.id,
+                        newTransactionData?.amount || 0,
+                        newTransactionData?.expenseCategory || '',
+                        newTransactionData?.description || '',
+                        contaId
+                    )
+                    if (res) return closeModal()
+                } else if (typeOp === 'ENTRADA') {
+
+                }
             }
         } else {
             toast.warning('ID não fornecido, actualiza a página')
@@ -103,7 +121,7 @@ export default function AutorizarStepAccount() {
                             e.preventDefault()
                             step === 11 ? setStep(10) : setStep(7)
                         }}
-                        disabled={isSaving}
+                        disabled={saving}
                         variant={'outline'} size={'sm'}>
                         <ArrowLeft />
                         {`voltar`.toUpperCase()}
@@ -118,9 +136,9 @@ export default function AutorizarStepAccount() {
                             handleAProve()
                         }}
                         size={'sm'}
-                        disabled={isSaving}>
+                        disabled={saving}>
                         {`${step === 9 ? 'Proxímo' : 'Confirmar'}`.toUpperCase()}
-                        {isSaving ? <Loader2 className="animate-spin" /> : step === 9 ? <ArrowRight /> : <Check />}
+                        {saving ? <Loader2 className="animate-spin" /> : step === 9 ? <ArrowRight /> : <Check />}
                     </Button>
                 </div>
             </div>
