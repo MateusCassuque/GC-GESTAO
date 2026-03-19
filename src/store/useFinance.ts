@@ -15,22 +15,24 @@ interface FinanceState {
 
     KPI?: {
         totalEntradasPendentes: number
-        despesas: IDespesas[]
         totalDespesas: number
         totalEntradas: number
         totalSaidas: number
         margem: number
-
+        
         expensesChart: {
             category: string,
             value: number
         }[]
-
+        
         balance: number
         caixa: number
+        
         Ledge: ITransaction[]
+        despesas: IDespesas[]
         CMV: ITransaction[]
         dataLine: { date: string, entrada: number, saida: number, pendente: number }[]
+
         revenue: {
             value: number
             growth: number

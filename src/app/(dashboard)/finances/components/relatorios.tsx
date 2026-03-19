@@ -25,6 +25,7 @@ export default function FinaceRelatorio() {
                     growth={KPI?.margem}
                     value={formatCurrency(KPI?.balance || 0)}
                     delay={0.4}
+                    mode="info"
                 />
 
                 <StatCard
@@ -41,6 +42,7 @@ export default function FinaceRelatorio() {
                     title="Total de Entradas"
                     value={formatCurrency(KPI?.totalEntradas || 0)}
                     delay={0.7}
+
                 />
 
 
@@ -50,7 +52,7 @@ export default function FinaceRelatorio() {
                     title="Total Pendente"
                     value={formatCurrency(KPI?.totalEntradasPendentes || 0)}
                     delay={0.7}
-                    mode="info"
+                    mode="panding"
                 /> : null}
 
 

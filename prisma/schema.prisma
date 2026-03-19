@@ -483,6 +483,7 @@ model FinancialAccount {
 
   transactionsFrom Transaction[] @relation("transactionFrom")
   transactionsTo   Transaction[] @relation("transactionTo")
+  expenses         Expense[]
 
   store Store? @relation(fields: [storeId], references: [id])
 
@@ -496,11 +497,14 @@ model Expense {
   amount   Float
   note     String?
 
-  store Store @relation(fields: [storeId], references: [id])
+  store         Store             @relation(fields: [storeId], references: [id])
+  accountFrom   FinancialAccount? @relation(fields: [accountFromid], references: [id])
+  accountFromid String?
 
   createdAt DateTime @default(now())
 
   @@index([storeId])
+  @@index([accountFromid])
 }
 
 model Notification {

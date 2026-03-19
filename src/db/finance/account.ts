@@ -37,7 +37,12 @@ export async function FinanceAccountStore(data: IFinanceAccountCreate) {
 export async function GetFinanceAccount(storeId: string) {
     try {
         const accounts = await prisma.financialAccount.findMany({
-            where: { storeId }
+            where: { storeId },
+            include: {
+                transactionsFrom: true,
+                transactionsTo: true,
+                expenses:true
+            }
         })
 
         return { success: true, data: accounts }

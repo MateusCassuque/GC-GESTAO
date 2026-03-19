@@ -4,27 +4,28 @@ import { color, motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { ArrowDownRight, ArrowUpRight, LucideIcon } from 'lucide-react'
 import { useEffect } from 'react'
+import { ArrowTrendingDownIcon, ArrowTrendingUpIcon } from '@heroicons/react/20/solid'
 
 const styles = [
   {
     type: 'success',
-    color: 'border-green-500',
-    textColor: 'text-green-500'
+    color: 'border-green-700',
+    textColor: 'text-green-700'
   },
   {
     type: 'error',
-    color: 'border-red-500',
-    textColor: 'text-red-500'
+    color: 'border-red-700',
+    textColor: 'text-red-700'
   },
   {
     type: 'info',
-    color: 'border-cyan-500',
-    textColor: 'text-cyan-500'
+    color: 'border-cyan-700',
+    textColor: 'text-cyan-700'
   },
   {
     type: 'panding',
-    color: 'border-orange-300',
-    textColor: 'text-orange-300'
+    color: 'border-orange-600',
+    textColor: 'text-orange-600'
   },
 ]
 
@@ -38,10 +39,27 @@ interface StatCardProps {
   growth?: number
   mode?: 'success' | 'error' | 'info' | 'panding'
 
+  up?: boolean
+  down?: boolean
+
+  onclick?: () => void
+
 }
 
-export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, icon: Icon, notBorder, mode, description, growth }) => {
-  const isPositive = growth && growth >=50 
+export const StatCard: React.FC<StatCardProps> = ({
+  title,
+  value,
+  delay = 0,
+  icon: Icon,
+  notBorder,
+  mode,
+  description,
+  growth,
+  up,
+  down,
+  onclick
+}) => {
+  const isPositive = growth && growth >= 50
   const style = styles.find(e => e.type === mode)
 
   return (
@@ -50,13 +68,23 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, ico
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay }}
     >
-      <Card className={`rounded-2xl ${notBorder ? 'border-none shadow-none' : style?.color ? style?.color : ''}`}
+      <Card
+        className={`rounded-2xl ${notBorder ? 'border-none shadow-none' : style?.color ? style?.color : ''} ${onclick ? 'cursor-pointer' : ''}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          e.preventDefault()
+          onclick?.()
+        }}
       >
-        <CardContent className={`px-5 ${description ?'h-fit':'h-20'}`}>
+        <CardContent className={`px-5 ${description ? 'h-fit' : 'h-20'}`}>
           <div className="flex gap-6 items-center">
             <Icon className='bg-secondary w-12 h-12 p-3 rounded-3xl text-primary' />
             <div className="">
-              <p className="text-sm text-muted-foreground">{title}</p>
+              <p className="text-sm text-muted-foreground flex justify-between w-full">
+                {title}
+                {up ? <ArrowTrendingUpIcon className={`w-5 h-5 ${style?.textColor}`} /> : null}
+                {down ? <ArrowTrendingDownIcon className={`w-5 h-5 ${style?.textColor}`} /> : null}
+              </p>
               <h2 className={`text-xl sm:text-2xl ${notBorder ? 'sm:text-3xl' : ''} ${style?.textColor ? style.textColor : ''}  font-bold mt-1`}>{value}</h2>
 
               {growth !== undefined && (
@@ -73,7 +101,7 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, delay = 0, ico
               )}
 
               {description}
-              
+
             </div>
           </div>
         </CardContent>

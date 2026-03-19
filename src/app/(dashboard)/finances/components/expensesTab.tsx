@@ -43,7 +43,7 @@ export const DespesasTab: React.FC<props> = ({ despesas }) => {
 
             return ctg && dt
         })
-    }, [formCategoria, formDate])
+    }, [formCategoria, formDate, despesas])
 
     return (
         <>

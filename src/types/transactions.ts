@@ -1,5 +1,6 @@
 import { AccountType, ExpenseCategory, TransactionCategory, TransactionState, TransactionType } from "@prisma/client"
 import { IOrder } from "./orders"
+import { IDespesas } from "./despesas"
 
 export interface ITransaction {
     id: string
@@ -36,6 +37,10 @@ export interface IFinanceAccount extends IFinanceAccountCreate {
 
     createdAt: Date
     updatedAt: Date
+
+    transactionsFrom?: ITransaction[] | []
+    transactionsTo?: ITransaction[] | []
+    expenses?: IDespesas[] | []
 }
 
 export interface IFinanceAccountCreate {

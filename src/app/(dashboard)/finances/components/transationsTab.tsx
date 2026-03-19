@@ -62,7 +62,7 @@ export const TransationsTab: React.FC<props> = ({ ledger }) => {
 
             return ctg && st && tp && dt
         })
-    }, [formCategoria, formStatus, formType, formDate])
+    }, [formCategoria, formStatus, formType, formDate, ledger])
 
     return (
         <>
