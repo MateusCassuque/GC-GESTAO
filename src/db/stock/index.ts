@@ -15,7 +15,7 @@ import { StockHistoryReason, StockHistoryType } from '@prisma/client'
  */
 export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>) {
     try {
-        const { name, price, stock, categoryId, storeId, middleStock, slowStock, variante: vBruto, categoryName, cost, expiryAt,description } = dataRecevid
+        const { name, price, stock, categoryId, storeId, middleStock, slowStock, variante: vBruto, categoryName, cost, expiryAt, description } = dataRecevid
 
         const variante = vBruto?.map((e: { key: string, valor: string }) => {
             return `${e.key}: ${e.valor}`
@@ -51,7 +51,7 @@ export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>)
                     productId: product.id,
                     quantity: stock,
                     unitCost: cost,
-                    sallerPrice:price,
+                    sallerPrice: price,
                     variante,
                     expiryAt
                 }
@@ -201,6 +201,8 @@ export async function disableProduct(productId: string) {
  */
 export async function listProducts(storeId: string) {
     try {
+
+
         const pr = await prisma.product.findMany({
             where: {
                 storeId,
@@ -211,6 +213,14 @@ export async function listProducts(storeId: string) {
             },
             include: { lots: { orderBy: { createdAt: 'asc' } }, }
         })
+
+        for (const p of pr) {
+            await prisma.lot.updateMany({
+                where: { sallerPrice: null, productId: p.id }, data: {
+                    sallerPrice: p?.price || 0
+                }
+            })
+        }
 
         return { success: true, data: pr }
     } catch (error) {

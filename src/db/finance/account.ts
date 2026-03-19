@@ -59,6 +59,18 @@ export async function FinanceAccountTransfer(amount: number, note?: string, acco
 
             if (!beneficiario && !remetente) throw new Error('Contas não encontradas')
 
+            if (remetente) {
+                const resto = parseFloat(remetente.balance.toString()) - amount
+                if (resto < 0) throw new Error('Saldo insuficiente ')
+            } else {
+                const conta = await tx.balance.findUnique({ where: { storeId: beneficiario?.storeId || '' } })
+
+                if (!conta) throw new Error('Conta fornecida não existe')
+
+                const resto = parseFloat(conta.amount.toString()) - amount
+                if (resto < 0) throw new Error('Saldo insuficiente ')
+            }
+
             remetente ? await tx.financialAccount.update({
                 where: { id: remetente.id }, data: {
                     balance: { decrement: amount }

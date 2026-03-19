@@ -326,6 +326,15 @@ export async function getMonthlyKPIs(storeId: string) {
         const expensesChart = despesasDate.concat(custosDate)
         const { data: dataLine } = await getLine(storeId)
 
+
+        for (const tx of transactions) {
+            await prisma.transaction.updateMany({
+                where: { id: tx.id, updatedAt: null }, data: {
+                    updatedAt: tx.createdAt
+                }
+            })
+        }
+
         const data = {
             revenue: {
                 value: lucro,
@@ -364,7 +373,8 @@ export async function getLine(storeId: string) {
             prisma.transaction.findMany({
                 where: {
                     storeId,
-                    createdAt: {
+                    category: { not: 'TRANSFERENCIA' },
+                    updatedAt: {
                         gte: subdays7,
                         lte: now
                     }

@@ -449,6 +449,12 @@ export async function markAsRun(orderId: string) {
                 }
             })
 
+            await tx.transaction.updateMany({
+                where: { orderId: or.id }, data: {
+                    status: 'PENDENTE'
+                }
+            })
+
             await createNotification({
                 title: 'Nova Entraga Em Rota',
                 message: `Pedido #${or.id.substring(0, 7)} foi marcado em Rota as ${formatDate(or.delivery?.startedAt || '')}`,

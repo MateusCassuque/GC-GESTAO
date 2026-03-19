@@ -129,7 +129,8 @@ export const useFinance = create<FinanceState>((set, get) => ({
                 toast.success('Despesa realizada com sucesso ✅')
                 return 'ok'
             } else {
-                toast.error('Erro ao realizar Despesa')
+                toast.error(res.data.error)
+                // toast.error('Erro ao realizar Despesa')
                 return
             }
         } finally { set({ isSaving: false }) }
@@ -162,7 +163,8 @@ export const useFinance = create<FinanceState>((set, get) => ({
                 toast.success('Pagamento realizado com sucesso ✅')
                 return 'ok'
             } else {
-                toast.error('Erro ao realizar operação')
+                toast.error(res.data.error)
+                // toast.error('Erro ao realizar operação')
                 return
             }
         } finally { set({ isSaving: false }) }
@@ -178,7 +180,7 @@ export const useFinance = create<FinanceState>((set, get) => ({
                 toast.success('Transferência realizada com sucesso ✅')
                 return 'ok'
             } else {
-                toast.error('Erro ao realizar operação')
+                toast.error(res.data.error)
                 return
             }
         } finally { set({ isSaving: false }) }
@@ -194,7 +196,8 @@ export const useFinance = create<FinanceState>((set, get) => ({
                 toast.success('Transação realizada com sucesso ✅')
                 return 'ok'
             } else {
-                toast.error('Erro ao realizar operação')
+                toast.error(res.data.error)
+                // toast.error('Erro ao realizar operação')
                 return
             }
         } finally { set({ isSaving: false }) }

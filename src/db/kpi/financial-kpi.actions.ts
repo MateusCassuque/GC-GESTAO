@@ -82,7 +82,7 @@ async function calculateNet(
 ) {
     const whereBase = {
         storeId,
-        createdAt: end
+        updatedAt: end
             ? { gte: start, lt: end }
             : { gte: start },
     }

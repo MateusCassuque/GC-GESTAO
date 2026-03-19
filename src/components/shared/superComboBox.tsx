@@ -37,6 +37,7 @@ type Product = {
     middleStock: number
     slowStock: number
     stock: number
+    price: number
     lots: Lot[]
 }
 
@@ -218,6 +219,13 @@ export function POSProductSelector({ products, onChange }: Props) {
                                             setLot(l)
                                             setQuantity(1)
                                             setLotOpen(false)
+                                            onChange?.({
+                                                productId: product.id,
+                                                lotId: l.id,
+                                                quantity: 1,
+                                                price: l.sallerPrice || product.price,
+                                                subtotal: (l.sallerPrice || product.price) * 1
+                                            })
                                         }}
                                     >
 
