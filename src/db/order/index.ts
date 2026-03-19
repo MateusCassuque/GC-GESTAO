@@ -488,6 +488,12 @@ export async function markAsCancel(orderId: string) {
                 }
             })
 
+            await tx.transaction.updateMany({
+                where: { orderId: or.id }, data: {
+                    status: 'CANCELADA'
+                }
+            })
+
             await createNotification({
                 title: 'Entrega cancelada',
                 message: `Pedido #${or.id.substring(0, 7)} foi cancelado as ${formatDate(or.delivery?.startedAt || '')}`,

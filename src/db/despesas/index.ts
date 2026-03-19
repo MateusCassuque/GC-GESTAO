@@ -15,7 +15,7 @@ import { ExpenseCategory } from "@prisma/client"
     category: $Enums.ExpenseCategory;
     amount: number;
     note: string | null;
-
+    accountId?: string
  * }
  */
 export async function createExpense(storeId: string, amount: number, category: ExpenseCategory, note?: string, accountId?: string) {
@@ -44,32 +44,4 @@ export async function createExpense(storeId: string, amount: number, category: E
     } catch (error) {
         return { success: false, error: 'Erro ao registrar despesa' }
     }
-}
-
-
-/**
- * Criar produto
- * @author Mateus Cassuque
- */
-export async function manualAdjustment2(storeId: string, amount: number, description: string) {
-    const type = amount > 0 ? 'ENTRADA' : 'SAIDA'
-
-    return prisma.$transaction(async (tx) => {
-        await tx.transaction.create({
-            data: {
-                storeId,
-                type,
-                category: 'AJUSTE',
-                amount: Math.abs(amount),
-                description
-            }
-        })
-
-        await tx.balance.update({
-            where: { storeId },
-            data: {
-                amount: { increment: amount }
-            }
-        })
-    })
 }

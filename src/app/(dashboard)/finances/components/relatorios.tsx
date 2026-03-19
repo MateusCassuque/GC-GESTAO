@@ -35,6 +35,7 @@ export default function FinaceRelatorio() {
                     growth={KPI?.revenue.growth}
                     delay={0.5}
                     mode="success"
+                    up
                 />
 
                 <StatCard

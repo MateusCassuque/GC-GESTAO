@@ -10,7 +10,7 @@ import { toast } from "sonner"
 
 export default function AutorizarStepAccount() {
     const { contaId, id, type, typeOp, step, contaIdPara, newTransactionData, setContaIdPara, closeModal, setStep, setContaId } = useTransactionsModal()
-    const { contas, isSaving, fetchContas, aproveTransaction, transferTo } = useFinance()
+    const { contas, isSaving, fetchContas, aproveTransaction, transferTo, createTransaction } = useFinance()
     const { currentStore } = useStore()
     const { completarEntrega } = useOrderStore()
     const { createExpense, isSaving: isSavingExpense } = useFinance()
@@ -64,7 +64,13 @@ export default function AutorizarStepAccount() {
                     )
                     if (res) return closeModal()
                 } else if (typeOp === 'ENTRADA') {
-
+                    const res = await createTransaction(
+                        currentStore.id,
+                        newTransactionData?.amount || 0,
+                        newTransactionData?.description || '',
+                        contaId
+                    )
+                    if (res) return closeModal()
                 }
             }
         } else {
@@ -119,7 +125,7 @@ export default function AutorizarStepAccount() {
                         onClick={(e) => {
                             e.stopPropagation()
                             e.preventDefault()
-                            step === 11 ? setStep(10) : setStep(7)
+                            step === 11 ? setStep(10) : step === 8 ? setStep(3) : setStep(7)
                         }}
                         disabled={saving}
                         variant={'outline'} size={'sm'}>

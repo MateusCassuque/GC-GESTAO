@@ -85,7 +85,7 @@ export async function FinanceAccountTransfer(amount: number, note?: string, acco
                     type: 'SAIDA',
                     category: 'TRANSFERENCIA',
                     status: 'REALIZADA',
-                    description: `Trasferência de ${beneficiario ? beneficiario.bankName : '45 - caixa'} - ${note}`,
+                    description: `Trasferência para ${beneficiario ? beneficiario.bankName : '45 - caixa'} - ${note}`,
                     amount: - amount,
                     fromAccountId: remetente ? remetente.id : undefined
                 }
@@ -97,7 +97,7 @@ export async function FinanceAccountTransfer(amount: number, note?: string, acco
                     type: 'ENTRADA',
                     category: 'TRANSFERENCIA',
                     status: 'REALIZADA',
-                    description: `Trasferência para ${remetente ? remetente.bankName : '45 - caixa'} - ${note}`,
+                    description: `Trasferência de ${remetente ? remetente.bankName : '45 - caixa'} - ${note}`,
                     amount: amount,
                     toAccountId: beneficiario ? beneficiario.id : undefined
                 }

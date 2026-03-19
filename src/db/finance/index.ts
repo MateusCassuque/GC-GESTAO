@@ -164,69 +164,52 @@ export async function completeOrder(orderId: string, contaId?: string) {
     }
 }
 
-/**
- * Registra uma despesa manual
- */
-// export async function createExpense(storeId: string, amount: number, category: ExpenseCategory, note?: string) {
-//     return prisma.$transaction(async (tx) => {
-//         await tx.expense.create({
-//             data: {
-//                 storeId,
-//                 amount,
-//                 category,
-//                 note
-//             }
-//         })
 
-//         await tx.transaction.create({
-//             data: {
-//                 storeId,
-//                 type: 'SAIDA',
-//                 category: 'DESPESA',
-//                 amount,
-//                 description: note
-//             }
-//         })
-
-//         await tx.balance.update({
-//             where: { storeId },
-//             data: {
-//                 amount: { decrement: amount }
-//             }
-//         })
-
-//         return { success: true }
-//     })
-// }
 
 /**
  * Ajuste manual de saldo (admin / correção)
  * amount positivo = ENTRADA
  * amount negativo = SAÍDA
  */
-export async function manualAdjustment(storeId: string, amount: number, description: string) {
-    const type = amount >= 0 ? 'ENTRADA' : 'SAIDA'
+export async function manualAdjustment(storeId: string, amount: number, description: string, accountId?: string) {
+    try {
+        const type = amount > 0 ? 'ENTRADA' : 'SAIDA'
 
-    return prisma.$transaction(async (tx) => {
-        await tx.transaction.create({
-            data: {
-                storeId,
-                type,
-                category: 'AJUSTE',
-                amount: Math.abs(amount),
-                description
-            }
+        const res = await prisma.$transaction(async (tx) => {
+            const tr = await tx.transaction.create({
+                data: {
+                    storeId,
+                    type,
+                    category: 'AJUSTE',
+                    amount: Math.abs(amount),
+                    description,
+                    toAccountId: accountId,
+                    status: 'REALIZADA'
+                }
+            })
+
+            const conta = await tx.financialAccount.findUnique({ where: { id: accountId } })
+
+            if (accountId && !conta) throw new Error('Conta fornecida não existe.')
+
+            accountId ? await tx.financialAccount.update({
+                where: { id: accountId }, data: {
+                    balance: { increment: amount }
+
+                }
+            }) : await tx.balance.update({
+                where: { storeId },
+                data: {
+                    amount: { increment: amount }
+                }
+            })
+            return tr
         })
 
-        await tx.balance.update({
-            where: { storeId },
-            data: {
-                amount: { increment: amount }
-            }
-        })
-
-        return { success: true }
-    })
+        return { success: true, data: res }
+    } catch (error) {
+        return { success: false, error: (error as Error).message || "Erro ao finalizar Operação" }
+    }
 }
 
 /* ======================================================
@@ -504,6 +487,6 @@ export async function getFinancialLedger(storeId: string, limit = 20) {
     return prisma.transaction.findMany({
         where: { storeId },
         orderBy: { createdAt: 'desc' },
-        take: limit
+        take: limit,
     })
 }
