@@ -15,12 +15,16 @@ export async function GET(request: Request) {
         const deliveredAt = searchParams.get('deliveredAt') || undefined
         const storeId = searchParams.get('storeId')
         const status = searchParams.get('status') as OrderStatus | undefined
+        const cursor = searchParams.get('cursor') as string | undefined
+        const page = searchParams.get('page')
+
+        const pageNumber = page ? parseInt(page) : undefined
 
         if (!storeId) {
             return NextResponse.json({ error: 'storeId é obrigatório' }, { status: 400 })
         }
 
-        const orders = await getOrders(storeId, status, deliveredAt)
+        const orders = await getOrders(storeId, status, deliveredAt, cursor, pageNumber)
 
         return NextResponse.json(orders)
     } catch (error) {

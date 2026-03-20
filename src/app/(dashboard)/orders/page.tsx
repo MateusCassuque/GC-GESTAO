@@ -34,6 +34,8 @@ import {
     ShoppingBag,
     Boxes,
     Calendar,
+    ArrowLeft,
+    ArrowRight,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn, formatCurrency } from '@/lib/utils'
@@ -69,9 +71,13 @@ export default function OrdersPage() {
     const [dayFilter, setDayFilter] = useState<'today' | 'yesterday' | 'tomorrow' | 'future' | 'nextMonth'>('today')
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
     const { currentStore } = useStore()
-    const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment, loadProducts, products } = useOrderModal()
-    const { fetchOrders, fetchOrdersKPi, KPi, isLoading: loading, isRefresh, isSaving, orders, setFilters, } = useOrderStore()
+    const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment, loadProducts } = useOrderModal()
+    const { fetchOrders, fetchOrdersKPi, setFilters, KPi, isLoading: loading, isRefresh, isSaving, orders, filters, nextCursor, pages } = useOrderStore()
 
+    const p = nextCursor ? 1 : 0
+    const pN = ((pages / 6.) + 0.4).toPrecision(1)
+    const [cursor, setCursorNext] = useState(filters.page || 0)
+    const [page, setPage] = useState(p)
 
     // Carrega pedidos iniciais
     useEffect(() => {
@@ -85,12 +91,13 @@ export default function OrdersPage() {
 
     // Aplica filtros quando mudam
     useEffect(() => {
-        setFilters({ status: statusFilter === 'all' ? undefined : statusFilter as OrderStatus })
+        setFilters({ status: statusFilter === 'all' ? 'all' as OrderStatus : statusFilter as OrderStatus })
         setFilters({ deliveredAt: data })
-        // setFilters({ dateFrom: new Date(startDate) })
-        // setFilters({ dateTo: statusFilter === 'all' ? undefined : endDate })
+        cursor != 1 ? setFilters({ page: cursor }) : setFilters({ page: undefined })
+
         if (currentStore?.id) fetchOrders(currentStore.id)
-    }, [statusFilter, fetchOrders, data])
+    }, [statusFilter, fetchOrders, data, cursor])
+
 
     // Filtro de busca local
     const filteredOrders = useMemo(() => {
@@ -112,6 +119,12 @@ export default function OrdersPage() {
 
     const handleRefresh = async () => {
         setFilters({ status: undefined, deliveredAt: undefined })
+        setdata('')
+        setStatusFilter('')
+        setCursorNext(0)
+
+        setCursorNext(0)
+        setPage(0)
         if (currentStore?.id) await fetchOrders(currentStore.id, true)
         toast.success('Pedidos atualizados!')
     }
@@ -196,12 +209,11 @@ export default function OrdersPage() {
                     />
                 </div>
 
-
                 <div className="flex flex-wrap gap-4 space-y-4">
 
 
                     <div className=" flex gap-2">
-                        <Select onValueChange={e => setdata(e)}>
+                        <Select onValueChange={e => { setdata(e); setDayFilter(data as "today" | "yesterday" | "tomorrow" | "future" | "nextMonth") }}>
                             <SelectTrigger className="w-37.5">
                                 <Calendar className="h-4 w-4 mr-2" />
                                 <SelectValue placeholder="Período" />
@@ -378,6 +390,38 @@ export default function OrdersPage() {
                         />
                     ))}
                 </div>
+            )}
+
+            {filteredOrders.length != 0 && (
+                <>
+                    <div className={`flex flex-wrap min-w-full ${'justify-between'} items-center`}>
+                        <div className="">
+                            {(cursor > 1) ? <Button variant={'outline'} size={'sm'} key={'back'} onClick={(e) => {
+                                e.stopPropagation()
+                                e.preventDefault()
+                                setCursorNext((cursor || 1) - 1)
+                                setPage(page - 1)
+                            }}>
+                                <ArrowLeft />
+                                Voltar
+                            </Button> : null}
+                        </div>
+
+                        {nextCursor || page ? <p className='text-muted-foreground text-sm'>{`página ${page} de ${pN}`}</p> : null}
+
+                        <div className="">
+                            {(page || nextCursor) && (page < parseInt(pN)) ? <Button key={'next'} variant={'outline'} size={'sm'} onClick={(e) => {
+                                e.stopPropagation()
+                                e.preventDefault()
+                                setPage(page ? page + 1 : 2)
+                                setCursorNext(cursor == 0 ? 2 : cursor + 1)
+                            }}>
+                                Proxímo
+                                <ArrowRight />
+                            </Button> : null}
+                        </div>
+                    </div>
+                </>
             )}
             <OrderModal />
             <TransactionsModal />

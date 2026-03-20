@@ -30,7 +30,12 @@ interface OrderStore {
     filters: {
         status?: OrderStatus
         deliveredAt?: string
+        page?: number
+        nextCursor?: string | null
     }
+
+    nextCursor?: string
+    pages: number
 
     setOrders: (orders: OrderWithRelations[]) => void
     setSelectedOrder: (order: OrderWithRelations | null) => void
@@ -59,6 +64,7 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
     isRefresh: false,
     isSaving: false,
     filters: {},
+    pages: 0,
 
     setOrders: (orders) => set({ orders }),
 
@@ -77,14 +83,18 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
 
             if (filters.status) params.append('status', filters.status)
             if (filters.deliveredAt) params.append('deliveredAt', filters.deliveredAt)
-            // if (filters.dateTo) params.append('endDate', filters.dateTo.toISOString())
+            if (filters.nextCursor) params.append('cursor', filters.nextCursor)
+            if (filters.page) params.append('page', filters.page.toString())
 
             const response = await axios.get(`/api/orders?${params}`)
             if (response.data.success) {
-                const data = response.data.data
-                set({ orders: data })
+                const data = response.data.data.orders
+                const nextCursor = response.data.data.nextCursor
+                const total = response.data.data.total
+                set({ orders: data, nextCursor, pages: total })
             }
         } catch (error) {
+            console.log(error)
             toast.error('Erro ao buscar pedidos')
             // console.error('Erro ao buscar pedidos:', error)
         } finally {

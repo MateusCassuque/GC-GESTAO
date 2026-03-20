@@ -9,7 +9,7 @@ import { subDays, subMonths, addDays, addMonths } from 'date-fns'
 import { revalidatePath } from 'next/cache'
 
 
-export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string) {
+export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string, cursor?: string, page?: number) {
     const agora = new Date()
 
     const hoje = new Date(agora).toISOString()
@@ -33,6 +33,7 @@ export async function getOrders(storeId: string, status?: OrderStatus, delivered
         ) ? subDays(deliveredAt, 1).toISOString() : subDays(hoje, 1).toISOString()
     const anteontem = subDays(ontem, 1)
 
+    const pageSize = 6
 
     try {
         const orders = await prisma.order.findMany({
@@ -40,9 +41,10 @@ export async function getOrders(storeId: string, status?: OrderStatus, delivered
                 storeId,
 
                 AND: [
-                    status ? {
-                        status
-                    } : {
+                    status ? status === 'all' as OrderStatus
+                        ? {} : {
+                            status
+                        } : {
                         status: { not: 'ENTREGUE' }
                     },
 
@@ -94,9 +96,82 @@ export async function getOrders(storeId: string, status?: OrderStatus, delivered
                     }
                 }
             },
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+
+            ...(page ? {
+                skip: (page - 1) * pageSize,
+                take: pageSize + 1,
+
+            } : {
+                take: pageSize + 1,
+            }),
+
+            ...(page && {
+                take: pageSize
+            }),
+
+            ...(cursor && {
+                cursor: { id: cursor }
+            }),
         })
-        return { success: true, data: orders }
+
+        const total = orders.length ? await prisma.order.count({
+            where: {
+                storeId,
+
+                AND: [
+                    status ? status === 'all' as OrderStatus
+                        ? {} : {
+                            status
+                        } : {
+                        status: { not: 'ENTREGUE' }
+                    },
+
+                    deliveredAt ? {
+                        deliveredAt: deliveredAt === 'today' ? {
+                            gte: ontem,
+                            lte: hoje
+                        } : deliveredAt === 'week' ? {
+                            gte: semanaPassada,
+                            lte: hoje
+                        } : deliveredAt === 'yesterday' ? {
+                            gte: anteontem,
+                            lte: ontem
+                        } : deliveredAt === 'tomorrow' ? {
+                            gte: hoje,
+                            lte: amanha
+                        } : deliveredAt === 'future' ? {
+                            gte: hoje,
+                            lte: estaSemana
+                        } : deliveredAt === 'month' ? {
+                            gte: mesPassado,
+                            lte: hoje
+                        } : deliveredAt === 'nextMonth' ? {
+                            gte: hoje,
+                            lte: esteMes
+                        } : deliveredAt === 'all' ? undefined
+                            : {
+                                gte: ontem,
+                                lte: new Date(deliveredAt).toISOString()
+                            }
+                    } : {
+                        deliveredAt: {
+                            gte: ontem,
+                            lte: hoje
+                        }
+                    }
+                ]
+            },
+        }) : 0
+
+        let nextCursor: string | null = null
+
+        if (orders.length > pageSize) {
+            const next = orders.pop()
+            nextCursor = next?.id ?? null
+        }
+
+        return { success: true, data: { orders, nextCursor, total } }
     } catch (error) {
         return { success: false, error: 'Erro ao buscar pedidos' }
     }

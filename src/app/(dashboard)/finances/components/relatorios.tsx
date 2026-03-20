@@ -21,11 +21,27 @@ export default function FinaceRelatorio() {
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <StatCard
                     icon={WalletCards}
-                    title="Receitas Actual"
+                    title="Saldo em Contas"
                     growth={KPI?.margem}
                     value={formatCurrency(KPI?.balance || 0)}
                     delay={0.4}
                     mode="info"
+                />
+
+                {KPI?.totalEntradasPendentes ? <StatCard
+                    icon={Clock}
+                    title="Total Pendente"
+                    value={formatCurrency(KPI?.totalEntradasPendentes || 0)}
+                    delay={0.7}
+                    mode="panding"
+                /> : null}
+
+                <StatCard
+                    icon={ArrowDown}
+                    title="Total de Receitas"
+                    value={formatCurrency(KPI?.totalEntradas || 0)}
+                    delay={0.7}
+
                 />
 
                 <StatCard
@@ -37,26 +53,6 @@ export default function FinaceRelatorio() {
                     mode="success"
                     up
                 />
-
-                <StatCard
-                    icon={ArrowDown}
-                    title="Total de Entradas"
-                    value={formatCurrency(KPI?.totalEntradas || 0)}
-                    delay={0.7}
-
-                />
-
-
-
-                {KPI?.totalEntradasPendentes ? <StatCard
-                    icon={Clock}
-                    title="Total Pendente"
-                    value={formatCurrency(KPI?.totalEntradasPendentes || 0)}
-                    delay={0.7}
-                    mode="panding"
-                /> : null}
-
-
             </div>
 
 
