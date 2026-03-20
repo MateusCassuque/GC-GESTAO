@@ -15,8 +15,8 @@ export interface ITransaction {
     amount: number
 
 
-    fromAccountId?: string
-    toAccountId?: string
+    fromAccountId?: string | null
+    toAccountId?: string | null
 
     order?: IOrder
 }
