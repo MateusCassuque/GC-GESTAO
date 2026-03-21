@@ -3,7 +3,6 @@
 import { prisma } from "@/lib/prisma"
 import { buildDateFilter, getPreviousPeriod } from "@/lib/utils-date"
 import { calculateTrend } from "@/lib/utils-kpi"
-import { IBalance, ITransaction } from "@/types"
 import { subDays, subMonths } from "date-fns"
 import { unstable_cache, revalidateTag } from "next/cache"
 
@@ -177,4 +176,87 @@ export async function getFinancialKPIs(storeId: string): Promise<KPIResponse> {
             },
         },
     }
+}
+
+
+export async function getDailyTransactionsChartPremium() {
+    const today = new Date()
+    const startDate = new Date()
+    startDate.setDate(today.getDate() - 29) // últimos 30 dias incluindo hoje
+
+    // Agrupar direto no Prisma por dia e tipo
+    const grouped = await prisma.transaction.groupBy({
+        by: ["category", "createdAt"],
+        where: {
+            createdAt: { gte: startDate },
+            AND: [
+                { category: { not: 'TRANSFERENCIA' } },
+                { category: { not: 'AJUSTE' } },
+                // { category: { not: 'COMISSAO' } },
+                { status: 'REALIZADA' }
+            ]
+        },
+        _sum: { amount: true },
+        orderBy: { createdAt: "asc" }
+    })
+
+
+    // Montar map por dia
+    const resultMap: Record<string, { totalEntradas: number; totalSaidas: number, totalDespesas: number }> = {}
+
+    grouped.forEach(g => {
+        const dia = g.createdAt.toISOString().split("T")[0]
+        if (!resultMap[dia]) resultMap[dia] = { totalEntradas: 0, totalSaidas: 0, totalDespesas: 0 }
+
+        if (g.category === "VENDA") {
+            resultMap[dia].totalEntradas = g._sum.amount ?? 0
+        } else if (g.category === 'ENTREGA') {
+            resultMap[dia].totalSaidas = g._sum.amount ?? 0
+        } else {
+            resultMap[dia].totalDespesas = g._sum.amount ?? 0
+        }
+    })
+
+    // Gerar todos os 30 dias, preenchendo zeros
+    const labels: string[] = []
+    const totalEntradas: number[] = []
+    const totalSaidas: number[] = []
+    const totalLucro: number[] = []
+
+    for (let i = 0; i < 30; i++) {
+        const d = new Date(startDate)
+        d.setDate(startDate.getDate() + i)
+        const dia = d.toISOString().split("T")[0]
+
+        const data = resultMap[dia] ?? { totalEntradas: 0, totalSaidas: 0 }
+
+        labels.push(dia)
+        totalEntradas.push(data.totalEntradas)
+        totalSaidas.push(data.totalSaidas * -1)
+        totalLucro.push((data.totalEntradas - (data.totalDespesas * -1)) || 0)
+    }
+
+    // Estrutura já pronta para Recharts
+    const chartData = [
+        {
+            name: "Entradas",
+            data: totalEntradas,
+            stroke: "#1a498f", // verde
+            fill: "rgba(74, 222, 128, 0.2)"
+        },
+        {
+            name: "Saidas",
+            data: totalSaidas,
+            stroke: "#e7000b", // vermelho
+            fill: "rgba(248, 113, 113, 0.2)"
+        },
+        {
+            name: "Lucro",
+            data: totalLucro,
+            stroke: "#4ade80", // azul
+            fill: "rgba(96, 165, 250, 0.2)"
+        }
+    ]
+
+    return { labels, datasets: chartData }
 }

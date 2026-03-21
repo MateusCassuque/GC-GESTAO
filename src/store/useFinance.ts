@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import axios from 'axios'
 import { IDespesas, IFinanceAccount, ITransaction } from '@/types';
 import { toast } from 'sonner';
-import { PeriodRevenue } from '@/db/kpi/financial-kpi.actions';
+import { getDailyTransactionsChartPremium, PeriodRevenue } from '@/db/kpi/financial-kpi.actions';
 import { AccountType } from '@prisma/client';
 import { useUserStore } from './userStore';
 
@@ -56,8 +56,19 @@ interface FinanceState {
     loading: boolean
     isSaving: boolean
 
+    chart?: {
+        labels: string[];
+        datasets: {
+            name: string;
+            data: number[];
+            stroke: string;
+            fill: string;
+        }[];
+    }
+
 
     fetchLedger: (storeId: string) => Promise<void>
+    getGrafic: () => Promise<void>
     fetchKPI: (storeId: string) => Promise<void>
     fetchContas: (storeId: string) => Promise<void>
 
@@ -117,6 +128,19 @@ export const useFinance = create<FinanceState>((set, get) => ({
             toast.error(res.data.error)
         } finally { set({ loading: false }) }
     },
+
+    getGrafic: async () => {
+        set({ loading: true })
+        try {
+            const res = await getDailyTransactionsChartPremium()
+
+            if (res) {
+                set({ chart: res })
+                return
+            }
+        } finally { set({ loading: false }) }
+    },
+
 
     createExpense: async (storeId, amount, category, note, accountId) => {
         set({ isSaving: true })

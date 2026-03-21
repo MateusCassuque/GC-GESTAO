@@ -1,41 +1,31 @@
 "use client"
 
-import { WalletCards, ArrowDown, Plus, Wallet, GitPullRequestArrowIcon, GitPullRequestClosed, ChartArea, GitBranchIcon, ListMusicIcon, Wallet2, ArrowLeftRight, ArrowUp, DollarSign } from "lucide-react"
+import { ArrowDown, ChartArea, GitBranchIcon, } from "lucide-react"
 import { DashboardSkeleton } from "../(stores)/components/DashboardSkeleton"
 import { AnimatedWrapper } from "./components/AnimatedWrapper"
 import { useFinance, useStock, useStore } from "@/store"
-import { StatCard } from "@/components/admin/stat-card"
-import { formatCurrency } from "@/lib/utils"
 import { useEffect, useState } from "react"
-import { TransationsTab } from "./components/transationsTab"
 import { Button } from "@/components/ui/button"
-import { DespesasTab } from "./components/expensesTab"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import TransactionsModal from "./components/modalTransactions/modal"
-import { useTransactionsModal } from "./components/modalTransactions/useModal"
 import FinaceRelatorio from "./components/relatorios"
 import Pagamentos from "./components/pagamentos"
 import Contas from "./components/contas"
-import Movimentos from "./components/movimentos"
-
 
 
 
 export default function DashboardPage() {
-    const { loading, contas, ledger, despesas, KPI, fetchContas, fetchKPI } = useFinance()
-    const { fetchKPI: fetchStockKPI, kpi: stockKpi } = useStock()
+    const { loading, fetchContas, fetchKPI, getGrafic } = useFinance()
+    const { fetchKPI: fetchStockKPI, } = useStock()
     const { currentStore } = useStore()
-    const { openModal } = useTransactionsModal()
     const [page, setPage] = useState<'contas' | 'Pagamentos' | 'Relatórios' | 'Movimentos'>('Relatórios')
 
-    const aPagar = ledger.filter(lg => lg.status === 'PENDENTE' && lg.type === 'SAIDA')
-    const aReceber = ledger.filter(lg => lg.status === 'PENDENTE' && lg.type === 'ENTRADA')
 
     useEffect(() => {
         if (currentStore?.id) {
             fetchKPI(currentStore.id)
             fetchStockKPI(currentStore.id)
             fetchContas(currentStore.id)
+            // getGrafic()
         }
 
     }, [currentStore])

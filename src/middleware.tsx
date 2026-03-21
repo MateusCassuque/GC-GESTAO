@@ -22,9 +22,9 @@ export default async function middleware(request: NextRequest) {
       '/placeholder.png',
     ]
 
-    if (pathname === '/') {
-      return NextResponse.redirect(new URL('/store/products', request.nextUrl.origin))
-    }
+    // if (pathname === '/') {
+    //   return NextResponse.redirect(new URL('/store/products', request.nextUrl.origin))
+    // }
 
     if (publicPaths.includes(pathname)) {
       if ((pathname === '/entrar' || pathname === '/cadastrar') && session) {

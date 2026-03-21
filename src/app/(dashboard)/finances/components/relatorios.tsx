@@ -8,6 +8,7 @@ import { OrdersChart } from "./OrdersChart"
 import ExpensesGrafic from "./graficExpenses"
 import { GraphycLine } from "./transactionsLine"
 import { FinanceContasChart } from "./contasChart"
+import { DashboardChartPremium } from "@/components/shared/graficRevenue"
 
 
 
@@ -56,12 +57,15 @@ export default function FinaceRelatorio() {
             </div>
 
 
+            <DashboardChartPremium />
+
+
             <div className="grid sm:grid-cols-2 mx-auto my-10 gap-4">
                 <OrdersChart key={'lucros'} />
                 <ExpensesGrafic />
 
-                <GraphycLine />
-                <FinanceContasChart key={12} />
+                {/* <GraphycLine /> */}
+                {/* <FinanceContasChart key={12} /> */}
             </div>
         </div>
     )

@@ -3,7 +3,7 @@
 import { prisma } from '@/lib/prisma'
 import { StockHistoryReason } from '@prisma/client'
 import { startOfMonth, endOfMonth, subDays } from 'date-fns'
-import { getFinancialKPIs } from '../kpi/financial-kpi.actions'
+import { getDailyTransactionsChartPremium, getFinancialKPIs } from '../kpi/financial-kpi.actions'
 import { formatDate } from '@/lib/utils'
 import { createNotification } from '../user/notificationService'
 
@@ -417,6 +417,8 @@ export async function getLine(storeId: string) {
                 pendente: tx.filter(e => (e.pendente && e.date === tl.date)).reduce((acc, t) => acc + (t.pendente < 0 ? t.pendente * -1 : t.pendente), 0)
             }
         })
+
+        // await getDailyTransactionsChartPremium()
 
         const data = line.filter(e => e.date)
         return { success: true, data }

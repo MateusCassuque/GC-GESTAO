@@ -26,10 +26,6 @@ export default function ProductsPage() {
 
         <div className="container mx-auto py-10 space-y-6">
 
-            <h1 className="text-3xl font-bold">
-                Loja
-            </h1>
-
             <div className="sm:flex items-center gap-4">
                 <ProductSearch />
 
