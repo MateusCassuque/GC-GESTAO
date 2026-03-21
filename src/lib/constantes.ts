@@ -11,7 +11,7 @@ export const sidebarItems = {
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },
 
-    { label: "Loja", href: "/", icon: Store },
+    { label: "Loja", href: "/store/products", icon: Store },
 
 
 
@@ -33,7 +33,7 @@ export const sidebarItems = {
     { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },
 
-    { label: "Loja", href: "/", icon: Store },
+    { label: "Loja", href: "/store/products", icon: Store },
 
   ],
 }
