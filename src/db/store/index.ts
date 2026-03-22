@@ -109,6 +109,27 @@ export async function getStoreById(storeId: string): Promise<IStore | Error> {
 }
 
 /**
+ * Buscar loja por ID. 
+ * @author Mateus Cassuque
+ * 
+ * @returns
+ */
+export async function getStoreBySlug(slug: string) {
+    try {
+        const loja = await prisma.store.findFirst({
+            where: { slug }, include: { balances: true, productCategories: true, products: true, }
+        })
+
+        if (!loja) throw new Error('Loja 🏪 não encontrada.')
+
+        return loja
+    } catch (error) {
+        return { success: false, error: (error as Error).message || 'Erro ao buscar loja🏪' }
+
+    }
+}
+
+/**
  * Listar lojas (admin). 
  * @author Mateus Cassuque
  * 

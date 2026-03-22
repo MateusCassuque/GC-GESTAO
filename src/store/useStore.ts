@@ -5,10 +5,14 @@ import { toast } from 'sonner'
 
 interface StoreState {
     stores: IStore[]
+
     currentStore?: IStoreShow
+    currentStoreSlug?: IStoreShow
+
     currentStoreData?: Partial<IStoreCreate>
     loading: boolean
 
+    fetchStore: (slug: string) => Promise<void>
     fetchStores: () => Promise<void>
     setUserStore: (store: IStoreShow) => Promise<void>
 
@@ -32,6 +36,14 @@ export const useStore = create<StoreState>((set) => ({
         try {
             const res = await axios.get('/api/store')
             set({ stores: res.data })
+        } finally { set({ loading: false }) }
+    },
+
+    fetchStore: async (slug) => {
+        set({ loading: true })
+        try {
+            const res = await axios.get(`/api/store/${slug}`)
+            set({ currentStoreSlug: res.data })
         } finally { set({ loading: false }) }
     },
 

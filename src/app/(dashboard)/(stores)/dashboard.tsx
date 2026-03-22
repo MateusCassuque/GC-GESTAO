@@ -6,17 +6,23 @@ import { TopCustomersTable } from './components/TopCustomersTable'
 import { UsersByRoleTable } from './components/UsersByRoleTable'
 import { useFinance, useStore, useUserStore } from '@/store'
 import { useDashboardStore } from '@/store/stock/dashboard-store'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useOrderModal } from '@/store/orderModalStore'
 import SettingsPage from '../settings/page'
 import { DashboardSkeleton } from './components/DashboardSkeleton'
 import FinaceRelatorio from '../finances/components/relatorios'
+import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+import { Copy, CopyCheck, Eye } from 'lucide-react'
 
 
 export default function DashboardPage() {
     const { KPI, loading } = useDashboardStore()
     const { loadCustomers, loadProducts } = useOrderModal()
     const { fetchKPI } = useFinance()
+    const [copy, setCopy] = useState(false)
+
+    const baseUrl = window.location.host.split('/')
 
     const { currentStore } = useStore()
     const { currentUser } = useUserStore()
@@ -27,6 +33,7 @@ export default function DashboardPage() {
             loadCustomers(currentStore.id)
             loadProducts(currentStore.id)
         }
+
     }, [currentStore, currentUser])
 
     if (!currentUser?.storeId) return <SettingsPage />
@@ -50,7 +57,7 @@ export default function DashboardPage() {
                         </p>
 
                         <div className="text-sm text-muted-foreground sm:max-w-3xl">
-                            {currentStore?.description}
+                            {currentStore?.description?.substring(0, 250)}
                         </div>
                     </div>
 
@@ -61,6 +68,26 @@ export default function DashboardPage() {
                     <div className="text-sm">
                         Endereço: <span className="font-semibold">{currentStore?.address}</span>
                     </div>
+                </div>
+
+                <div className="flex items-center gap-6">
+                    <Button asChild size={'sm'} variant={'outline'}>
+                        <Link href={`http://${currentStore?.slug}.${baseUrl[0]}`}>
+                            Modo Cliente <Eye />
+                        </Link>
+                    </Button>
+
+                    <Button size={'sm'} variant={'outline'}
+                    onPointerLeave={()=>setCopy(false)}
+                     onClick={async (e) => {
+                        e.stopPropagation()
+                        e.preventDefault()
+                        await navigator.clipboard.writeText(`http://${currentStore?.slug}.${baseUrl[0]}`)
+                        setCopy(true)
+                    }}
+                    className='cursor-pointer' >
+                        Copiar link {copy ? <CopyCheck /> : <Copy />}
+                    </Button>
                 </div>
 
                 {/* Cabeçalho description */}

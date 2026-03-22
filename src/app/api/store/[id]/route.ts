@@ -1,4 +1,5 @@
 import * as storeActions from '@/db'
+import { getStoreBySlug } from '@/db'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function GET(req: Request, context: any) {
@@ -6,11 +7,7 @@ export async function GET(req: Request, context: any) {
     if (!id) {
         return NextResponse.json({ error: { message: 'ID não fornecido', status: 400 } })
     }
-    const store = await storeActions.getStoreById(id)
-
-    if (store instanceof Error) {
-        return NextResponse.json({ error: { message: store.message, status: 404 } })
-    }
+    const store = await getStoreBySlug(id)
 
     return NextResponse.json(store)
 }
