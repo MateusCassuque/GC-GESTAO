@@ -31,6 +31,19 @@ export default async function middleware(request: NextRequest) {
 
     const { pathname } = request.nextUrl
 
+    const globalRoutes = [
+      '/',
+      '/entrar',
+      '/cadastrar',
+      '/perfil',
+      '/deliveryStock',
+      '/finances',
+      '/orders',
+      '/parceiros',
+      '/products',
+      '/settings',
+    ]
+
     // 🚫 ignorar arquivos estáticos
     if (
       pathname.startsWith('/_next') ||
@@ -39,6 +52,8 @@ export default async function middleware(request: NextRequest) {
     ) {
       return NextResponse.next()
     }
+
+    const isGlobalRoutes = globalRoutes.some(route => pathname === route || pathname.startsWith(route))
 
     // 🌍 domínio raiz (landing / app)
     const isRootDomain =
@@ -65,7 +80,7 @@ export default async function middleware(request: NextRequest) {
     }
 
     // 🏪 SUBDOMÍNIO → loja
-    if (!isRootDomain) {
+    if (!isRootDomain && !isGlobalRoutes) {
       // evita loop
       if (!pathname.startsWith('/store')) {
         return NextResponse.rewrite(
