@@ -218,7 +218,9 @@ model Store {
   id          String  @id @default(cuid())
   name        String
   description String?
+  slug        String?
 
+  theme    Json?
   nif      String?
   email    String?
   telefone String?

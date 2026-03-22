@@ -2,6 +2,7 @@
 
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { generateSlug } from '@/lib/slug'
 import { IStore, IStoreCreate } from '@/types'
 
 /* ======================================================
@@ -141,3 +142,33 @@ export async function disableStore(storeId: string) {
         data: { isActive: false }
     })
 }
+
+/**
+ * Adiciona slug em todas as lojas💳✅. 
+ * @author Mateus Cassuque
+ * 
+ * @returns
+ */
+export async function fixSlug() {
+    const stores = await prisma.store.findMany({
+        where: { slug: null },
+    })
+
+    const slugs: string[] = []
+
+    for (const store of stores) {
+        const slug = await generateSlug(store.name)
+
+        await prisma.store.update({
+            where: { id: store.id },
+            data: {
+                slug
+            }
+        })
+
+        slugs.push(slug)
+    }
+
+    return slugs
+}
+

@@ -6,6 +6,9 @@ export interface IStore extends IStoreCreate {
     id: string
     createdAt: Date
     isActive: boolean
+
+    theme: any
+    slug?: string | null
 }
 
 export interface IStoreCreate {

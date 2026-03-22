@@ -5,6 +5,8 @@ import { LogoLoading } from "@/components/layout"
 import { BackButton } from "@/components/layout/backButton"
 import Topbar from "@/components/layout/dropButton"
 import { Sidebar } from "@/components/shared"
+import { getTheme } from "@/lib/theme"
+import { ThemeProvider } from "@/provider/theme"
 import { useUserStore } from "@/store"
 import { useDashboardStore } from "@/store/stock/dashboard-store"
 import { useStore } from "@/store/useStore"
@@ -16,6 +18,7 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
   const { setUserStore, currentStore } = useStore()
   const { fetchKpis, KPI, } = useDashboardStore()
 
+  const finalTheme = getTheme(currentStore?.theme)
 
   const [notNavigation, setNotNavigation] = useState(false)
 
@@ -41,6 +44,11 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
 
   if (loading) return <LogoLoading />
   return (
+    // <ThemeProvider
+    //   theme={finalTheme}
+    //   key={'foda-se'}
+    //   children={(
+    //   )} />
     <main>
       <div className="flex items-start">
         <Sidebar role={currentUser?.role || ''} />
