@@ -1,47 +1,27 @@
 "use client"
 
-import { Card, CardContent } from "@/components/ui/card"
 import { motion } from "framer-motion"
-import { Wallet, Store, BarChart } from "lucide-react"
 
 const features = [
-    {
-        icon: Wallet,
-        title: "Wallet integrada",
-        desc: "Gerencie receitas, comissões e saldos em tempo real."
-    },
-    {
-        icon: Store,
-        title: "Multi-lojas",
-        desc: "Crie várias lojas e vendedores no mesmo sistema."
-    },
-    {
-        icon: BarChart,
-        title: "Analytics avançado",
-        desc: "Decisões baseadas em dados."
-    }
+    "Pagamentos integrados",
+    "Multi-vendedores",
+    "Analytics inteligente",
+    "Automação completa",
+    "Suporte premium",
+    "Relatórios avançados"
 ]
 
 export default function Features() {
     return (
         <section className="py-24 px-6">
-            <div className="grid md:grid-cols-3 gap-6">
-                {features.map((feature, i) => (
+            <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                {features.map((feat, i) => (
                     <motion.div
                         key={i}
-                        whileHover={{ y: -5 }}
+                        whileHover={{ scale: 1.03 }}
+                        className="p-6 rounded-2xl bg-card/50 backdrop-blur-xl border transition"
                     >
-                        <Card className="rounded-2xl">
-                            <CardContent className="p-6">
-                                <feature.icon className="mb-4 text-primary" />
-                                <h3 className="text-xl font-semibold">
-                                    {feature.title}
-                                </h3>
-                                <p className="text-muted-foreground mt-2">
-                                    {feature.desc}
-                                </p>
-                            </CardContent>
-                        </Card>
+                        <h3 className="text-xl font-semibold">{feat}</h3>
                     </motion.div>
                 ))}
             </div>

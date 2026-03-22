@@ -55,9 +55,9 @@ export const UploadProfile: React.FC<props> = ({ image, isBanner, isLogo }) => {
                 const { timestamp, signature, apiKey, cloudName } = await getCloudinarySignature()
                 const formData = new FormData()
                 formData.append('file', file)
-                formData.append('api_key', apiKey)
+                // formData.append('api_key', apiKey)
                 formData.append('timestamp', timestamp.toString())
-                formData.append('signature', signature)
+                // formData.append('signature', signature)
                 formData.append('upload_preset', 'unsigned')
 
                 return new Promise<void>((resolve, reject) => {
