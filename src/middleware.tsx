@@ -32,7 +32,7 @@ export default async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl
 
     const globalRoutes = [
-      // '/',
+      '/',
       '/entrar',
       '/cadastrar',
       '/perfil',

@@ -20,7 +20,7 @@ export const sidebarItems = {
   DELIVERY: [
     // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
     { label: "Painel", href: "/perfil", icon: Store },
-    // { label: "Produtos", href: "/products", icon: Box },
+    { label: "stock", href: "/deliveryStock", icon: Box },
     // { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     // { label: "Finanças", href: "/finances", icon: Wallet },
 
