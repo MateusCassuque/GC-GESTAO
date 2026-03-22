@@ -45,7 +45,7 @@ export default function FakeDashboard() {
             <Card title="Clientes" value="89" />
 
             {/* NOTIFICAÇÕES */}
-            <div className="col-span-3 mt-6">
+            <div className="md:col-span-3 mt-6">
                 <h3 className="mb-2 text-sm text-muted-foreground">
                     Atividade em tempo real
                 </h3>
