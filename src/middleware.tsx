@@ -63,21 +63,14 @@ export default async function middleware(request: NextRequest) {
 
     // 📂 rotas públicas
     const publicPaths = [
+      '/',
+      '/entrar',
       '/entrar',
       '/cadastrar',
       '/terms-and-privacy',
       '/confirmacao',
       '/placeholder.png'
     ]
-
-    if (publicPaths.includes(pathname)) {
-      if ((pathname === '/entrar' || pathname === '/cadastrar') && session) {
-        return NextResponse.redirect(
-          new URL('/perfil', request.url)
-        )
-      }
-      return NextResponse.next()
-    }
 
     // 🏪 SUBDOMÍNIO → loja
     if (!isRootDomain && !isGlobalRoutes) {
@@ -91,6 +84,15 @@ export default async function middleware(request: NextRequest) {
       const response = NextResponse.next()
       response.headers.set('x-tenant', subdomain || '')
       return response
+    }
+
+    if (publicPaths.includes(pathname)) {
+      if ((pathname === '/entrar' || pathname === '/cadastrar') && session) {
+        return NextResponse.redirect(
+          new URL('/perfil', request.url)
+        )
+      }
+      return NextResponse.next()
     }
 
     // 🔐 rotas privadas (root app)
