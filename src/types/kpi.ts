@@ -1,4 +1,5 @@
 import { OrderStatus, UserRole } from "@prisma/client"
+import { IOrder, OrderWithRelations } from "./orders"
 
 export type DateRange = {
     from?: Date
@@ -65,6 +66,8 @@ export type DashboardKPIs = {
         totalDeliveries: number
         completed: number
         rate: number
+        topDelivers: Array<{ _count: { deliveryManId: number }; deliveryManId: string }>
+        entregas: OrderWithRelations[]
     }
     users: {
         users: Array<{ _count: number, role: UserRole }>

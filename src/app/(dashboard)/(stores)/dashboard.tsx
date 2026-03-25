@@ -14,6 +14,8 @@ import FinaceRelatorio from '../finances/components/relatorios'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { Copy, CopyCheck, Eye } from 'lucide-react'
+import { TopDeliveriesTable } from './components/topDelivereisTable'
+import { RecentOrdersTable } from './components/recentOrdersTable'
 
 
 export default function DashboardPage() {
@@ -95,11 +97,17 @@ export default function DashboardPage() {
                     <p className="text-muted-foreground">Visão geral do negócio</p>
                 </div>
 
+                {/* Gráficos e Tabelas */}
 
                 {/* Relatórios */}
                 <FinaceRelatorio />
 
-                {/* Gráficos e Tabelas */}
+                {/* Principais Entregadores */}
+                <div className="grid gap-6 lg:grid-cols-2 mb-20">
+                    <RecentOrdersTable orders={KPI?.deliveries.entregas} />
+                    <TopDeliveriesTable deliveryMans={KPI?.deliveries.topDelivers || []} />
+                </div>
+
                 <div className="grid gap-6 lg:grid-cols-2">
                     <StatusPieChart data={KPI?.sales.data.ordersByStatus || []} />
                     <TopProductsTable products={KPI?.sales.data.topProducts || []} />
