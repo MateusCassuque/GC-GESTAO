@@ -133,9 +133,11 @@ model User {
   accounts      Account[]
   sessions      Session[]
   notifications Notification[]
+  orders        Order[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  orderHistories OrderHistory[]
 
   @@index([storeId])
 }
@@ -242,9 +244,11 @@ model Store {
 
   createdAt DateTime @default(now())
 
-  deliveries Delivery[]
-
+  deliveries        Delivery[]
+  subscriptions     Subscription?
   financialAccounts FinancialAccount[]
+
+  plans Plan[]
 }
 
 model ProductCategory {
@@ -377,6 +381,10 @@ model Order {
   items          OrderItem[]
   transactions   Transaction[]
   stockHistories StockHistory[]
+  orderHistories OrderHistory[]
+
+  saler   User?   @relation(fields: [salerId], references: [id])
+  salerId String?
 
   updatedAt DateTime? @updatedAt
   createdAt DateTime  @default(now())
@@ -384,6 +392,23 @@ model Order {
   @@index([storeId])
   @@index([customerId])
   @@index([deliveryId])
+  @@index([salerId])
+}
+
+model OrderHistory {
+  id      String @id @default(uuid())
+  orderId String
+  userid  String
+
+  order Order @relation(fields: [orderId], references: [id])
+  user  User  @relation(fields: [userid], references: [id])
+
+  tipo      String
+  descricao String
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@index([userid])
 }
 
 model OrderItem {
@@ -559,4 +584,56 @@ model DeliveryStock {
   @@index([deliveryManId])
   @@index([productId])
   @@index([lotId])
+}
+
+model Plan {
+  id          String   @id @default(cuid())
+  name        String
+  price       Int
+  maxProducts Int
+  maxUsers    Int
+  features    Json?
+  createdAt   DateTime @default(now())
+
+  stores Store[]
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id      String @id @default(cuid())
+  storeId String @unique
+  store   Store  @relation(fields: [storeId], references: [id])
+
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id])
+
+  status SubscriptionStatus @default(ACTIVE)
+
+  currentPeriodEnd DateTime
+  createdAt        DateTime @default(now())
+
+  @@index([planId])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  storeId   String
+  amount    Int
+  status    PaymentStatus @default(PENDING)
+  reference String?
+
+  createdAt DateTime @default(now())
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
 }

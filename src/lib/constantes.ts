@@ -12,7 +12,7 @@ export const sidebarItems = {
     { label: "Stock", href: "/products", icon: Box },
     { label: "E-Stock", href: "/deliveryStock", icon: BikeIcon },
 
-    { label: "Pedidos", href: "/orders", icon: ShoppingCart },
+    { label: "Encomendas", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },
 
     { label: "Loja", href: "/store/products", icon: Store },
@@ -30,14 +30,24 @@ export const sidebarItems = {
 
   ],
 
+  STORE_SALES: [
+    // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
+    { label: "Painel", href: "/perfil", icon: Store },
+    { label: "Encomendas", href: "/orders", icon: ShoppingCart },
+    // { label: "Pedidos", href: "/orders", icon: ShoppingCart },
+    // { label: "Finanças", href: "/finances", icon: Wallet },
+
+  ],
+
   ADMIN: [
-    { label: "Painel", href: "/stores", icon: LayoutDashboard },
+    { label: "Painel", href: "/perfil", icon: LayoutDashboard },
     { label: "Team", href: "/parceiros", icon: Users2 },
-    { label: "Produtos", href: "/products", icon: Box },
-    { label: "Pedidos", href: "/orders", icon: ShoppingCart },
+    { label: "Stock", href: "/products", icon: Box },
+    { label: "E-Stock", href: "/deliveryStock", icon: BikeIcon },
+
+    { label: "Encomendas", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },
 
     { label: "Loja", href: "/store/products", icon: Store },
-
   ],
 }

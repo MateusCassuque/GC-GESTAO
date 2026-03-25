@@ -143,13 +143,13 @@ export default function OrdersPage() {
     if (isSaving) return <LogoLoading />
 
     return (
-        <div className="container mx-auto py-6 space-y-6 px-4 mb-20">
+        <div className="container mx-auto py-6 space-y-6 sm:px-6 mb-20">
             {/* Header */}
             <>
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                            Pedidos
+                            Gerir Vendas
                         </h1>
                         <p className="text-muted-foreground mt-1">
                             Gerencie todos os pedidos da sua loja
@@ -221,8 +221,8 @@ export default function OrdersPage() {
                             <SelectContent>
                                 <SelectItem value="all">Todos</SelectItem>
                                 <SelectItem value="today">Hoje</SelectItem>
-                                <SelectItem value="week">Esta semana</SelectItem>
-                                <SelectItem value="month">Este mês</SelectItem>
+                                <SelectItem value="week">a Semana</SelectItem>
+                                <SelectItem value="month">a um Mês</SelectItem>
                             </SelectContent>
                         </Select>
 
@@ -403,7 +403,7 @@ export default function OrdersPage() {
                                 setPage(page - 1)
                             }}>
                                 <ArrowLeft />
-                                Voltar
+                                {/* Voltar */}
                             </Button> : null}
                         </div>
 
@@ -416,7 +416,7 @@ export default function OrdersPage() {
                                 setPage(page ? page + 1 : 2)
                                 setCursorNext(cursor == 0 ? 2 : cursor + 1)
                             }}>
-                                Proxímo
+                                {/* Proxímo */}
                                 <ArrowRight />
                             </Button> : null}
                         </div>
