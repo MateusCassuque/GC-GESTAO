@@ -7,18 +7,14 @@ import { useEffect } from "react"
 import { motion } from "framer-motion"
 
 export function DashboardChartPremium() {
-    const { chart, loading, getGrafic } = useFinance()
+    const { chart, getGrafic } = useFinance()
     const { currentStore } = useStore()
-    
+
     useEffect(() => {
         if (currentStore?.id) {
-            getGrafic()
+           getGrafic()
         }
-
-    }, [currentStore])
-
-
-    if (loading) return <LogoLoading />
+    }, [currentStore?.id])
 
 
     const data = chart?.labels.map((dia, i) => ({

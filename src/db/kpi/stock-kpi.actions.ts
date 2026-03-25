@@ -21,7 +21,7 @@ export async function getStockKPIs(storeId: string) {
         ])
 
         const totalReceitas = products.reduce(
-            (acc, p) => acc + (p?.price||0) * p.stock,
+            (acc, p) => acc + (p?.price || 0) * p.stock,
             0
         )
 
@@ -43,7 +43,7 @@ export async function getStockKPIs(storeId: string) {
         ) * -1
 
         const totalSallesValue = history.filter(e => e.type === 'OUT' && (e.reason === 'ORDER_CREATE' || e.reason === 'DELIVERY_SALLE')).reduce(
-            (acc, p) => acc + (p.quantity * (p.product?.price||0)),
+            (acc, p) => acc + (p.quantity * (p.product?.price || 0)),
             0
         ) * -1
 
@@ -114,25 +114,65 @@ export async function getDeliveryStockKPI(storeId: string) {
 
 export async function getStockManKPI(deliveryManId: string) {
     try {
-        const dlyRes = await prisma.deliveryStock.groupBy({
-            by: ['productId', 'unitCost', 'salePrice'],
-            orderBy: { salePrice: 'asc' },
-            where: {
-                deliveryManId,
-                quantityRemaining: {
-                    gt: 0
+        const [dlyRes, entregas] = await Promise.all([
+            prisma.deliveryStock.groupBy({
+                by: ['productId', 'unitCost', 'salePrice'],
+                orderBy: { salePrice: 'asc' },
+                where: {
+                    deliveryManId,
+                    quantityRemaining: {
+                        gt: 0
+                    }
+                },
+                // _count: { deliveryManId: true },
+                // _sum: { quantityRemaining: true, quantityAssigned: true, quantitySold: true, quantityReturned: true }
+                _sum: { quantityRemaining: true, quantityAssigned: true, quantityReturned: true, quantitySold: true }
+            }),
+
+            prisma.order.findMany({
+                where: {
+                    delivery: { deliveryManId },
+                }, include: {
+                    transactions: true
                 }
-            },
-            _count: { deliveryManId: true },
-            // _sum: { quantityRemaining: true, quantityAssigned: true, quantitySold: true, quantityReturned: true }
-            _sum: { quantityRemaining: true, quantityAssigned: true, quantityReturned: true, quantitySold: true }
-        })
+            }),
+        ])
+
 
         const totalConsigned = dlyRes.reduce((acc, dly) => acc + (dly.salePrice || 0) * (dly._sum.quantityRemaining || 1), 0)
         const totalUnidades = dlyRes.reduce((acc, dly) => acc + (dly._sum.quantityRemaining || 1), 0)
-        const totalDeliverys = dlyRes.reduce((acc, dly) => acc + dly._count.deliveryManId, 0)
 
-        return { success: true, data: { totalDeliverys, totalConsigned, totalUnidades } }
+
+        const deliverySalles = dlyRes.reduce((acc, dly) => acc + (dly._sum.quantitySold || 0), 0)
+        const deliverySallesValue = dlyRes.reduce((acc, dly) => acc + (dly.salePrice || 0) * (dly._sum.quantitySold || 0), 0)
+        const totalDevolvido = dlyRes.reduce((acc, dly) => acc + (dly._sum.quantityReturned || 0), 0)
+        const entregasRealizadas = entregas.filter(dly => dly.status === 'ENTREGUE')
+        let p = 0
+        let pp = 0
+
+
+        for (const en of entregas) {
+            const trsP = en.transactions.filter(e => e.category === 'ENTREGA' && e.status === 'PENDENTE')
+            const trs = en.transactions.filter(e => e.category === 'ENTREGA' && e.status === 'REALIZADA')
+
+            p += trs.reduce((acc, tr) => acc + tr.amount, 0)
+            pp += trsP.reduce((acc, tr) => acc + tr.amount, 0)
+        }
+
+        const totalPendente = pp * -1
+        const totalFacturado = p * -1
+
+        return {
+            success: true, data: {
+                deliverySalles,
+                deliverySallesValue,
+                totalDevolvido,
+                totalConsigned,
+                totalUnidades,
+                totalFacturado,
+                totalPendente,
+            }
+        }
     } catch (error) {
         return { success: false, error: 'Erro ao buscar dados' }
     }

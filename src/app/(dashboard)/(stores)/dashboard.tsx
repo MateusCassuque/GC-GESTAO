@@ -70,7 +70,7 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-6">
+                {false ? <div className="flex items-center gap-6">
                     <Button asChild size={'sm'} variant={'outline'}>
                         <Link href={`http://${currentStore?.slug}.${baseUrl[0]}`}>
                             Modo Cliente <Eye />
@@ -78,17 +78,17 @@ export default function DashboardPage() {
                     </Button>
 
                     <Button size={'sm'} variant={'outline'}
-                    onPointerLeave={()=>setCopy(false)}
-                     onClick={async (e) => {
-                        e.stopPropagation()
-                        e.preventDefault()
-                        await navigator.clipboard.writeText(`http://${currentStore?.slug}.${baseUrl[0]}`)
-                        setCopy(true)
-                    }}
-                    className='cursor-pointer' >
+                        onPointerLeave={() => setCopy(false)}
+                        onClick={async (e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            await navigator.clipboard.writeText(`http://${currentStore?.slug}.${baseUrl[0]}`)
+                            setCopy(true)
+                        }}
+                        className='cursor-pointer' >
                         Copiar link {copy ? <CopyCheck /> : <Copy />}
                     </Button>
-                </div>
+                </div> : null}
 
                 {/* Cabeçalho description */}
                 <div>

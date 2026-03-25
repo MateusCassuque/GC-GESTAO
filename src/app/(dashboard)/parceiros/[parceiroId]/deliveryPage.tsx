@@ -3,16 +3,45 @@
 import { Grid3X3, List, Plus, Truck, } from 'lucide-react'
 import { StatCard } from '@/components/admin/stat-card'
 import { OrderModal } from '../../orders/components/OrderModal/OrderModal'
-import { useState, useMemo, useEffect } from 'react'
 import { UserOrderCard } from '../components/userOrderCard'
 import { useOrderModal } from '@/store/orderModalStore'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { IUser, OrderWithRelations } from '@/types'
-import { useStock, useUserStore } from '@/store'
+import { useOrderStore, useStock, useUserStore } from '@/store'
 import { DeliveryStockModal } from '../../deliveryStock/components/deliveryStockModal'
 import { DeliveryStockCard } from '../../deliveryStock/components/DeliveryCard'
 import { useDeliveryStock } from '@/store/stock/useDeliveryStockModal'
 import { Button } from '@/components/ui/button'
+import { formatCurrency } from '@/lib/utils'
+
+import { useEffect, useState, useMemo } from 'react'
+import { Input } from '@/components/ui/input'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
+import {
+    Search,
+    Filter,
+    Grid3x3,
+    Calendar,
+} from 'lucide-react'
+import { OrderStatus } from '@prisma/client'
+
+const statusFilterOptions = [
+    { value: 'all', label: 'Todos os status' },
+    { value: 'PENDENTE', label: 'Pendente' },
+    { value: 'CONFIRMADA', label: 'Confirmada' },
+    { value: 'EM_PREPARACAO', label: 'Em Preparação' },
+    { value: 'PRONTA', label: 'Pronta' },
+    { value: 'EM_ENTREGA', label: 'Em Rota' },
+    { value: 'ENTREGUE', label: 'Entregue' },
+    { value: 'CANCELADA', label: 'Cancelada' },
+]
 
 
 interface props {
@@ -21,12 +50,41 @@ interface props {
 
 export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     const { openViewModal } = useOrderModal()
-    const [mode, setMode] = useState('list')
-    const { fetchStockDeliveryMan, stockDeliveryMan } = useStock()
-    const { OpenModal } = useDeliveryStock()
     const { currentUser } = useUserStore()
-
     const owner = currentUser?.id === deliveryMen.id
+    const [mode, setMode] = useState(owner ? 'grid' : 'list')
+    const { getDeliveryManStock, stockDeliveryMan, getDeliveryManKPI, deliveryStockkpi } = useStock()
+    const { OpenModal } = useDeliveryStock()
+
+
+    const [data, setdata] = useState('')
+    const [statusFilter, setStatusFilter] = useState('all')
+    const [dayFilter, setDayFilter] = useState<'today' | 'yesterday' | 'tomorrow' | 'future' | 'nextMonth'>('today')
+    const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+    const { fetchOrders, fetchOrdersKPi, setFilters, KPi, isLoading: loading, isRefresh, isSaving, orders, filters, nextCursor, pages } = useOrderStore()
+
+    const p = nextCursor ? 1 : 0
+    const pN = ((pages / 6.) + 0.4).toPrecision(1)
+    const [cursor, setCursorNext] = useState(filters.page || 0)
+    const [page, setPage] = useState(p)
+
+    // Carrega pedidos iniciais
+    useEffect(() => {
+        if (currentUser?.id) {
+            // fetchOrders(currentStore.id)
+        }
+    }, [currentUser])
+
+
+    // Aplica filtros quando mudam
+    useEffect(() => {
+        setFilters({ status: statusFilter === 'all' ? 'all' as OrderStatus : statusFilter as OrderStatus })
+        setFilters({ deliveredAt: data })
+        cursor != 1 ? setFilters({ page: cursor }) : setFilters({ page: undefined })
+
+        // if (currentStore?.id) fetchOrders(currentStore.id)
+    }, [statusFilter, fetchOrders, data, cursor])
+
 
     const [search, setSearch] = useState('')
 
@@ -59,7 +117,17 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     )
 
     useEffect(() => {
-        if (deliveryMen.deliveryMan?.id && !owner) fetchStockDeliveryMan(deliveryMen.deliveryMan.id)
+        if (deliveryMen.deliveryMan?.id && !owner) {
+            getDeliveryManKPI(deliveryMen.deliveryMan.id)
+            getDeliveryManStock(deliveryMen.deliveryMan.id)
+        }
+    }, [deliveryMen])
+
+
+    useEffect(() => {
+        if (deliveryMen.deliveryMan?.id) {
+            getDeliveryManKPI(deliveryMen.deliveryMan.id)
+        }
     }, [deliveryMen])
 
     return (
@@ -97,121 +165,267 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                 {deliveryMen?.role === 'DELIVERY' && (<>
                     <StatCard
                         icon={Truck}
-                        title='Entregas'
+                        title='Encomendas'
                         value={Entregas.length}
-                        growth={parseFloat(((entreges.length / Entregas.length) * 100).toFixed(2)) || 0}
-                        delay={0.5}
+                        delay={0.1}
                     />
 
-                    <StatCard
-                        icon={Truck}
-                        title='Pendentes'
-                        value={pendentes.length}
-                        growth={parseFloat(((pendentes.length / Entregas.length) * 100).toFixed(2)) || 0}
-                        delay={0.5}
-                    />
-                    {/* <StatCard
-                        icon={Truck}
-                        title='Pendentes'
-                        value={pendentes.length}
-                        growth={parseFloat(((pendentes.length / Entregas.length) * 100).toFixed(2)) || 0}
-                        delay={0.5}
-                    /> */}
                     <StatCard
                         icon={Truck}
                         title='Finalizadas'
                         value={entreges.length}
                         growth={parseFloat(((entreges.length / Entregas.length) * 100).toFixed(2)) || 0}
+                        delay={0.2}
+                    />
+
+                    <StatCard
+                        icon={Truck}
+                        title='Pendentes'
+                        value={pendentes.length}
+                        delay={0.3}
+                    />
+
+                    <StatCard
+                        icon={Truck}
+                        title='Total Em stock'
+                        value={deliveryStockkpi?.totalUnidades}
+                        delay={0.4}
+                    />
+
+                    <StatCard
+                        icon={Truck}
+                        title='Total Vendido'
+                        value={deliveryStockkpi?.deliverySalles}
+                        description={<p className='text-sm text-muted-foreground p-2'>{formatCurrency(deliveryStockkpi?.deliverySallesValue || 0)}</p>}
                         delay={0.5}
                     />
+
+                    <StatCard
+                        icon={Truck}
+                        title='Facturamento Total'
+                        value={formatCurrency(deliveryStockkpi?.totalFacturado || 0)}
+                        delay={0.6}
+                        mode='success'
+                    />
+
+                    <StatCard
+                        icon={Truck}
+                        title='Total a Receber'
+                        value={formatCurrency(deliveryStockkpi?.totalPendente || 0)}
+                        delay={0.7}
+                        mode='panding'
+                    />
+
+                    <StatCard
+                        icon={Truck}
+                        title='Valores Total em Stock'
+                        value={formatCurrency(deliveryStockkpi?.totalConsigned || 0)}
+                        delay={0.8}
+                    />
+
                 </>)}
             </div>
+            {/* {JSON.stringify(deliveryStockkpi)} */}
+            <>
 
-            {!owner ?
-                <>
+                {!owner ? <Tabs defaultValue={mode} onValueChange={setMode}>
 
-                    <Tabs defaultValue={mode} onValueChange={setMode}>
-
-                        <div className="w-full flex not-sm:items-center  sm:flex-col not-sm:justify-between justify-end">
-                            <div className="m-4">
-                                <Button
-                                    className="w-full"
-                                    onClick={(e) => {
-                                        e.stopPropagation()
-                                        e.preventDefault()
-                                        OpenModal('ASSIGN', undefined, deliveryMen.deliveryManId)
-                                    }}> {'Atribuir'} <Plus /></Button>
-                            </div>
-                            <div className="sm:w-full sm: justify-end sm:flex">
-                                <TabsList className='gap-2'>
-                                    <TabsTrigger value={'list'}> <List /> </TabsTrigger>
-                                    <TabsTrigger value={'grid'}> <Grid3X3 /> </TabsTrigger>
-                                </TabsList>
-                            </div>
+                    <div className="w-full flex not-sm:items-center  sm:flex-col not-sm:justify-between justify-end">
+                        <div className="m-4">
+                            <Button
+                                className="w-full"
+                                onClick={(e) => {
+                                    e.stopPropagation()
+                                    e.preventDefault()
+                                    OpenModal('ASSIGN', undefined, deliveryMen.deliveryManId)
+                                }}> {'Atribuir'} <Plus /></Button>
                         </div>
-                    </Tabs>
+                        <div className="sm:w-full sm: justify-end sm:flex">
+                            <TabsList className='gap-2'>
+                                <TabsTrigger value={'list'}> <List /> </TabsTrigger>
+                                <TabsTrigger value={'grid'}> <Grid3X3 /> </TabsTrigger>
+                            </TabsList>
+                        </div>
+                    </div>
+                </Tabs>
+                    : null}
 
-
-                    {mode === 'grid'
-                        ? <>
-                            {[...statusType].length ? <Tabs defaultValue={status} onValueChange={setStatus}>
-                                <TabsList className=''>
-                                    {[...statusType].map(e => (
-                                        <TabsTrigger value={e}>{e}</TabsTrigger>
-                                    ))}
-                                </TabsList>
-
-                                <TabsContent value={status}>
-                                    {filteredOrders.length > 0 ? (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                            {filteredOrders.map((delivery) => {
-                                                const order = delivery.orders?.find((e, k) => k === 0)
-
-                                                if (!order) return null
-                                                return (
-                                                    <UserOrderCard
-                                                        key={order.id}
-                                                        order={order}
-                                                        onView={() => {
-                                                            openViewModal({
-                                                                ...order
-                                                            } as OrderWithRelations)
-                                                        }}
-                                                    />
-                                                )
-                                            })}
-                                        </div>
-                                    ) : <p>Nenhuma informação disponível</p>}
-                                </TabsContent>
-                            </Tabs> : undefined}
-                        </> : <>
-                            {/* <DeliveryStockTable stock={stockDeliveryMan} /> */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                {stockDeliveryMan.map((e) => {
-                                    return (
-                                        <DeliveryStockCard
-                                            deliveryManId={deliveryMen.id || ''}
-                                            qtDevolvido={e.quantityReturned}
-                                            qtInicial={e.quantityAssigned}
-                                            qtVendido={e.quantitySold}
-                                            restante={e.quantityRemaining}
-                                            titulo={e.product?.name}
-                                            key={e.id}
-                                            totalPendente={e.totalPendente}
-                                            items={e.totalQtPendente}
-                                            deliveryStock={e}
-                                        />
-                                    )
-                                })}
+                {mode === 'grid'
+                    ? <>
+                        {/* Filters Bar */}
+                        <div className="flex flex-col lg:flex-row gap-4">
+                            <div className="flex-1 flex items-center gap-2 bg-muted/30 rounded-lg p-1 not-sm:my-5">
+                                <Search className="h-4 w-4 text-muted-foreground ml-2" />
+                                <Input
+                                    placeholder="Buscar por ID, cliente ou telefone..."
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                                />
                             </div>
-                        </>
-                    }
 
-                    <OrderModal />
-                    <DeliveryStockModal />
+                            <div className="flex flex-wrap gap-4 space-y-4">
 
-                </>
-                : undefined}
+
+                                <div className=" flex gap-2">
+                                    <Select onValueChange={e => { setdata(e); setDayFilter(data as "today" | "yesterday" | "tomorrow" | "future" | "nextMonth") }}>
+                                        <SelectTrigger className="w-37.5">
+                                            <Calendar className="h-4 w-4 mr-2" />
+                                            <SelectValue placeholder="Período" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">Todos</SelectItem>
+                                            <SelectItem value="today">Hoje</SelectItem>
+                                            <SelectItem value="week">Esta semana</SelectItem>
+                                            <SelectItem value="month">Este mês</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+
+                                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                                        <SelectTrigger className="w-45">
+                                            <Filter className="h-4 w-4 mr-2" />
+                                            <SelectValue placeholder="Status" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {statusFilterOptions.map((option) => (
+                                                <SelectItem key={option.value} value={option.value}>
+                                                    {option.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+
+                                <div className="">
+                                    <Input
+                                        type='date'
+                                        onChange={(e) => {
+                                            e.stopPropagation()
+                                            e.preventDefault()
+                                            setdata(e.target.value)
+                                        }}
+                                    />
+                                </div>
+
+                                <Tabs value={viewMode} onValueChange={(v: any) => setViewMode(v)}>
+                                    <TabsList>
+                                        <TabsTrigger value="grid">
+                                            <Grid3x3 className="h-4 w-4" />
+                                        </TabsTrigger>
+                                        <TabsTrigger value="list">
+                                            <List className="h-4 w-4" />
+                                        </TabsTrigger>
+                                    </TabsList>
+                                </Tabs>
+                            </div>
+
+
+                        </div>
+
+                        {/* Buttons filters */}
+                        <div className="flex flex-wrap gap-4">
+                            <Button size={'sm'} variant={dayFilter === 'yesterday' ? 'default' : 'outline'} onClick={(e) => {
+                                e.preventDefault()
+                                e.stopPropagation()
+                                setDayFilter('yesterday')
+                                setdata('yesterday')
+                            }}>Ontem</Button>
+
+                            <Button size={'sm'} variant={dayFilter === 'today' ? 'default' : 'outline'} onClick={(e) => {
+                                e.preventDefault()
+                                e.stopPropagation()
+                                setdata('today')
+                                setDayFilter('today')
+                            }}>Hoje</Button>
+
+                            <Button size={'sm'} variant={dayFilter === 'tomorrow' ? 'default' : 'outline'} onClick={(e) => {
+                                e.preventDefault()
+                                e.stopPropagation()
+                                setDayFilter('tomorrow')
+                                setdata('tomorrow')
+                            }}>Amanhã</Button>
+
+                            <Button size={'sm'} variant={dayFilter === 'future' ? 'default' : 'outline'} onClick={(e) => {
+                                e.preventDefault()
+                                e.stopPropagation()
+                                setDayFilter('future')
+                                setdata('future')
+                            }}>Esta Semana</Button>
+
+                            <Button size={'sm'} variant={dayFilter === 'nextMonth' ? 'default' : 'outline'} onClick={(e) => {
+                                e.preventDefault()
+                                e.stopPropagation()
+                                setDayFilter('nextMonth')
+                                setdata('nextMonth')
+                            }}>Esta Mês</Button>
+                        </div>
+
+                        {/* Results Info */}
+                        <div className="flex justify-between items-center text-sm text-muted-foreground">
+                            <p>
+                                Mostrando {filteredOrders.length} {filteredOrders.length === 1 ? 'pedido' : 'pedidos'}
+                            </p>
+                        </div>
+
+                        {[...statusType].length ? <Tabs defaultValue={status} onValueChange={setStatus}>
+                            <TabsList className=''>
+                                {[...statusType].map(e => (
+                                    <TabsTrigger value={e}>{e}</TabsTrigger>
+                                ))}
+                            </TabsList>
+
+                            <TabsContent value={status}>
+                                {filteredOrders.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                        {filteredOrders.map((delivery) => {
+                                            const order = delivery.orders?.find((e, k) => k === 0)
+
+                                            if (!order) return null
+                                            return (
+                                                <UserOrderCard
+
+                                                    key={order.id}
+                                                    order={order}
+                                                    onView={() => {
+                                                        openViewModal({
+                                                            ...order
+                                                        } as OrderWithRelations)
+                                                    }}
+                                                />
+                                            )
+                                        })}
+                                    </div>
+                                ) : <p>Nenhuma informação disponível</p>}
+                            </TabsContent>
+                        </Tabs> : undefined}
+                    </> : <>
+                        {/* <DeliveryStockTable stock={stockDeliveryMan} /> */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {stockDeliveryMan.map((e) => {
+                                return (
+                                    <DeliveryStockCard
+                                        deliveryManId={deliveryMen.id || ''}
+                                        qtDevolvido={e.quantityReturned}
+                                        qtInicial={e.quantityAssigned}
+                                        qtVendido={e.quantitySold}
+                                        restante={e.quantityRemaining}
+                                        titulo={e.product?.name}
+                                        key={e.id}
+                                        totalPendente={e.totalPendente}
+                                        items={e.totalQtPendente}
+                                        deliveryStock={e}
+                                    />
+                                )
+                            })}
+                        </div>
+                    </>
+                }
+
+                <OrderModal />
+                <DeliveryStockModal />
+
+            </>
         </div>
     )
 }

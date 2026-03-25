@@ -130,7 +130,7 @@ export const useFinance = create<FinanceState>((set, get) => ({
     },
 
     getGrafic: async () => {
-        set({ loading: true })
+        // set({ loading: true })
         try {
             const res = await getDailyTransactionsChartPremium()
 

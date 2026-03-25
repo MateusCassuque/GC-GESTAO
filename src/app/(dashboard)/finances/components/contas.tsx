@@ -124,11 +124,11 @@ export default function Contas() {
 
             <Tabs defaultValue="Entradas" className="my-10">
                 <div className="sm:flex items-center justify-between">
-                    <TabsList className="flex justify-end dark:bg-primary my-5">
+                    <TabsList className="flex justify-end dark:bg-primary my-5 w-full">
                         <TabsTrigger value="Entradas">Entradas<ArrowDown /> </TabsTrigger>
                         <TabsTrigger value="Saidas">Saidas <ArrowUp /> </TabsTrigger>
                         <TabsTrigger value="despesas">Despesas <GitPullRequestClosed /> </TabsTrigger>
-                        <TabsTrigger value="CMV">CMV <ChartArea /> </TabsTrigger>
+                        <TabsTrigger value="CMV" className="not-sm:hidden">CMV <ChartArea /> </TabsTrigger>
 
                     </TabsList>
 

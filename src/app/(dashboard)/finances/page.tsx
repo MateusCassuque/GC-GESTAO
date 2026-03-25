@@ -13,7 +13,7 @@ import Contas from "./components/contas"
 
 
 
-export default function DashboardPage() {
+export default function FinancePage() {
     const { loading, fetchContas, fetchKPI, getGrafic } = useFinance()
     const { fetchKPI: fetchStockKPI, } = useStock()
     const { currentStore } = useStore()
@@ -25,10 +25,9 @@ export default function DashboardPage() {
             fetchKPI(currentStore.id)
             fetchStockKPI(currentStore.id)
             fetchContas(currentStore.id)
-            // getGrafic()
         }
 
-    }, [currentStore])
+    }, [currentStore?.id])
 
     return (
         <div className="p-6 space-y-6">
@@ -63,35 +62,6 @@ export default function DashboardPage() {
                             setPage('contas')
                         }} >Contas <GitBranchIcon />
                     </Button>
-
-                    {/* <Button
-                        size={'sm'}
-                        variant={page === 'Movimentos' ? 'default' : 'outline'}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            setPage('Movimentos')
-                        }} >Movimentos <ListMusicIcon />
-                    </Button> */}
-
-                    {/* <Button
-                        size={'sm'}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            openModal('CREATE')
-                        }} >Nova Despesa <Plus /></Button>
-
-                    <Button
-                        size={'sm'}
-                        variant={'secondary'}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            openModal('NEW_ACCOUNT')
-                        }} >Nova Conta <FolderPlus /></Button>
-
-                     */}
                 </div>
             </div>
 

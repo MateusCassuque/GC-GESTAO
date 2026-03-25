@@ -1,4 +1,8 @@
+import { useUserStore } from "@/store"
 import { Store, Wallet, Users2, Box, ShoppingCart, BikeIcon, LayoutDashboard } from "lucide-react"
+const { currentUser } = useUserStore.getState()
+
+
 
 export const sidebarItems = {
   STORE_OWNER: [
@@ -20,7 +24,7 @@ export const sidebarItems = {
   DELIVERY: [
     // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
     { label: "Painel", href: "/perfil", icon: Store },
-    { label: "stock", href: "/deliveryStock", icon: Box },
+    { label: "stock", href: `/parceiros/e-stock`, icon: Box },
     // { label: "Pedidos", href: "/orders", icon: ShoppingCart },
     // { label: "Finanças", href: "/finances", icon: Wallet },
 

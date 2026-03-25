@@ -47,11 +47,11 @@ export default function Pagamentos() {
             </div>
 
             <Tabs defaultValue="Receber">
-                <div className="sm:flex items-center justify-between">
+                <div className="sm:flex flex-col items-end justify-center">
 
-                    <TabsList className="flex justify-end  my-5">
-                        <TabsTrigger value="Receber">Contas a Receber <ArrowUp /> </TabsTrigger>
-                        <TabsTrigger value="Pagar">Contas a Pagar<ArrowDown /> </TabsTrigger>
+                    <TabsList className="flex justify-end  my-5 w-full">
+                        <TabsTrigger value="Receber">{`Contas a Receber`.toUpperCase()} <ArrowUp /> </TabsTrigger>
+                        <TabsTrigger value="Pagar">{`Contas a Pagar`.toUpperCase()}<ArrowDown /> </TabsTrigger>
                     </TabsList>
 
                     <div className="flex flex-wrap items-center gap-4">

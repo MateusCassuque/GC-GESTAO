@@ -32,6 +32,13 @@ interface StockState {
         totalConsigned: number,
         totalUnidades: number
         totalPendente: number
+
+        totalDevolvido: number,
+        deliverySalles: number,
+        deliverySallesValue: number,
+
+        totalFacturado:number
+        totalpendente:number
     },
 
     fetchKPI: (storeId: string) => Promise<void>
@@ -39,7 +46,8 @@ interface StockState {
     getProduct: (id: string) => Promise<void>
     fetchDeliveryKPI: (storeId: string) => Promise<void>
     fetchStockDelivery: (storeId: string) => Promise<void>
-    fetchStockDeliveryMan: (id: string) => Promise<void>
+    getDeliveryManStock: (id: string) => Promise<void>
+    getDeliveryManKPI: (id: string) => Promise<void>
 
     updateProduct: (id: string, data: Partial<IProdutoCreate>) => Promise<void | string>
     createProduct: (data: IProdutoCreate) => Promise<void | string>
@@ -106,15 +114,6 @@ export const useStock = create<StockState>((set, get) => ({
             }
         } finally { set({ loading: false }) }
     },
-
-    fetchStockDeliveryMan: async (id) => {
-        set({ loading: true })
-        try {
-            const res = await axios.get(`/api/stock/delivery/${id}`)
-            if (res.data.success) set({ stockDeliveryMan: res.data.data })
-        } finally { set({ loading: false }) }
-    },
-
 
     createProduct: async (data) => {
         set({ loading: true })
@@ -241,5 +240,21 @@ export const useStock = create<StockState>((set, get) => ({
         } catch (er) {
             toast.error('Erro ao ajustar Stock', { position: 'top-center' })
         } finally { set({ loading: false }) }
-    }
+    },
+
+    getDeliveryManStock: async (id) => {
+        set({ loading: true })
+        try {
+            const res = await axios.get(`/api/stock/delivery/${id}`)
+            if (res.data.success) set({ stockDeliveryMan: res.data.data })
+        } finally { set({ loading: false }) }
+    },
+
+    getDeliveryManKPI: async (id) => {
+        set({ loading: true })
+        try {
+            const res = await axios.get(`/api/stock/kpi/${id}`)
+            if (res.data.success) set({ deliveryStockkpi: res.data.data })
+        } finally { set({ loading: false }) }
+    },
 }))

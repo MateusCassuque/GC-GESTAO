@@ -7,7 +7,7 @@ import Topbar from "@/components/layout/dropButton"
 import { Sidebar } from "@/components/shared"
 import { getTheme } from "@/lib/theme"
 import { ThemeProvider } from "@/provider/theme"
-import { useUserStore } from "@/store"
+import { useUsers, useUserStore } from "@/store"
 import { useDashboardStore } from "@/store/stock/dashboard-store"
 import { useStore } from "@/store/useStore"
 import { usePathname } from "next/navigation"
@@ -17,6 +17,7 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
   const { authenticateUser, currentUser, loading } = useUserStore()
   const { setUserStore, currentStore } = useStore()
   const { fetchKpis, KPI, } = useDashboardStore()
+  const { fetchUserById } = useUsers()
 
   const finalTheme = getTheme(currentStore?.theme)
 
@@ -27,13 +28,17 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
   }, [authenticateUser])
 
   useEffect(() => {
-    if (currentStore?.id) {
+    if (currentStore?.id && (currentUser?.role === 'ADMIN' || currentUser?.role === 'STORE_OWNER')) {
       fetchKpis(currentStore.id)
     }
   }, [fetchKpis, currentStore, currentUser])
 
   useEffect(() => {
     if (currentUser?.store?.id) setUserStore(currentUser.store)
+  }, [currentUser])
+
+  useEffect(() => {
+    if (currentUser?.id && (currentUser?.role === 'DELIVERY' || currentUser?.role === 'STORE_SALES')) fetchUserById(currentUser.id)
   }, [currentUser])
 
   const path = usePathname()

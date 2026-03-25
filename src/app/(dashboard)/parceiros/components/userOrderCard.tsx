@@ -209,8 +209,15 @@ export const UserOrderCard: React.FC<OrderCardProps> = ({ order, onView }) => {
 
                                     <Form {...form}> <form>
                                         {
-                                            order.status === 'PRONTA' ? <StatusSelect form={form} mode='run' notBord />
-                                                : order.status === 'EM_ENTREGA' ? <StatusSelect form={form} mode='stop' notBord />
+                                            order.status === 'EM_PREPARACAO' ||
+                                                order.status === 'CONFIRMADA' ||
+                                                order.status === 'PENDENTE'
+                                                ? <StatusSelect form={form} mode='run' notBord />
+                                                : order.status === 'EM_ENTREGA' ?
+                                                    <>
+                                                        {(currentParceiro?.role === 'ADMIN' || currentParceiro?.role === 'STORE_OWNER' || currentParceiro?.role === 'STORE_SALES')
+                                                            ? < StatusSelect form={form} mode='stop' notBord /> : null}
+                                                    </>
                                                     : undefined
                                         }
                                     </form> </Form>
@@ -226,13 +233,13 @@ export const UserOrderCard: React.FC<OrderCardProps> = ({ order, onView }) => {
                                         Editar
                                     </DropdownMenuItem> : undefined}
                                     <DropdownMenuSeparator />
-                                    <DropdownMenuItem
+                                    {/* <DropdownMenuItem
                                         onClick={(e) => { e.stopPropagation(); toast.info('Em construção') }}
                                         className="text-red-600 focus:text-red-600"
                                     >
                                         <Trash2 className="mr-2 h-4 w-4" />
                                         Excluir
-                                    </DropdownMenuItem>
+                                    </DropdownMenuItem> */}
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>

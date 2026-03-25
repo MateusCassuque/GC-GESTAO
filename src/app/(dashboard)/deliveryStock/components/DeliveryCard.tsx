@@ -51,7 +51,7 @@ export const DeliveryStockCard: React.FC<props> = ({ deliveryStock, deliveryManI
                             {deliveryStock ?
                                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                     <DollarSign className="h-4 w-4" />
-                                    <span className="truncate">Preço - {deliveryStock.salePrice} </span>
+                                    <span className="truncate">Preço - {formatCurrency(deliveryStock.salePrice||0)} </span>
                                 </div>
                                 : undefined
                             }
@@ -106,7 +106,7 @@ export const DeliveryStockCard: React.FC<props> = ({ deliveryStock, deliveryManI
                         <div className="flex-1">
                             <div className="flex items-center gap-2">
                                 <span className="text-sm font-medium">{titulo}</span>
-                                <Badge variant="outline" className="text-xs">
+                                <Badge variant="default" className="text-xs">
                                     {restante} {restante === 1 ? 'item restante' : 'itens restantes'}
                                 </Badge>
                             </div>
@@ -118,7 +118,7 @@ export const DeliveryStockCard: React.FC<props> = ({ deliveryStock, deliveryManI
                         <div className="flex items-center gap-2 text-sm">
                             {/* <User className="h-4 w-4 text-muted-foreground" /> */}
                             <span className="truncate"> Total Atribuido </span>
-                            <Badge className="truncate"> {qtInicial} </Badge>
+                            <Badge className="truncate" variant={'outline'}> {qtInicial} </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground flex items-center gap-1">
                             <Box className="h-3 w-3" />

@@ -43,7 +43,6 @@ export function OrderModal({ onClose }: IOrderModal) {
         setStep,
         setDirection,
         loadCustomers,
-        loadProducts,
         closeModal
     } = useOrderModal()
 
@@ -56,7 +55,7 @@ export function OrderModal({ onClose }: IOrderModal) {
             // loadProducts(currentStore.id)
             loadCustomers(currentStore.id)
         }
-    }, [isOpen, currentStore?.id, loadProducts])
+    }, [isOpen, currentStore?.id])
 
     // Reset ao abrir
     useEffect(() => {
