@@ -56,7 +56,10 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
     //   )} />
     <main>
       <div className="flex items-start">
-        <Sidebar role={currentUser?.role || ''} />
+
+        <div className="hidden md:flex flex-col fixed z-50 top-0 left-0 md:w-[20.7%] lg:w-[12.7%] h-screen bg-card border-r">
+            <Sidebar role={currentUser?.role || ''} />
+        </div>
 
 
         {/* Drop dawn Menu fixed right */}
@@ -64,8 +67,8 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
           <Topbar />
         </div>
 
-        <div className="border-l w-full min-h-screen scroll-auto">
-          <div className="mt-20">
+        <div className="border-l w-full h-screen scroll-auto">
+          <div className="mt-20 sm:ml-[20%] lg:ml-[12%]">
             {children}
           </div>
         </div>

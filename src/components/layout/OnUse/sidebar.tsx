@@ -33,7 +33,7 @@ export function Sidebar({ role, }: { role: string }) {
       initial={{ x: -100, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 100 }}
-      className="hidden md:flex flex-col sm:w-[20%] lg:w-[15%]  p-4"
+      className="hidden md:flex flex-col p-4"
     >
       <div className="px-4 flex flex-col items-center justify-center border-b mb-1">
         <Image
