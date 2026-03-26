@@ -146,7 +146,7 @@ export default function OrdersPage() {
         <div className="container mx-auto py-6 space-y-6 sm:px-6 mb-20">
             {/* Header */}
             <>
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-1">
                     <div>
                         <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
                             Gerir Vendas
@@ -212,7 +212,7 @@ export default function OrdersPage() {
                 <div className="flex flex-wrap gap-4 space-y-4">
 
 
-                    <div className=" flex gap-2">
+                    <div className=" flex gap-2 not-sm:w-[90%] not-sm:ml-1">
                         <Select onValueChange={e => { setdata(e); setDayFilter(data as "today" | "yesterday" | "tomorrow" | "future" | "nextMonth") }}>
                             <SelectTrigger className="w-37.5">
                                 <Calendar className="h-4 w-4 mr-2" />
@@ -242,7 +242,7 @@ export default function OrdersPage() {
                     </div>
 
 
-                    <div className="">
+                    <div className="not-sm:ml-2">
                         <Input
                             type='date'
                             onChange={(e) => {
@@ -253,7 +253,7 @@ export default function OrdersPage() {
                         />
                     </div>
 
-                    <Tabs value={viewMode} onValueChange={(v: any) => setViewMode(v)}>
+                    <Tabs value={viewMode} onValueChange={(v: any) => setViewMode(v)} className='not-sm:hidden'>
                         <TabsList>
                             <TabsTrigger value="grid">
                                 <Grid3x3 className="h-4 w-4" />
@@ -269,7 +269,7 @@ export default function OrdersPage() {
             </div>
 
             {/* Buttons filters */}
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-4 not-sm:ml-1">
                 <Button size={'sm'} variant={dayFilter === 'yesterday' ? 'default' : 'outline'} onClick={(e) => {
                     e.preventDefault()
                     e.stopPropagation()
@@ -330,7 +330,7 @@ export default function OrdersPage() {
             </div>
 
             {/* Results Info */}
-            <div className="flex justify-between items-center text-sm text-muted-foreground">
+            <div className="flex justify-between items-center text-sm text-muted-foreground not-sm:mx-1">
                 <p>
                     Mostrando {filteredOrders.length} {filteredOrders.length === 1 ? 'pedido' : 'pedidos'}
                 </p>
@@ -363,7 +363,7 @@ export default function OrdersPage() {
                     )}
                 </motion.div>
             ) : viewMode === 'grid' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 sm:gap-4 mb-20 mx-1">
                     {filteredOrders.map((order: any) => (
                         <OrderCard
                             key={order.id}
