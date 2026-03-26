@@ -363,7 +363,7 @@ export default function OrdersPage() {
                     )}
                 </motion.div>
             ) : viewMode === 'grid' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 sm:gap-4 mb-20 mx-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 sm:gap-4 mx-1 not-sm:space-y-6">
                     {filteredOrders.map((order: any) => (
                         <OrderCard
                             key={order.id}
@@ -377,7 +377,7 @@ export default function OrdersPage() {
                     ))}
                 </div>
             ) : (
-                <div className="space-y-2">
+                <div className="space-y-2 not-sm:space-y-6">
                     {filteredOrders.map((order: any) => (
                         <OrderCard
                             key={order.id}
@@ -394,7 +394,7 @@ export default function OrdersPage() {
 
             {filteredOrders.length != 0 && (
                 <>
-                    <div className={`flex flex-wrap min-w-full ${'justify-between'} items-center`}>
+                    <div className={`flex flex-wrap min-w-full ${'justify-between'} items-center mb-20`}>
                         <div className="">
                             {(cursor > 1) ? <Button variant={'outline'} size={'sm'} key={'back'} onClick={(e) => {
                                 e.stopPropagation()
