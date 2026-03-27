@@ -45,8 +45,8 @@ async function uploadFile(formData: FormData) {
     revalidatePath('/')
 }
 
-export async function uploadToCloudinary(file: File, folder: string): Promise<ICloudinaryUploadResult> {
-    return new Promise(async (resolve, reject) => {
+export function uploadToCloudinary(file: File, folder: string): Promise<ICloudinaryUploadResult> {
+    return new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
             { folder },
             (error, result) => {
@@ -55,12 +55,14 @@ export async function uploadToCloudinary(file: File, folder: string): Promise<IC
             }
         )
 
-
-        const bufferStream = new stream.PassThrough()
-        file.arrayBuffer().then(arrayBuffer => {
-            bufferStream.end(Buffer.from(arrayBuffer))
-            bufferStream.pipe(uploadStream)
-        })
+        file.arrayBuffer()
+            .then(arrayBuffer => {
+                const buffer = Buffer.from(arrayBuffer)
+                const streamRes = new stream.PassThrough()
+                streamRes.end(buffer)
+                streamRes.pipe(uploadStream)
+            })
+            .catch(reject)
     })
 }
 
@@ -171,7 +173,7 @@ export async function getCloudinarySignature() {
 
 export async function createImage(url: string, fileId: string, productid: string, position: number) {
     try {
-        const data=await prisma.productImages.create({
+        const data = await prisma.productImages.create({
             data: {
                 url,
                 fileId,
