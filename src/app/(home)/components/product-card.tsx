@@ -4,10 +4,10 @@ import Link from "next/link"
 import { motion } from "framer-motion"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ShoppingCart, Star } from "lucide-react"
+import { ShoppingBag, ShoppingCart, Star } from "lucide-react"
 import { IProduto } from "@/types"
 import { formatCurrency } from "@/lib/utils"
-
+import Image from "next/image"
 
 interface props {
     product: IProduto
@@ -30,8 +30,10 @@ export default function ProductCard({ product }: props) {
 
                         <img
                             src={product.productImages?.length ? product.productImages[0].url : product.store?.logo || '/placeholder.png'}
-                            className="w-full h-44 object-cover rounded-lg"
+                            className="w-full h-56 object-cover rounded-lg"
                         />
+
+                       
 
                         {true && (
                             <span className="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded">
@@ -65,12 +67,9 @@ export default function ProductCard({ product }: props) {
 
                 </div>
 
-                <Button size="sm" className="w-full mt-3">
-
-                    <ShoppingCart className="w-4 h-4 mr-2" />
-
-                    Carrinho
-
+                <Button size="lg" className="w-full">
+                    Comprar Agora
+                    <ShoppingBag />
                 </Button>
 
             </Card>
