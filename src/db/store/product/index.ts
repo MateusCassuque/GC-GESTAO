@@ -75,7 +75,11 @@ export async function GetProductId(id: string) {
 
         const product = await prisma.product.findUniqueOrThrow({
             where: { id },
-            include: { category: { select: { name: true } } }
+            include: { 
+                productImages: true,
+                store: true,
+                category: { select: { name: true } } 
+            }
         })
 
         // Get Relationad Products
@@ -88,7 +92,8 @@ export async function GetProductId(id: string) {
             },
 
             include: {
-                productImages: true
+                productImages: true,
+                store: true
             },
 
             orderBy: {
