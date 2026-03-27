@@ -11,27 +11,27 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
 
     return (
 
-        <div className="sticky mx-1 top-24 space-y-6 border p-6 rounded-xl">
+        <div className="sticky not-sm:border-none sm:mx-1 top-24 space-y-6 border sm:p-6 rounded-xl">
 
-            <h1 className="text-2xl font-bold">
+            <h1 className="sm:text-2xl text-xl font-bold">
                 {product.name}
             </h1>
 
             <Rating rating={4.5} />
 
-            <p className="text-3xl font-bold text-primary">
+            <p className="sm:text-3xl text-2xl font-bold text-primary">
                 {formatCurrency(product.price)}
             </p>
 
             <StockInfo stock={product.stock} />
 
             <div className="flex items-center gap-4">
-                <Button size="sm" variant="outline">
+                {/* <Button size="sm" variant="outline">
                     <ShoppingCart className="mr-2 h-5 w-5" />
-                    Adicionar ao Carrinho
-                </Button>
+                    Add no Carrinho
+                </Button> */}
 
-                <Button size="sm">
+                <Button size="lg">
                     Comprar Agora
                     <ShoppingBag />
                 </Button>

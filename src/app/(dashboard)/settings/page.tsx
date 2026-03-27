@@ -33,9 +33,9 @@ export default function SettingsPage() {
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
                 <TabsList className="grid w-full grid-cols-2 lg:w-100">
                     <TabsTrigger value="user">Dados do Usuário</TabsTrigger>
-                    <TabsTrigger value="store">
+                    {currentUser && (currentUser.role === 'ADMIN' || currentUser?.role === 'STORE_OWNER') ? <TabsTrigger value="store">
                         {currentUser?.storeId ? 'Configurações da Loja' : 'Registrar Loja'}
-                    </TabsTrigger>
+                    </TabsTrigger> : null}
                 </TabsList>
 
                 <TabsContent value="store">

@@ -8,7 +8,7 @@ export default function RelatedProducts({ products }: { products: IProduto[] }) 
 
         <div className="space-y-6">
 
-            <h2 className="text-2xl font-bold">
+            <h2 className="text-2xl font-bold mx-2">
                 Produtos relacionados
             </h2>
 

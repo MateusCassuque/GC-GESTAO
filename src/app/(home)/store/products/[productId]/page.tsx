@@ -34,17 +34,21 @@ export default function ProductDetails() {
 
             <div className="flex flex-2 not-sm:grid gap-10">
 
-                <ProductGallery images={['/placeholder.png', '/images/placeholder1.png', '/images/placeholder2.png', '/placeholder.png', '/images/placeholder1.png', '/images/placeholder2.png', '/images/placeholder1.png', '/images/placeholder2.png', '/images/placeholder1.png', '/images/placeholder2.png', '/images/placeholder1.png', '/images/placeholder2.png', '/images/placeholder1.png', '/images/placeholder2.png']} />
+                {currentProduct.productImages?.length ? <ProductGallery images={currentProduct.productImages} />
+                    : null}
 
-                <ProductBuyBox product={currentProduct} />
-
+                <div className="mx-auto">
+                    <ProductBuyBox product={currentProduct} />
+                </div>
             </div>
 
-            <ProductReviews reviews={[
-                { rating: 3, comment: 'Bom produto', id: 'dsas2531s' },
-                { rating: 2, comment: 'Demorou a chegar', id: '52352f' },
-                { rating: 5, comment: 'Produto bom de mais', id: '457fg' }
-            ]} />
+            <div className="mx-2">
+                <ProductReviews reviews={[
+                    { rating: 3, comment: 'Bom produto', id: 'dsas2531s' },
+                    { rating: 2, comment: 'Demorou a chegar', id: '52352f' },
+                    { rating: 5, comment: 'Produto bom de mais', id: '457fg' }
+                ]} />
+            </div>
 
             <RelatedProducts products={relacionados} />
 

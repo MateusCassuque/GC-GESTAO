@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import Image from "next/image"
-export default function ProductGallery({ images }: { images: string[] }) {
+import { IProductImage } from "@/types/image"
+export default function ProductGallery({ images }: { images: IProductImage[] }) {
 
     const [selected, setSelected] = useState(images[0])
 
@@ -17,9 +18,9 @@ export default function ProductGallery({ images }: { images: string[] }) {
                     <Image
                         width={80}
                         height={80}
-                        alt=""
-                        key={i}
-                        src={img}
+                        alt={img.id}
+                        key={img.id}
+                        src={img.url}
                         onClick={() => setSelected(img)}
                         className="w-20 h-20 object-cover rounded cursor-pointer border"
                     />
@@ -31,8 +32,8 @@ export default function ProductGallery({ images }: { images: string[] }) {
             <div className=" relative sm:w-227.5 sm:min-h-[625] min-h-75">
 
                 <Image
-                    alt=""
-                    src={selected}
+                    alt={selected.id}
+                    src={selected.url}
                     fill
                     className=" object-cover rounded-xl"
                 />
@@ -42,8 +43,8 @@ export default function ProductGallery({ images }: { images: string[] }) {
             <div className="flex gap-2 mt-4 sm:hidden notsm:sr-only max-w-full overflow-auto">
                 {images.map((img, i) => (
                     <img
-                        key={i}
-                        src={img}
+                        key={img.id}
+                        src={img.url}
                         onClick={() => setSelected(img)}
                         className="w-20 h-20 object-cover rounded cursor-pointer"
                     />
