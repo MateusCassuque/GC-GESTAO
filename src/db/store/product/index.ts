@@ -47,6 +47,9 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
                 isActive: true,
                 stock: { gt: 0 }
             },
+            include: {
+                productImages: true
+            },
 
             orderBy:
                 sort === "price_asc"
