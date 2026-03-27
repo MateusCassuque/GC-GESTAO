@@ -16,6 +16,7 @@ export const loginSchema = z.object({
 
 export const registerSchema = loginSchema.extend({
   name: z.string().max(100, 'O Nome deve conter no maxímo 100 caracteres').min(3, "O Nome deve ter pelo menos 3 caracteres"),
+  terms: z.boolean(),
   role: z.enum(["ADMIN", "STORE_OWNER", "STORE_STAFF", "DELIVERY", "CUSTOMER"], {
     errorMap: () => ({ message: "Selecione um perfil." }),
   }),

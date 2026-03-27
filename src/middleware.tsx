@@ -69,7 +69,9 @@ export default async function middleware(request: NextRequest) {
       '/cadastrar',
       '/terms-and-privacy',
       '/confirmacao',
-      '/placeholder.png'
+      '/placeholder.png',
+      '/privacidade',
+      '/termos'
     ]
 
     // 🏪 SUBDOMÍNIO → loja

@@ -92,7 +92,7 @@ export const AuthForm = ({ login }: IAuthProps) => {
                 <CadastroForm />
               )}
 
-              <SocialAuth action={GoogleLogin} />
+              {/* <SocialAuth action={GoogleLogin} /> */}
             </>
           }
         </>

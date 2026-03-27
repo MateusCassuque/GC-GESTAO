@@ -11,6 +11,8 @@ import { InputWithIcon, SelectWithIcon } from "../lib"
 
 import { useRouter } from "next/navigation"
 import { useUserStore } from "@/store"
+import { Checkbox } from "../ui/checkbox"
+import Link from "next/link"
 
 type CadastroFormValues = z.infer<typeof registerSchema>
 
@@ -112,6 +114,28 @@ export default function CadastroForm() {
             </FormItem>
           )}
         />
+
+
+        <FormField
+          control={form.control}
+          name="terms"
+          render={({ field }) => (
+            <FormItem>
+              <div className="flex items-center gap-2">
+                <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                <label>
+                  Eu concordo com os <Button variant={'link'} asChild><Link href="/termos">Termos</Link></Button> e{" "}
+                  <Button variant={'link'} asChild><Link href="/privacidade">Privacidade</Link></Button>
+                </label>
+              </div>
+              {/* <FormDescription>Escolha o tipo de conta que pretende.</FormDescription> */}
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+
+
 
         {/* <FormField
           control={form.control}
