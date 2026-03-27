@@ -86,6 +86,11 @@ export async function GetProductId(id: string) {
                 isActive: true,
                 stock: { gt: 0 }
             },
+
+            include: {
+                productImages: true
+            },
+
             orderBy: {
                 // price: 'asc',
                 createdAt: 'desc'
