@@ -10,7 +10,7 @@ export const sidebarItems = {
     { label: "Painel", href: "/perfil", icon: LayoutDashboard },
     { label: "Team", href: "/parceiros", icon: Users2 },
     { label: "Stock", href: "/products", icon: Box },
-    { label: "E-Stock", href: "/deliveryStock", icon: BikeIcon },
+    // { label: "E-Stock", href: "/deliveryStock", icon: BikeIcon },
 
     { label: "Encomendas", href: "/orders", icon: ShoppingCart },
     { label: "Finanças", href: "/finances", icon: Wallet },

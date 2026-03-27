@@ -238,7 +238,8 @@ export default function StockPage() {
                 <div className=" flex gap-4">
                     <Button asChild variant={'outline'}>
                         <Link href={'/deliveryStock'}>
-                            Stock com Entregadores
+                            E-Stock
+                            <BikeIcon />
                         </Link>
                     </Button>
                     <Button onClick={() => { OpenModal('CREATE', categories) }} >
