@@ -104,7 +104,6 @@ export const StoreDropMenu: React.FC = () => {
 }
 
 export default function StoreTopbar() {
-  const pathname = usePathname()
   sidebarItems
   const moble = useMediaQuery('(max-width:600px)')
 
@@ -113,7 +112,7 @@ export default function StoreTopbar() {
     <>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur md:px-6">
         <div className="flex items-center gap-2">
-          <Link href={'/store'} className="flex items-center gap-2">
+          <Link href={'/store/products'} className="flex items-center gap-2">
             <Image
               alt={"Logotipo do GC"}
               src={'/placeholder.png'}

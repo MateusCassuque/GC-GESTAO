@@ -57,6 +57,8 @@ export default function PropertyImagesStep() {
             index
         )
 
+        if (res) closeModal()
+
         setImages((prev) => {
             const copy = [...prev]
             copy[index].uploadedUrl = response.secure_url
