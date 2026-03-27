@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import axios from 'axios'
 import { IStore, IStoreCreate, IStoreShow } from '@/types'
 import { toast } from 'sonner'
+import { useUserStore } from './userStore'
 
 interface StoreState {
     stores: IStore[]
@@ -18,7 +19,7 @@ interface StoreState {
 
     setCurrentStore: (storeData: Partial<IStoreCreate>) => Promise<void>
     createStore: (data: IStoreCreate, ownerId: string) => Promise<void | string>
-    updateStore: (id: string, data: Partial<IStoreCreate>) => Promise<void>
+    updateStore: (id: string, data: Partial<IStoreCreate>) => Promise<void | string>
 
     deleteStore: (id: string) => Promise<void>
 }
@@ -78,6 +79,10 @@ export const useStore = create<StoreState>((set) => ({
             if (res.data.success) {
                 set(state => ({ stores: state.stores.map(s => s.id === id ? res.data.data : s) }))
                 set({ currentStore: res.data.data })
+                toast.success('Alterações registradas com sucesso✅')
+                const { authenticateUser } = useUserStore.getState()
+                await authenticateUser()
+                return 'ok'
             } else toast.error('Erro ao salvar configurações da loja')
 
         } finally { set({ loading: false }) }

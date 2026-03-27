@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { ChevronLeft, ImagePlus, Loader2, Send } from 'lucide-react'
-import { getCloudinarySignature } from '@/db/user/cloudinary'
+import { getCloudinarySignature, uploadToCloudinary } from '@/db/user/cloudinary'
 import ImagesShow from './imagesShow'
 import { ImageDropzone } from './imageDropzone'
 import { useStockMovement } from '@/store/stock/useStockModal'
@@ -49,52 +49,18 @@ export default function PropertyImagesStep() {
 
     // 🚀 Upload individual file
     const uploadSingleFile = async (f: UploadedFile, index: number) => {
-        const { timestamp, signature, apiKey, cloudName } = await getCloudinarySignature()
-        const formData = new FormData()
-        formData.append('file', f.file)
-        formData.append('api_key', apiKey)
-        formData.append('timestamp', timestamp.toString())
-        formData.append('signature', signature)
-        formData.append('upload_preset', 'unsigned')
+        const response = await uploadToCloudinary(f.file, 'tudoAqui/produtos')
+        const res = await createImages(
+            response.secure_url as string,
+            response.public_id as string,
+            product?.id || '',
+            index
+        )
 
-        return new Promise<void>((resolve, reject) => {
-            const xhr = new XMLHttpRequest()
-            xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`)
-
-            xhr.upload.onprogress = (e) => {
-                if (e.lengthComputable) {
-                    const percent = Math.round((e.loaded / e.total) * 100)
-                    setImages((prev) => {
-                        const copy = [...prev]
-                        copy[index].progress = percent
-                        return copy
-                    })
-                }
-            }
-
-            xhr.onload = async () => {
-                if (xhr.status === 200) {
-                    const response = JSON.parse(xhr.responseText)
-
-                    await createImages(
-                        response.secure_url as string,
-                        response.public_id as string,
-                        product?.id || '',
-                        index
-                    )
-
-                    setImages((prev) => {
-                        const copy = [...prev]
-                        copy[index].uploadedUrl = response.secure_url
-                        return copy
-                    })
-
-                    resolve()
-                } else reject(xhr.responseText)
-            }
-
-            xhr.onerror = reject
-            xhr.send(formData)
+        setImages((prev) => {
+            const copy = [...prev]
+            copy[index].uploadedUrl = response.secure_url
+            return copy
         })
     }
 

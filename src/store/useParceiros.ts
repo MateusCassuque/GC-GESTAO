@@ -5,6 +5,7 @@ import { IUser } from '@/types';
 import { IUserData } from '@/db/user/internalUser';
 import { UserRole, UserStatus } from '@prisma/client';
 import { useStore } from './useStore';
+import { useUserStore } from './userStore';
 
 interface IFilters {
     status?: UserStatus
@@ -76,14 +77,14 @@ export const useUsers = create<UserState>((set, get) => ({
     },
 
     fetchUserById: async (userId) => {
-         set({ loading: true })
+        set({ loading: true })
         try {
 
             const res = await axios.get(`/api/users/${userId}`)
             if (res.data.success) {
                 set({ currentParceiro: res.data.data })
             }
-        } finally {  set({ loading: false }) }
+        } finally { set({ loading: false }) }
     },
 
 
@@ -113,6 +114,8 @@ export const useUsers = create<UserState>((set, get) => ({
             if (res.data.success) {
                 set(state => ({ users: state.users.map(u => u.id === id ? res.data.data : u) }))
                 toast.success('Alterações registradas com sucesso✅')
+                const { authenticateUser } = useUserStore.getState()
+                await authenticateUser()
                 return res.data.data.id
             }
 
