@@ -45,7 +45,7 @@ async function uploadFile(formData: FormData) {
     revalidatePath('/')
 }
 
-async function uploadToCloudinary(file: File, folder: string): Promise<ICloudinaryUploadResult> {
+export async function uploadToCloudinary(file: File, folder: string): Promise<ICloudinaryUploadResult> {
     return new Promise(async (resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
             { folder },

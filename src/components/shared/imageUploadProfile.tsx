@@ -10,7 +10,7 @@ import { ImageUp, Pen } from "lucide-react"
 import { useState } from "react"
 import { useImage } from "./useImage"
 import { ShowImage } from "../layout"
-import { getCloudinarySignature } from "@/db/user/cloudinary"
+import { getCloudinarySignature, uploadToCloudinary } from "@/db/user/cloudinary"
 import { useStore, useUsers, useUserStore } from "@/store"
 import { toast } from "sonner"
 
@@ -52,56 +52,66 @@ export const UploadProfile: React.FC<props> = ({ image, isBanner, isLogo }) => {
         try {
             setLoading(true)
             if (currentUser?.id && currentStore?.id && file) {
-                const { timestamp, signature, apiKey, cloudName } = await getCloudinarySignature()
-                const formData = new FormData()
-                formData.append('file', file)
-                // formData.append('api_key', apiKey)
-                formData.append('timestamp', timestamp.toString())
-                // formData.append('signature', signature)
-                formData.append('upload_preset', 'unsigned')
 
-                return new Promise<void>((resolve, reject) => {
-                    const xhr = new XMLHttpRequest()
-                    xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`)
-
-                    // xhr.upload.onprogress = (e) => {
-                    //     if (e.lengthComputable) {
-                    //         const percent = Math.round((e.loaded / e.total) * 100)
-                    //         setImages((prev) => {
-                    //             const copy = [...prev]
-                    //             copy[index].progress = percent
-                    //             return copy
-                    //         })
-                    //     }
-                    // }
-
-                    xhr.onload = async () => {
-                        if (xhr.status === 200) {
-                            const response = JSON.parse(xhr.responseText)
-
-                            isLogo ? updateStore(currentStore.id, {
-                                logo: response.secure_url as string,
-                                fileId: response.public_id as string,
-                            }) : await updateUser(currentUser.id, {
-                                image: response.secure_url as string,
-                                fileId: response.public_id as string,
-                            })
-
-                            // setImages((prev) => {
-                            //     const copy = [...prev]
-                            //     copy[index].uploadedUrl = response.secure_url
-                            //     return copy
-                            // })
-
-                            resolve()
-                        } else {
-                            reject(xhr.responseText)
-                        }
-                    }
-
-                    xhr.onerror = reject
-                    xhr.send(formData)
+                const response = await uploadToCloudinary(file, 'tudoAqui')
+                isLogo ? updateStore(currentStore.id, {
+                    logo: response.secure_url as string,
+                    fileId: response.public_id as string,
+                }) : await updateUser(currentUser.id, {
+                    image: response.secure_url as string,
+                    fileId: response.public_id as string,
                 })
+
+                // const { timestamp, signature, apiKey, cloudName } = await getCloudinarySignature()
+                // const formData = new FormData()
+                // formData.append('file', file)
+                // // formData.append('api_key', apiKey)
+                // formData.append('timestamp', timestamp.toString())
+                // // formData.append('signature', signature)
+                // formData.append('upload_preset', 'unsigned')
+
+                // return new Promise<void>((resolve, reject) => {
+                //     const xhr = new XMLHttpRequest()
+                //     xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`)
+
+                //     // xhr.upload.onprogress = (e) => {
+                //     //     if (e.lengthComputable) {
+                //     //         const percent = Math.round((e.loaded / e.total) * 100)
+                //     //         setImages((prev) => {
+                //     //             const copy = [...prev]
+                //     //             copy[index].progress = percent
+                //     //             return copy
+                //     //         })
+                //     //     }
+                //     // }
+
+                //     xhr.onload = async () => {
+                //         if (xhr.status === 200) {
+                //             const response = JSON.parse(xhr.responseText)
+
+                //             isLogo ? updateStore(currentStore.id, {
+                //                 logo: response.secure_url as string,
+                //                 fileId: response.public_id as string,
+                //             }) : await updateUser(currentUser.id, {
+                //                 image: response.secure_url as string,
+                //                 fileId: response.public_id as string,
+                //             })
+
+                //             // setImages((prev) => {
+                //             //     const copy = [...prev]
+                //             //     copy[index].uploadedUrl = response.secure_url
+                //             //     return copy
+                //             // })
+
+                //             resolve()
+                //         } else {
+                //             reject(xhr.responseText)
+                //         }
+                //     }
+
+                //     xhr.onerror = reject
+                //     xhr.send(formData)
+                // })
 
             } else {
                 toast.warning('Arquivo ou IDs não fornecido, por favor actualiza a página')
