@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { ArrowDown, ArrowDown10, BikeIcon, Box, Boxes, ChartArea, ChartColumn, Container, Eye, EyeOff, FilePen, FileText, MoreHorizontal, Search, ShieldClose, ShoppingBag, ShoppingCart, ShoppingCartIcon, Star, Store, Truck, } from 'lucide-react'
+import { ArrowDown, ArrowDown10, BikeIcon, Box, Boxes, ChartArea, ChartColumn, Container, Eye, EyeOff, FilePen, FileText, MoreHorizontal, Plus, Search, ShieldClose, ShoppingBag, ShoppingCart, ShoppingCartIcon, Star, Store, Truck, } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
 import { StockTableSkeleton } from './components/StockTableSkeleton'
@@ -243,7 +243,8 @@ export default function StockPage() {
                         </Link>
                     </Button>
                     <Button onClick={() => { OpenModal('CREATE', categories) }} >
-                        Criar Produto
+                        Novo Produto
+                        <Plus />
                     </Button>
                 </div>
             </div>

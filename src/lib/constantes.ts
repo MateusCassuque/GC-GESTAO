@@ -16,9 +16,6 @@ export const sidebarItems = {
     { label: "Finanças", href: "/finances", icon: Wallet },
 
     { label: "Loja", href: "/store/products", icon: Store },
-
-
-
   ],
 
   DELIVERY: [
