@@ -64,6 +64,7 @@ export default async function middleware(request: NextRequest) {
     // 📂 rotas públicas
     const publicPaths = [
       '/',
+      '/store/products',
       '/entrar',
       '/entrar',
       '/cadastrar',
@@ -87,6 +88,8 @@ export default async function middleware(request: NextRequest) {
       response.headers.set('x-tenant', subdomain || '')
       return response
     }
+
+    if (pathname.startsWith('/store/products/')) return NextResponse.next()
 
     if (publicPaths.includes(pathname)) {
       if ((pathname === '/entrar' || pathname === '/cadastrar') && session) {

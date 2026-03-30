@@ -37,9 +37,21 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
                 </Button>
             </div>
 
-            <p className="text-sm text-muted-foreground">
-                {product.color}
-            </p>
+            {product.description && (
+                <p className="text-sm ">
+                    {`${product.description}`}
+                </p>
+            )}
+
+            {product.lots?.map((lot) => (
+                <>
+                    {lot.variante?.map((value: any) => (
+                        <p className="text-sm text-muted-foreground">
+                            {`${value}`}
+                        </p>
+                    ))}
+                </>
+            ))}
 
         </div>
 

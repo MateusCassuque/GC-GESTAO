@@ -48,7 +48,8 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
                 stock: { gt: 0 }
             },
             include: {
-                productImages: true
+                store: true,
+                productImages: true,
             },
 
             orderBy:
@@ -78,6 +79,7 @@ export async function GetProductId(id: string) {
             include: { 
                 productImages: true,
                 store: true,
+                lots: true,
                 category: { select: { name: true } } 
             }
         })

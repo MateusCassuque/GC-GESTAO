@@ -1,6 +1,7 @@
 'use server'
 
 import { createNotification } from '@/db'
+import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderFormData } from '@/types'
@@ -194,7 +195,8 @@ export async function getOrderById(orderId: string) {
                     include: {
                         deliveryMan: true
                     }
-                }
+                },
+                orderHistories: true
             },
         })
 
@@ -206,11 +208,14 @@ export async function getOrderById(orderId: string) {
 
 export async function createOrder(storeId: string, data: OrderFormData) {
     try {
+        const session = await auth()
         const start = data.deliveredAt ? new Date(data.deliveredAt).toISOString() : new Date().toISOString()
 
         if (!data.customerId && !data.customer?.name) {
             return { success: false, error: 'Cliente não informado' }
         }
+
+        if (!session) return { success: false, error: 'Vendedor não autorizado' }
 
         // Calcula total
         const total = data.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
@@ -258,6 +263,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                             lotId: item.lotId
                         }))
                     },
+                    salerId: session.user.id
                 },
             })
 
@@ -382,6 +388,15 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     }
                 })
             }
+
+            await prisma.orderHistory.create({
+                data: {
+                    orderId: newOrder.id,
+                    userid: session.user.id,
+                    tipo: 'new',
+                    descricao: `Pedido registrado por ${session.user.name} - ${session.user.role === 'STORE_OWNER' ? 'Gerente' : 'Vendedor'}`
+                }
+            })
 
             return newOrder
         })

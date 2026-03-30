@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/prisma'
 import { IProduto, IProdutoCreate } from '@/types'
 import { StockHistoryReason, StockHistoryType } from '@prisma/client'
+import { checkPlanLimit } from '../plans'
 
 
 /* ======================================================
@@ -16,6 +17,18 @@ import { StockHistoryReason, StockHistoryType } from '@prisma/client'
 export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>) {
     try {
         const { name, price, stock, categoryId, storeId, middleStock, slowStock, variante: vBruto, categoryName, cost, expiryAt, description } = dataRecevid
+
+
+        const plan = await checkPlanLimit(storeId)
+
+        const count = await prisma.product.count({
+            where: { storeId }
+        })
+
+        if (count >= plan.maxProducts) {
+            throw new Error("Limite do plano atingido")
+        }
+
 
         const variante = vBruto?.map((e: { key: string, valor: string }) => {
             return `${e.key}: ${e.valor}`
@@ -73,7 +86,7 @@ export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>)
 
         return { success: true, data: response }
     } catch (error) {
-        return { success: false, error: 'Produto não registrado, algo correu mal.' }
+        return { success: false, error: (error as Error).message || 'Produto não registrado, algo correu mal.' }
     }
 }
 
@@ -95,7 +108,7 @@ export async function updateProduct(productId: string, data: Partial<IProdutoCre
 
         return { success: true, data: res }
     } catch (error) {
-        return { success: false, error: 'Erro ao actualizar Produto' }
+        return { success: false, error: (error as Error).message || 'Erro ao actualizar Produto' }
 
     }
 }
@@ -224,7 +237,7 @@ export async function listProducts(storeId: string) {
 
         return { success: true, data: pr }
     } catch (error) {
-        return { success: false, error: 'Erro ao buscar pedidos' }
+        return { success: false, error: (error as Error).message || 'Erro ao buscar pedidos' }
     }
 }
 
@@ -251,7 +264,7 @@ export async function getProductById(productId: string) {
         // console.log(product?.lots[0].stockHistories)
         return { success: true, data: product }
     } catch (error) {
-        return { success: false, error: 'Erro ao buscar dados' }
+        return { success: false, error: (error as Error).message || 'Erro ao buscar dados' }
     }
 }
 

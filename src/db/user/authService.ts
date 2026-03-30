@@ -7,51 +7,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from "@/lib/prisma"
 import { CriptPassword } from "@/lib/criptPass"
 
-// export async function mapUserToAuth(user: any): Promise<Omit<IUserAuth, 'password'> | Error> {
-//   const pessoa = user.Profile?.[0]
-//   const identidade = pessoa?.identidades?.[0]
-//   const address = pessoa?.Address?.[0]
 
-//   return {
-//     id: user.id,
-//     role: user.role,
-//     status: user.status,
-//     name: user.name,
-//     email: user.email,
-//     balance: user.balance,
-//     image: user.image,
-//     // password: user.password,
-//     emailVerified: user.emailVerified,
-//     createdAt: user.createdAt,
-//     updatedAt: user.updatedAt,
-
-//     pessoa: pessoa && {
-//       id: pessoa.id,
-//       nome: pessoa.nome,
-//       Apelido: pessoa.Apelido,
-//       genero: pessoa.genero,
-//       pais: pessoa.pais,
-//       telefone: pessoa.telefone,
-//       bio: pessoa.bio,
-
-//       identidade: identidade && {
-//         id: identidade.id,
-//         numero: identidade.numero,
-//         tipo: identidade.tipo,
-//       },
-
-//       address: address && {
-//         id: address.id,
-//         rua: address.rua,
-//         bairro: address.bairro,
-//         comuna: address.comuna,
-//         municipio: address.municipio,
-//         provincia: address.provincia,
-//         pais: address.pais,
-//       },
-//     },
-//   }
-// }
 
 export async function getAuthenticatedEmail(): Promise<string> {
   const session = await auth()
@@ -74,7 +30,9 @@ export async function authLoad(): Promise<Omit<IUserAuth, 'password'> | Error> {
         store: {
           include: {
             balances: true,
-            transactions: true
+            transactions: true,
+            subscriptions: { include:{plan: true} },
+            payments: true,
           }
         },
       },

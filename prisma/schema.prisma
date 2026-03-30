@@ -249,6 +249,8 @@ model Store {
   financialAccounts FinancialAccount[]
 
   plans Plan[]
+
+  payments Payment[]
 }
 
 model ProductCategory {
@@ -588,7 +590,7 @@ model DeliveryStock {
 
 model Plan {
   id          String   @id @default(cuid())
-  name        String
+  name        String   @unique
   price       Int
   maxProducts Int
   maxUsers    Int
@@ -623,7 +625,10 @@ model Payment {
   status    PaymentStatus @default(PENDING)
   reference String?
 
+  store     Store    @relation(fields: [storeId], references: [id])
   createdAt DateTime @default(now())
+
+  @@index([storeId])
 }
 
 enum PaymentStatus {

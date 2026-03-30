@@ -3,10 +3,11 @@ import axios from 'axios'
 import { IStore, IStoreCreate, IStoreShow } from '@/types'
 import { toast } from 'sonner'
 import { useUserStore } from './userStore'
+import { Plan } from '@prisma/client'
 
 interface StoreState {
     stores: IStore[]
-
+    plans: Plan[]
     currentStore?: IStoreShow
     currentStoreSlug?: IStoreShow
 
@@ -15,6 +16,7 @@ interface StoreState {
 
     fetchStore: (slug: string) => Promise<void>
     fetchStores: () => Promise<void>
+    getPlans: () => Promise<void>
     setUserStore: (store: IStoreShow) => Promise<void>
 
     setCurrentStore: (storeData: Partial<IStoreCreate>) => Promise<void>
@@ -27,7 +29,7 @@ interface StoreState {
 export const useStore = create<StoreState>((set) => ({
     stores: [],
     loading: false,
-
+    plans: [],
     setCurrentStore: async (storeData) => {
         set(state => ({ currentStoreData: { ...state.currentStoreData, ...storeData } }))
     },
@@ -93,6 +95,14 @@ export const useStore = create<StoreState>((set) => ({
         try {
             await axios.delete(`/api/store/${id}`)
             set(state => ({ stores: state.stores.filter(s => s.id !== id) }))
+        } finally { set({ loading: false }) }
+    },
+
+    getPlans: async () => {
+        set({ loading: true })
+        try {
+            const res = await axios.get(`/api/plans`)
+            set({ plans: res.data.data })
         } finally { set({ loading: false }) }
     }
 }))

@@ -179,7 +179,7 @@ export async function getFinancialKPIs(storeId: string): Promise<KPIResponse> {
 }
 
 
-export async function getDailyTransactionsChartPremium() {
+export async function getDailyTransactionsChartPremium(storeId:string) {
     const today = new Date()
     const startDate = new Date()
     startDate.setDate(today.getDate() - 29) // últimos 30 dias incluindo hoje
@@ -188,6 +188,7 @@ export async function getDailyTransactionsChartPremium() {
     const grouped = await prisma.transaction.groupBy({
         by: ["category", "createdAt"],
         where: {
+            storeId,
             createdAt: { gte: startDate },
             AND: [
                 { category: { not: 'TRANSFERENCIA' } },

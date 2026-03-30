@@ -14,11 +14,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Form, FormField, FormMessage } from '@/components/ui/form'
 import { InputWithIcon, TextAreaWithIcon } from '@/components/lib'
 import { useRouter } from 'next/navigation'
+import Pricing, { IPlan } from '@/app/(home)/components/home/components/pricing'
 
 
 export function StoreRegistrationCard() {
     const [step, setStep] = useState(1)
-    const { currentUser,authenticateUser } = useUserStore()
+    const { currentUser, authenticateUser } = useUserStore()
+    const [selected, setSelected] = useState<IPlan>()
     const { currentStore, loading, createStore, currentStoreData, setCurrentStore } = useStore()
     const route = useRouter()
     const formStep1 = useForm<StoreSettings1>({
@@ -75,6 +77,7 @@ export function StoreRegistrationCard() {
         const response = await createStore({
             name: currentStoreData?.name || '',
             description: currentStoreData?.description,
+            planId: selected?.id || '',
             ...currentStoreData
         }, currentUser.id)
 
@@ -84,7 +87,11 @@ export function StoreRegistrationCard() {
         }
 
         setStep(1)
-        return 
+        return
+    }
+
+    const handleSelectPlan = (plan: IPlan) => {
+        setSelected(F)
     }
 
     return (
@@ -101,8 +108,8 @@ export function StoreRegistrationCard() {
 
             {/* Progress Steps */}
             <div className="flex items-center justify-between mx-6">
-                {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex items-center">
+                {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="flex items-center flex-wrap">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium 
                                     ${step >= i ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                             {step > i ? <CheckCircle className="h-4 w-4" /> : i}
@@ -286,8 +293,44 @@ export function StoreRegistrationCard() {
                 </form>
             </Form>
 
-            {/* Step 3: Preferências */}
+            {/* Step 3: Planos */}
             {step === 3 && (
+                <>
+                    <CardContent className="space-y-6 mb-6">
+                        <div className="space-y-4">
+                            <h3 className="font-medium mb-10">Escolha o melhor plano para você</h3>
+                            <div className="grid gap-4">
+                                <Pricing isRegister onSelect={handleSelectPlan} />
+                            </div>
+                        </div>
+                    </CardContent>
+
+                    <CardFooter className="flex justify-between">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setStep(step - 1)}
+                        >
+                            <ArrowLeft />
+                            Anterior
+                        </Button>
+
+                        <Button type="button" onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            if (!selected) return toast.warning('Seleciona um plano.')
+                            setStep(step + 1)
+                        }}>
+                            Próximo
+                            <ArrowRight />
+                        </Button>
+                    </CardFooter>
+                </>
+            )}
+
+
+            {/* Step 3: Preferências */}
+            {step === 4 && (
                 <div className="space-y-2 mx-4 mb-5 flex flex-col items-center justify-center">
                     <h3 className="font-medium">Finalizar Registro ✅</h3>
 
@@ -313,6 +356,7 @@ export function StoreRegistrationCard() {
                     </CardFooter>
                 </div>
             )}
+
         </Card>
     )
 }

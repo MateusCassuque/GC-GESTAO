@@ -119,6 +119,7 @@ export const useStock = create<StockState>((set, get) => ({
         set({ loading: true })
         try {
             const res = await axios.post('/api/stock', data)
+            
             if (res.data.success) {
                 toast.success('Stock adicionado com sucesso✅', { position: 'top-center' })
                 const { fetchKpis } = useDashboardStore.getState()
@@ -126,7 +127,7 @@ export const useStock = create<StockState>((set, get) => ({
                 return 'ok'
             }
 
-            toast.error('Erro ao adicionar Stock', { position: 'top-center' })
+            toast.error(res.data.error, { position: 'top-center' })
             return
         } catch (er) {
             toast.error('Erro no Servidor', { position: 'top-center' })

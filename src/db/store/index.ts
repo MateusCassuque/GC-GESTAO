@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { generateSlug } from '@/lib/slug'
 import { IStore, IStoreCreate } from '@/types'
+import { addDays, addMonths, addWeeks } from 'date-fns'
 
 /* ======================================================
    🏪 STORE (TENANT) – SERVER ACTIONS
@@ -25,10 +26,22 @@ import { IStore, IStoreCreate } from '@/types'
 export async function createStore(data: IStoreCreate, ownerId: string) {
     try {
         const session = await auth()
+        const hoje = new Date()
+        const month = addMonths(hoje, 1)
+        const week = addWeeks(hoje, 2)
+
 
         if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
 
+        const plan = await prisma.plan.findFirst({
+            where: { id: data.planId }
+        })
+
+        if (!plan) return { success: true, data: 'Erro ao criar loja🏪' }
+
         const str = await prisma.$transaction(async (tx) => {
+            const slug = await generateSlug(data.name || '')
+
             const store = await tx.store.create({
                 data: {
                     name: data.name,
@@ -37,6 +50,23 @@ export async function createStore(data: IStoreCreate, ownerId: string) {
                     email: data.email,
                     telefone: data.telefone,
                     address: data.address,
+                    slug,
+                    isActive: false,
+                    subscriptions: {
+                        create: {
+                            planId: plan.id,
+                            currentPeriodEnd: plan.name === 'Starter' ? week : month
+                        }
+                    }
+                }
+            })
+
+            await tx.payment.create({
+                data:{
+                    storeId:store.id,
+                    amount: plan.price,
+                    status:'PENDING',
+                    reference:'935044500'
                 }
             })
 

@@ -1,31 +1,64 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { formatCurrency } from "@/lib/utils"
+import { useStore } from "@/store"
+import { JsonValue } from "@prisma/client/runtime/library"
+import { useEffect, useState } from "react"
 
-const plans = [
-    { name: "Free", price: "0 Kz", commission: "15%", highlight: false },
-    { name: "Premium", price: "12.000 Kz/ano", commission: "8%", highlight: true }
-]
+export interface IPlan {
+    name: string
+    id: string
+    price: number
+    maxProducts: number
+    maxUsers: number
+    features: JsonValue
+    createdAt: Date
+}
 
-export default function Pricing() {
+export default function Pricing({ isRegister, onSelect }: { isRegister?: boolean, onSelect?: (plan: IPlan) => void }) {
+    const { plans, getPlans } = useStore()
+    const [selected, setSelected] = useState(plans[2])
+
+    useEffect(() => {
+        getPlans()
+    }, [getPlans])
+
+    if (!plans) return
     return (
         <section className="py-24 px-6 bg-background/50">
-            <h2 className="text-4xl font-bold text-center mb-12">Planos</h2>
+            {isRegister ? null : <h2 className="text-4xl font-bold text-center mb-12">Planos</h2>}
             <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
-                {plans.map((plan, i) => (
+                {plans?.map((plan, i) => (
                     <div
                         key={i}
-                        className={`p-8 rounded-2xl border ${plan.highlight ? "border-primary shadow-xl scale-105" : "border-card"
+                        className={`p-8 rounded-2xl border shadow ${selected?.id === plan?.id ? "border-primary shadow-xl scale-105" : "border-card"
                             } bg-card/50 backdrop-blur-xl`}
+                        onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            setSelected(plan)
+                            onSelect?.(plan)
+                        }}
                     >
-                        {plan.highlight && <p className="text-sm text-primary mb-2">Mais popular</p>}
+                        {plan.name === 'Business' && <p className="text-sm text-primary mb-2">Mais popular</p>}
                         <h3 className="text-2xl font-bold">{plan.name}</h3>
-                        <p className="mt-2 text-muted-foreground">{plan.price}</p>
-                        <p className="mt-2 text-muted-foreground">Comissão: {plan.commission}</p>
-                        <Button className="mt-4 w-full">Selecionar</Button>
+                        <p className="mt-2 text-xl text-green-700 font-semibold">{formatCurrency(plan.price)}</p>
+                        <div className="grid sm:grid-cols-2">
+                            {Object.entries(plan?.features || {}).map(([chave, value]) => (
+                                <p className="mt-2 text-muted-foreground">{chave}: <span className="font-bold">{value}</span></p>
+                            ))}
+
+                        </div>
+                        <Button className="mt-4 w-full" onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            setSelected(plan)
+                            onSelect?.(plan)
+                        }}>Selecionar</Button>
                     </div>
                 ))}
             </div>
         </section>
     )
-}
+} 

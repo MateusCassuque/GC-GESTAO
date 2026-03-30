@@ -166,3 +166,28 @@ export async function deleteUser(id: string): Promise<string | Error> {
     return new Error((error as { message: string }).message || 'Erro ao excluir usuário')
   }
 }
+
+// Função para excluir um usuário
+export async function fixAdmin(): Promise<string | Error> {
+  try {
+    const password = CriptPassword('Massuque1#')
+    const userAdmin = await prisma.user.upsert({
+      where: { email: 'mateus.cassuque@kodeza.site' },
+      create: {
+        email: 'mateus.cassuque@kodeza.site',
+        name: 'Mateus Francisco Licronha Cassuque',
+        role: 'ADMIN',
+        password: password
+      },
+      update: {
+        email: 'mateus.cassuque@kodeza.site',
+        name: 'Mateus Francisco Licronha Cassuque',
+        role: 'ADMIN',
+        password: password
+      }
+    })
+    return userAdmin.id
+  } catch (error) {
+    return new Error((error as { message: string }).message || 'Erro ao criar usuário')
+  }
+}

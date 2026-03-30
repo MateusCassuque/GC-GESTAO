@@ -3,6 +3,7 @@
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { UserRole, UserStatus } from '@prisma/client'
+import { checkPlanLimit } from '../plans'
 
 /* ======================================================
    👤 USERS & ROLES – SERVER ACTIONS
@@ -27,6 +28,16 @@ export interface IUserData {
 export async function createStoreUser(storeId: string, data: IUserData) {
     try {
         const session = await auth()
+
+        const plan = await checkPlanLimit(storeId)
+
+        const count = await prisma.user.count({
+            where: { storeId }
+        })
+
+        if (count >= plan.maxUsers) {
+            throw new Error("Limite do plano atingido")
+        }
 
         if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
 
@@ -67,7 +78,7 @@ export async function createStoreUser(storeId: string, data: IUserData) {
         return { success: true, data: user }
     } catch (error) {
         console.log(error)
-        return { success: false, error: 'Erro ao registrar pessoal, Email já existe' }
+        return { success: false, error: (error as Error).message || 'Erro ao registrar pessoal, Email já existe' }
     }
 }
 

@@ -68,7 +68,7 @@ interface FinanceState {
 
 
     fetchLedger: (storeId: string) => Promise<void>
-    getGrafic: () => Promise<void>
+    getGrafic: (storeId: string) => Promise<void>
     fetchKPI: (storeId: string) => Promise<void>
     fetchContas: (storeId: string) => Promise<void>
 
@@ -129,10 +129,10 @@ export const useFinance = create<FinanceState>((set, get) => ({
         } finally { set({ loading: false }) }
     },
 
-    getGrafic: async () => {
+    getGrafic: async (storeId) => {
         // set({ loading: true })
         try {
-            const res = await getDailyTransactionsChartPremium()
+            const res = await getDailyTransactionsChartPremium(storeId)
 
             if (res) {
                 set({ chart: res })

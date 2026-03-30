@@ -12,7 +12,7 @@ export function DashboardChartPremium() {
 
     useEffect(() => {
         if (currentStore?.id) {
-           getGrafic()
+            getGrafic(currentStore.id)
         }
     }, [currentStore?.id])
 

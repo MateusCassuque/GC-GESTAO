@@ -6,14 +6,14 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 
-export function formatDate(date: Date | string,long?:boolean): string {
+export function formatDate(date: Date | string, long?: boolean): string {
   return new Date(date).toLocaleDateString('pt-PT', {
     day: '2-digit',
-    month: long?'long': '2-digit',
+    month: long ? 'long' : '2-digit',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    weekday:long? 'long':undefined
+    weekday: long ? 'long' : undefined
   })
 }
 
@@ -39,4 +39,8 @@ export async function copyObjectPretty(data: Record<string, any>) {
     .join("\n")
 
   await navigator.clipboard.writeText(text)
+}
+
+export async function simpleCopyPretty(data: string) {
+  await navigator.clipboard.writeText(data)
 }

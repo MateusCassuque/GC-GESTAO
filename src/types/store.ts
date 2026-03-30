@@ -1,3 +1,4 @@
+import { Payment, Plan, Subscription, SubscriptionStatus } from "@prisma/client"
 import { IBalance, ICategory, INotification, IOrder, IProduto, ITransaction, IUser } from "."
 import { IDespesas } from "./despesas"
 
@@ -21,6 +22,7 @@ export interface IStoreCreate {
 
     logo?: string | null
     fileId?: string | null
+    planId?: string
 }
 
 export interface IStoreShow extends IStore {
@@ -35,5 +37,15 @@ export interface IStoreShow extends IStore {
     expenses?: IDespesas[]
 
     productCategories?: ICategory[]
+    subscriptions?: {
+        id: string
+        status: SubscriptionStatus
+        storeId: string
+        createdAt: Date
+        planId: string
+        currentPeriodEnd: Date
+        plan?: Plan | null
+    } | null,
+    payments?: Payment[] | null,
 
 }
