@@ -1,11 +1,11 @@
 import { create } from 'zustand'
 import axios from 'axios'
-import { toast } from 'sonner';
-import { IUser } from '@/types';
-import { IUserData } from '@/db/user/internalUser';
-import { UserRole, UserStatus } from '@prisma/client';
-import { useStore } from './useStore';
-import { useUserStore } from './userStore';
+import { toast } from 'sonner'
+import { IUser } from '@/types'
+import { IUserData } from '@/db/user/internalUser'
+import { UserRole, UserStatus } from '@prisma/client'
+import { useStore } from './useStore'
+import { useUserStore } from './userStore'
 
 interface IFilters {
     status?: UserStatus
@@ -25,6 +25,7 @@ interface UserState {
     mode: 'Edit' | 'create' | 'view' | 'password'
 
     fetchUsers: (storeId: string, refreshing?: boolean) => Promise<void>
+    fetchUsersAdmin: (refreshing?: boolean) => Promise<void>
     fetchUserById: (userId: string) => Promise<void>
 
     // Sets
@@ -69,6 +70,23 @@ export const useUsers = create<UserState>((set, get) => ({
             if (filters.type) params.append('type', filters.type)
 
             const res = await axios.get(`/api/users?${params}`)
+            if (res.data.success) {
+                set({ users: res.data.data })
+
+            }
+        } finally { refreshing ? set({ refreshing: false }) : set({ loading: false }) }
+    },
+
+    fetchUsersAdmin: async (refreshing) => {
+        const { filters } = get()
+        refreshing ? set({ refreshing: true }) : set({ loading: true })
+        try {
+            const params = new URLSearchParams()
+
+            if (filters.status) params.append('status', filters.status)
+            if (filters.type) params.append('type', filters.type)
+
+            const res = await axios.get(`/api/admin/users`)
             if (res.data.success) {
                 set({ users: res.data.data })
 
@@ -141,9 +159,16 @@ export const useUsers = create<UserState>((set, get) => ({
         try {
             const res = await axios.patch(`/api/users/${id}`)
             if (res.data.success) {
-                const { fetchUsers, } = get()
-                const store = useStore.getState().currentStore
-                await fetchUsers(store?.id || '', true)
+                const { fetchUsers, fetchUsersAdmin } = get()
+
+                const { currentUser } = useUserStore.getState()
+
+                if (currentUser?.role === 'ADMIN') {
+                    await fetchUsersAdmin()
+                } else {
+                    const store = useStore.getState().currentStore
+                    await fetchUsers(store?.id || '', true)
+                }
 
             } else toast.error('Erro ao bloquear, tenta novamente mais tarde')
         } finally { set({ saving: false }) }

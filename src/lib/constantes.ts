@@ -1,5 +1,5 @@
 import { useUserStore } from "@/store"
-import { Store, Wallet, Users2, Box, ShoppingCart, BikeIcon, LayoutDashboard } from "lucide-react"
+import { Store, Wallet, Users2, Box, ShoppingCart, BikeIcon, LayoutDashboard, Users } from "lucide-react"
 const { currentUser } = useUserStore.getState()
 
 
@@ -38,12 +38,12 @@ export const sidebarItems = {
 
   ADMIN: [
     { label: "Painel", href: "/perfil", icon: LayoutDashboard },
-    { label: "users", href: "/parceiros", icon: Users2 },
-    { label: "Stock", href: "/products", icon: Box },
+    { label: "users", href: "/parceiros", icon: Users },
+    // { label: "Stock", href: "/products", icon: Box },
 
-    { label: "Encomendas", href: "/orders", icon: ShoppingCart },
-    { label: "Finanças", href: "/finances", icon: Wallet },
+    // { label: "Encomendas", href: "/orders", icon: ShoppingCart },
+    // { label: "Finanças", href: "/finances", icon: Wallet },
 
-    { label: "Loja", href: "/store/products", icon: Store },
+    { label: "Lojas", href: "/admin/stores", icon: Store },
   ],
 }

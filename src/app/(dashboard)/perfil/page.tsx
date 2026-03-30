@@ -2,7 +2,7 @@
 
 import { useStore, useUserStore } from "@/store"
 import { LogoLoading } from "@/components/layout"
-import DashboardComponent from "./components/dashboard"
+import DashboardComponent from "./components/Admin"
 import DashboardPage from "../(stores)/dashboard"
 import DeliveryShowPage from "../parceiros/[parceiroId]/page"
 import Panding from "./components/pandingAlert"
@@ -22,10 +22,10 @@ export default function HomePageProfile() {
 
             ) : currentUser?.role == 'STORE_OWNER' ? (
               <>
-                  {currentStore?.isActive!=false ?
+                {currentStore?.isActive != false ?
                   <DashboardPage />
                   : <div className="h-screen w-full flex items-center justify-center">
-                      <Panding/>                  
+                    <Panding />
                   </div>
                 }
               </>

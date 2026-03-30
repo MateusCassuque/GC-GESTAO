@@ -29,7 +29,7 @@ const itemVariants = {
 }
 
 export default function UsersPage() {
-    const { users, fetchUsers, loading, saving, deleteUser, ActiveUser, OpenModal } = useUsers()
+    const { users, loading, saving, deleteUser, ActiveUser, OpenModal, fetchUsers, fetchUsersAdmin } = useUsers()
     const { currentStore } = useStore()
     const { currentUser } = useUserStore()
     const [role, setRole] = useState("DELIVERY")
@@ -42,8 +42,13 @@ export default function UsersPage() {
     )
 
     useEffect(() => {
-        if (currentStore?.id) {
+        if (currentUser?.role === 'ADMIN') {
+            fetchUsersAdmin()
+            return
+        } else if (currentStore?.id) {
             fetchUsers(currentStore.id)
+            return
+
         }
     }, [fetchUsers, currentStore?.id, currentUser])
 
@@ -88,15 +93,17 @@ export default function UsersPage() {
             </div>
 
             <Tabs defaultValue={role} onValueChange={setRole}>
-                <TabsList className='w-full grid grid-cols-3 sm:grid-cols-5'>
+                <TabsList className='w-full grid grid-cols-3 sm:grid-cols-6'>
+                    <TabsTrigger value='STORE_OWNER'>GERENTE</TabsTrigger>
                     <TabsTrigger value='DELIVERY'>ENTREGADOR</TabsTrigger>
                     <TabsTrigger value='STORE_STAFF'>PARCEIRO</TabsTrigger>
-                    <TabsTrigger value='CUSTOMER'>CLIENTE</TabsTrigger>
+                    <TabsTrigger value='CUSTOMER' className='not-sm:hidden'>CLIENTE</TabsTrigger>
                     <TabsTrigger value='STORE_STOCK' className='not-sm:hidden'>STOCKER</TabsTrigger>
                     <TabsTrigger value='STORE_SALES' className='not-sm:hidden'>VENDEDOR</TabsTrigger>
                 </TabsList>
 
                 <TabsList key={'t2'} className='w-full grid grid-cols-2 sm:grid-cols-5 sm:hidden'>
+                    <TabsTrigger value='CUSTOMER' className=''>CLIENTE</TabsTrigger>
                     <TabsTrigger value='STORE_STOCK'>STOCKER</TabsTrigger>
                     <TabsTrigger value='STORE_SALES'>VENDEDOR</TabsTrigger>
                 </TabsList>

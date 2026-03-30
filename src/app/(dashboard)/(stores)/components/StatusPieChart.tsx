@@ -7,7 +7,7 @@ interface StatusPieChartProps {
     data: Array<{ status: string, _count: number }>
 }
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AA336A']
+const COLORS = ['#0088FE', '#AA336A', '#00C49F', '#FF8042', '#FFBB28']
 
 export function StatusPieChart({ data }: StatusPieChartProps) {
     const chartData = data.map((item) => ({
@@ -34,7 +34,7 @@ export function StatusPieChart({ data }: StatusPieChartProps) {
                         // fill="#8884d8"
                         dataKey="value"
                         label
-                        // ={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                    // ={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                     >
                         {chartData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

@@ -55,8 +55,8 @@ export function Sidebar({ role, }: { role: string }) {
               handleCount(50)
             })}
             className={cn(
-              "flex items-center  gap-3 rounded-lg px-4 py-2 transition-all hover:bg-gray-100",
-              pathname === item.href ? "bg-blue-100 text-primary" : "text-gray-600"
+              "flex items-center text-sm gap-3 rounded-lg px-4 py-2  transition-all hover:bg-primary hover:text-white",
+              pathname === item.href ? "bg-blue-100 text-primary" : ""
             )}
           >
             <item.icon className="h-5 w-5" />

@@ -57,7 +57,7 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
     <main>
       <div className="flex items-start">
 
-        {((currentUser?.storeId && currentStore?.isActive) || currentUser?.role === 'ADMIN') ? <div className={`${currentStore?.id ? 'hidden md:flex flex-col fixed z-50 top-0 left-0 md:w-[20.7%] lg:w-[12.7%] h-screen bg-card border-r' : ''}`}>
+        {((currentUser?.storeId && currentStore?.isActive) || currentUser?.role === 'ADMIN') ? <div className={`${currentStore?.id || currentUser?.role === 'ADMIN' ? 'hidden md:flex flex-col fixed z-50 top-0 left-0 md:w-[20.7%] lg:w-[12.7%] h-screen bg-card border-r' : ''}`}>
           <Sidebar role={currentUser?.role || ''} />
         </div> : null}
 
