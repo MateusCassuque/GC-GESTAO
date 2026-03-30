@@ -12,6 +12,7 @@ interface StoreState {
     currentStoreSlug?: IStoreShow
 
     currentStoreData?: Partial<IStoreCreate>
+    saving: boolean
     loading: boolean
 
     fetchStore: (slug: string) => Promise<void>
@@ -23,11 +24,14 @@ interface StoreState {
     createStore: (data: IStoreCreate, ownerId: string) => Promise<void | string>
     updateStore: (id: string, data: Partial<IStoreCreate>) => Promise<void | string>
 
+    activeStore: (id: string) => Promise<void>
+    desativeStore: (id: string) => Promise<void>
     deleteStore: (id: string) => Promise<void>
 }
 
-export const useStore = create<StoreState>((set) => ({
+export const useStore = create<StoreState>((set, get) => ({
     stores: [],
+    saving: false,
     loading: false,
     plans: [],
     setCurrentStore: async (storeData) => {
@@ -38,7 +42,7 @@ export const useStore = create<StoreState>((set) => ({
         set({ loading: true })
         try {
             const res = await axios.get('/api/store')
-            set({ stores: res.data })
+            set({ stores: res.data.data })
         } finally { set({ loading: false }) }
     },
 
@@ -96,6 +100,35 @@ export const useStore = create<StoreState>((set) => ({
             await axios.delete(`/api/store/${id}`)
             set(state => ({ stores: state.stores.filter(s => s.id !== id) }))
         } finally { set({ loading: false }) }
+    },
+
+    activeStore: async (id) => {
+        set({ saving: true })
+        try {
+            const res = await axios.post(`/api/admin/store/${id}`, {
+                status: 'Active'
+            })
+
+            if (res.data.success) {
+                const { fetchStores } = get()
+                await fetchStores()
+            }
+
+        } finally { set({ saving: false }) }
+    },
+
+    desativeStore: async (id) => {
+        set({ saving: true })
+        try {
+            const res = await axios.post(`/api/admin/store/${id}`, {
+                status: 'desactive'
+            })
+
+            if (res.data.success) {
+                const { fetchStores } = get()
+                await fetchStores()
+            }
+        } finally { set({ saving: false }) }
     },
 
     getPlans: async () => {

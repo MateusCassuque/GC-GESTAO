@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Input } from '@/components/ui/input'
-import { Eye, FilePen, FileText, Loader2, LockKeyhole, MoreHorizontal, MoreVertical, Search, UserPen, UserPlus, UserRoundX } from 'lucide-react'
+import { Eye, Loader2, LockKeyhole, MoreVertical, Search, UserPen, UserPlus, UserRoundX } from 'lucide-react'
 import { UserActions } from './userActions'
 import { useStore, useUsers, useUserStore } from '@/store'
 import { LogoLoading } from '@/components/layout'
@@ -11,9 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { toast } from 'sonner'
 import Link from 'next/link'
-import PropertyImagesStep from '@/components/shared/propertyImagesStep'
 
 
 
