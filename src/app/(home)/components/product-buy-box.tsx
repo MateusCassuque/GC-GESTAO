@@ -43,7 +43,7 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
                 </p>
             )}
 
-            {product.lots?.map((lot) => (
+            {product?.lots?.map((lot) => (
                 <>
                     {lot.variante?.map((value: any) => (
                         <p className="text-sm text-muted-foreground">

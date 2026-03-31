@@ -1,58 +1,64 @@
-'use client'
 
-import ProductGallery from "@/app/(home)/components/product-gallery"
-import ProductInfo from "@/app/(home)/components/product-buy-box"
-import { LogoLoading } from "@/components/layout"
-import { useMarketplace } from "@/store/store/useMarktplace"
-import { useParams } from "next/navigation"
-import { useEffect } from "react"
-import ProductBuyBox from "@/app/(home)/components/product-buy-box"
-import ProductReviews from "@/app/(home)/components/product-reviews"
-import RelatedProducts from "@/app/(home)/components/related-products"
+import ProductDetailsOG from "@/lib/getProductOG"
+import Head from "next/head"
+import { formatCurrency } from "@/lib/utils"
+import { useMarketplace } from "@/store"
+import { prisma } from "@/lib/prisma"
 
+export const metadata = {
+    title: '',
+    description: '',
+}
 
-export default function ProductDetails() {
-    const { productId } = useParams()
-    const { loading, currentProduct, relacionados, fetchProduct } = useMarketplace()
+export default async function ProductDetailsPage({ params }: { params: { productId: string } }) {
 
+    const { productId } = params
+    const product = await prisma.product.findUnique({ where: { id: productId }, })
 
-    useEffect(() => {
-        fetchProduct(productId?.toString() || '')
-    }, [productId])
+    if (!product) return null
 
-    if (loading) return <LogoLoading />
+    // const baseUrl = window.location.host.split('/')
+    // ${ baseUrl[0]?.startsWith('localhost:3000') ? 'http://' : 'https://' }${ baseUrl[0] }
+    // ${ baseUrl[0]?.startsWith('localhost:3000') ? 'http://' : 'https://' }${ baseUrl[0]}
 
+    const url = `https://gc-gestao.vercel.app/produto/${product.id}`
+    const image = `https://gc-gestao.vercel.app/api/og?productId=${product.id}`
 
-    if (!currentProduct?.id) return <div className="flex h-screen w-full items-center justify-center">
-        {JSON.stringify(currentProduct)}
-        <p>Produto não encontrado </p>
-    </div>
+    const og = {
+        title: `${product.name}${true ? ' - Promoção🔥' : ''} - ${formatCurrency(product.price || 0)}`,
+        description: `${product.description || ''} ${product.stock > 0 ? 'Em estoque!' : 'Esgotado!'}`,
+        url,
+        image,
+        price: product.price || 0,
+        currency: 'AOA',
+        availability: product.stock > 0 ? 'in stock' : 'out of stock',
+        product
+    }
+
 
     return (
+        <>
+            {/* Open Graph + SEO */}
+            <head>
+                <title>{og.title}</title>
+                <meta property="og:type" content="product" />
+                <meta property="og:title" content={og.title} />
+                <meta property="og:description" content={og.description} />
+                <meta property="og:image" content={og.image} />
+                <meta property="og:image:alt" content={product.name} />
+                <meta property="og:url" content={og.url} />
+                <meta property="og:site_name" content="Tudo Aqui" />
+                <meta property="product:price:amount" content={formatCurrency(og.price || 0)} />
+                <meta property="product:price:currency" content={og.currency} />
+                <meta property="product:availability" content={og.availability} />
 
-        <div className="sm:container mx-auto py-10 space-y-16">
-
-            <div className="flex flex-2 not-sm:grid gap-10">
-
-                {currentProduct.productImages?.length ? <ProductGallery images={currentProduct.productImages} />
-                    : null}
-
-                <div className="mx-auto">
-                    <ProductBuyBox product={currentProduct} />
-                </div>
-            </div>
-
-            <div className="mx-2">
-                <ProductReviews reviews={[
-                    { rating: 3, comment: 'Bom produto', id: 'dsas2531s' },
-                    { rating: 2, comment: 'Demorou a chegar', id: '52352f' },
-                    { rating: 5, comment: 'Produto bom de mais', id: '457fg' }
-                ]} />
-            </div>
-
-            <RelatedProducts products={relacionados} />
-
-        </div>
-
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content={og.title} />
+                <meta name="twitter:description" content={og.description} />
+                <meta name="twitter:image" content={og.image} />
+            </head>
+            
+            <ProductDetailsOG id={productId} />
+        </>
     )
 }

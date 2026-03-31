@@ -6,7 +6,6 @@ import { EasterEggs } from "@/components/layout/OnUse/EasterEggs"
 // import NotificationProvider from "@/components/notification/NotificationProvider"
 // import OneSignalManager from "@/components/notification/OneSignalManager"
 import { auth } from "@/lib/auth"
-import Topbar from "@/components/layout/dropButton"
 
 
 export const metadata = {
@@ -29,7 +28,7 @@ export default async function RootLayout({
     <html lang="pt-Ao">
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#fe6c01" />
+        <meta name="theme-color" content="#1a498f" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 

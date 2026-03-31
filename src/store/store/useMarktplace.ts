@@ -13,16 +13,28 @@ interface IFilters {
     sort?: string
 }
 
-interface MarktplaceState {
+type MarktplaceState = {
     loading: boolean
     filters: IFilters,
     products?: IProduto[]
     relacionados: IProduto[]
     currentProduct?: IProduto
 
+    og?: {
+        title: string,
+        description: string
+        url: string,
+        image: string,
+        price: number,
+        currency: string,
+        availability: string
+        product: IProduto
+    }
+
     fetchMarktplace: () => Promise<void>
     fetchProduct: (id: string) => Promise<void>
     setFilters: (filters: IFilters) => void
+    setOg: (og: MarktplaceState['og']) => void
 
 }
 
@@ -34,6 +46,10 @@ export const useMarketplace = create<MarktplaceState>((set, get) => ({
 
     setFilters(filters) {
         set((st) => ({ filters: { ...st.filters, ...filters } }))
+    },
+
+    setOg(og) {
+        set({ og })
     },
 
     fetchMarktplace: async () => {
