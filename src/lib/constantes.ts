@@ -1,7 +1,5 @@
 import { useUserStore } from "@/store"
-import { Store, Wallet, Users2, Box, ShoppingCart, BikeIcon, LayoutDashboard, Users } from "lucide-react"
-const { currentUser } = useUserStore.getState()
-
+import { Store, Wallet, Users2, Box, ShoppingCart, BikeIcon, LayoutDashboard, Users, CreditCard } from "lucide-react"
 
 
 export const sidebarItems = {
@@ -42,7 +40,7 @@ export const sidebarItems = {
     // { label: "Stock", href: "/products", icon: Box },
 
     // { label: "Encomendas", href: "/orders", icon: ShoppingCart },
-    // { label: "Finanças", href: "/finances", icon: Wallet },
+    { label: "Finanças", href: "/payments", icon: CreditCard },
 
     { label: "Lojas", href: "/admin/stores", icon: Store },
   ],

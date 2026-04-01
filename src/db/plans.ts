@@ -70,6 +70,12 @@ export async function createPlan(planId: string, storeId: string) {
                 }
             })
 
+            await tx.store.update({
+                where: { id: storeId }, data: {
+                    isActive: false
+                }
+            })
+
             await tx.notification.create({
                 data: {
                     storeId,
