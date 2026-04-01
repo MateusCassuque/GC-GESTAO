@@ -91,7 +91,7 @@ export function StoreRegistrationCard() {
     }
 
     const handleSelectPlan = (plan: IPlan) => {
-        setSelected(F)
+        setSelected(plan)
     }
 
     return (
