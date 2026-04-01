@@ -6,6 +6,7 @@ import { startOfMonth, endOfMonth, subDays } from 'date-fns'
 import { getDailyTransactionsChartPremium, getFinancialKPIs } from '../kpi/financial-kpi.actions'
 import { formatDate } from '@/lib/utils'
 import { createNotification } from '../user/notificationService'
+import { auth } from '@/lib/auth'
 
 /* ======================================================
    🔐 FINANCE CORE – SERVER ACTIONS
@@ -19,6 +20,11 @@ import { createNotification } from '../user/notificationService'
  */
 export async function completeOrder(orderId: string, contaId?: string) {
     try {
+        const session = await auth()
+        if (!session) throw new Error('Usuário não autenticado')
+        if (session.user.role != 'ADMIN' && session.user.role != 'STORE_OWNER' && session.user.role != 'STORE_SALES')
+            throw new Error('Usuário não autorizado')
+
         const data = await prisma.$transaction(async (tx) => {
             const order = await tx.order.findUnique({
                 where: { id: orderId }, include: { items: { include: { product: true } }, delivery: true }
@@ -154,6 +160,15 @@ export async function completeOrder(orderId: string, contaId?: string) {
                 link: `/orders/${order.id}`,
                 // userId: deliveryManId
                 storeId: order.storeId
+            })
+
+            await tx.orderHistory.create({
+                data: {
+                    orderId: order.id,
+                    userid: session.user.id,
+                    tipo: 'finish',
+                    descricao: `Pedido Finalizado por ${session.user.name} - ${session.user.role}`
+                }
             })
 
             return order

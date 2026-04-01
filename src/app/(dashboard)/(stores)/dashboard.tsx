@@ -84,12 +84,14 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
 
                     <div className="text-sm flex flex-col gap-2">
                         <p> Telefone: <span className="font-semibold">{currentStore?.telefone || currentStoreSlug?.telefone}</span></p>
-                        <Badge variant={(planStatus === 'ACTIVE' ? 'outline' : 'destructive')} className={``} >
-                            <p className={`italic text-muted-foreground ${planStatus === 'ACTIVE' ? '' : 'text-white'}`}>Plano {plan?.name} -
-                                &nbsp;
-                                {planStatus === 'PAST_DUE' ? 'Suspenso' : planStatus?.toLowerCase()}
-                            </p>
-                        </Badge>
+                        <Link href={`/payments/${currentStore?.id || currentStoreSlug?.id || ''}/store`}>
+                            <Badge variant={(planStatus === 'ACTIVE' ? 'outline' : 'destructive')} className={``} >
+                                <p className={`italic text-muted-foreground ${planStatus === 'ACTIVE' ? '' : 'text-white'}`}>Plano {plan?.name} -
+                                    &nbsp;
+                                    {planStatus === 'PAST_DUE' ? 'Suspenso' : planStatus?.toLowerCase()}
+                                </p>
+                            </Badge>
+                        </Link>
 
                         {!plan?.id ? <Button size={'sm'} onClick={(e) => {
                             e.stopPropagation()

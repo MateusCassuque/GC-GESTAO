@@ -138,6 +138,7 @@ model User {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   orderHistories OrderHistory[]
+  payments       Payment[]
 
   @@index([storeId])
 }
@@ -620,15 +621,24 @@ model Subscription {
 
 model Payment {
   id        String        @id @default(cuid())
-  storeId   String
   amount    Int
   status    PaymentStatus @default(PENDING)
   reference String?
 
-  store     Store    @relation(fields: [storeId], references: [id])
+  storeId String
+  userid  String?
+
+  storeConfirme   Boolean?
+  storeConfirmeAt DateTime?
+  userConfirmeAt  DateTime?
+
+  userConfirme User? @relation(fields: [userid], references: [id])
+  store        Store @relation(fields: [storeId], references: [id])
+
   createdAt DateTime @default(now())
 
   @@index([storeId])
+  @@index([userid])
 }
 
 enum PaymentStatus {

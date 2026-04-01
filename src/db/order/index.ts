@@ -387,9 +387,10 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                         amount: { increment: totalWithDelivery }
                     }
                 })
+
             }
 
-            await prisma.orderHistory.create({
+            await tx.orderHistory.create({
                 data: {
                     orderId: newOrder.id,
                     userid: session.user.id,
@@ -397,6 +398,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     descricao: `Pedido registrado por ${session.user.name} - ${session.user.role === 'STORE_OWNER' ? 'Gerente' : 'Vendedor'}`
                 }
             })
+
 
             return newOrder
         })
@@ -520,6 +522,9 @@ export async function assignDelivery(orderId: string, deliveryManId: string, sto
 
 export async function markAsRun(orderId: string) {
     try {
+        const session = await auth()
+        if (!session) throw new Error('Usuário não autenticado')
+
         const order = await prisma.$transaction(async (tx) => {
             const or = await tx.order.update({
                 where: { id: orderId },
@@ -545,6 +550,15 @@ export async function markAsRun(orderId: string) {
                 }
             })
 
+            await tx.orderHistory.create({
+                data: {
+                    orderId: or.id,
+                    userid: session.user.id,
+                    tipo: 'update',
+                    descricao: `Pedido marcado Em Rota por ${session.user.name} - ${session.user.role}`
+                }
+            })
+
             await createNotification({
                 title: 'Nova Entraga Em Rota',
                 message: `Pedido #${or.id.substring(0, 7)} foi marcado em Rota as ${formatDate(or.delivery?.startedAt || '')}`,
@@ -565,6 +579,9 @@ export async function markAsRun(orderId: string) {
 
 export async function markAsCancel(orderId: string) {
     try {
+        const session = await auth()
+        if (!session) throw new Error('Usuário não autenticado')
+
         const order = await prisma.$transaction(async (tx) => {
             const or = await tx.order.update({
                 where: { id: orderId },
@@ -598,6 +615,15 @@ export async function markAsCancel(orderId: string) {
                 storeId: or.storeId
             })
 
+            await tx.orderHistory.create({
+                data: {
+                    orderId: or.id,
+                    userid: session.user.id,
+                    tipo: 'cancel',
+                    descricao: `Pedido cancelado por ${session.user.name} - ${session.user.role}`
+                }
+            })
+
             return or
         })
 
@@ -610,6 +636,9 @@ export async function markAsCancel(orderId: string) {
 
 export async function updateDeliveryStatus(deliveryId: string, orderId: string, status: DeliveryStatus) {
     try {
+        const session = await auth()
+        if (!session) throw new Error('Usuário não autenticado')
+
         const delivery = await prisma.$transaction(async (tx) => {
             const dly = await tx.delivery.update({
                 where: { id: deliveryId },
@@ -620,7 +649,7 @@ export async function updateDeliveryStatus(deliveryId: string, orderId: string, 
             })
 
             // Se entrega foi concluída, atualiza status do pedido
-            await tx.order.update({
+            const or = await tx.order.update({
                 where: { id: orderId },
                 data: {
                     status: 'ENTREGUE',
@@ -634,6 +663,15 @@ export async function updateDeliveryStatus(deliveryId: string, orderId: string, 
                 link: `/orders/${orderId}`,
                 // userId: deliveryManId
                 storeId: dly.storeid
+            })
+
+            await tx.orderHistory.create({
+                data: {
+                    orderId: or.id,
+                    userid: session.user.id,
+                    tipo: 'update',
+                    descricao: `Pedido atualizado por ${session.user.name} - ${session.user.role}`
+                }
             })
 
             return dly

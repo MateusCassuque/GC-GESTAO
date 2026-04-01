@@ -1,7 +1,7 @@
 import { AccountType, ExpenseCategory, PaymentStatus, TransactionCategory, TransactionState, TransactionType } from "@prisma/client"
 import { IOrder } from "./orders"
 import { IDespesas } from "./despesas"
-import { IStore } from "./store"
+import { IStore, IStoreShow } from "./store"
 
 export interface ITransaction {
     id: string
@@ -64,6 +64,10 @@ export interface IPayment {
     status: PaymentStatus
     reference: string | null
 
-    store?: IStore
+    storeConfirme?: boolean
+    storeConfirmeAt?: Date
+    userConfirmeAt?: Date
+
+    store?: IStoreShow
     createdAt: Date
 }

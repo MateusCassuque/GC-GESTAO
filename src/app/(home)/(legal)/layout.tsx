@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 
 export const metadata = {
@@ -24,6 +25,10 @@ export default function LegalLayout({
                         </Link>
                         <Link href="/privacidade" className="hover:underline">
                             Política de Privacidade
+                        </Link>
+                        <Link href="/" className="hover:underline flex gap-4">
+                            <ArrowLeft/>
+                            Voltar
                         </Link>
                     </nav>
                 </aside>

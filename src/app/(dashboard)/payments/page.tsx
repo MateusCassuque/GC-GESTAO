@@ -18,7 +18,7 @@ export default function PaymentsPage() {
     const { fetchKPI: fetchStockKPI, } = useStock()
     const { currentStore } = useStore()
     const {currentUser}=useUserStore()
-    const [page, setPage] = useState<'Pagamentos' | 'Relatórios' | 'Movimentos'>('Relatórios')
+    const [page, setPage] = useState<'Pagamentos' | 'Relatórios' | 'Movimentos'>('Pagamentos')
     const { fetchPayments, } = usePayments()
 
 
@@ -67,10 +67,10 @@ export default function PaymentsPage() {
 
 
                         {/* Relatórios */}
-                        {page === 'Relatórios' ?
+                        {/* {page === 'Relatórios' ?
                             <FinaceRelatorio />
                             : null
-                        }
+                        } */}
 
                         {/* Pagamentos */}
                         {page === 'Pagamentos' ?

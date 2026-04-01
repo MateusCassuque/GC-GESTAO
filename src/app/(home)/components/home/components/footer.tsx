@@ -6,8 +6,8 @@ export default function Footer() {
             <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
                 <p className="text-muted-foreground">&copy; 2026 Kodeza Lda. Todos os direitos reservados.</p>
                 <div className="flex gap-6">
-                    <a href="#" className="hover:text-primary">Termos</a>
-                    <a href="#" className="hover:text-primary">Privacidade</a>
+                    <a href="/termos" className="hover:text-primary">Termos</a>
+                    <a href="/privacidade" className="hover:text-primary">Privacidade</a>
                     <a href="#" className="hover:text-primary">Contato</a>
                 </div>
             </div>

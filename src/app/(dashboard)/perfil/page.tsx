@@ -6,14 +6,21 @@ import DashboardComponent from "./components/Admin"
 import DashboardPage from "../(stores)/dashboard"
 import DeliveryShowPage from "../parceiros/[parceiroId]/page"
 import Panding from "./components/pandingAlert"
+import { usePayments } from "@/store/plan"
+import { useEffect } from "react"
 
 export default function HomePageProfile() {
   const { currentUser, loading } = useUserStore()
   const { currentStore } = useStore()
+  const { fetchPaymentByStore, isLoading } = usePayments()
+
+  useEffect(() => {
+    if (currentStore?.id) fetchPaymentByStore(currentStore.id)
+  }, [currentStore, currentUser?.id])
 
   return (
     <>
-      {loading ?
+      {(loading || isLoading) ?
         <LogoLoading />
         : (
           <>
