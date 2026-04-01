@@ -6,14 +6,14 @@ import { LogoLoading } from "../layout"
 import { useEffect } from "react"
 import { motion } from "framer-motion"
 
-export function DashboardChartPremium() {
+export function DashboardChartPremium({ storeId }: { storeId?: string }) {
     const { chart, getGrafic } = useFinance()
     const { currentStore } = useStore()
 
     useEffect(() => {
         if (currentStore?.id) {
             getGrafic(currentStore.id)
-        }
+        } else if (storeId) getGrafic(storeId)
     }, [currentStore?.id])
 
 

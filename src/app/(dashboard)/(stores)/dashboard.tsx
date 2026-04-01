@@ -16,29 +16,46 @@ import Link from 'next/link'
 import { Copy, CopyCheck, Eye } from 'lucide-react'
 import { TopDeliveriesTable } from './components/topDelivereisTable'
 import { RecentOrdersTable } from './components/recentOrdersTable'
+import { Badge } from '@/components/ui/badge'
+import { formatDate } from '@/lib/utils'
+import { PlanModal } from './components/OrderModal/OrderModal'
+import { usePlanModal } from '@/store/plan'
 
 
-export default function DashboardPage() {
-    const { KPI, loading } = useDashboardStore()
+export default function DashboardPage({ storeId }: { storeId?: string }) {
+    const { KPI, loading, fetchKpis } = useDashboardStore()
     const { loadCustomers, loadProducts } = useOrderModal()
     const { fetchKPI } = useFinance()
+    const { loadDeliverys } = useOrderModal()
     const [copy, setCopy] = useState(false)
 
     const baseUrl = window.location.host.split('/')
 
-    const { currentStore } = useStore()
+    const { currentStore, currentStoreSlug } = useStore()
     const { currentUser } = useUserStore()
+    const { openCreateModal } = usePlanModal()
+
+    const planStatus = currentStore?.subscriptions?.status || currentStoreSlug?.subscriptions?.status
+    const plan = currentStore?.subscriptions?.plan || currentStoreSlug?.subscriptions?.plan
 
     useEffect(() => {
         if (currentStore?.id) {
             fetchKPI(currentStore.id)
             loadCustomers(currentStore.id)
             loadProducts(currentStore.id)
+        } else if (currentUser?.role === 'ADMIN' && storeId) {
+            fetchKPI(storeId)
+            loadCustomers(storeId)
+            loadProducts(storeId)
+            fetchKpis(storeId)
+            loadDeliverys(storeId)
         }
 
-    }, [currentStore, currentUser])
+    }, [currentStore, currentUser, storeId])
 
-    if (!currentUser?.storeId) return <SettingsPage />
+
+
+    if (!currentUser?.storeId && currentUser?.role != 'ADMIN') return <SettingsPage />
     if (loading) return <div className="mx-auto p-6 my-10"><DashboardSkeleton /></div>
 
     return (
@@ -47,34 +64,56 @@ export default function DashboardPage() {
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div className="flex flex-col gap-2">
-                        <h1 className="text-2xl font-bold">{currentStore?.name}</h1>
-                        {!currentStore?.nif ? undefined : <div className="text-sm">
-                            NIF: <span className="font-semibold">{currentStore.nif}</span>
+                        <h1 className="text-2xl font-bold">{currentStore?.name || currentStoreSlug?.name}</h1>
+
+                        {!currentStore?.nif && !currentStoreSlug?.nif ? undefined : <div className="text-sm">
+                            NIF: <span className="font-semibold">{currentStore?.nif || currentStoreSlug?.nif}</span>
                         </div>}
+
                         <p className="text-sm text-muted-foreground">
                             Status:
                             <span className="ml-2 font-semibold text-green-600">
-                                {currentStore?.isActive ? 'Activo' : 'Desativada'}
+                                {currentStore?.isActive || currentStoreSlug?.isActive ? 'Activo' : 'Desativada'}
                             </span>
                         </p>
 
                         <div className="text-sm text-muted-foreground sm:max-w-3xl">
-                            {currentStore?.description?.substring(0, 250)}
+                            {currentStore?.description?.substring(0, 250) || currentStoreSlug?.description?.substring(0, 250)}
                         </div>
                     </div>
 
-                    <div className="text-sm">
-                        Telefone: <span className="font-semibold">{currentStore?.telefone}</span>
+                    <div className="text-sm flex flex-col gap-2">
+                        <p> Telefone: <span className="font-semibold">{currentStore?.telefone || currentStoreSlug?.telefone}</span></p>
+                        <Badge variant={(planStatus === 'ACTIVE' ? 'outline' : 'destructive')} className={``} >
+                            <p className={`italic text-muted-foreground ${planStatus === 'ACTIVE' ? '' : 'text-white'}`}>Plano {plan?.name} -
+                                &nbsp;
+                                {planStatus === 'PAST_DUE' ? 'Suspenso' : planStatus?.toLowerCase()}
+                            </p>
+                        </Badge>
+
+                        {!plan?.id ? <Button size={'sm'} onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            openCreateModal()
+                        }}>Registrar Plano</Button> : null}
                     </div>
 
-                    <div className="text-sm">
-                        Endereço: <span className="font-semibold">{currentStore?.address}</span>
+                    <div className="text-sm flex flex-col gap-2">
+                        <p>
+                            Endereço: <span className="font-semibold">{currentStore?.address || currentStoreSlug?.address}</span>
+                        </p>
+
+                        <p className='italic text-muted-foreground'>Válido até &nbsp;
+                            {formatDate(currentStore?.subscriptions?.currentPeriodEnd || currentStoreSlug?.subscriptions?.currentPeriodEnd || '', true)}
+                        </p>
+
+                        {plan?.id ? <Button variant={'outline'} size={'sm'}>Actualizar Plano</Button> : null}
                     </div>
                 </div>
 
                 {false ? <div className="flex items-center gap-6">
                     <Button asChild size={'sm'} variant={'outline'}>
-                        <Link href={`http://${currentStore?.slug}.${baseUrl[0]}`}>
+                        <Link href={`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`}>
                             Modo Cliente <Eye />
                         </Link>
                     </Button>
@@ -84,7 +123,7 @@ export default function DashboardPage() {
                         onClick={async (e) => {
                             e.stopPropagation()
                             e.preventDefault()
-                            await navigator.clipboard.writeText(`http://${currentStore?.slug}.${baseUrl[0]}`)
+                            await navigator.clipboard.writeText(`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`)
                             setCopy(true)
                         }}
                         className='cursor-pointer' >
@@ -100,7 +139,7 @@ export default function DashboardPage() {
                 {/* Gráficos e Tabelas */}
 
                 {/* Relatórios */}
-                <FinaceRelatorio />
+                <FinaceRelatorio storeId={storeId} />
 
                 {/* Principais Entregadores */}
                 <div className="grid gap-6 lg:grid-cols-2 mb-20">
@@ -118,6 +157,7 @@ export default function DashboardPage() {
                     <UsersByRoleTable users={KPI?.users.users || []} />
                 </div>
             </div>
+            <PlanModal />
         </div>
     )
 }

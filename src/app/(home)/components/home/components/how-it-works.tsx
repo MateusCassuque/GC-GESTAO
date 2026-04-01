@@ -11,7 +11,7 @@ const steps = [
 
 export default function HowItWorks() {
     return (
-        <section className="py-24 px-6 bg-background/50">
+        <section className="py-24 px-6">
             <div className="max-w-5xl mx-auto space-y-8">
                 {steps.map((s, i) => (
                     <motion.div

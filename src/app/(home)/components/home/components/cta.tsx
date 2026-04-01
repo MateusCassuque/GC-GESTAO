@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
+import Link from "next/link"
 
 export default function CTA() {
     return (
@@ -13,7 +14,11 @@ export default function CTA() {
             >
                 Comece agora e transforme seu negócio
             </motion.h2>
-            <Button size="lg">Criar Conta Grátis</Button>
+            <Button size="lg" asChild>
+                <Link href={'/cadastrar'}>
+                    Criar Conta Grátis
+                </Link>
+            </Button>
         </section>
     )
 }

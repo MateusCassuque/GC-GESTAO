@@ -17,6 +17,7 @@ import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import PropertyImagesStep from '@/components/shared/propertyImagesStep'
+import { formatDate } from "@/lib/utils"
 
 
 const listVariants = {
@@ -117,8 +118,11 @@ export default function StorePage() {
                                     <div className="flex flex-col sm:flex-row sm:gap-4 flex-1">
                                         <p className="font-medium">{store.name}</p>
                                         <p className="text-sm text-gray-500 dark:text-gray-400">{store.email}</p>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            válido até {formatDate(store.subscriptions?.currentPeriodEnd || '', true)}
+                                        </p>
                                     </div>
-                                    <div className="flex items-center gap-4 mt-2 md:mt-0">
+                                    <div className="flex flex-wrap items-center gap-4 mt-2 md:mt-0">
                                         <div className="space-x-4">
                                             <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
                                                 {store.telefone}
@@ -127,19 +131,21 @@ export default function StorePage() {
                                             <span className={`px-2 py-1 text-xs font-semibold rounded-full ${store.isActive ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
                                                 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
                                                 }`}>
-                                                {store.isActive ? 'Activo' : 'Bloqueado'}
+                                                {store.isActive ? 'Activo' : 'Suspenso'}
+                                            </span>
+
+                                            <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                                                {store.subscriptions?.plan?.name}
                                             </span>
                                         </div>
 
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" className="h-8 w-8 p-0">
                                                     <MoreVertical className="h-4 w-4" />
-                                                </Button>
                                             </DropdownMenuTrigger>
-                                            <DropdownMenuContent>
+                                            <DropdownMenuContent className="w-fit">
                                                 <DropdownMenuItem asChild>
-                                                    <Link href={`/parceiros/${store.id}`}>
+                                                    <Link href={`/admin/stores/${store.slug}`}>
                                                         <Eye /> Detalhes
                                                     </Link>
                                                 </DropdownMenuItem>
@@ -155,7 +161,7 @@ export default function StorePage() {
                                                     }}
                                                     className={`${store.isActive ? 'text-red-500' : 'text-green-500'}`}>
                                                     {saving ? <Loader2 className='animate-spin' /> : <UserRoundX className='text-current' />}
-                                                    {store.isActive ? 'Bloquear' : 'Activar'}
+                                                    {store.isActive ? 'Suspender' : 'Activar'}
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>

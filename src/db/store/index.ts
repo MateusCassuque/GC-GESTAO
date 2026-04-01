@@ -27,8 +27,6 @@ export async function createStore(data: IStoreCreate, ownerId: string) {
     try {
         const session = await auth()
         const hoje = new Date()
-        const month = addMonths(hoje, 1)
-        const week = addWeeks(hoje, 2)
 
 
         if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
@@ -55,20 +53,22 @@ export async function createStore(data: IStoreCreate, ownerId: string) {
                     subscriptions: {
                         create: {
                             planId: plan.id,
-                            currentPeriodEnd: plan.name === 'Starter' ? week : month
+                            currentPeriodEnd: hoje,
+                            status: 'PAST_DUE'
                         }
                     }
                 }
             })
 
-            await tx.payment.create({
-                data:{
-                    storeId:store.id,
+            const payment = await tx.payment.create({
+                data: {
+                    storeId: store.id,
                     amount: plan.price,
-                    status:'PENDING',
-                    reference:'935044500'
+                    status: 'PENDING',
+                    reference: '935044500'
                 }
             })
+
 
             // Vincula o owner à loja
             await tx.user.update({
@@ -84,6 +84,15 @@ export async function createStore(data: IStoreCreate, ownerId: string) {
                 data: {
                     storeId: store.id,
                     amount: 0
+                }
+            })
+
+            await tx.notification.create({
+                data: {
+                    storeId: store.id,
+                    title: `Pagamento Pendente`,
+                    message: `Pedido de activação do plano ${plan.name}, confirma o pagamento, após finalizar a transação.`,
+                    link: `/payments/${payment.id}`,
                 }
             })
 
@@ -147,7 +156,7 @@ export async function getStoreById(storeId: string): Promise<IStore | Error> {
 export async function getStoreBySlug(slug: string) {
     try {
         const loja = await prisma.store.findFirst({
-            where: { slug }, include: { balances: true, productCategories: true, products: true, }
+            where: { slug }, include: { balances: true, productCategories: true, products: true, subscriptions: { include: { plan: true } }, }
         })
 
         if (!loja) throw new Error('Loja 🏪 não encontrada.')
@@ -172,7 +181,10 @@ export async function listStores() {
         if (!session?.user || !(session.user.role === 'ADMIN' || session.user.role === 'STORE_OWNER')) return { success: false, error: 'Erro usuário não autorizado' }
 
         const strs = await prisma.store.findMany({
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+            include: {
+                subscriptions: { include: { plan: true } }
+            }
         })
 
         return { success: true, data: strs }

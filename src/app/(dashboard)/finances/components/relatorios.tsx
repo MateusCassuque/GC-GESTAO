@@ -13,7 +13,7 @@ import { DashboardChartPremium } from "@/components/shared/graficRevenue"
 
 
 
-export default function FinaceRelatorio() {
+export default function FinaceRelatorio({ storeId }: { storeId?: string }) {
     const { KPI } = useFinance()
 
     return (
@@ -57,7 +57,7 @@ export default function FinaceRelatorio() {
             </div>
 
 
-            <DashboardChartPremium />
+            <DashboardChartPremium storeId={storeId} />
 
 
             <div className="grid sm:grid-cols-2 mx-auto my-10 gap-4">

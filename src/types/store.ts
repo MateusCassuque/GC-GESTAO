@@ -49,3 +49,18 @@ export interface IStoreShow extends IStore {
     payments?: Payment[] | null,
 
 }
+
+export interface ISubscriptionCreate {
+    storeId: string
+    planId: string
+}
+
+export interface ISubscription {
+    id: string
+    status: SubscriptionStatus
+    storeId: string
+    createdAt: Date
+    planId: string
+    currentPeriodEnd: Date
+    plan?: Plan | null
+}

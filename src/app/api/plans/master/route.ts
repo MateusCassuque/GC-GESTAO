@@ -15,7 +15,7 @@ export async function GET(req: Request) {
                 features: {
                     Produtos: 2,
                     Usuários: 1,
-                    Praso: 'Uma Semana',
+                    Praso: '15 dias',
                     Comissão: '5%'
                 }
             },

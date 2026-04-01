@@ -12,19 +12,20 @@ import Testimonials from "./components/home/components/testimonials";
 
 export default function LandingPage() {
     return (
-        <main className="flex flex-col">
+        <main className="flex flex-col max-h-screen overflow-hidden">
             <div className="absolute inset-0 bg-linear-to-br from-primary/20 via-transparent to-orange-500/20 blur-3xl" />
-
-            <Hero />
-            <SocialProof />
-            <ProblemSolution />
-            <Features />
-            <HowItWorks />
-            <Benefits />
-            <Pricing />
-            <Testimonials />
-            <CTA />
-            <Footer />
+            <div className="relative max-h-screen overflow-auto">
+                <Hero />
+                <SocialProof />
+                <ProblemSolution />
+                <Features />
+                <HowItWorks />
+                <Benefits />
+                <Pricing />
+                <Testimonials />
+                <CTA />
+                <Footer />
+            </div>
         </main>
     )
 }

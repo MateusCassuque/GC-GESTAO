@@ -36,7 +36,6 @@ export function ReviewStep({ }: ReviewStepProps) {
     const onSubmit = form.handleSubmit(async (data: CreateOrderInputStep3) => {
         try {
             if (mode === 'edit' && editingOrder) {
-                console.table(createOrderData)
                 await updateOrder(editingOrder.id, editingOrder.delivery?.id || '', {
                     items: createOrderData?.items,
                     total: createOrderData?.total,

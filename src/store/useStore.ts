@@ -6,7 +6,7 @@ import { useUserStore } from './userStore'
 import { Plan } from '@prisma/client'
 
 interface StoreState {
-    stores: IStore[]
+    stores: IStoreShow[]
     plans: Plan[]
     currentStore?: IStoreShow
     currentStoreSlug?: IStoreShow
