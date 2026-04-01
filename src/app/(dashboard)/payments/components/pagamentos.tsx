@@ -1,13 +1,5 @@
 "use client"
 
-import { ArrowDown, Plus, ArrowUp, DollarSign } from "lucide-react"
-import { useFinance, useStock, useStore } from "@/store"
-import { StatCard } from "@/components/admin/stat-card"
-import { formatCurrency } from "@/lib/utils"
-import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useTransactionsModal } from "./modalTransactions/useModal"
 import { PaymentsTab } from "./paymentsTab"
 import { usePayments } from "@/store/plan"
 import { LogoLoading } from "@/components/layout"

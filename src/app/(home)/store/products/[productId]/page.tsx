@@ -9,10 +9,9 @@ export const metadata = {
     title: '',
     description: '',
 }
-
-export default async function ProductDetailsPage({ params }: { params: { productId: string } }) {
-
-    const { productId } = params
+// { productId: string }
+export default async function ProductDetailsPage({ params }: { params:  any}) {
+    const { productId } = await params()
     const product = await prisma.product.findUnique({ where: { id: productId }, })
 
     if (!product) return null
@@ -57,7 +56,7 @@ export default async function ProductDetailsPage({ params }: { params: { product
                 <meta name="twitter:description" content={og.description} />
                 <meta name="twitter:image" content={og.image} />
             </head>
-            
+
             <ProductDetailsOG id={productId} />
         </>
     )

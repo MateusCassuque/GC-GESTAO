@@ -1,7 +1,8 @@
-import { AccountType, ExpenseCategory, PaymentStatus, TransactionCategory, TransactionState, TransactionType } from "@prisma/client"
+import { AccountType, ExpenseCategory, PaymentStatus, SubscriptionStatus, TransactionCategory, TransactionState, TransactionType } from "@prisma/client"
 import { IOrder } from "./orders"
 import { IDespesas } from "./despesas"
 import { IStore, IStoreShow } from "./store"
+import { ITop } from "./admin"
 
 export interface ITransaction {
     id: string
@@ -70,4 +71,29 @@ export interface IPayment {
 
     store?: IStoreShow
     createdAt: Date
+}
+
+export interface IPaymentKpi {
+    payments: {
+        status: PaymentStatus
+        count: number
+        total: number | null
+    }[]
+
+    subscriptions:ITop[]
+
+    subscriptionsStatus: {
+        status: SubscriptionStatus
+        total: number
+    }[]
+
+    graphicData: {
+        labels: string[]
+        datasets: {
+            name: string
+            data: number[]
+            stroke: string
+            fill: string
+        }[]
+    }
 }

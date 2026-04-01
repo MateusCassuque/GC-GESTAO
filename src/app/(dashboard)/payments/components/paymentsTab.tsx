@@ -3,9 +3,8 @@
 import { motion } from "framer-motion"
 import { StockTableSkeleton } from "../../products/components/StockTableSkeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Badge } from "@/components/ui/badge"
-import { ArrowUpNarrowWideIcon, Boxes, ChartBarDecreasing, Eye, FileText, Filter, ListFilter, MoreHorizontal } from "lucide-react"
+import { ListFilter, MoreHorizontal } from "lucide-react"
 import { useFinance } from "@/store"
 import { formatCurrency, formatDate, formatDateNotTime } from "@/lib/utils"
 import { SelectWithIcon } from "@/components/lib"
@@ -14,10 +13,9 @@ import { Label } from "@/components/ui/label"
 import { Controller, useForm } from "react-hook-form"
 import { useMemo } from "react"
 import { IPayment } from "@/types"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { useTransactionsModal } from "./modalTransactions/useModal"
 import { useRouter } from "next/navigation"
 
 interface props {
@@ -26,7 +24,6 @@ interface props {
 
 export const PaymentsTab: React.FC<props> = ({ ledger }) => {
     const { loading } = useFinance()
-    const { openModal } = useTransactionsModal()
     const { push } = useRouter()
 
     const form = useForm({

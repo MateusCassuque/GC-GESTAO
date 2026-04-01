@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { OrderWithRelations, OrderFormData, ICustomer, IDeliveryMan, IProduto, ISubscriptionCreate, ISubscription, IPayment, } from '@/types'
+import { OrderWithRelations, OrderFormData, ICustomer, IDeliveryMan, IProduto, ISubscriptionCreate, ISubscription, IPayment, IPaymentKpi, } from '@/types'
 import { Payment, Product } from '@prisma/client'
 import axios from 'axios'
 import { toast } from 'sonner'
@@ -12,6 +12,7 @@ interface OrderModalState {
     // Dados
     payments: IPayment[]
     currentPayment?: IPayment
+    KPI?: IPaymentKpi
 
     // UI States
     isLoading: boolean
@@ -20,8 +21,6 @@ interface OrderModalState {
 
 // Interface das ações
 interface OrderModalActions {
-
-
     // CRUD operations
     fetchPayments: () => Promise<void>
     fetchPaymentById: (id: string) => Promise<void>
@@ -32,7 +31,9 @@ interface OrderModalActions {
     paymentReject: (id: string) => Promise<void>
 
 
-    // Gerenciamento de estado
+    // Análise de Dados - KPI
+    getKpi: () => Promise<void>
+
 }
 
 // Estado inicial
@@ -44,6 +45,24 @@ const initialState: OrderModalState = {
 
 export const usePayments = create<OrderModalState & OrderModalActions>((set, get) => ({
     ...initialState,
+
+    getKpi: async () => {
+        try {
+            set({ isLoading: true })
+            const res = await axios.get(`/api/payments/kpi`)
+
+            if (!res.data.error) {
+                set({ KPI: res.data.data })
+                return
+            }
+
+            toast.error(res.data.error)
+            return
+
+        } finally {
+            set({ isLoading: false })
+        }
+    },
 
     fetchPayments: async () => {
         try {
@@ -149,7 +168,7 @@ export const usePayments = create<OrderModalState & OrderModalActions>((set, get
             if (!res.data.error) {
                 set({ currentPayment: res.data.data })
                 toast.success('Pagamento Rejeitado com sucesso')
-                const {authenticateUser}=useUserStore()
+                const { authenticateUser } = useUserStore()
                 await authenticateUser()
                 return
             }

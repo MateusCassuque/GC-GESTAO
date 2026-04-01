@@ -1,8 +1,11 @@
 'use server'
 
+
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { ITop } from "@/types/admin"
 import { addMonths } from "date-fns"
+
 
 export async function GetPaymentsAdmin() {
     try {
@@ -190,7 +193,7 @@ export async function PaymentReject(id: string) {
 
             await tx.notification.create({
                 data: {
-                    storeId:payment.store.id,
+                    storeId: payment.store.id,
                     title: `❌ Pagamento Rejeitado`,
                     message: `Solicitação de Pagamento não foi aprovada.`,
                     link: `/payments/${payment.id}`,
@@ -202,4 +205,124 @@ export async function PaymentReject(id: string) {
     } catch (error) {
         return { success: false, error: (error as Error).message || 'Erro ao buscar pagamentos' }
     }
+}
+
+export async function PaymentKPI() {
+    try {
+        const session = await auth()
+        const user = session?.user
+
+        if (!user) throw new Error('Usuário não encontrado')
+        if (user.role != 'ADMIN') throw new Error('Usuário não autorizado')
+
+        const [payments, subscriptions, subscriptionsStatus] = await Promise.all([
+            prisma.payment.groupBy({
+                by: ['status'],
+                _sum: { amount: true },
+                _count: { id: true }
+            }),
+
+            prisma.subscription.groupBy({
+                by: ['planId'],
+                _count: { id: true },
+            }),
+
+            prisma.subscription.groupBy({
+                by: ['status'],
+                _count: { id: true }
+            })
+        ])
+
+        const graphicData = await getDailyPaymentsMonth()
+
+        const sbFiltered: ITop[] = []
+
+        for (const ply of subscriptions) {
+            const plan = await prisma.plan.findUnique({ where: { id: ply.planId } })
+
+            sbFiltered.push({
+                name: plan?.name || '',
+                id: ply.planId,
+                count: ply._count.id
+            })
+        }
+
+        const data = {
+            payments: payments.map(sb => {
+                return {
+                    status: sb.status,
+                    count: sb._count.id,
+                    total: sb._sum.amount,
+                }
+            }),
+
+            subscriptions: sbFiltered,
+
+            subscriptionsStatus: subscriptionsStatus.map(sb => {
+                return {
+                    status: sb.status,
+                    total: sb._count.id
+                }
+            }),
+
+            graphicData
+        }
+
+        return { success: true, data }
+    } catch (error) {
+        return { success: false, error: (error as Error).message || 'Erro ao buscar pagamentos' }
+    }
+}
+
+export async function getDailyPaymentsMonth() {
+    const today = new Date()
+    const startDate = new Date()
+    startDate.setDate(today.getDate() - 29) // últimos 30 dias incluindo hoje
+
+    // Agrupar direto no Prisma por dia e tipo
+    const grouped = await prisma.payment.groupBy({
+        by: ["createdAt"],
+        where: {
+            createdAt: { gte: startDate },
+        },
+        _sum: { amount: true },
+        orderBy: { createdAt: "asc" }
+    })
+
+    // Montar map por dia
+    const resultMap: Record<string, { total: number }> = {}
+
+    grouped.forEach(g => {
+        const dia = g.createdAt.toISOString().split("T")[0]
+
+        if (!resultMap[dia]) resultMap[dia] = { total: 0, }
+
+        resultMap[dia].total += g._sum.amount ?? 0
+    })
+
+    // Gerar todos os 30 dias, preenchendo zeros
+    const labels: string[] = []
+    const total: number[] = []
+
+    for (let i = 0; i < 30; i++) {
+        const d = new Date(startDate)
+        d.setDate(startDate.getDate() + i)
+        const dia = d.toISOString().split("T")[0]
+        const data = resultMap[dia] ?? { total: 0, }
+
+        labels.push(dia)
+        total.push(data.total)
+    }
+
+    // Estrutura já pronta para Recharts
+    const chartData = [
+        {
+            name: "Pagamento",
+            data: total,
+            stroke: "#4ade80", // Verde
+            fill: "rgba(96, 165, 250, 0.2)"
+        },
+    ]
+
+    return { labels, datasets: chartData }
 }
