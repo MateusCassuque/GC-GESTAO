@@ -9,9 +9,9 @@ export const metadata = {
     title: '',
     description: '',
 }
-// { productId: string }
-export default async function ProductDetailsPage({ params }: { params:  any}) {
-    const { productId } = await params()
+
+export default async function ProductDetailsPage({ params }: { params: Promise<{ productId: string }> }) {
+    const { productId } = await params
     const product = await prisma.product.findUnique({ where: { id: productId }, })
 
     if (!product) return null
