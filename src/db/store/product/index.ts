@@ -45,7 +45,7 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
 
                 ],
                 isActive: true,
-                stock: { gt: 0 }
+                stock: { gt: 0 },
             },
             include: {
                 store: true,
@@ -60,7 +60,7 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
                         : { createdAt: "desc" }
 
         })
-        return { success: true, data: products }
+        return { success: true, data: products.filter(pr => pr.productImages.length) }
     } catch (error) {
         return { success: false, error: 'Erro ao buscar produtos' }
     }
@@ -76,11 +76,11 @@ export async function GetProductId(id: string) {
 
         const product = await prisma.product.findUniqueOrThrow({
             where: { id },
-            include: { 
+            include: {
                 productImages: true,
                 store: true,
                 lots: true,
-                category: { select: { name: true } } 
+                category: { select: { name: true } }
             }
         })
 
