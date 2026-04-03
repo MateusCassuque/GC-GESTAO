@@ -48,11 +48,11 @@ export default function TopDashboard({ data }: { data: DashboardKPIs }) {
 
             {/* Stats */}
             <div className="grid md:grid-cols-4 gap-4">
-                <StatsCard title="Vendas do Mês" value={formatCurrency(kpi.sales.data.esteMes.valor)} trend={`${kpi.sales.data.esteMes.grown}%`} />
-                <StatsCard title="Mês Anterior" value={formatCurrency(kpi.sales.data.mesAnterior.valor)} trend={`${kpi.sales.data.mesAnterior.grown}%`} />
+                <StatsCard title="Vendas do Mês" value={formatCurrency(kpi.sales.data.esteMes.valor)} trend={`${kpi.sales.data.esteMes.grown.toFixed()}%`} />
+                <StatsCard title="Mês Anterior" value={formatCurrency(kpi.sales.data.mesAnterior.valor)} trend={`${kpi.sales.data.mesAnterior.grown.toFixed()}%`} />
                 <StatsCard title="Entregas"
                     value={kpi.deliveries.entregas.length}
-                    trend={`+${(kpi.deliveries.entregas.length / kpi.deliveries.totalDeliveries) * 100}%`} />
+                    trend={`+${((kpi.deliveries.entregas.length / kpi.deliveries.totalDeliveries) * 100).toFixed()}%`} />
                 <StatsCard title="Vendedores Ativos" value={kpi?.users.users.filter(u => u.role === 'STORE_OWNER' || u.role === 'STORE_SALES').length} trend="+1" />
             </div>
 
