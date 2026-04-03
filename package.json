@@ -50,6 +50,7 @@
     "@radix-ui/react-toggle-group": "^1.1.2",
     "@radix-ui/react-tooltip": "^1.1.8",
     "@tanstack/react-table": "^8.20.5",
+    "@vercel/og": "^0.11.1",
     "@vercel/postgres": "^0.9.0",
     "ably": "^2.14.0",
     "axios": "^1.13.5",
