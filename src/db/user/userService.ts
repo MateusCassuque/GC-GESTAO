@@ -168,7 +168,7 @@ export async function deleteUser(id: string): Promise<string | Error> {
 }
 
 // Função para excluir um usuário
-export async function fixAdmin(): Promise<string | Error> {
+export async function fixAdmin() {
   try {
     const password = CriptPassword('Massuque1#')
     const userAdmin = await prisma.user.upsert({
@@ -186,7 +186,7 @@ export async function fixAdmin(): Promise<string | Error> {
         password: password
       }
     })
-    return userAdmin.id
+    return { success: true, data: userAdmin.id }
   } catch (error) {
     return new Error((error as { message: string }).message || 'Erro ao criar usuário')
   }
