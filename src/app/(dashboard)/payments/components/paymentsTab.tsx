@@ -4,10 +4,10 @@ import { motion } from "framer-motion"
 import { StockTableSkeleton } from "../../products/components/StockTableSkeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Check, Eye, LayoutDashboard, ListFilter, Loader2, MoreHorizontal, Trash2 } from "lucide-react"
+import { Check, Eye, LayoutDashboard, ListFilter, Loader2, MoreHorizontal, Search, Trash2 } from "lucide-react"
 import { useFinance } from "@/store"
 import { formatCurrency, formatDate, formatDateNotTime } from "@/lib/utils"
-import { SelectWithIcon } from "@/components/lib"
+import { InputWithIcon, SelectWithIcon } from "@/components/lib"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Controller, useForm } from "react-hook-form"
@@ -26,12 +26,13 @@ interface props {
 export const PaymentsTab: React.FC<props> = ({ ledger }) => {
     const { loading } = useFinance()
     const { push } = useRouter()
-    const { paymentAprove, paymentReject, fetchPayments, isSaving } = usePayments()
+    const { paymentAprove, paymentReject, isSaving } = usePayments()
 
     const form = useForm({
         defaultValues: {
             status: '',
-            date: undefined
+            date: undefined,
+            name: ''
         }
     })
 
@@ -41,63 +42,79 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
 
     const formStatus = form.watch('status')
     const formDate = form.watch('date')
+    const loja = form.watch('name')
 
     const FilteredTx = useMemo(() => {
         return ledger.filter(l => {
             const dt = (formDate) ? formatDateNotTime(l.createdAt) === formatDateNotTime(formDate) : true
             const st = (formStatus && formStatus != ' ') ? l.status === formStatus : true
+            const lj = loja ? l.store?.name.includes(loja) : true
 
-            return st && dt
+            return lj && st && dt
         })
-    }, [formStatus, formDate, ledger])
+    }, [formStatus, formDate, loja, ledger])
 
     return (
         <>
             {/* Filtros */}
-            <div className="sm:flex sm:justify-between mt-12 mb-5">
-                <div className="space-y-3">
+            <div className="sm:flex sm:justify-between mt-12 mb-5 space-y-6">
+                <Controller
+                    name="name"
+                    control={form.control}
+                    render={({ field }) => (
+                        <InputWithIcon
+                            icon={Search}
+                            not_edit
+                            {...field}
+                            placeholder="Filtrar por Loja"
+                            className="sm:min-w-96"
+                        />
 
+                    )}
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-4 space-y-2">
                     <Controller
                         name="date"
                         control={form.control}
                         render={({ field }) => (
-                            <>
+                            <div className="flex flex-col gap-1 justify-center sm:items-center">
                                 <Label>Filtrar por Data</Label>
                                 <Input
                                     {...field}
                                     className="w-fit"
                                     type="date"
                                 />
-                            </>
+                            </div>
                         )}
                     />
-                </div>
 
-                <div className="sm:flex grid grid-cols-2 gap-4">
                     {/* Filtrar Status */}
                     <Controller
                         name="status"
                         control={form.control}
                         render={({ field }) => (
-                            <SelectWithIcon
-                                icon={ListFilter}
-                                notPrimary
-                                onChange={field.onChange}
-                                options={[...status].map(e => {
-                                    return {
-                                        label: e,
-                                        value: e
-                                    }
-                                })}
-                                placeholder="Status"
-                                startOption="Mostrar Todos"
-                                value={field.value}
-                                not_edit
-                            />
+                            <div className="flex flex-col gap-1 justify-center sm:items-center">
+                                <Label>Filtrar por Estado</Label>
+                                <SelectWithIcon
+                                    icon={ListFilter}
+                                    notPrimary
+                                    onChange={field.onChange}
+                                    options={[...status].map(e => {
+                                        return {
+                                            label: e,
+                                            value: e
+                                        }
+                                    })}
+                                    placeholder="Status"
+                                    startOption="Mostrar Todos"
+                                    value={field.value}
+                                    not_edit
+                                />
+                            </div>
                         )}
                     />
                 </div>
-
             </div>
 
             {/* Tabela */}
@@ -110,7 +127,7 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
                                 <TableHead className="text-center">Valor</TableHead>
                                 <TableHead>Loja</TableHead>
                                 <TableHead className='not-sm:hidden'>Status</TableHead>
-                                <TableHead>Ref</TableHead>
+                                <TableHead className='not-sm:hidden'>Ref</TableHead>
                                 <TableHead>Acção</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -124,7 +141,7 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
                                     <TableCell className={`text-center ${tx.amount < 0 ? 'text-red-500' : ''}`}>{formatCurrency(tx.amount)}</TableCell>
 
                                     {/* Category */}
-                                    <TableCell className={`not-sm:hidden`}>{tx.store?.name}</TableCell>
+                                    <TableCell className={``}>{tx.store?.name}</TableCell>
 
                                     {/* Status */}
                                     <TableCell className='not-sm:hidden'>
@@ -134,7 +151,7 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
                                     </TableCell>
 
                                     {/* Descriptions */}
-                                    <TableCell>
+                                    <TableCell className='not-sm:hidden'>
                                         {tx.reference}
                                     </TableCell>
 
@@ -152,7 +169,7 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
                                                 </DropdownMenuLabel>
                                                 <Separator />
 
-                                                <DropdownMenuItem
+                                                <DropdownMenuItem disabled={isSaving}
                                                     className="flex flex-wrap items-center gap-4"
                                                     onClick={(e) => {
                                                         e.stopPropagation()
@@ -163,7 +180,7 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
                                                 </DropdownMenuItem>
 
                                                 {(tx.status === 'PENDING' || tx.status === 'FAILED') ?
-                                                    <DropdownMenuItem
+                                                    <DropdownMenuItem disabled={isSaving}
                                                         className="flex flex-wrap items-center gap-4 text-green-700"
                                                         onClick={async (e) => {
                                                             e.stopPropagation()
@@ -176,7 +193,7 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
                                                 }
 
                                                 {tx.status === 'PENDING' ?
-                                                    <DropdownMenuItem
+                                                    <DropdownMenuItem disabled={isSaving}
                                                         className="flex flex-wrap items-center gap-4 text-red-500"
                                                         onClick={async (e) => {
                                                             e.stopPropagation()
