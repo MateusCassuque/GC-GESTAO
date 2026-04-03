@@ -4,11 +4,12 @@ import { DollarSign, WalletCards, ArrowDown, Clock } from "lucide-react"
 import { useFinance, } from "@/store"
 import { StatCard } from "@/components/admin/stat-card"
 import { formatCurrency } from "@/lib/utils"
-import { OrdersChart } from "./OrdersChart"
+import { COLORS, OrdersChart } from "./OrdersChart"
 import ExpensesGrafic from "./graficExpenses"
 import { GraphycLine } from "./transactionsLine"
 import { FinanceContasChart } from "./contasChart"
 import { DashboardChartPremium } from "@/components/shared/graficRevenue"
+import { ExpensesByCategoryDetails } from "./ExpensesByCategoryDetails"
 
 
 
@@ -58,6 +59,15 @@ export default function FinaceRelatorio({ storeId }: { storeId?: string }) {
 
 
             <DashboardChartPremium storeId={storeId} />
+
+            <ExpensesByCategoryDetails data={KPI?.expensesChart.map((ds, i) => {
+                return {
+                    name: ds.category,
+                    total: ds.value,
+                    quantity: ds.quantity,
+                    color: COLORS[i]
+                }
+            }) || []} />
 
 
             <div className="grid sm:grid-cols-2 mx-auto my-10 gap-4">

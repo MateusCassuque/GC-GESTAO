@@ -22,7 +22,8 @@ interface FinanceState {
 
         expensesChart: {
             category: string,
-            value: number
+            value: number,
+            quantity: number,
         }[]
 
         balance: number

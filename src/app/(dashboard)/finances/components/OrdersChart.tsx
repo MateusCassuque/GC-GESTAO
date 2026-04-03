@@ -13,7 +13,7 @@ import { useFinance } from "@/store"
 import { useEffect, useState } from "react"
 import { formatCurrency } from "@/lib/utils"
 
-const COLORS = ["#0088FE", "#00C49F", "#ef4444", '#16a34a']
+export const COLORS = ["#0088FE", "#00C49F", "#ef4444", '#16a34a']
 
 interface Props {
     data: { category: string; value: number }[]

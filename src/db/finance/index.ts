@@ -280,7 +280,8 @@ export async function getMonthlyKPIs(storeId: string) {
                 },
                 _sum: {
                     amount: true
-                }
+                },
+                _count: { category: true }
             }),
 
             prisma.expense.groupBy({
@@ -290,7 +291,8 @@ export async function getMonthlyKPIs(storeId: string) {
                 },
                 _sum: {
                     amount: true
-                }
+                },
+                _count: { category: true }
             }),
 
             prisma.transaction.deleteMany({
@@ -326,15 +328,18 @@ export async function getMonthlyKPIs(storeId: string) {
         const despesasDate = despesasKPI.map(e => {
             return {
                 category: e.category as string,
-                value: (e._sum.amount || 0) * -1
+                value: (e._sum.amount || 0) * -1,
+                quantity: (e._count.category || 0),
+
             }
         })
-
 
         const custosDate = custosKPI.map(e => {
             return {
                 category: e.category as string,
-                value: (e._sum.amount || 0)
+                value: (e._sum.amount || 0),
+                quantity: (e._count.category || 0),
+
             }
         })
 
