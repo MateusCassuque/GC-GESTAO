@@ -27,12 +27,15 @@ interface OrderModalActions {
     fetchPaymentByStore: (storeId: string) => Promise<void>
 
     paymentOrder: (id: string) => Promise<void>
-    paymentAprove: (id: string) => Promise<void>
-    paymentReject: (id: string) => Promise<void>
+    paymentAprove: (id: string, isList?: boolean) => Promise<void>
+    paymentReject: (id: string, isList?: boolean) => Promise<void>
 
 
     // Análise de Dados - KPI
     getKpi: () => Promise<void>
+
+    // Estado
+    updateList: (isList?: boolean) => Promise<void>
 
 }
 
@@ -139,7 +142,7 @@ export const usePayments = create<OrderModalState & OrderModalActions>((set, get
         }
     },
 
-    paymentAprove: async (id) => {
+    paymentAprove: async (id, isList) => {
         try {
             set({ isSaving: true })
             const res = await axios.patch(`/api/payments/${id}`)
@@ -147,8 +150,8 @@ export const usePayments = create<OrderModalState & OrderModalActions>((set, get
             if (!res.data.error) {
                 set({ currentPayment: res.data.data })
                 toast.success('Pagamento aprovado com sucesso')
-                const { authenticateUser } = useUserStore()
-                await authenticateUser()
+                const { updateList } = get()
+                await updateList(isList)
                 return
             }
 
@@ -160,7 +163,7 @@ export const usePayments = create<OrderModalState & OrderModalActions>((set, get
         }
     },
 
-    paymentReject: async (id) => {
+    paymentReject: async (id, isList) => {
         try {
             set({ isSaving: true })
             const res = await axios.delete(`/api/payments/${id}`)
@@ -168,8 +171,8 @@ export const usePayments = create<OrderModalState & OrderModalActions>((set, get
             if (!res.data.error) {
                 set({ currentPayment: res.data.data })
                 toast.success('Pagamento Rejeitado com sucesso')
-                const { authenticateUser } = useUserStore()
-                await authenticateUser()
+                const { updateList } = get()
+                await updateList(isList)
                 return
             }
 
@@ -180,4 +183,15 @@ export const usePayments = create<OrderModalState & OrderModalActions>((set, get
             set({ isSaving: false })
         }
     },
+
+    updateList: async (isList) => {
+        if (isList) {
+            const { fetchPayments } = get()
+            await fetchPayments()
+
+        } else {
+            const { authenticateUser } = useUserStore()
+            await authenticateUser()
+        }
+    }
 }))

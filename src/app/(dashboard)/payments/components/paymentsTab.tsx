@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import { StockTableSkeleton } from "../../products/components/StockTableSkeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { ListFilter, MoreHorizontal } from "lucide-react"
+import { Check, Eye, LayoutDashboard, ListFilter, Loader2, MoreHorizontal, Trash2 } from "lucide-react"
 import { useFinance } from "@/store"
 import { formatCurrency, formatDate, formatDateNotTime } from "@/lib/utils"
 import { SelectWithIcon } from "@/components/lib"
@@ -13,10 +13,11 @@ import { Label } from "@/components/ui/label"
 import { Controller, useForm } from "react-hook-form"
 import { useMemo } from "react"
 import { IPayment } from "@/types"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useRouter } from "next/navigation"
+import { usePayments } from "@/store/plan"
 
 interface props {
     ledger: IPayment[]
@@ -25,6 +26,7 @@ interface props {
 export const PaymentsTab: React.FC<props> = ({ ledger }) => {
     const { loading } = useFinance()
     const { push } = useRouter()
+    const { paymentAprove, paymentReject, fetchPayments, isSaving } = usePayments()
 
     const form = useForm({
         defaultValues: {
@@ -145,9 +147,46 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent>
-                                                <DropdownMenuLabel>Menu</DropdownMenuLabel>
+                                                <DropdownMenuLabel className="flex flex-wrap items-center gap-4">
+                                                    <LayoutDashboard className="w-4 h-4" />Menu
+                                                </DropdownMenuLabel>
                                                 <Separator />
-                                                {/* <DropdownMenuItem onClick={() => push(`/orders/${tx.orderId}`)}><Eye /> Detalhes</DropdownMenuItem> */}
+
+                                                <DropdownMenuItem
+                                                    className="flex flex-wrap items-center gap-4"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        e.preventDefault()
+                                                        push(`/payments/${tx.id}`)
+                                                    }}>
+                                                    <Eye /> Detalhes
+                                                </DropdownMenuItem>
+
+                                                {(tx.status === 'PENDING' || tx.status === 'FAILED') ?
+                                                    <DropdownMenuItem
+                                                        className="flex flex-wrap items-center gap-4 text-green-700"
+                                                        onClick={async (e) => {
+                                                            e.stopPropagation()
+                                                            e.preventDefault()
+                                                            paymentAprove(tx.id)
+                                                        }}>
+                                                        {isSaving ? <Loader2 className="animate-spin" /> : <Check className="text-current" />}
+                                                        Confirmar
+                                                    </DropdownMenuItem> : null
+                                                }
+
+                                                {tx.status === 'PENDING' ?
+                                                    <DropdownMenuItem
+                                                        className="flex flex-wrap items-center gap-4 text-red-500"
+                                                        onClick={async (e) => {
+                                                            e.stopPropagation()
+                                                            e.preventDefault()
+                                                            paymentReject(tx.id)
+                                                        }}>
+                                                        {isSaving ? <Loader2 className="animate-spin" /> : <Trash2 className="text-current" />}
+                                                        Recusar
+                                                    </DropdownMenuItem> : null
+                                                }
 
                                                 {/* <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem> */}
 
