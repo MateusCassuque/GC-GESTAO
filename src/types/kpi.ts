@@ -1,5 +1,5 @@
-import { OrderStatus, UserRole } from "@prisma/client"
-import { IOrder, OrderWithRelations } from "./orders"
+import { AccountType, OrderStatus, UserRole } from "@prisma/client"
+import { OrderWithRelations } from "./orders"
 
 export type DateRange = {
     from?: Date
@@ -14,22 +14,51 @@ export type KPIIndicator = {
 
 export type DashboardKPIs = {
     financial: {
-        revenue: { value: number, change: number, trend: 'neutral' | 'up' | 'down' }
+        revenue: {
+            value: number
+            change: number
+            trend: string
+        }
         expenses: number
         netProfit: number
         balance: number
+        caixa: number
+        contas: {
+            name: string
+            id: string
+            createdAt: Date
+            type: AccountType
+            storeId: string | null
+            updatedAt: Date
+            bankName: string | null
+            accountNo: string | null
+            currency: string
+            balance: number
+        }[]
     }
     sales: {
-        success: boolean
         data: {
             totalOrders: number
             ordersByStatus: Array<{ _count: number, status: OrderStatus }>
-            averageTicket: number
+            bestSaler: {
+                name: string | undefined
+                image: string | null | undefined
+                valor: number | null
+                quantity: number
+            }
+            esteMes: {
+                valor: number
+                grown: number
+            }
+            mesAnterior: {
+                valor: number
+                grown: number
+            }
             topProducts: Array<{ _sum: { quantity: number }, productId: string }>
+            salesProducts: Array<{ _sum: { quantity: number }, productId: string }>
         }
     }
     stock: {
-        success: boolean
         data: {
             totalProducts: number,
             lowStockProducts: number,
@@ -66,7 +95,7 @@ export type DashboardKPIs = {
         totalDeliveries: number
         completed: number
         rate: number
-        topDelivers: Array<{ _count: { deliveryManId: number }; deliveryManId: string }>
+        topDelivers: Array<{ _count: { deliveryManId: number }, deliveryManId: string }>
         entregas: OrderWithRelations[]
     }
     users: {

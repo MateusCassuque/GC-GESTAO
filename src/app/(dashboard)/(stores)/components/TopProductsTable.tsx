@@ -25,7 +25,7 @@ export function TopProductsTable({ products }: TopProductsTableProps) {
             transition={{ duration: 0.4, delay: 0.3 }}
             className="rounded-2xl border bg-card p-4 shadow"
         >
-            <h3 className="mb-4 text-lg font-semibold">Produtos Mais Vendidos</h3>
+            <h3 className="mb-4 text-lg font-semibold">Produtos Vendidos</h3>
             <Table>
                 <TableHeader>
                     <TableRow>

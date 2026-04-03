@@ -20,6 +20,8 @@ import { Badge } from '@/components/ui/badge'
 import { formatDate } from '@/lib/utils'
 import { PlanModal } from './components/OrderModal/OrderModal'
 import { usePlanModal } from '@/store/plan'
+import DashboardPageTest from './components/painel'
+import TopDashboard from './components/painel'
 
 
 export default function DashboardPage({ storeId }: { storeId?: string }) {
@@ -59,107 +61,113 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
     if (loading) return <div className="mx-auto p-6 my-10"><DashboardSkeleton /></div>
 
     return (
-        <div className="min-h-screen bg-background p-4">
-            <div className="mx-auto max-w-7xl space-y-8">
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="flex flex-col gap-2">
-                        <h1 className="text-2xl font-bold">{currentStore?.name || currentStoreSlug?.name}</h1>
+        <>
+            <div className="min-h-screen bg-background p-4">
+                <div className="mx-auto max-w-7xl space-y-8">
+                    {/* Header */}
+                    <>
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div className="flex flex-col gap-2">
+                                <h1 className="text-2xl font-bold">{currentStore?.name || currentStoreSlug?.name}</h1>
 
-                        {!currentStore?.nif && !currentStoreSlug?.nif ? undefined : <div className="text-sm">
-                            NIF: <span className="font-semibold">{currentStore?.nif || currentStoreSlug?.nif}</span>
-                        </div>}
+                                {!currentStore?.nif && !currentStoreSlug?.nif ? undefined : <div className="text-sm">
+                                    NIF: <span className="font-semibold">{currentStore?.nif || currentStoreSlug?.nif}</span>
+                                </div>}
 
-                        <p className="text-sm text-muted-foreground">
-                            Status:
-                            <span className="ml-2 font-semibold text-green-600">
-                                {currentStore?.isActive || currentStoreSlug?.isActive ? 'Activo' : 'Desativada'}
-                            </span>
-                        </p>
-
-                        <div className="text-sm text-muted-foreground sm:max-w-3xl">
-                            {currentStore?.description?.substring(0, 250) || currentStoreSlug?.description?.substring(0, 250)}
-                        </div>
-                    </div>
-
-                    <div className="text-sm flex flex-col gap-2">
-                        <p> Telefone: <span className="font-semibold">{currentStore?.telefone || currentStoreSlug?.telefone}</span></p>
-                        <Link href={`/payments/${currentStore?.id || currentStoreSlug?.id || ''}/store`}>
-                            <Badge variant={(planStatus === 'ACTIVE' ? 'outline' : 'destructive')} className={``} >
-                                <p className={`italic text-muted-foreground ${planStatus === 'ACTIVE' ? '' : 'text-white'}`}>Plano {plan?.name} -
-                                    &nbsp;
-                                    {planStatus === 'PAST_DUE' ? 'Suspenso' : planStatus?.toLowerCase()}
+                                <p className="text-sm text-muted-foreground">
+                                    Status:
+                                    <span className="ml-2 font-semibold text-green-600">
+                                        {currentStore?.isActive || currentStoreSlug?.isActive ? 'Activo' : 'Desativada'}
+                                    </span>
                                 </p>
-                            </Badge>
-                        </Link>
 
-                        {!plan?.id ? <Button size={'sm'} onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            openCreateModal()
-                        }}>Registrar Plano</Button> : null}
+                                <div className="text-sm text-muted-foreground sm:max-w-3xl">
+                                    {currentStore?.description?.substring(0, 250) || currentStoreSlug?.description?.substring(0, 250)}
+                                </div>
+                            </div>
+
+                            <div className="text-sm flex flex-col gap-2">
+                                <p> Telefone: <span className="font-semibold">{currentStore?.telefone || currentStoreSlug?.telefone}</span></p>
+                                <Link href={`/payments/${currentStore?.id || currentStoreSlug?.id || ''}/store`}>
+                                    <Badge variant={(planStatus === 'ACTIVE' ? 'outline' : 'destructive')} className={``} >
+                                        <p className={`italic text-muted-foreground ${planStatus === 'ACTIVE' ? '' : 'text-white'}`}>Plano {plan?.name} -
+                                            &nbsp;
+                                            {planStatus === 'PAST_DUE' ? 'Suspenso' : planStatus?.toLowerCase()}
+                                        </p>
+                                    </Badge>
+                                </Link>
+
+                                {!plan?.id ? <Button size={'sm'} onClick={(e) => {
+                                    e.stopPropagation()
+                                    e.preventDefault()
+                                    openCreateModal()
+                                }}>Registrar Plano</Button> : null}
+                            </div>
+
+                            <div className="text-sm flex flex-col gap-2">
+                                <p>
+                                    Endereço: <span className="font-semibold">{currentStore?.address || currentStoreSlug?.address}</span>
+                                </p>
+
+                                <p className='italic text-muted-foreground'>Válido até &nbsp;
+                                    {formatDate(currentStore?.subscriptions?.currentPeriodEnd || currentStoreSlug?.subscriptions?.currentPeriodEnd || '', true)}
+                                </p>
+
+                                {plan?.id ? <Button variant={'outline'} size={'sm'}>Actualizar Plano</Button> : null}
+                            </div>
+                        </div>
+
+                        {false ? <div className="flex items-center gap-6">
+                            <Button asChild size={'sm'} variant={'outline'}>
+                                <Link href={`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`}>
+                                    Modo Cliente <Eye />
+                                </Link>
+                            </Button>
+
+                            <Button size={'sm'} variant={'outline'}
+                                onPointerLeave={() => setCopy(false)}
+                                onClick={async (e) => {
+                                    e.stopPropagation()
+                                    e.preventDefault()
+                                    await navigator.clipboard.writeText(`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`)
+                                    setCopy(true)
+                                }}
+                                className='cursor-pointer' >
+                                Copiar link {copy ? <CopyCheck /> : <Copy />}
+                            </Button>
+                        </div> : null}
+
+                        {/* Cabeçalho description */}
+                        <div>
+                            <p className="text-muted-foreground">Visão geral do negócio</p>
+                        </div>
+                    </>
+
+                    {KPI ? <TopDashboard data={KPI} /> : null}
+
+                    {/* Gráficos e Tabelas */}
+
+                    {/* Relatórios */}
+                    {/* <FinaceRelatorio storeId={storeId} /> */}
+
+                    {/* Principais Entregadores */}
+                    <div className="grid gap-6 lg:grid-cols-2 mb-20">
+                        <RecentOrdersTable orders={KPI?.deliveries.entregas} />
+                        <TopDeliveriesTable deliveryMans={KPI?.deliveries.topDelivers || []} />
                     </div>
 
-                    <div className="text-sm flex flex-col gap-2">
-                        <p>
-                            Endereço: <span className="font-semibold">{currentStore?.address || currentStoreSlug?.address}</span>
-                        </p>
+                    <div className="grid gap-6 lg:grid-cols-2">
+                        <StatusPieChart data={KPI?.sales.data.ordersByStatus || []} />
+                        <TopProductsTable products={KPI?.sales.data.salesProducts || []} />
+                    </div>
 
-                        <p className='italic text-muted-foreground'>Válido até &nbsp;
-                            {formatDate(currentStore?.subscriptions?.currentPeriodEnd || currentStoreSlug?.subscriptions?.currentPeriodEnd || '', true)}
-                        </p>
-
-                        {plan?.id ? <Button variant={'outline'} size={'sm'}>Actualizar Plano</Button> : null}
+                    <div className="grid gap-6 lg:grid-cols-2 mb-20">
+                        <TopCustomersTable customers={KPI?.customers.topCustomer || []} />
+                        <UsersByRoleTable users={KPI?.users.users || []} />
                     </div>
                 </div>
-
-                {false ? <div className="flex items-center gap-6">
-                    <Button asChild size={'sm'} variant={'outline'}>
-                        <Link href={`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`}>
-                            Modo Cliente <Eye />
-                        </Link>
-                    </Button>
-
-                    <Button size={'sm'} variant={'outline'}
-                        onPointerLeave={() => setCopy(false)}
-                        onClick={async (e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            await navigator.clipboard.writeText(`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`)
-                            setCopy(true)
-                        }}
-                        className='cursor-pointer' >
-                        Copiar link {copy ? <CopyCheck /> : <Copy />}
-                    </Button>
-                </div> : null}
-
-                {/* Cabeçalho description */}
-                <div>
-                    <p className="text-muted-foreground">Visão geral do negócio</p>
-                </div>
-
-                {/* Gráficos e Tabelas */}
-
-                {/* Relatórios */}
-                <FinaceRelatorio storeId={storeId} />
-
-                {/* Principais Entregadores */}
-                <div className="grid gap-6 lg:grid-cols-2 mb-20">
-                    <RecentOrdersTable orders={KPI?.deliveries.entregas} />
-                    <TopDeliveriesTable deliveryMans={KPI?.deliveries.topDelivers || []} />
-                </div>
-
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <StatusPieChart data={KPI?.sales.data.ordersByStatus || []} />
-                    <TopProductsTable products={KPI?.sales.data.topProducts || []} />
-                </div>
-
-                <div className="grid gap-6 lg:grid-cols-2 mb-20">
-                    <TopCustomersTable customers={KPI?.customers.topCustomer || []} />
-                    <UsersByRoleTable users={KPI?.users.users || []} />
-                </div>
+                <PlanModal />
             </div>
-            <PlanModal />
-        </div>
+        </>
     )
 }

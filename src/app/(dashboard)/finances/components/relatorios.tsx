@@ -6,8 +6,6 @@ import { StatCard } from "@/components/admin/stat-card"
 import { formatCurrency } from "@/lib/utils"
 import { COLORS, OrdersChart } from "./OrdersChart"
 import ExpensesGrafic from "./graficExpenses"
-import { GraphycLine } from "./transactionsLine"
-import { FinanceContasChart } from "./contasChart"
 import { DashboardChartPremium } from "@/components/shared/graficRevenue"
 import { ExpensesByCategoryDetails } from "./ExpensesByCategoryDetails"
 
@@ -19,8 +17,9 @@ export default function FinaceRelatorio({ storeId }: { storeId?: string }) {
 
     return (
         <div className="">
+
             {/* Cards Financeiros */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
                 <StatCard
                     icon={WalletCards}
                     title="Saldo em Contas"
@@ -57,17 +56,18 @@ export default function FinaceRelatorio({ storeId }: { storeId?: string }) {
                 />
             </div>
 
-
             <DashboardChartPremium storeId={storeId} />
 
-            <ExpensesByCategoryDetails data={KPI?.expensesChart.map((ds, i) => {
-                return {
-                    name: ds.category,
-                    total: ds.value,
-                    quantity: ds.quantity,
-                    color: COLORS[i]
-                }
-            }) || []} />
+            <div className="sm:p-6">
+                <ExpensesByCategoryDetails data={KPI?.expensesChart.map((ds, i) => {
+                    return {
+                        name: ds.category,
+                        total: ds.value,
+                        quantity: ds.quantity,
+                        color: COLORS[i]
+                    }
+                }) || []} />
+            </div>
 
 
             <div className="grid sm:grid-cols-2 mx-auto my-10 gap-4">
