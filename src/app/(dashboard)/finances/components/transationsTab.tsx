@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useTransactionsModal } from "./modalTransactions/useModal"
 import { useRouter } from "next/navigation"
+import { DownloadList } from "@/components/shared/download"
+import { handleExport } from "@/hooks/export"
 
 interface props {
     ledger: ITransaction[]
@@ -69,21 +71,29 @@ export const TransationsTab: React.FC<props> = ({ ledger }) => {
         <>
             {/* Filtros */}
             <div className="sm:flex sm:justify-between mt-12 mb-5">
-                <div className="space-y-3">
+                <div className="space-y-3 my-5 flex items-center gap-4">
 
-                    <Controller
-                        name="date"
-                        control={form.control}
-                        render={({ field }) => (
-                            <>
-                                <Label>Filtrar por Data</Label>
-                                <Input
-                                    {...field}
-                                    className="w-fit"
-                                    type="date"
-                                />
-                            </>
-                        )}
+                    <div className="">
+                        <Controller
+                            name="date"
+                            control={form.control}
+                            render={({ field }) => (
+                                <>
+                                    <Label>Filtrar por Data</Label>
+                                    <Input
+                                        {...field}
+                                        className="w-fit"
+                                        type="date"
+                                    />
+                                </>
+                            )}
+                        />
+                    </div>
+
+                    <DownloadList
+                        onCSV={() => { handleExport('csv', 'transactions', FilteredTx) }}
+                        onEXCEL={() => { handleExport('excel', 'transactions', FilteredTx) }}
+                        onPDF={() => { handleExport('pdf', 'transactions', FilteredTx) }}
                     />
                 </div>
 

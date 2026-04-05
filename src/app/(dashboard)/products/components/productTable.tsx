@@ -135,5 +135,5 @@ export const ProductTable: React.FC<props> = ({ products }) => {
                 )}
             </motion.div>
         </div>
-    )
+    ) 
 }

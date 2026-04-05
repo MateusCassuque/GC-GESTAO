@@ -1,41 +1,27 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { ArrowDown, ArrowDown10, BikeIcon, Box, Boxes, ChartArea, ChartColumn, Container, Eye, EyeOff, FilePen, FileText, MoreHorizontal, Plus, Search, ShieldClose, ShoppingBag, ShoppingCart, ShoppingCartIcon, Star, Store, Truck, } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { ArrowDown, ArrowDown10, BikeIcon, Box, Boxes, ChartArea, ChartColumn, EyeOff, Plus, Search, ShoppingBag, ShoppingCart, Star, Store, Truck, } from 'lucide-react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useDashboardStore } from '@/store/stock/dashboard-store'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
-import { StockTableSkeleton } from './components/StockTableSkeleton'
-import { useCategories, useStock, useStore } from '@/store'
-import { IProduto } from '@/types'
-// import { ProductModal } from './components/modal'
-import { Separator } from '@/components/ui/separator'
-import { StatCard } from '@/components/admin/stat-card'
-import { formatCurrency } from '@/lib/utils'
 import StockMovementModal from './components/StockMovementModal'
 import { useStockMovement } from '@/store/stock/useStockModal'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { DownloadList } from '@/components/shared/download'
+import { useCategories, useStock, useStore } from '@/store'
 import { ProductTable } from './components/productTable'
-import { useDashboardStore } from '@/store/stock/dashboard-store'
+import { StatCard } from '@/components/admin/stat-card'
+import { useState, useMemo, useEffect } from 'react'
+import { Button } from '@/components/ui/button'
+import { handleExport } from '@/hooks/export'
+import { formatCurrency } from '@/lib/utils'
 import { useMediaQuery } from 'usehooks-ts'
-import { ToggleGroup } from '@/components/ui/toggle-group'
-import { Toggle } from '@/components/ui/toggle'
-import { ToggleGroupItem } from '@radix-ui/react-toggle-group'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-
-
+import Link from 'next/link'
 
 export default function StockPage() {
     const { categories, fetchCategories } = useCategories()
     const { fetchProducts, products } = useStock()
     const { currentStore } = useStore()
-    const { KPI, loading } = useDashboardStore()
+    const { KPI } = useDashboardStore()
 
 
     const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
@@ -226,7 +212,14 @@ export default function StockPage() {
                     <Button variant={lowStockOnly ? 'destructive' : 'outline'} onClick={() => setLowStockOnly(!lowStockOnly)}>
                         {lowStockOnly ? 'Todos' : 'Stock baixo'}
                     </Button>
+
+                    <DownloadList
+                        onCSV={() => handleExport('csv', 'product', filteredStock)}
+                        onPDF={() => handleExport('pdf', 'product', filteredStock)}
+                        onEXCEL={() => handleExport('excel', 'product', filteredStock)}
+                    />
                 </div>
+
                 <InputWithIcon
                     icon={Search}
                     not_edit
@@ -235,6 +228,7 @@ export default function StockPage() {
                     onChange={e => setSearch(e.target.value)}
                     className="w-full md:w-64"
                 />
+
                 <div className=" flex gap-4">
                     <Button asChild variant={'outline'}>
                         <Link href={'/deliveryStock'}>

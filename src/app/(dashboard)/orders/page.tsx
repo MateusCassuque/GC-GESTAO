@@ -31,8 +31,6 @@ import {
     Download,
     FileText,
     Package,
-    ShoppingBag,
-    Boxes,
     Calendar,
     ArrowLeft,
     ArrowRight,
@@ -45,13 +43,10 @@ import { useOrderStore, useStore } from '@/store'
 import { useOrderModal } from '@/store/orderModalStore'
 import { OrderModal } from './components/OrderModal/OrderModal'
 import { OrderStatus } from '@prisma/client'
-import { useForm } from 'react-hook-form'
-import { Form } from '@/components/ui/form'
 import { LogoLoading } from '@/components/layout'
-import { StatCard } from '@/components/admin/stat-card'
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import TransactionsModal from '../finances/components/modalTransactions/modal'
-import { setDate } from 'date-fns'
+import { DownloadList } from '@/components/shared/download'
+import { handleExport } from '@/hooks/export'
 
 const statusFilterOptions = [
     { value: 'all', label: 'Todos os status' },
@@ -129,17 +124,6 @@ export default function OrdersPage() {
         toast.success('Pedidos atualizados!')
     }
 
-    const handleDelete = async (id: string) => {
-        if (confirm('Tem certeza que deseja excluir este pedido?')) {
-            // await deleteOrder(id)
-            toast.success('Pedido excluído com sucesso!')
-        }
-    }
-
-    const handleExport = () => {
-        toast.success('Exportação iniciada!')
-    }
-
     if (isSaving) return <LogoLoading />
 
     return (
@@ -166,25 +150,11 @@ export default function OrdersPage() {
                             <RefreshCw className={`h-4 w-4 ${isRefresh ? 'animate-spin' : ''}`} />
                         </Button>
 
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="outline" size="icon">
-                                    <Download className="h-4 w-4" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Exportar</DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={handleExport}>
-                                    <FileText className="mr-2 h-4 w-4" />
-                                    PDF
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={handleExport}>
-                                    <FileText className="mr-2 h-4 w-4" />
-                                    Excel
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        <DownloadList
+                            onCSV={() => { handleExport('csv', 'order', filteredOrders) }}
+                            onEXCEL={() => { handleExport('excel', 'order', filteredOrders) }}
+                            onPDF={() => { handleExport('pdf', 'order', filteredOrders) }}
+                        />
 
                         <Button
                             onClick={openCreateModal}
@@ -371,7 +341,7 @@ export default function OrdersPage() {
                             variant="grid"
                             onView={() => openViewModal(order)}
                             onEdit={() => openEditModal(order)}
-                            onDelete={() => handleDelete(order.id)}
+                            onDelete={() => { }}
                             onDeliveryAssignment={() => openDeliveryAssignment(order)}
                         />
                     ))}
@@ -385,7 +355,7 @@ export default function OrdersPage() {
                             variant="list"
                             onView={() => openViewModal(order)}
                             onEdit={() => openEditModal(order)}
-                            onDelete={() => handleDelete(order.id)}
+                            onDelete={() => { }}
                             onDeliveryAssignment={() => openDeliveryAssignment(order)}
                         />
                     ))}

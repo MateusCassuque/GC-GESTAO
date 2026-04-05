@@ -49,7 +49,6 @@ import { OrderStatus } from '@prisma/client'
 import { useFinance, useOrderStore } from '@/store'
 import { useEffect, useState } from 'react'
 import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
-import TransactionsModal from '../../finances/components/modalTransactions/modal'
 import { useTransactionsModal } from '../../finances/components/modalTransactions/useModal'
 
 const statusConfig = {
@@ -216,9 +215,9 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                             <Button variant="ghost" size="icon" onClick={onEdit}>
                                 <Edit className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={onDelete}>
+                            {/* <Button variant="ghost" size="icon" onClick={onDelete}>
                                 <Trash2 className="h-4 w-4" />
-                            </Button>
+                            </Button> */}
                         </div>
                     </div>
                 </div>

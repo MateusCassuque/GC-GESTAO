@@ -224,7 +224,7 @@ export async function listProducts(storeId: string) {
             orderBy: {
                 createdAt: 'desc'
             },
-            include: { lots: { orderBy: { createdAt: 'asc' } }, }
+            include: { lots: { orderBy: { createdAt: 'asc' } }, category: true }
         })
 
         for (const p of pr) {

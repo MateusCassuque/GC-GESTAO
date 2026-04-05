@@ -24,7 +24,7 @@ export async function getSalesKPIs(storeId: string, dateRange?: any) {
 
             prisma.order.groupBy({
                 by: ["salerId"],
-                where: { status: 'ENTREGUE' },
+                where: { status: 'ENTREGUE', storeId },
                 _count: { salerId: true },
                 _sum: { total: true },
                 orderBy: {
@@ -46,10 +46,12 @@ export async function getSalesKPIs(storeId: string, dateRange?: any) {
             prisma.order.groupBy({
                 by: ["status"],
                 where: {
-                    status: 'ENTREGUE', createdAt: {
+                    status: 'ENTREGUE',
+                    createdAt: {
                         gte: pastManth,
                         lte: now
-                    }
+                    },
+                    storeId
                 },
                 _sum: { total: true },
                 orderBy: {
@@ -63,7 +65,8 @@ export async function getSalesKPIs(storeId: string, dateRange?: any) {
                     status: 'ENTREGUE', createdAt: {
                         gte: pastOfPastManth,
                         lte: pastManth
-                    }
+                    },
+                    storeId
                 },
                 _sum: { total: true },
                 orderBy: {
@@ -75,6 +78,7 @@ export async function getSalesKPIs(storeId: string, dateRange?: any) {
                 by: ["status"],
                 where: {
                     status: 'ENTREGUE',
+                    storeId
                 },
                 _sum: { total: true },
                 orderBy: {
