@@ -18,6 +18,8 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useRouter } from "next/navigation"
 import { usePayments } from "@/store/plan"
+import { DownloadList } from "@/components/shared/download"
+import { handleExport } from "@/hooks/export"
 
 interface props {
     ledger: IPayment[]
@@ -48,7 +50,7 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
         return ledger.filter(l => {
             const dt = (formDate) ? formatDateNotTime(l.createdAt) === formatDateNotTime(formDate) : true
             const st = (formStatus && formStatus != ' ') ? l.status === formStatus : true
-            const lj = loja ? l.store?.name.includes(loja) : true
+            const lj = loja ? l.store?.name.toLowerCase().includes(loja.toLowerCase()) : true
 
             return lj && st && dt
         })
@@ -58,20 +60,33 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
         <>
             {/* Filtros */}
             <div className="sm:flex sm:justify-between mt-12 mb-5 space-y-6">
-                <Controller
-                    name="name"
-                    control={form.control}
-                    render={({ field }) => (
-                        <InputWithIcon
-                            icon={Search}
-                            not_edit
-                            {...field}
-                            placeholder="Filtrar por Loja"
-                            className="sm:min-w-96"
-                        />
+                <div className="flex items-center gap-4">
+                    <div className="">
+                        <Controller
+                            name="name"
+                            control={form.control}
+                            render={({ field }) => (
+                                <InputWithIcon
+                                    icon={Search}
+                                    not_edit
+                                    {...field}
+                                    placeholder="Filtrar por Loja"
+                                    className="sm:min-w-96"
+                                />
 
-                    )}
-                />
+                            )}
+                        />
+                    </div>
+
+                    <div className="flex w-full gap-2 justify-end items-center">
+                        <DownloadList
+                            onCSV={() => { handleExport('csv', 'payments', FilteredTx) }}
+                            onEXCEL={() => { handleExport('excel', 'payments', FilteredTx) }}
+                            onPDF={() => { handleExport('pdf', 'payments', FilteredTx) }}
+                        />
+                    </div>
+
+                </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 space-y-2">
                     <Controller

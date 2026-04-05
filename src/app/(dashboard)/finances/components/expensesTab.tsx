@@ -14,6 +14,8 @@ import { Label } from "@/components/ui/label"
 import { Controller, useForm } from "react-hook-form"
 import { useMemo } from "react"
 import { IDespesas } from "@/types"
+import { DownloadList } from "@/components/shared/download"
+import { handleExport } from "@/hooks/export"
 
 interface props {
     despesas: IDespesas[]
@@ -49,21 +51,29 @@ export const DespesasTab: React.FC<props> = ({ despesas }) => {
         <>
             {/* Filtros */}
             <div className="sm:flex sm:justify-between mt-12 mb-5">
-                <div className="space-y-3">
+                <div className="space-y-3 my-5 flex items-center gap-4">
 
-                    <Controller
-                        name="date"
-                        control={form.control}
-                        render={({ field }) => (
-                            <>
-                                <Label>Filtrar por Data</Label>
-                                <Input
-                                    {...field}
-                                    className="w-fit"
-                                    type="date"
-                                />
-                            </>
-                        )}
+                    <div className="">
+                        <Controller
+                            name="date"
+                            control={form.control}
+                            render={({ field }) => (
+                                <>
+                                    <Label>Filtrar por Data</Label>
+                                    <Input
+                                        {...field}
+                                        className="w-fit"
+                                        type="date"
+                                    />
+                                </>
+                            )}
+                        />
+                    </div>
+
+                    <DownloadList
+                        onCSV={() => { handleExport('csv', 'expenses', FilteredTx) }}
+                        onEXCEL={() => { handleExport('excel', 'expenses', FilteredTx) }}
+                        onPDF={() => { handleExport('pdf', 'expenses', FilteredTx) }}
                     />
                 </div>
 

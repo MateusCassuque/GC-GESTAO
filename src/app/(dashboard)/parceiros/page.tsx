@@ -12,6 +12,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import Link from 'next/link'
+import { DownloadList } from '@/components/shared/download'
+import { handleExport } from '@/hooks/export'
 
 
 
@@ -72,22 +74,23 @@ export default function UsersPage() {
                     />
                 </div>
 
-                <Button onClick={(e) => {
-                    e.stopPropagation()
-                    e.preventDefault()
-                    OpenModal('create')
-                }} size="sm">
-                    Novo <UserPlus />
-                </Button>
+                <div className="flex gap-4 items-center">
+                    <Button onClick={(e) => {
+                        e.stopPropagation()
+                        e.preventDefault()
+                        OpenModal('create')
+                    }} size="sm">
+                        Novo <UserPlus />
+                    </Button>
 
-                {/* <SelectWithIcon
-                    icon={Users2}
-                    onChange={(val) => setRoleFilter(val as UserRole | '')}
-                    value={roleFilter}
-                    options={[{ label: 'Admin', value: 'STORE_OWNER' }, { label: 'Parceiro', value: 'STORE_STAFF' }, { label: 'Entregador', value: 'DELIVERY' }]}
-                    placeholder='Filtrar por'
-                    not_edit
-                /> */}
+                    <div className="flex w-full gap-2 justify-end items-center">
+                        <DownloadList
+                            onCSV={() => { handleExport('csv', 'peaple', filteredUsers) }}
+                            onEXCEL={() => { handleExport('excel', 'peaple', filteredUsers) }}
+                            onPDF={() => { handleExport('pdf', 'peaple', filteredUsers) }}
+                        />
+                    </div>
+                </div>
             </div>
 
             <Tabs defaultValue={role} onValueChange={setRole}>
@@ -100,14 +103,13 @@ export default function UsersPage() {
                     <TabsTrigger value='STORE_SALES' className='not-sm:hidden'>VENDEDOR</TabsTrigger>
                 </TabsList>
 
-                <TabsList key={'t2'} className='w-full grid grid-cols-2 sm:grid-cols-5 sm:hidden'>
+                <TabsList key={'t2'} className='w-full grid grid-cols-3 sm:grid-cols-5 sm:hidden'>
                     <TabsTrigger value='CUSTOMER' className=''>CLIENTE</TabsTrigger>
                     <TabsTrigger value='STORE_STOCK'>STOCKER</TabsTrigger>
                     <TabsTrigger value='STORE_SALES'>VENDEDOR</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value={role}>
-
                     {/* Lista de usuários com animação Stagger */}
                     <motion.div
                         variants={listVariants}
