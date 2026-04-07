@@ -5,7 +5,6 @@ import { LogoLoading } from "@/components/layout"
 import { BackButton } from "@/components/layout/backButton"
 import Topbar from "@/components/layout/dropButton"
 import { Sidebar } from "@/components/shared"
-import { getTheme } from "@/lib/theme"
 import { ThemeProvider } from "@/provider/theme"
 import { useUsers, useUserStore } from "@/store"
 import { useDashboardStore } from "@/store/stock/dashboard-store"
@@ -18,8 +17,6 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
   const { setUserStore, currentStore } = useStore()
   const { fetchKpis, KPI, } = useDashboardStore()
   const { fetchUserById } = useUsers()
-
-  const finalTheme = getTheme(currentStore?.theme)
 
   const [notNavigation, setNotNavigation] = useState(false)
 

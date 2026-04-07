@@ -23,9 +23,10 @@ export default async function RootLayout({
 
   const session = await auth() // implementação do auth
   // const userId = session?.user?.id ?? null
+  // const { theme, setTheme } = useTheme
 
   return (
-    <html lang="pt-Ao">
+    <html lang="pt-Ao" data-theme='app' className="light">
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#1a498f" />
@@ -42,9 +43,10 @@ export default async function RootLayout({
       >
         <MySessionProvider>
           <ThemeProvider
-            enableSystem
-            attribute="class"
-            defaultTheme="light"
+            enableSystem={false}
+            attribute="data-theme"
+            defaultTheme="app"
+            forcedTheme={''}
           // disableTransitionOnChange
           >
             {/* {userId && <NotificationProvider userId={userId} />} */}

@@ -134,6 +134,30 @@
   --sidebar-ring: oklch(44.233% 0.12544 258.795 / 0.836);
 }
 
+/* =========================
+   STORE (loja.*)
+========================= */
+[data-theme="store"] {
+  --primary: oklch(0.75 0.22 47);
+}
+
+/* =========================
+   APP (app.* → azul SaaS)
+========================= */
+[data-theme="app"] {
+  /* 🔥 teu primeiro tema */
+  --primary: oklch(41.495% 0.12677 258.68);
+
+  --ring: oklch(44% 0.12 258);
+}
+
+/* =========================
+   ADMIN (admin.* → dark premium)
+========================= */
+[data-theme="admin"] {
+  /* LIGHT (raro, mas útil) */
+  --primary: oklch(0.55 0.15 260);
+}
 
 @layer base {
   * {

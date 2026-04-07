@@ -110,7 +110,7 @@ export default function Panding() {
 
                     <div className="flex flex-wrap p-4 not-sm:justify-center items-center justify-between">
                         <p className='text-center p-2'>
-                            <span className={`text-sm text-primary p-4 ${currentPayment.status === 'CONFIRMED' ? '' :'animate-pulse'}`}>{currentPayment.status === 'PENDING' ?
+                            <span className={`text-sm text-primary p-4 ${currentPayment.status === 'CONFIRMED' ? '' : 'animate-pulse'}`}>{currentPayment.status === 'PENDING' ?
                                 'Pendente'.toUpperCase()
                                 : currentPayment.status === 'CONFIRMED' ? 'Aprovado'.toUpperCase() : 'Recusado'.toUpperCase()}</span>
                         </p>

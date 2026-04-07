@@ -16,7 +16,7 @@ function getSubdomain(host: string) {
   }
 
   // produção
-  return hostname.replace('.seudominio.com', '')
+  return hostname.replace('.tudo-aqui.shop', '')
 }
 
 export default async function middleware(request: NextRequest) {
@@ -31,8 +31,9 @@ export default async function middleware(request: NextRequest) {
 
     const { pathname } = request.nextUrl
 
+    const isVercel = host.split('.').includes('gc-gestao')
+
     const globalRoutes = [
-      '/',
       '/entrar',
       '/cadastrar',
       '/perfil',
@@ -45,21 +46,14 @@ export default async function middleware(request: NextRequest) {
     ]
 
     // 🚫 ignorar arquivos estáticos
-    if (
-      pathname.startsWith('/_next') ||
-      pathname.startsWith('/api') ||
-      pathname.includes('.')
-    ) {
+    if (pathname.startsWith('/_next') || pathname.startsWith('/api') || pathname.includes('.')) {
       return NextResponse.next()
     }
 
     const isGlobalRoutes = globalRoutes.some(route => pathname === route || pathname.startsWith(route))
 
     // 🌍 domínio raiz (landing / app)
-    const isRootDomain =
-      !subdomain ||
-      subdomain === 'gc-gestao' ||
-      subdomain === 'www'
+    const isRootDomain = !subdomain || subdomain === 'gc-gestao' || subdomain === 'www' || subdomain === 'tudo-aqui'
 
     // 📂 rotas públicas
     const publicPaths = [
@@ -75,8 +69,15 @@ export default async function middleware(request: NextRequest) {
       '/termos'
     ]
 
+    // Mudar root por domínio
+    if (isVercel && pathname.startsWith('/')) {
+      return NextResponse.rewrite(
+        new URL(`/entrar`, request.url)
+      )
+    }
+
     // 🏪 SUBDOMÍNIO → loja
-    if (!isRootDomain && !isGlobalRoutes) {
+    if (!isRootDomain && !isGlobalRoutes && !isVercel) {
       // evita loop
       if (!pathname.startsWith('/store')) {
         return NextResponse.rewrite(
