@@ -70,7 +70,7 @@ export default async function middleware(request: NextRequest) {
     ]
 
     // Mudar root por domínio
-    if (isVercel && pathname.startsWith('/')) {
+    if (isVercel && pathname === '/') {
       return NextResponse.rewrite(
         new URL(`/entrar`, request.url)
       )
