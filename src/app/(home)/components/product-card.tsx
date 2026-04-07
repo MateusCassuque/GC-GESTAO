@@ -4,17 +4,15 @@ import Link from "next/link"
 import { motion } from "framer-motion"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ShoppingBag, ShoppingCart, Star } from "lucide-react"
+import { ShoppingBag, Star } from "lucide-react"
 import { IProduto } from "@/types"
 import { formatCurrency } from "@/lib/utils"
-import Image from "next/image"
 
 interface props {
     product: IProduto
 }
 
 export default function ProductCard({ product }: props) {
-
     return (
 
         <motion.div
@@ -33,7 +31,7 @@ export default function ProductCard({ product }: props) {
                             className="w-full h-56 object-cover rounded-lg"
                         />
 
-                       
+
 
                         {true && (
                             <span className="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded">
@@ -67,9 +65,15 @@ export default function ProductCard({ product }: props) {
 
                 </div>
 
-                <Button size="lg" className="w-full">
-                    Comprar Agora
-                    <ShoppingBag />
+                <Button asChild size="lg" className="w-full" onClick={(c) => {
+                    c.stopPropagation()
+                    // c.preventDefault()
+                    // openCreateModal()
+                }}>
+                    <Link href={`/store/products/${product.id}`}>
+                        Ver Produto
+                        <ShoppingBag />
+                    </Link>
                 </Button>
 
             </Card>

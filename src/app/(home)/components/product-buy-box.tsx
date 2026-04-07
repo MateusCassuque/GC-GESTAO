@@ -6,8 +6,11 @@ import StockInfo from "./stockInfo"
 import Rating from "./product-rating"
 import { ShoppingBag, ShoppingCart } from "lucide-react"
 import { formatCurrency } from "@/lib/utils"
+import { useOrderModal } from "@/store/orderModalStore"
+
 
 export default function ProductBuyBox({ product }: { product: IProduto }) {
+    const { openCreateModal } = useOrderModal()
 
     return (
 
@@ -31,7 +34,11 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
                     Add no Carrinho
                 </Button> */}
 
-                <Button size="lg">
+                <Button size="lg" onClick={(c) => {
+                    c.stopPropagation()
+                    c.preventDefault()
+                    openCreateModal()
+                }}>
                     Comprar Agora
                     <ShoppingBag />
                 </Button>
