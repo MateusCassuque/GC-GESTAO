@@ -6,6 +6,7 @@ import { EasterEggs } from "@/components/layout/OnUse/EasterEggs"
 // import NotificationProvider from "@/components/notification/NotificationProvider"
 // import OneSignalManager from "@/components/notification/OneSignalManager"
 import { auth } from "@/lib/auth"
+import { getTenant } from "@/lib/getHost"
 
 
 export const metadata = {
@@ -24,9 +25,10 @@ export default async function RootLayout({
   const session = await auth() // implementação do auth
   // const userId = session?.user?.id ?? null
   // const { theme, setTheme } = useTheme
-
+  const themeMode = await getTenant()
+  const theme = themeMode === 'store' || themeMode === 'local' ? 'store' : 'app'
   return (
-    <html lang="pt-Ao" data-theme='app' className="light">
+    <html lang="pt-Ao" data-theme={theme}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#1a498f" />
@@ -43,10 +45,10 @@ export default async function RootLayout({
       >
         <MySessionProvider>
           <ThemeProvider
-            enableSystem={false}
+            enableSystem={true}
             attribute="data-theme"
-            defaultTheme="app"
-            forcedTheme={''}
+            defaultTheme={theme}
+            forcedTheme={theme}
           // disableTransitionOnChange
           >
             {/* {userId && <NotificationProvider userId={userId} />} */}

@@ -14,7 +14,14 @@ export const Tema: React.FC<IThemeProps> = ({ isMobile }) => {
   const { theme, setTheme } = useTheme()
 
   const toggleTheme = () => {
+    const root = document.documentElement
     setTheme(theme === 'light' ? 'dark' : 'light')
+    // 🌙 modo
+    if (theme != 'dark') {
+      root.classList.add('dark')
+    } else {
+      root.classList.remove('dark')
+    }
   }
 
   return (

@@ -1,5 +1,6 @@
 'use server'
 
+import { getTenant } from "@/lib/getHost"
 import { prisma } from "@/lib/prisma"
 
 
@@ -60,7 +61,9 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
                         : { createdAt: "desc" }
 
         })
-        return { success: true, data: products.filter(pr => pr.productImages.length) }
+
+        const hostMode = await getTenant()
+        return { success: true, data: hostMode === 'store' ? products.filter(pr => pr.productImages.length) : products }
     } catch (error) {
         return { success: false, error: 'Erro ao buscar produtos' }
     }
