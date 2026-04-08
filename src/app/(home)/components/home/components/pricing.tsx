@@ -51,12 +51,25 @@ export default function Pricing({ isRegister, onSelect }: { isRegister?: boolean
                         }}
                     >
                         {plan.name === 'Business' && <p className="text-sm text-primary mb-2">Mais popular</p>}
-                        <h3 className="text-2xl font-bold">{plan.name}</h3>
-                        <p className="mt-2 text-xl text-green-700 font-semibold">{formatCurrency(plan.price)}</p>
-                        <div className="grid sm:grid-cols-2">
-                            {Object.entries(plan?.features || {}).map(([chave, value]) => (
-                                <p className="mt-2 text-muted-foreground">{chave}: <span className="font-bold">{value}</span></p>
-                            ))}
+                        <div className="flex not-sm:flex-wrap items-center justify-between w-full">
+                            <div className={`flex items-center justify-center  ${selected?.id === plan?.id ? 'bg-primary' : 'bg-card-foreground'} rounded-full  h-40 w-72 m-2`}>
+                                <h3 className={`text-2xl ${selected?.id === plan?.id ? 'text-white' : 'text-card'} font-bold`}>{plan.name}</h3>
+                            </div>
+
+                            <div className="flex items-center justify-center flex-col">
+                                <p className={`mt-2 text-2xl font-bold p-5 ${selected?.id === plan?.id ? 'text-shadow-primary text-shadow-xs' : ''} backdrop-blur-xl `}>{formatCurrency(plan.price)}</p>
+                                <p className="flex items-center justify-center gap-1 text-sm flex-wrap w-full">
+                                    {Object.entries(plan?.features || {}).map(([chave, value]) => (
+                                        <>
+                                            <span className="text-muted-foreground">{chave}: </span> &nbsp;
+                                            <span className="font-bold">{value}</span>, &nbsp;
+                                        </>
+                                    ))}
+
+                                </p>
+                            </div>
+
+
 
                         </div>
                         {isRegister ? <Button className="mt-4 w-full" onClick={(e) => {

@@ -18,7 +18,7 @@ export default function Hero() {
             </motion.h1>
 
             <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
-                ERP + Marketplace + Pagamentos integrados. Tudo em uma só plataforma.
+                ERP + Marketplace. Tudo em uma só plataforma.
             </p>
 
             <motion.div

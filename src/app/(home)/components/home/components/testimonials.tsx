@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 
 const testimonials = [
     { name: "Ana Silva", text: "Melhor plataforma que já usei. Vendas subiram 50%!" },
-    { name: "João Pedro", text: "Wallet integrada é um sonho. Nunca foi tão fácil receber." },
+    // { name: "João Pedro", text: "Wallet integrada é um sonho. Nunca foi tão fácil receber." },
     { name: "Maria Gomes", text: "Sistema premium com suporte incrível!" }
 ]
 
