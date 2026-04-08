@@ -117,7 +117,7 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
                             </div>
                         </div>
 
-                        {false ? <div className="flex items-center gap-6">
+                        {true ? <div className="flex items-center gap-6">
                             <Button asChild size={'sm'} variant={'outline'}>
                                 <Link href={`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`}>
                                     Modo Cliente <Eye />
@@ -157,8 +157,8 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
                     </div>
 
                     <div className="grid gap-6 lg:grid-cols-2">
-                        <StatusPieChart data={KPI?.sales.data.ordersByStatus || []} />
-                        <TopProductsTable products={KPI?.sales.data.salesProducts || []} />
+                        <StatusPieChart data={KPI?.sales.data?.ordersByStatus || []} />
+                        <TopProductsTable products={KPI?.sales.data?.salesProducts || []} />
                     </div>
 
                     <div className="grid gap-6 lg:grid-cols-2 mb-20">
