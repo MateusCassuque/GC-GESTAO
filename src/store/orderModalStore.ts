@@ -10,7 +10,7 @@ import { useOrderStore } from './ordersStore'
 interface OrderModalState {
     // Controle do modal
     isOpen: boolean
-    mode: 'create' | 'edit' | 'view' | 'delivery'
+    mode: 'create' | 'edit' | 'view' | 'delivery' | 'buy'
 
 
     // Dados
@@ -19,6 +19,8 @@ interface OrderModalState {
     customers: ICustomer[]
     deliveryMans: IDeliveryMan[]
     products: IProduto[]
+    product?: IProduto
+    customerId?: string
 
     // UI States
     step: number
@@ -39,6 +41,7 @@ interface OrderModalState {
 interface OrderModalActions {
     // Controle do modal
     openCreateModal: () => void
+    openBuyModal: (customerId: string, product: IProduto) => void
     openEditModal: (order: OrderWithRelations) => void
     openViewModal: (order: OrderWithRelations) => void
     openDeliveryAssignment: (order: OrderWithRelations) => void
@@ -110,6 +113,14 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
         isOpen: true,
         mode: 'edit',
         editingOrder: { ...order, items: [] },
+        error: null
+    }),
+
+    openBuyModal: (customerId, product) => set({
+        isOpen: true,
+        mode: 'buy',
+        customerId,
+        product,
         error: null
     }),
 
@@ -291,7 +302,9 @@ export const useOrderModal = () => {
         editingOrder: store.editingOrder,
         deliveryMans: store.deliveryMans,
         customers: store.customers,
+        customerId: store.customerId,
         products: store.products,
+        product: store.product,
         isLoading: store.isLoading,
         isSaving: store.isSaving,
         error: store.error,
@@ -306,6 +319,7 @@ export const useOrderModal = () => {
         // Ações
         openCreateModal: store.openCreateModal,
         openEditModal: store.openEditModal,
+        openBuyModal: store.openBuyModal,
         openViewModal: store.openViewModal,
         openDeliveryAssignment: store.openDeliveryAssignment,
         closeModal: store.closeModal,

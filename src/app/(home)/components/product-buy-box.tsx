@@ -4,13 +4,13 @@ import { Button } from "@/components/ui/button"
 import { IProduto } from "@/types"
 import StockInfo from "./stockInfo"
 import Rating from "./product-rating"
-import { ShoppingBag, ShoppingCart } from "lucide-react"
+import { ShoppingBag } from "lucide-react"
 import { formatCurrency } from "@/lib/utils"
 import { useOrderModal } from "@/store/orderModalStore"
 
 
 export default function ProductBuyBox({ product }: { product: IProduto }) {
-    const { openCreateModal } = useOrderModal()
+    const { openBuyModal } = useOrderModal()
 
     return (
 
@@ -37,7 +37,7 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
                 <Button size="lg" onClick={(c) => {
                     c.stopPropagation()
                     c.preventDefault()
-                    openCreateModal()
+                    openBuyModal('', product)
                 }}>
                     Comprar Agora
                     <ShoppingBag />

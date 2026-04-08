@@ -20,7 +20,7 @@ interface ProductsStepProps {
 }
 
 export function ProductsStep({ }: ProductsStepProps) {
-    const { products, setStep, setDirection, isOpen, mode, editingOrder, } = useOrderModal()
+    const { products, product, setStep, setDirection, isOpen, mode, editingOrder, } = useOrderModal()
     const { setOrderData, createOrderData } = useCreateOrderModal()
 
     const form = useForm<CreateOrderInputStep2>({
@@ -107,7 +107,7 @@ export function ProductsStep({ }: ProductsStepProps) {
                                 />
                             ))} */}
 
-                            <POSProductSelector products={products} onChange={(data) => {
+                            <POSProductSelector products={mode === 'buy' && product ? [product] : products} onChange={(data) => {
                                 handleProductSelect(0, data.productId, data.lotId, data.price, data.quantity)
                                 setOrderData({
                                     total: data.subtotal,

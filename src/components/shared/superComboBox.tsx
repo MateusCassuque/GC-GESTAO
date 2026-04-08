@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/popover"
 
 import { cn, formatCurrency } from "@/lib/utils"
-import { useCreateOrderModal } from "@/store/orderModalStore"
+import { useCreateOrderModal, useOrderModal } from "@/store/orderModalStore"
 
 type Lot = {
     id: string
@@ -54,6 +54,9 @@ type Props = {
 
 export function POSProductSelector({ products, onChange }: Props) {
     const { createOrderData } = useCreateOrderModal()
+    const { mode, product: productBuy } = useOrderModal()
+
+
     const selectedItem = createOrderData?.items ? createOrderData.items[0] : undefined
     const selectedLot = selectedItem ?
         products.find(pr => { pr.id === selectedItem.productId })?.lots.find(lt => lt.id === selectedItem.lotId)
@@ -94,6 +97,12 @@ export function POSProductSelector({ products, onChange }: Props) {
             })
         }
     }
+
+    useEffect(() => {
+        if (mode === 'buy' && productBuy) {
+            setProduct(productBuy)
+        }
+    }, [mode, productBuy])
 
     return (
         <div className="space-y-4">
