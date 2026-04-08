@@ -2,6 +2,8 @@
 
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useOrderModal } from '@/store/orderModalStore'
+import { useMemo } from 'react'
 
 interface OrderStepsProps {
     currentStep: number
@@ -10,14 +12,21 @@ interface OrderStepsProps {
 const steps = [
     { number: 1, label: 'Cliente' },
     { number: 2, label: 'Produtos' },
-    { number: 3, label: 'Revisão' },
+    { number: 3, label: 'Entrega' },
+    { number: 4, label: 'Revisão' },
 ]
 
 export function OrderSteps({ currentStep }: OrderStepsProps) {
+    const { mode } = useOrderModal()
+
+    const stepsList = useMemo(() => {
+        return mode === 'buy' ? steps.filter(st => st.label != 'Cliente') : steps
+    }, [mode])
+
     return (
         <>
             <div className="flex items-center justify-between">
-                {steps.map((step) => (
+                {stepsList.map((step) => (
                     <div key={step.number} className="flex items-center flex-1">
                         <div
                             className={cn(
@@ -31,7 +40,7 @@ export function OrderSteps({ currentStep }: OrderStepsProps) {
                         >
                             {currentStep > step.number ? <Check className="h-4 w-4" /> : step.number}
                         </div>
-                        {step.number < 3 && (
+                        {step.number < steps.length && (
                             <div
                                 className={cn(
                                     "flex-1 h-1 mx-2 rounded",
@@ -43,7 +52,7 @@ export function OrderSteps({ currentStep }: OrderStepsProps) {
                 ))}
             </div>
             <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-                {steps.map((step) => (
+                {stepsList.map((step) => (
                     <span key={step.number}>{step.label}</span>
                 ))}
             </div>

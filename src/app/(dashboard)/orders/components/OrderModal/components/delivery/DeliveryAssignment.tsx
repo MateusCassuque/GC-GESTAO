@@ -15,15 +15,10 @@ import { TruckIcon } from '@heroicons/react/20/solid'
 import { DollarSign, MapPin } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
-import { useEffect } from 'react'
-import { MenubarCheckboxItem } from '@/components/ui/menubar'
-import { format } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
-import { formatDate } from '@/lib/utils'
 
 const schema = z.object({
     startedAt: z.string().optional(),
-    deliveryManId: z.string(),
+    deliveryManId: z.string().optional(),
     deliveryAddress: z.string().optional(),
     deliveryFee: z.number().optional(),
     local: z.boolean().optional()
@@ -52,7 +47,7 @@ export function DeliveryAssignment() {
     const onSubmit = form.handleSubmit(async (data: schemaType) => {
         if (delivery) {
             if (editingOrder && currentStore?.id) {
-                const res = await assignDelivery(editingOrder.id, data.deliveryManId, currentStore.id, data.startedAt)
+                const res = await assignDelivery(editingOrder.id, data?.deliveryManId || '', currentStore.id, data.startedAt)
                 if (res) closeModal()
             }
         } else {
@@ -91,31 +86,35 @@ export function DeliveryAssignment() {
                 </h4>
 
                 <Form {...form}> <form onSubmit={onSubmit}>
-                    {!local ? <div className="grid sm:grid-cols-2 gap-6">
-                        <DeliverySearch
-                            form={form}
-                        />
+                    {!local ? <div className={`${mode != 'buy' ? 'grid sm:grid-cols-2' : ''} gap-6`}>
+                        {mode != 'buy' ?
+                            <>
+                                <DeliverySearch
+                                    form={form}
+                                />
 
-                        <FormField
-                            name='startedAt'
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Label>Data e Hora da Entrega</Label>
-                                    <Input
-                                        {...field}
-                                        type='datetime-local'
-                                        // icon={CalendarDays}
-                                        // not_edit
-                                        className={`text-black dark:text-white ${false ? 'border-none' : ''}`}
-                                        readOnly={false}
-                                        autoComplete='name'
-                                        placeholder="Nome"
-                                    />
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+                                <FormField
+                                    name='startedAt'
+                                    control={form.control}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <Label>Data e Hora da Entrega</Label>
+                                            <Input
+                                                {...field}
+                                                type='datetime-local'
+                                                // icon={CalendarDays}
+                                                // not_edit
+                                                className={`text-black dark:text-white ${false ? 'border-none' : ''}`}
+                                                readOnly={false}
+                                                autoComplete='name'
+                                                placeholder="Nome"
+                                            />
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </>
+                            : null}
 
                         <FormField
                             name="deliveryAddress"
@@ -137,7 +136,7 @@ export function DeliveryAssignment() {
                             )}
                         />
 
-                        <FormField
+                        {mode != 'buy' ? <FormField
                             name="deliveryFee"
                             control={form.control}
                             render={({ field }) => (
@@ -164,10 +163,12 @@ export function DeliveryAssignment() {
                                     }
                                 </>
                             )}
-                        />
+                        /> : null
+
+                        }
                     </div> : undefined}
 
-                    <FormField
+                    {mode === 'create' ? <FormField
                         name="local"
                         control={form.control}
                         render={({ field }) => (
@@ -181,22 +182,19 @@ export function DeliveryAssignment() {
                                 <FormMessage />
                             </FormItem>
                         )}
-                    />
+                    /> : null}
                 </form> </Form>
 
             </div>
 
-
-
-
-            {mode !== 'delivery' && <ModalFooter
+            <ModalFooter
                 key={'step4'}
                 textButton='Atribuir'
                 loading={isSaving}
                 onCancel={() => { }}
                 onNext={onSubmit}
                 onPrev={() => { setStep(2); setDirection(-1) }}
-            />}
+            />
         </motion.div>
     )
 }

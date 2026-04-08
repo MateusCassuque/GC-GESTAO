@@ -34,20 +34,18 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
     try {
-        const session = await auth()
-        if (!session?.user) {
-            return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
-        }
+        // const session = await auth()
+        // if (!session?.user) {
+        //     return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+        // }
 
         const body = await request.json()
         const { storeId, ...data } = body
 
         const order = await createOrder(storeId, data)
 
-        console.log(order)
         return NextResponse.json(order)
     } catch (error) {
-        console.log(error)
         return NextResponse.json({ error: 'Erro ao criar pedido' }, { status: 500 })
     }
 }

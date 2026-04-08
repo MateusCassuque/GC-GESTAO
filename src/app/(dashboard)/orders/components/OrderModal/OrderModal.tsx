@@ -42,6 +42,7 @@ export function OrderModal({ onClose }: IOrderModal) {
         direction,
         setStep,
         setDirection,
+        loadProducts,
         loadCustomers,
         closeModal
     } = useOrderModal()
@@ -65,7 +66,7 @@ export function OrderModal({ onClose }: IOrderModal) {
 
             } else if (mode === 'delivery') {
                 setStep(3)
-            } else if (mode === 'edit') {
+            } else if (mode === 'edit' || mode === 'buy') {
                 setStep(2)
             } else { setStep(1); setShowNewCustomer(false) }
 
@@ -96,34 +97,66 @@ export function OrderModal({ onClose }: IOrderModal) {
                 <ScrollArea className={`${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' : 'max-h-[60vh]'}`}>
                     <div className="p-4">
                         <AnimatePresence mode="wait" custom={direction}>
-                            <motion.div
-                                key={step}
-                                custom={direction}
-                                variants={stepVariants}
-                                initial="enter"
-                                animate="center"
-                                exit="exit"
-                                transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                            >
-                                {step === 1 && (
-                                    <CustomerStep
-                                        showNewCustomer={showNewCustomer}
-                                        onShowNewCustomer={setShowNewCustomer}
-                                    />
-                                )}
+                            {mode === 'buy'
+                                ?
+                                <motion.div
+                                    key={step}
+                                    custom={direction}
+                                    variants={stepVariants}
+                                    initial="enter"
+                                    animate="center"
+                                    exit="exit"
+                                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                                >
+                                    {step === 0 && (
+                                        <CustomerStep
+                                            showNewCustomer={true}
+                                            onShowNewCustomer={setShowNewCustomer}
+                                        />
+                                    )}
 
-                                {step === 2 && (
-                                    <ProductsStep />
-                                )}
+                                    {step === 2 && (
+                                        <ProductsStep />
+                                    )}
 
-                                {step === 4 && (
-                                    <ReviewStep />
-                                )}
+                                    {step === 4 && (
+                                        <ReviewStep />
+                                    )}
 
-                                {step === 3 && (
-                                    <DeliveryAssignment />
-                                )}
-                            </motion.div>
+                                    {step === 3 && (
+                                        <DeliveryAssignment />
+                                    )}
+                                </motion.div>
+                                :
+                                <motion.div
+                                    key={step}
+                                    custom={direction}
+                                    variants={stepVariants}
+                                    initial="enter"
+                                    animate="center"
+                                    exit="exit"
+                                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                                >
+                                    {step === 1 && (
+                                        <CustomerStep
+                                            showNewCustomer={showNewCustomer}
+                                            onShowNewCustomer={setShowNewCustomer}
+                                        />
+                                    )}
+
+                                    {step === 2 && (
+                                        <ProductsStep />
+                                    )}
+
+                                    {step === 4 && (
+                                        <ReviewStep />
+                                    )}
+
+                                    {step === 3 && (
+                                        <DeliveryAssignment />
+                                    )}
+                                </motion.div>
+                            }
                         </AnimatePresence>
                     </div>
                 </ScrollArea>

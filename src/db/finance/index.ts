@@ -27,7 +27,10 @@ export async function completeOrder(orderId: string, contaId?: string) {
 
         const data = await prisma.$transaction(async (tx) => {
             const order = await tx.order.findUnique({
-                where: { id: orderId }, include: { items: { include: { product: true } }, delivery: true }
+                where: { id: orderId }, include: {
+                    items: { include: { product: true } }, delivery: true,
+                    customer: { include: { user: true } }
+                }
             })
 
             if (!order) throw new Error('Pedido não encontrado')
@@ -160,6 +163,13 @@ export async function completeOrder(orderId: string, contaId?: string) {
                 link: `/orders/${order.id}`,
                 // userId: deliveryManId
                 storeId: order.storeId
+            })
+
+            await createNotification({
+                title: 'Nova Entraga Em Rota',
+                message: `Pedido #${order.id.substring(0, 7)} foi marcado em Rota as ${formatDate(order.delivery?.startedAt || '')}`,
+                link: `/orders/${order.id}`,
+                userId: order.customer?.user.id
             })
 
             await tx.orderHistory.create({

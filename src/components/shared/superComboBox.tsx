@@ -34,6 +34,7 @@ type Lot = {
 type Product = {
     id: string
     name: string
+    storeId: string
     middleStock: number
     slowStock: number
     stock: number
@@ -49,6 +50,8 @@ type Props = {
         quantity: number
         price: number
         subtotal: number
+        name: string
+        storeId?: string
     }) => void
 }
 
@@ -93,7 +96,9 @@ export function POSProductSelector({ products, onChange }: Props) {
                 lotId: lot.id,
                 quantity: q,
                 price: lot.sallerPrice,
-                subtotal: q * lot.sallerPrice
+                subtotal: q * lot.sallerPrice,
+                name: product.name,
+                storeId: product.storeId
             })
         }
     }
@@ -233,7 +238,9 @@ export function POSProductSelector({ products, onChange }: Props) {
                                                 lotId: l.id,
                                                 quantity: 1,
                                                 price: l.sallerPrice || product.price,
-                                                subtotal: (l.sallerPrice || product.price) * 1
+                                                subtotal: (l.sallerPrice || product.price) * 1,
+                                                name: product.name,
+                                                storeId: product.storeId,
                                             })
                                         }}
                                     >

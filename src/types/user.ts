@@ -14,9 +14,9 @@ export interface IUser extends userRegister {
   telefone?: string | null
   address?: string | null
 
-  deliveryMan?: IDeliveryMan
+  deliveryMan?: IDeliveryMan | null
   deliveryManId?: string
-  customer?: ICustomer
+  customer?: ICustomer | null
 
   createdAt: Date
   updatedAt: Date

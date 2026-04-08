@@ -2,12 +2,14 @@
 
 import { createNotification } from '@/db'
 import { auth } from '@/lib/auth'
+import { CriptPassword } from '@/lib/criptPass'
 import { prisma } from '@/lib/prisma'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderFormData } from '@/types'
 import { DeliveryStatus, OrderStatus, StockHistoryReason, TransactionState, UserRole } from '@prisma/client'
 import { subDays, subMonths, addDays, addMonths } from 'date-fns'
 import { revalidatePath } from 'next/cache'
+import { custom } from 'zod'
 
 
 export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string, cursor?: string, page?: number) {
@@ -215,7 +217,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
             return { success: false, error: 'Cliente não informado' }
         }
 
-        if (!session) return { success: false, error: 'Vendedor não autorizado' }
+        // if (!session) return { success: false, error: 'Vendedor não autorizado' }
 
         // Calcula total
         const total = data.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
@@ -224,6 +226,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
         // Cria pedido
         const order = await prisma.$transaction(async (tx) => {
             // Cria ou busca cliente
+            const password = CriptPassword('tudoAqui123#')
             const customerId = data.customerId ? data.customerId : (await tx.user.create({
                 data: {
                     name: data.customer?.name || '',
@@ -231,6 +234,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     role: 'CUSTOMER' as UserRole,
                     telefone: data.customer?.telefone || '',
                     address: data.customer?.address || '',
+                    password,
                     storeId,
                     customer: {
                         create: {
@@ -263,39 +267,41 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                             lotId: item.lotId
                         }))
                     },
-                    salerId: session.user.id
+                    salerId: session?.user?.id
                 },
             })
 
-            const newOrderDelivery = data.local ? null : await tx.order.update({
-                where: { id: newOrder.id },
-                data: {
-                    delivery: {
-                        create: {
-                            storeid: storeId,
-                            deliveryManId: data.deliveryManId || '',
-                            status: DeliveryStatus.ATRIBUIDA,
-                            startedAt: start
+            if (session) {
+                const newOrderDelivery = data.local ? null : await tx.order.update({
+                    where: { id: newOrder.id },
+                    data: {
+                        delivery: {
+                            create: {
+                                storeid: storeId,
+                                deliveryManId: data.deliveryManId || '',
+                                status: DeliveryStatus.ATRIBUIDA,
+                                startedAt: start
+                            }
+                        }
+                    },
+                    include: {
+                        delivery: {
+                            include: { deliveryMan: { include: { user: true } } }
+                        },
+                        customer: true,
+                        items: {
+                            include: { product: true }
                         }
                     }
-                },
-                include: {
-                    delivery: {
-                        include: { deliveryMan: { include: { user: true } } }
-                    },
-                    customer: true,
-                    items: {
-                        include: { product: true }
-                    }
-                }
-            })
+                })
 
-            if (newOrderDelivery) await createNotification({
-                title: 'Nova Entraga agendada',
-                message: `Tens uma nova entrega em ${newOrderDelivery.deliveryAddress} aos ${formatDate(newOrderDelivery.delivery?.startedAt || '')}`,
-                link: `/orders/${newOrderDelivery.id}`,
-                userId: newOrderDelivery.delivery?.deliveryMan.userId
-            })
+                if (newOrderDelivery) await createNotification({
+                    title: 'Nova Entraga agendada',
+                    message: `Tens uma nova entrega em ${newOrderDelivery.deliveryAddress} aos ${formatDate(newOrderDelivery.delivery?.startedAt || '')}`,
+                    link: `/orders/${newOrderDelivery.id}`,
+                    userId: newOrderDelivery.delivery?.deliveryMan.userId
+                })
+            }
 
             // Registra transação financeira da Entrega
             if (!data.local) await tx.transaction.create({
@@ -389,18 +395,36 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 })
 
             }
+            const customer = await tx.customer.findUnique({ where: { id: customerId }, include: { user: true } })
+
+            if (!session || session.user.role === 'CUSTOMER') {
+                await createNotification({
+                    title: 'Nova Encomenda',
+                    message: `Nova Encomenda enviada com sucesso.`,
+                    link: `/orders/${newOrder.id}`,
+                    userId: customer?.user.id
+                })
+
+                await createNotification({
+                    title: 'Nova Encomenda',
+                    message: `Tem uma nova Encomenda de ${data.customer?.name}`,
+                    link: `/orders/${newOrder.id}`,
+                    storeId: storeId
+                })
+            }
 
             await tx.orderHistory.create({
                 data: {
                     orderId: newOrder.id,
-                    userid: session.user.id,
+                    userid: session?.user?.id || customer?.userId || '',
                     tipo: 'new',
-                    descricao: `Pedido registrado por ${session.user.name} - ${session.user.role === 'STORE_OWNER' ? 'Gerente' : 'Vendedor'}`
+                    descricao:
+                        `Pedido registrado por ${session?.user?.name || data.customer?.name} - ${session?.user?.role ? session.user.role === 'STORE_OWNER' ? 'Gerente' : 'Vendedor' : 'Cliente'}`
                 }
             })
 
 
-            return newOrder
+            return { newOrder, customer }
         })
 
         revalidatePath('/pedidos')
@@ -540,7 +564,8 @@ export async function markAsRun(orderId: string) {
                 include: {
                     delivery: {
                         include: { deliveryMan: { include: { user: true } } }
-                    }
+                    },
+                    customer: { include: { user: true } }
                 }
             })
 
@@ -565,6 +590,14 @@ export async function markAsRun(orderId: string) {
                 link: `/orders/${or.id}`,
                 // userId: deliveryManId
                 storeId: or.storeId
+            })
+
+            await createNotification({
+                title: 'Nova Entraga Em Rota',
+                message: `Pedido #${or.id.substring(0, 7)} foi marcado em Rota as ${formatDate(or.delivery?.startedAt || '')}`,
+                link: `/orders/${or.id}`,
+                userId: or.customer?.user.id
+                // storeId: or.storeId
             })
 
             return or
@@ -597,7 +630,8 @@ export async function markAsCancel(orderId: string) {
                 include: {
                     delivery: {
                         include: { deliveryMan: { include: { user: true } } }
-                    }
+                    },
+                    customer: { include: { user: true } }
                 }
             })
 
@@ -613,6 +647,14 @@ export async function markAsCancel(orderId: string) {
                 link: `/orders/${or.id}`,
                 // userId: deliveryManId
                 storeId: or.storeId
+            })
+
+            await createNotification({
+                title: 'Nova Entraga Em Rota',
+                message: `Pedido #${or.id.substring(0, 7)} foi marcado em Rota as ${formatDate(or.delivery?.startedAt || '')}`,
+                link: `/orders/${or.id}`,
+                userId: or.customer?.user.id
+                // storeId: or.storeId
             })
 
             await tx.orderHistory.create({

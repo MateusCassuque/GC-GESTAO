@@ -13,11 +13,11 @@ interface DeliveryInfoProps {
 }
 
 export const DeliveryInfo: React.FC<DeliveryInfoProps> = () => {
-    const { mode, editingOrder } = useOrderModal()
+    const { mode, editingOrder, } = useOrderModal()
     const { createOrderData } = useCreateOrderModal()
     const deliveryName = editingOrder?.delivery?.deliveryMan?.name ? editingOrder.delivery.deliveryMan.name : createOrderData?.deliveryManName
     const deliveryAddress = editingOrder?.deliveryAddress ? editingOrder.deliveryAddress : createOrderData?.deliveryAddress
-    const horarioEntrega = createOrderData?.deliveredAt ? createOrderData?.deliveredAt: editingOrder?.delivery?.startedAt 
+    const horarioEntrega = createOrderData?.deliveredAt ? createOrderData?.deliveredAt : editingOrder?.delivery?.startedAt
     const view = mode === 'view'
 
     return (
@@ -27,45 +27,45 @@ export const DeliveryInfo: React.FC<DeliveryInfoProps> = () => {
                 Informações de Entrega
             </h4>
 
-            {!deliveryName ? undefined : <>
-                <Separator />
+            <Separator />
 
+            {deliveryName ? <div className="flex justify-between text-sm">
+                <p className=" flex items-center gap-2">
+                    <BikeIcon className="h-4 w-4" />
+                    Entragador
+                </p>
+                <span className="font-medium">{deliveryName}</span>
+            </div> : null
+            }
+
+            {deliveryAddress ? <div className="flex justify-between text-sm">
+                <p className=" flex items-center gap-2">
+                    <MapPinned className="h-4 w-4" />
+                    Endereço de Entrega
+                </p>
+                <span className="font-medium">{deliveryAddress}</span>
+
+            </div> : null
+            }
+
+
+            {horarioEntrega
+                ?
                 <div className="flex justify-between text-sm">
-                    <p className=" flex items-center gap-2">
-                        <BikeIcon className="h-4 w-4" />
-                        Entragador
-                    </p>
-                    <span className="font-medium">{deliveryName}</span>
+                    <p className='flex items-center gap-2'> <ClockAlert className="h-4 w-4" /> Horário da Entrega </p>
+                    {formatDate(horarioEntrega, true)}
                 </div>
+                : undefined
+            }
 
+            {editingOrder?.delivery?.completedAt
+                ?
                 <div className="flex justify-between text-sm">
-                    <p className=" flex items-center gap-2">
-                        <MapPinned className="h-4 w-4" />
-                        Endereço de Entrega
-                    </p>
-                    <span className="font-medium">{deliveryAddress}</span>
-
+                    <p className='flex items-center gap-2'> <ClockFading className="h-4 w-4" /> Entrege Em</p>
+                    {formatDate(editingOrder.delivery.completedAt, true)}
                 </div>
-
-
-                {horarioEntrega
-                    ?
-                    <div className="flex justify-between text-sm">
-                        <p className='flex items-center gap-2'> <ClockAlert className="h-4 w-4" /> Horário da Entrega </p>
-                        {formatDate(horarioEntrega, true)}
-                    </div>
-                    : undefined
-                }
-
-                {editingOrder?.delivery?.completedAt
-                    ?
-                    <div className="flex justify-between text-sm">
-                        <p className='flex items-center gap-2'> <ClockFading className="h-4 w-4" /> Entrege Em</p>
-                        {formatDate(editingOrder.delivery.completedAt, true)}
-                    </div>
-                    : undefined
-                }
-            </>}
+                : undefined
+            }
         </div>
     )
 }

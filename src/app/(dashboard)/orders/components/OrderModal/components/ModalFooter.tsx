@@ -12,10 +12,11 @@ interface ModalFooterProps {
     onNext: () => void
     textButton?: string
     notSave?: boolean
+    notBack?: boolean
     stepSended?: number
 }
 
-export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton, notSave, stepSended }: ModalFooterProps) {
+export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton, notSave, stepSended, notBack }: ModalFooterProps) {
     const { step: stepModal } = useOrderModal()
     const [step, setStep] = useState(1)
 
@@ -34,8 +35,8 @@ export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton, not
 
     return (
         <div className="p-6 border-t bg-muted/10">
-            <div className="flex justify-between gap-4">
-                <Button
+            <div className={`flex ${notBack?'justify-end': 'justify-between'} gap-4`}>
+                {!notBack ? <Button
                     type="button"
                     variant="outline"
                     onClick={step > 1 ? onPrev : onCancel}
@@ -43,7 +44,7 @@ export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton, not
                     {(step > 1 && step <= 4 || step === 6) ? <ArrowLeft /> : undefined}
                     {(step > 1 && step <= 4 || step === 6) ? 'Voltar' : 'Cancelar'}
                     {(step > 1 && step <= 4 || step === 6) ? undefined : <X />}
-                </Button>
+                </Button> : null}
 
                 <Button
                     type="button"

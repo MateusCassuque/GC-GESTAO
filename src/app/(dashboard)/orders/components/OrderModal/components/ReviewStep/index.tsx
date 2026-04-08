@@ -11,11 +11,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { CreateOrderInputStep3, createOrderSchemaStep3 } from '@/lib/validations/order'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { Form } from '@/components/ui/form'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { ModalFooter } from '../ModalFooter'
-import { useStore } from '@/store'
+import { useStore, useUserStore } from '@/store'
 import { toast } from 'sonner'
 import { OrderStatus } from '@prisma/client'
+import { signIn } from 'next-auth/react'
 
 interface ReviewStepProps {
     // total: number
@@ -23,8 +24,9 @@ interface ReviewStepProps {
 
 export function ReviewStep({ }: ReviewStepProps) {
     const { currentStore } = useStore()
-    const { createOrderData, setOrderData } = useCreateOrderModal()
-    const { mode, editingOrder, createOrder, updateOrder, isSaving, closeModal, setStep, setDirection, isOpen } = useOrderModal()
+    const { createOrderData } = useCreateOrderModal()
+    const { authenticateUser } = useUserStore()
+    const { mode, editingOrder, isSaving, isOpen, createOrder, updateOrder, buy, setStep, setDirection } = useOrderModal()
 
     const form = useForm<CreateOrderInputStep3>({
         resolver: zodResolver(createOrderSchemaStep3),
@@ -57,6 +59,19 @@ export function ReviewStep({ }: ReviewStepProps) {
                     return
                 }
                 return toast.error('Usuário não autorizado')
+            } else if (mode === 'buy') {
+                if (createOrderData?.storeId) {
+                    await buy(createOrderData.storeId, {
+                        deliveryAddress: createOrderData?.deliveryAddress,
+                        deliveryFee: createOrderData?.deliveryFee || 0,
+                        status: data.status,
+                        items: createOrderData?.items || [],
+                        ...createOrderData
+
+                    })
+                    return
+                }
+                return toast.error('Produto indisponível')
             }
         } catch (error) {
             // Erro já é tratado no store

@@ -111,6 +111,7 @@ export type OrderFormData = {
     status?: OrderStatus
 
     deliveryId?: string
+    storeId?: string
     delivery?: CustomerInlineData
 }
 

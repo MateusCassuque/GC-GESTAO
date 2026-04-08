@@ -66,7 +66,7 @@ export default function OrdersPage() {
     const [dayFilter, setDayFilter] = useState<'today' | 'yesterday' | 'tomorrow' | 'future' | 'nextMonth'>('today')
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
     const { currentStore } = useStore()
-    const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment, loadProducts } = useOrderModal()
+    const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment, loadProducts,loadDeliverys } = useOrderModal()
     const { fetchOrders, fetchOrdersKPi, setFilters, KPi, isLoading: loading, isRefresh, isSaving, orders, filters, nextCursor, pages } = useOrderStore()
 
     const p = nextCursor ? 1 : 0
@@ -78,6 +78,7 @@ export default function OrdersPage() {
     useEffect(() => {
         if (currentStore?.id) {
             loadProducts(currentStore.id)
+            loadDeliverys(currentStore.id)
             fetchOrdersKPi(currentStore.id)
             fetchOrders(currentStore.id)
         }

@@ -15,6 +15,7 @@ import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { useEffect } from 'react'
 import { Form } from '@/components/ui/form'
 import { POSProductSelector } from '@/components/shared/superComboBox'
+import { useUserStore } from '@/store'
 
 interface ProductsStepProps {
 }
@@ -22,6 +23,7 @@ interface ProductsStepProps {
 export function ProductsStep({ }: ProductsStepProps) {
     const { products, product, setStep, setDirection, isOpen, mode, editingOrder, } = useOrderModal()
     const { setOrderData, createOrderData } = useCreateOrderModal()
+    const { currentUser } = useUserStore()
 
     const form = useForm<CreateOrderInputStep2>({
         resolver: zodResolver(createOrderSchemaStep2),
@@ -35,16 +37,12 @@ export function ProductsStep({ }: ProductsStepProps) {
         name: 'items',
     })
 
-    const handleProductSelect = (index: number, productId: string, lotId: string, price: number, quantity: number) => {
-        const product = products.find(p => p.id === productId)
-
-        if (product) {
-            form.setValue(`items.${index}.productId`, productId)
-            form.setValue(`items.${index}.lotId`, lotId)
-            form.setValue(`items.${index}.price`, price || 0)
-            form.setValue(`items.${index}.name`, product.name)
-            form.setValue(`items.${index}.quantity`, quantity)
-        }
+    const handleProductSelect = (index: number, productId: string, lotId: string, price: number, quantity: number, name: string,) => {
+        form.setValue(`items.${index}.productId`, productId)
+        form.setValue(`items.${index}.lotId`, lotId)
+        form.setValue(`items.${index}.price`, price || 0)
+        form.setValue(`items.${index}.name`, name)
+        form.setValue(`items.${index}.quantity`, quantity)
     }
 
     // Reset ao abrir
@@ -68,11 +66,28 @@ export function ProductsStep({ }: ProductsStepProps) {
     }, [isOpen, mode, editingOrder, form])
 
     const nextSubmit = form.handleSubmit((data: CreateOrderInputStep2) => {
-        setOrderData({
-            items: data.items,
-        })
-        setStep(3)
-        setDirection(1)
+        if (mode === 'buy') {
+            if (currentUser?.customer?.id) {
+                setOrderData({
+                    items: data.items,
+                    customerId: currentUser.customer.id
+                })
+                setStep(3)
+                setDirection(1)
+            } else {
+                setOrderData({
+                    items: data.items,
+                })
+                setStep(0)
+                setDirection(1)
+            }
+        } else {
+            setOrderData({
+                items: data.items,
+            })
+            setStep(3)
+            setDirection(1)
+        }
     })
 
     return (
@@ -96,37 +111,16 @@ export function ProductsStep({ }: ProductsStepProps) {
                 <form onSubmit={nextSubmit}>
                     <div className="space-y-4">
                         <AnimatePresence>
-                            {/* {fields.map((field, index) => (
-                                <ProductItem
-                                    key={field.id}
-                                    form={form}
-                                    index={index}
-                                    onProductSelect={handleProductSelect}
-                                    onRemove={() => remove(index)}
-                                    showRemove={fields.length > 1}
-                                />
-                            ))} */}
-
-                            <POSProductSelector products={mode === 'buy' && product ? [product] : products} onChange={(data) => {
-                                handleProductSelect(0, data.productId, data.lotId, data.price, data.quantity)
+                            <POSProductSelector products={(mode === 'buy' && product) ? [product] : products} onChange={(data) => {
+                                handleProductSelect(0, data.productId, data.lotId, data.price, data.quantity, data.name)
                                 setOrderData({
                                     total: data.subtotal,
                                     subtotal: data.subtotal,
+                                    storeId: data.storeId
                                 })
                             }}
                             />
-
                         </AnimatePresence>
-
-                        {/* <Button
-                            type="button"
-                            variant="outline"
-                            className="w-full"
-                            onClick={() => append({ productId: '', quantity: 1, price: 0, name: '' })}
-                        >
-                            <Plus className="mr-2 h-4 w-4" />
-                            Adicionar Produto
-                        </Button> */}
                     </div>
                 </form>
             </Form>
@@ -136,7 +130,10 @@ export function ProductsStep({ }: ProductsStepProps) {
                 loading={false}
                 onCancel={() => { }}
                 onPrev={() => { setStep(1); setDirection(-1) }}
+                notBack
                 onNext={() => { nextSubmit() }}
+                textButton='Proxímo'
+                notSave
             />
         </motion.div>
     )

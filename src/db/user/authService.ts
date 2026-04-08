@@ -31,10 +31,12 @@ export async function authLoad(): Promise<Omit<IUserAuth, 'password'> | Error> {
           include: {
             balances: true,
             transactions: true,
-            subscriptions: { include:{plan: true} },
+            subscriptions: { include: { plan: true } },
             payments: true,
-          }
+          },
         },
+        customer: true,
+        deliveryMan: true,
       },
     })
 

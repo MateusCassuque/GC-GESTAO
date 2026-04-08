@@ -20,8 +20,8 @@ const schema = z.object({
 type schemaType = z.infer<typeof schema>
 
 export function NewCustomerForm({ onCancel }: { onCancel: any }) {
-    const { setOrderData, createOrderData, closeModal } = useCreateOrderModal()
-    const { setStep, setDirection } = useOrderModal()
+    const { setOrderData, createOrderData, closeModal, } = useCreateOrderModal()
+    const { setStep, setDirection, mode } = useOrderModal()
 
     const form = useForm<schemaType>({
         resolver: zodResolver(schema),
@@ -34,8 +34,12 @@ export function NewCustomerForm({ onCancel }: { onCancel: any }) {
 
 
     const nextSubmit = form.handleSubmit((data: schemaType) => {
+        if (mode === 'buy') {
+            setStep(3)
+        } else {
+            setStep(2)
+        }
         setOrderData({ customer: { ...data } })
-        setStep(2)
         setDirection(1)
     })
 
@@ -119,9 +123,18 @@ export function NewCustomerForm({ onCancel }: { onCancel: any }) {
 
             <ModalFooter
                 loading={false}
-                onCancel={closeModal}
-                onPrev={() => { }}
+                onCancel={() => {
+                    if (mode === 'buy') {
+                        setStep(2)
+                        setDirection(-1)
+                    } else { closeModal() }
+                }}
+                onPrev={() => {
+
+                }}
                 onNext={() => { nextSubmit() }}
+                notSave
+                textButton='Proxímo'
             />
         </>
     )

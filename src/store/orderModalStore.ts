@@ -1,9 +1,10 @@
 import { create } from 'zustand'
 import { OrderWithRelations, OrderFormData, ICustomer, IDeliveryMan, IProduto, } from '@/types'
-import { Product } from '@prisma/client'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useOrderStore } from './ordersStore'
+import { useUserStore } from './userStore'
+import { signIn } from 'next-auth/react'
 
 
 // Interface para o estado do modal
@@ -53,6 +54,7 @@ interface OrderModalActions {
     loadProducts: (storeId: string, page?: number, search?: string) => Promise<void>
 
     // CRUD operations
+    buy: (storeId: string, data: OrderFormData) => Promise<void | { email: string, password: string }>
     createOrder: (storeId: string, data: OrderFormData) => Promise<void>
     updateOrder: (orderId: string, delivery: string, data: Partial<OrderFormData>) => Promise<void>
 
@@ -145,7 +147,8 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
         editingOrder: null,
         error: null,
         step: 1,
-        direction: 1
+        direction: 1,
+        product:undefined,
     }),
 
     // Carregar clientes com paginação e busca
@@ -263,6 +266,46 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
         }
     },
 
+    // Criar pedido
+    buy: async (storeId: string, data: OrderFormData) => {
+        set({ isSaving: true, error: null })
+        try {
+            const response = await axios.post('/api/orders', { storeId, ...data })
+
+            if (response.data.success) {
+                toast.success('Pedido criado com sucesso!')
+                const { currentUser, authenticateUser } = useUserStore.getState()
+                if (currentUser?.id) {
+                    useOrderStore.getState().fetchOrders(storeId)
+                } else {
+                    const email = response.data.data.customer.user.email
+                    const password = 'tudoAqui123#'
+
+                    await signIn('credentials', {
+                        email,
+                        password,
+                        redirect: false,
+                    })
+
+                    await authenticateUser()
+                }
+                
+                set({ createOrderData: undefined })
+                get().closeModal()
+                return
+            } else {
+                toast.error(response.data.error)
+            }
+        } catch (error: any) {
+            console.error('Erro ao criar pedido:', error)
+            const errorMessage = error.response?.data?.error || 'Erro ao criar pedido'
+            set({ error: errorMessage })
+            toast.error(errorMessage)
+        } finally {
+            set({ isSaving: false })
+        }
+    },
+
     // Atualizar pedido
     updateOrder: async (orderId: string, deliveryId, data: Partial<OrderFormData>) => {
         set({ isSaving: true, error: null })
@@ -284,7 +327,6 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
             set({ isSaving: false })
         }
     },
-
 
     setProductSearch: (search) => set({ productSearch: search }),
     clearError: () => set({ error: null }),
@@ -329,6 +371,7 @@ export const useOrderModal = () => {
         loadProducts: store.loadProducts,
 
         createOrder: store.createOrder,
+        buy: store.buy,
         updateOrder: store.updateOrder,
         setProductSearch: store.setProductSearch,
         setStep: store.setStep,
