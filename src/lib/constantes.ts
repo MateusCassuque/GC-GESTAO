@@ -16,6 +16,13 @@ export const sidebarItems = {
     { label: "Loja", href: "/store/products", icon: Store },
   ],
 
+  CUSTOMER: [
+    // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
+    { label: "Painel", href: "/perfil", icon: LayoutDashboard },
+    { label: "Compras", href: "/orders/customer", icon: ShoppingCart },
+    { label: "Loja", href: "/store/products", icon: Store },
+  ],
+
   DELIVERY: [
     // { label: "Eu", href: "/perfil", icon: LayoutDashboard },
     { label: "Painel", href: "/perfil", icon: Store },
