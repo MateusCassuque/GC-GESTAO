@@ -75,6 +75,26 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
  * busca produto por id para o cliente
  * @author Mateus Cassuque
  */
+export async function GetProductIdOG(id: string) {
+    try {
+        const product = await prisma.product.findUniqueOrThrow({
+            where: { id },
+            // include: {
+            //     productImages: true,
+            // },
+            select: {
+                productImages: true,
+                name: true,
+                price: true,
+            }
+        })
+
+        return { success: true, data: product }
+    } catch (error) {
+        return { success: false, error: 'Erro ao buscar produtos' }
+    }
+}
+
 export async function GetProductId(id: string) {
     try {
 

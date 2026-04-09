@@ -1,8 +1,8 @@
 import { ImageResponse } from '@vercel/og'
-import { GetProductId } from '@/db'
+import { GetProductIdOG } from '@/db'
 import { ImageOg } from './components/Images'
 
-export const runtime = 'edge'
+// export const runtime = 'edge'
 
 export async function GET(req: Request) {
     const { searchParams } = new URL(req.url)
@@ -12,14 +12,14 @@ export async function GET(req: Request) {
         return new Response('Produto não encontrado', { status: 404 })
     }
 
-    const product = await GetProductId(productId)
+    const product = await GetProductIdOG(productId)
 
     if (!product.data) {
         return new Response('Produto não encontrado', { status: 404 })
     }
 
     return new ImageResponse(
-        ImageOg(product.data),
+        ImageOg({ product: product.data }),
         {
             width: 1200,
             height: 630

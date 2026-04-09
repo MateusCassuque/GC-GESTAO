@@ -262,8 +262,8 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             })
 
             if (response.ok) {
-                const storeId = get().orders[0]?.store.id
-                if (storeId) await get().fetchOrders(storeId)
+                const { currentStore } = useStore.getState()
+                if (currentStore?.id) await get().fetchOrders(currentStore.id)
             }
         } catch (error) {
             console.error('Erro ao atualizar entrega:', error)
