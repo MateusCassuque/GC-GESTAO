@@ -22,8 +22,6 @@ export interface IDeliveryMan {
     createdAt: Date
     updatedAt: Date
     userId: string
-    telefone: string | null
-    address: string | null
 
     user?: IUser
     deliveries?: IDelivery[]
