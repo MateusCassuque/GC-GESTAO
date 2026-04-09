@@ -50,6 +50,7 @@ import { useFinance, useOrderStore } from '@/store'
 import { useEffect, useState } from 'react'
 import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
 import { useTransactionsModal } from '../../finances/components/modalTransactions/useModal'
+import Link from 'next/link'
 
 const statusConfig = {
     PENDENTE: {
@@ -209,9 +210,14 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                         </div>
 
                         <div className="col-span-1 flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button variant="ghost" size="icon" onClick={onView}>
-                                <Eye className="h-4 w-4" />
+                            <Button variant="ghost" size="icon" onClick={e => {
+                                e.stopPropagation()
+                            }} asChild>
+                                <Link href={`/orders/${order.id}`}>
+                                    <Eye className="mr-2 h-4 w-4" />
+                                </Link>
                             </Button>
+
                             <Button variant="ghost" size="icon" onClick={onEdit}>
                                 <Edit className="h-4 w-4" />
                             </Button>
@@ -294,9 +300,11 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
 
                                     <DropdownMenuSeparator />
 
-                                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onView() }}>
-                                        <Eye className="mr-2 h-4 w-4" />
-                                        Detalhes
+                                    <DropdownMenuItem onClick={(e) => { e.stopPropagation() }} asChild>
+                                        <Link href={`/orders/${order.id}`}>
+                                            <Eye className="mr-2 h-4 w-4" />
+                                            Detalhes
+                                        </Link>
                                     </DropdownMenuItem>
                                     {/* <DropdownMenuSeparator /> */}
                                     {order.status != 'ENTREGUE' ?

@@ -198,7 +198,8 @@ export async function getOrderById(orderId: string) {
                         deliveryMan: true
                     }
                 },
-                orderHistories: true
+                orderHistories: true,
+                store: true,
             },
         })
 
@@ -504,6 +505,9 @@ export async function updateOrder(orderId: string, deliveryId: string, data: Par
 
 export async function assignDelivery(orderId: string, deliveryManId: string, storeId: string, startedAt?: string | null) {
     const start = startedAt ? new Date(startedAt).toISOString() : undefined
+    const session = await auth()
+
+    if (!session) return { success: false, error: 'Erro ao atribuir entregador, usuário não autorizado.' }
 
     try {
         const order = await prisma.$transaction(async (tx) => {
@@ -532,6 +536,16 @@ export async function assignDelivery(orderId: string, deliveryManId: string, sto
                 message: `Tens uma nova entrega em ${or.deliveryAddress} aos ${formatDate(or.delivery?.startedAt || '')}`,
                 link: `/orders/${or.id}`,
                 userId: or.delivery?.deliveryMan.userId
+            })
+
+            await tx.orderHistory.create({
+                data: {
+                    orderId: or.id,
+                    userid: session.user?.id || '',
+                    tipo: 'update',
+                    descricao:
+                        `Pedido Atribuida ao Entregador por ${session?.user?.name} - ${session?.user?.role ? session.user.role === 'STORE_OWNER' ? 'Gerente' : 'Vendedor' : 'Cliente'}`
+                }
             })
 
             return or
@@ -580,7 +594,7 @@ export async function markAsRun(orderId: string) {
                     orderId: or.id,
                     userid: session.user.id,
                     tipo: 'update',
-                    descricao: `Pedido marcado Em Rota por ${session.user.name} - ${session.user.role}`
+                    descricao: `Pedido marcado Em Rota por ${session.user.name} - ${session?.user?.role ? session.user.role === 'STORE_OWNER' ? 'Gerente' : 'Vendedor' : 'Cliente'}`
                 }
             })
 

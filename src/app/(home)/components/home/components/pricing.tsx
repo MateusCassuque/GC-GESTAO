@@ -40,7 +40,7 @@ export default function Pricing({ isRegister, onSelect }: { isRegister?: boolean
             <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
                 {filteredPlans?.map((plan, i) => (
                     <div
-                        key={i}
+                        key={plan.id}
                         className={`p-8 rounded-2xl border shadow ${selected?.id === plan?.id ? "border-primary shadow-xl scale-105" : "border-card"
                             } bg-card/50 backdrop-blur-xl`}
                         onClick={(e) => {

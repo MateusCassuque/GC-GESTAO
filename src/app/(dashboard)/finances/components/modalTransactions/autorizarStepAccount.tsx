@@ -6,6 +6,7 @@ import { useEffect, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react"
 import { toast } from "sonner"
+import { usePathname } from "next/navigation"
 
 
 export default function AutorizarStepAccount() {
@@ -14,6 +15,8 @@ export default function AutorizarStepAccount() {
     const { currentStore } = useStore()
     const { completarEntrega } = useOrderStore()
     const { createExpense, isSaving: isSavingExpense } = useFinance()
+    const pathName = usePathname()
+    const { fetchOrderById } = useOrderStore()
 
     const saving = useMemo(() => {
         if (isSaving) return isSaving
@@ -25,13 +28,13 @@ export default function AutorizarStepAccount() {
             if (!contas.length)
                 fetchContas(currentStore.id)
         }
-    }, [currentStore])
+    }, [currentStore, step])
 
     const contasSelect = useMemo(() => {
         if (type === 'TRANSFER' && step === 11) return contas.filter(c => c.id != contaId)
 
         return contas
-    }, [])
+    }, [step])
 
     const handleAProve = async () => {
         if (currentStore?.id) {
@@ -39,7 +42,11 @@ export default function AutorizarStepAccount() {
                 if (!id) return toast.warning('ID não fornecido, actualiza a página')
 
                 const res = await completarEntrega(id, contaId)
-                if (res) closeModal()
+                if (res) {
+                    closeModal()
+                    if (pathName.startsWith('/orders/'))
+                        fetchOrderById(id)
+                }
 
             } else if (type === 'AUTORIZAR') {
                 if (!id) return toast.warning('ID não fornecido, actualiza a página')
@@ -93,7 +100,7 @@ export default function AutorizarStepAccount() {
                         }
                     }}
                     className={`p-4 border overflow-auto text-sm text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
-                                    ${((type === 'TRANSFER' && step === 11 && contaIdPara === undefined ) || contaId==undefined) ? "border-primary bg-primary/10" : "border-gray-200"}`}
+                                    ${((type === 'TRANSFER' && step === 11 && contaIdPara === undefined) || contaId == undefined) ? "border-primary bg-primary/10" : "border-gray-200"}`}
                 >
 
                     CAIXA - CASH / LOJA

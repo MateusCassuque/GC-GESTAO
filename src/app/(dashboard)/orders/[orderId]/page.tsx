@@ -1,17 +1,32 @@
 'use client'
-import { useOrderModal } from "@/store/orderModalStore";
-import { OrderModal } from "../components/OrderModal/OrderModal";
-import { useOrderStore } from "@/store";
-import { useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { LogoLoading } from "@/components/layout";
 
+import { useOrderModal } from "@/store/orderModalStore"
+import { OrderModal } from "../components/OrderModal/OrderModal"
+import { useOrderStore, useUserStore } from "@/store"
+import { useEffect, useState } from "react"
+import { useParams} from "next/navigation"
+import { EventeTimeLine } from "./components/eventeTimeLine"
+import { motion } from "framer-motion"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { CheckCircle, XCircle, FileText, PhoneCall, Loader2, Truck, MessageSquare, Trash2 } from "lucide-react"
+import { SkeletonOrderPage } from "./components/skeletonOrderPage"
+import { formatCurrency, formatDate } from "@/lib/utils"
+import { Separator } from "@/components/ui/separator"
+import { FreelaAviso } from "@/components/shared/modalAviso"
+import { useTransactionsModal } from "../../finances/components/modalTransactions/useModal"
+import TransactionsModal from "../../finances/components/modalTransactions/modal"
 
 export default function OrderIdPage() {
     const { orderId } = useParams()
-    const { fetchOrderById, isLoading, currentOrder } = useOrderStore()
-    const { openViewModal,closeModal } = useOrderModal()
-const {back}=useRouter()
+    const { fetchOrderById, marcarEntrega, cancelar, isLoading, currentOrder, } = useOrderStore()
+    const { closeModal, openDeliveryAssignment } = useOrderModal()
+    const { currentUser } = useUserStore()
+    const [open, setOpen] = useState(false)
+    const { openModal } = useTransactionsModal()
+    const owner = (currentUser?.role === 'STORE_OWNER' || currentUser?.role === 'STORE_SALES') && currentOrder?.store?.id === currentUser?.storeId
+    const ownerDeliver = (currentUser?.role === 'STORE_OWNER' || currentUser?.role === 'STORE_SALES' || currentUser?.role === 'DELIVERY') && currentOrder?.store?.id === currentUser?.storeId
 
     useEffect(() => {
         if (orderId) {
@@ -19,16 +34,199 @@ const {back}=useRouter()
         }
     }, [orderId])
 
-    useEffect(() => {
-        if (currentOrder) openViewModal(currentOrder)
-    }, [currentOrder, isLoading])
+    const emEntrega = async (id: string) => {
+        const res = await marcarEntrega(id)
+        if (res) fetchOrderById(id)
+    }
+
+    const cancel = async (id: string) => {
+        const res = await cancelar(id)
+        if (res) fetchOrderById(id)
+    }
 
 
-    if (isLoading) return <LogoLoading />
+    const finish = async (id: string) => {
+        openModal('COMPLETE_ORDER', undefined, undefined, undefined, id)
+        setOpen(false)
+    }
+
+
+
+    if (isLoading) return <SkeletonOrderPage />
+    if (!currentOrder) return <div className="">
+        <p>Pedido não encontrado</p>
+    </div>
 
     return (
-        <div className="">
-            <OrderModal onClose={() => { back(); closeModal ()}} />
+        <div className={`container mx-auto p-6 space-y-8 mb-20 max-w-4xl ${open ? 'blur-xs' : ''}`}>~
+            {/* Cabeçalho */}
+            <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="flex items-center justify-between"
+            >
+                <h1 className="text-2xl font-bold">Pedido #{orderId?.toString().substring(0, 9)}</h1>
+            </motion.div>
+
+            <p className="text-end">
+                <Badge
+                    variant={currentOrder?.status === "EM_ENTREGA" ? "default" : currentOrder?.status === "ENTREGUE" ? "secondary" : "outline"}
+                    className={`text-sm px-3 py-1 ${(currentOrder?.status === "ENTREGUE" || currentOrder?.status === "CANCELADA") ? '' : 'animate-pulse'}`}
+                >
+                    {currentOrder?.status === 'EM_ENTREGA' ? 'EM ROTA' : currentOrder?.status}
+                </Badge>
+            </p>
+
+            {/* Infos principais */}
+            <Card className="shadow-md rounded-2xl">
+                <CardHeader>
+                    <CardTitle>Informações do Pedido</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                    <p><strong>Items:</strong>
+                        {currentOrder?.items.map(it => (
+                            <span key={it.id}>{` ${it.quantity}x - ${it.product?.name} - ${formatCurrency(it.price)};`}</span>
+                        ))}
+                    </p>
+
+                    {!ownerDeliver
+                        ?
+                        <p><strong>Loja:</strong> {currentOrder?.store?.name}</p>
+                        :
+                        <p><strong>Cliente:</strong> {currentOrder?.customer.name}</p>
+                    }
+
+                    {currentOrder?.delivery?.startedAt && <p><strong>Data de início:</strong> {formatDate(currentOrder.delivery.startedAt, true) || 'Indefinido'}</p>}
+                    {currentOrder?.delivery?.completedAt && <p><strong>Data de término:</strong> {formatDate(currentOrder.delivery.completedAt, true) || 'Indefinido'}</p>}
+
+                    {ownerDeliver ?
+                        <div className="flex justify-end">
+                            {currentOrder?.status != 'CANCELADA' &&
+                                <a href={`tel:${currentOrder?.customer.user?.telefone}`}>
+                                    <Button variant="secondary" className="flex items-center gap-2">
+                                        <PhoneCall className="w-4 h-4" /> Contactar {currentOrder?.customer?.name}
+                                    </Button>
+                                </a>
+                            }
+                        </div>
+                        :
+                        <div className="flex justify-end">
+                            {currentOrder?.status != 'CANCELADA' && <a href={`tel:${currentOrder?.store?.telefone}`}>
+                                <Button variant="secondary" className="flex items-center gap-2">
+                                    <PhoneCall className="w-4 h-4" /> Contactar {currentOrder?.store?.name}
+                                </Button>
+                            </a>}
+                        </div>
+                    }
+                </CardContent>
+            </Card>
+
+            {/* Proposta aceita */}
+            <Card className="shadow-md rounded-2xl">
+                <CardHeader>
+                    <CardTitle>Resumo</CardTitle>
+                </CardHeader>
+
+                <CardContent className="space-y-2 text-sm">
+                    {currentOrder?.deliveryAddress ?
+                        <p> <strong>{`Local de ${ownerDeliver ? 'Entrega' : 'Recebimento'}:`}</strong> {currentOrder.deliveryAddress} </p> : null
+                    }
+
+                    {currentOrder?.delivery?.deliveryMan?.name && currentUser?.role != 'DELIVERY' ?
+                        <p> <strong>Entregador</strong> {currentOrder?.delivery?.deliveryMan?.name}  </p> : null
+                    }
+
+                    <Separator />
+
+                    {currentOrder?.total ? <p><strong>Subtotal:</strong> {formatCurrency(currentOrder.total - (currentOrder?.deliveryFee || 0))}</p> : null}
+                    {currentOrder?.deliveryFee ? <p><strong>Entrega:</strong> {formatCurrency(currentOrder.deliveryFee)}</p> : null}
+                    {currentOrder?.total ? <p className="text-end text-lg font-medium text-green-950"><strong>Total:</strong> {formatCurrency(currentOrder.total)}</p> : null}
+
+                    {/* Painel lateral animado */}
+                    {owner && <div className="flex w-full justify-end">
+                        {!currentOrder?.delivery?.deliveryMan?.name ?
+                            <Button className="flex items-center gap-2 cursor-pointer" variant={'outline'} onClick={(e) => {
+                                e.stopPropagation()
+                                e.preventDefault()
+                                openDeliveryAssignment(currentOrder)
+                            }}>
+                                <Truck className="w-4 h-4" />
+                                Atribuir Entregador
+                            </Button>
+                            : null
+                        }
+                    </div>}
+
+                </CardContent>
+            </Card>
+
+            {/* Ações de gestão */}
+            {ownerDeliver && currentOrder?.delivery?.deliveryMan?.name ? <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.3 }}
+                className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+            >
+                {currentOrder.status === 'EM_ENTREGA' && owner ?
+                    <FreelaAviso
+                        Icon={CheckCircle}
+                        textButton="Entregue"
+                        tyColor="success"
+                        titulo="Finalizar Pedido"
+                        open={open}
+                        setOpen={setOpen}
+                        isCancel
+                        isContinuar
+                        continuar={() => finish(currentOrder.id)}
+                        descricao={<div className="my-5 mx-auto">
+                            <p> Tem certeza que pretende marcar o Pedido como finalizado ? </p>
+                        </div>}
+                    /> : null
+                }
+                {currentOrder.status != 'ENTREGUE' && currentOrder?.status != 'EM_ENTREGA' ?
+                    <FreelaAviso
+                        Icon={Truck}
+                        key={'emRota'}
+                        textButton="Em Rota"
+                        tyColor="rota"
+                        isCancel
+                        isContinuar
+                        continuar={() => emEntrega(currentOrder.id)}
+                        titulo="Marca Em Rota"
+                        descricao={<div className="my-5 mx-auto">
+                            <p> Tem certeza que pretende marcar o Pedido em Rota ? </p>
+                        </div>}
+                    />
+                    : null}
+
+                {currentOrder?.status != 'ENTREGUE' && currentOrder?.status != 'CANCELADA' && owner &&
+                    <FreelaAviso
+                        Icon={Trash2}
+                        key={'cancel'}
+                        textButton="Cancelar Pedido"
+                        // tyColor="rota"
+                        isCancel
+                        isContinuar
+                        continuar={() => cancel(currentOrder.id)}
+                        titulo="Marca Cancelada"
+                        descricao={<div className="my-5 mx-auto">
+                            <p> Tem certeza que pretende Cancelar Pedido ? </p>
+                        </div>}
+                    />
+                }
+
+
+                {/* <Button variant="secondary" className="flex items-center gap-2">
+                                <MessageSquare className="w-4 h-4" /> Enviar Mensagem
+                              </Button> */}
+            </motion.div> : null}
+
+            {/* Timeline de eventos */}
+            <EventeTimeLine atividades={currentOrder?.orderHistories || []} />
+            <OrderModal onClose={() => { closeModal() }} />
+            <TransactionsModal />
+
         </div>
     )
 }

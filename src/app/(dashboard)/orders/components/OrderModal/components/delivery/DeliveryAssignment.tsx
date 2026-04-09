@@ -30,7 +30,7 @@ export function DeliveryAssignment() {
     const { currentStore } = useStore()
     const { mode, setStep, setDirection, closeModal, editingOrder, deliveryMans } = useOrderModal()
     const { createOrderData, setOrderData } = useCreateOrderModal()
-    const { isSaving, assignDelivery } = useOrderStore()
+    const { isSaving, assignDelivery, fetchOrderById } = useOrderStore()
     const delivery = mode === 'delivery'
 
     const form = useForm<schemaType>({
@@ -48,7 +48,10 @@ export function DeliveryAssignment() {
         if (delivery) {
             if (editingOrder && currentStore?.id) {
                 const res = await assignDelivery(editingOrder.id, data?.deliveryManId || '', currentStore.id, data.startedAt)
-                if (res) closeModal()
+                if (res) {
+                    fetchOrderById(editingOrder.id)
+                    closeModal()
+                }
             }
         } else {
             setOrderData({
@@ -192,6 +195,8 @@ export function DeliveryAssignment() {
                 textButton='Atribuir'
                 loading={isSaving}
                 onCancel={() => { }}
+                notBack={mode === 'delivery' ? true : false}
+                notSave={mode === 'delivery' ? false : true}
                 onNext={onSubmit}
                 onPrev={() => { setStep(2); setDirection(-1) }}
             />

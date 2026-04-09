@@ -2,8 +2,6 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { format } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
 import {
     Clock,
     User,
@@ -49,6 +47,7 @@ import { useEffect, useState } from 'react'
 import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
 import { toast } from 'sonner'
 import { StatusSelect } from '../../orders/components/OrderModal/components/ReviewStep/StatusSelect'
+import Link from 'next/link'
 
 const statusConfig = {
     PENDENTE: {
@@ -224,9 +223,11 @@ export const UserOrderCard: React.FC<OrderCardProps> = ({ order, onView }) => {
 
                                     <DropdownMenuSeparator />
 
-                                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onView() }}>
-                                        <Eye className="mr-2 h-4 w-4" />
-                                        Detalhes
+                                    <DropdownMenuItem onClick={(e) => { e.stopPropagation() }} asChild>
+                                        <Link href={`/orders/${order.id}`}>
+                                            <Eye className="mr-2 h-4 w-4" />
+                                            Detalhes
+                                        </Link>
                                     </DropdownMenuItem>
                                     {order.status === 'PENDENTE' ? <DropdownMenuItem onClick={(e) => { e.stopPropagation(); toast.info('Em construção') }}>
                                         <Edit className="mr-2 h-4 w-4" />

@@ -1,4 +1,4 @@
-import { DeliveryStatus, OrderStatus } from "@prisma/client"
+import { DeliveryStatus, OrderHistory, OrderStatus } from "@prisma/client"
 import { IOrderItem, IStore, ITransaction, IDelivery, ICustomer } from "."
 
 
@@ -56,10 +56,8 @@ export type OrderWithRelations = {
         address?: string | null
     }
 
-    store: {
-        id: string
-        name: string
-    }
+    store?: IStore
+    orderHistories?: OrderHistory[]
 
     items: Array<{
         id: string
@@ -73,7 +71,7 @@ export type OrderWithRelations = {
         productId?: string
     }>
 
-    delivery: {
+    delivery?: {
         id: string
         status: DeliveryStatus
         startedAt?: Date
