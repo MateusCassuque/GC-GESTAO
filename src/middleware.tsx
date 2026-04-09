@@ -6,7 +6,7 @@ function getSubdomain(host: string) {
 
   // vercel preview
   if (hostname.includes('.vercel.app')) {
-    return hostname.replace('.gc-gestao.vercel.app', '')
+    return hostname.split('.vercel.app')[0]
   }
 
   // localhost
@@ -16,7 +16,12 @@ function getSubdomain(host: string) {
   }
 
   // produção
-  return hostname.replace('.tudo-aqui.shop', '')
+  const parts = hostname.split('.')
+
+  // tudo-aqui.shop → sem subdomínio
+  if (parts.length <= 2) return null
+
+  return parts[0]
 }
 
 export default async function middleware(request: NextRequest) {
