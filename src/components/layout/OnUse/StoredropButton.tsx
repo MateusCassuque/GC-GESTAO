@@ -1,7 +1,7 @@
 'use client'
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { useUserStore } from "@/store"
+import { useStore, useUserStore } from "@/store"
 import { signOut } from "next-auth/react"
 import Link from "next/link"
 import { LogIn, LogOut, Settings2, User } from "lucide-react"
@@ -13,6 +13,7 @@ import NotificationBell from "@/components/notification/NotificationBell"
 import { StoreReloadButton } from "../store-reload-button"
 import { Tema } from "@/components/shared"
 import { useMediaQuery } from "usehooks-ts"
+import { useEffect } from "react"
 
 export const StoreDropMenu: React.FC = () => {
   const { currentUser } = useUserStore()
@@ -107,6 +108,12 @@ export default function StoreTopbar() {
   sidebarItems
   const moble = useMediaQuery('(max-width:600px)')
 
+   const { tenant, setTenant } = useStore()
+  
+  
+    useEffect(() => {
+      setTenant()
+    }, [setTenant])
 
   return (
     <>
@@ -115,7 +122,7 @@ export default function StoreTopbar() {
           <Link href={'/store/products'} className="flex items-center gap-2">
             <Image
               alt={"Logotipo do GC"}
-              src={'/placeholder.png'}
+              src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : '/placeholder.png'}
               width={moble ? 35 : 70}
               height={moble ? 35 : 70}
               className={``}

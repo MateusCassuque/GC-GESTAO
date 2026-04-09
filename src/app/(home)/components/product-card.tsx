@@ -7,12 +7,20 @@ import { Button } from "@/components/ui/button"
 import { ShoppingBag, Star } from "lucide-react"
 import { IProduto } from "@/types"
 import { formatCurrency } from "@/lib/utils"
+import { useStore } from "@/store"
+import { useEffect } from "react"
 
 interface props {
     product: IProduto
 }
 
 export default function ProductCard({ product }: props) {
+    const { tenant, setTenant } = useStore()
+
+    useEffect(() => {
+        setTenant()
+    }, [setTenant])
+
     return (
 
         <motion.div
@@ -27,8 +35,10 @@ export default function ProductCard({ product }: props) {
                     <div className="relative">
 
                         <img
-                            src={product.productImages?.length ? product.productImages[0].url : product.store?.logo || '/placeholder.png'}
                             className="w-full h-56 object-cover rounded-lg"
+                            src={product.productImages?.length ? product.productImages[0].url
+                                : product.store?.logo || tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png'
+                                    : '/placeholder.png'}
                         />
 
 

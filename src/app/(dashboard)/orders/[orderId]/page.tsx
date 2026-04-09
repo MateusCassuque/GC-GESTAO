@@ -4,7 +4,7 @@ import { useOrderModal } from "@/store/orderModalStore"
 import { OrderModal } from "../components/OrderModal/OrderModal"
 import { useOrderStore, useUserStore } from "@/store"
 import { useEffect, useState } from "react"
-import { useParams} from "next/navigation"
+import { useParams } from "next/navigation"
 import { EventeTimeLine } from "./components/eventeTimeLine"
 import { motion } from "framer-motion"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -205,7 +205,7 @@ export default function OrderIdPage() {
                         Icon={Trash2}
                         key={'cancel'}
                         textButton="Cancelar Pedido"
-                        // tyColor="rota"
+                        type="destructive"
                         isCancel
                         isContinuar
                         continuar={() => cancel(currentOrder.id)}

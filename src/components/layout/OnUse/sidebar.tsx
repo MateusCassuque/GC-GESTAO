@@ -5,10 +5,11 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { sidebarItems } from "@/lib/constantes"
-import { useState, useTransition } from "react"
+import { useEffect, useState, useTransition } from "react"
 import { Progress } from "../../ui/progress"
 import Image from "next/image"
 import { useStore } from "@/store"
+import { getTenant } from "@/lib/getHost"
 
 
 
@@ -16,7 +17,7 @@ export function Sidebar({ role, }: { role: string }) {
   const pathname = usePathname()
   const [padding, StartTransition] = useTransition()
   const [count, setCount] = useState(0)
-  const { currentStore } = useStore()
+  const { currentStore, tenant, setTenant } = useStore()
 
   const handleCount = (value: number) => {
     setInterval(() => {
@@ -28,6 +29,10 @@ export function Sidebar({ role, }: { role: string }) {
     }, 500)
   }
 
+  useEffect(() => {
+    setTenant()
+  }, [setTenant])
+
   return (
     <motion.div
       initial={{ x: -100, opacity: 0 }}
@@ -38,7 +43,7 @@ export function Sidebar({ role, }: { role: string }) {
       <div className="px-4 flex flex-col items-center justify-center border-b mb-1">
         <Image
           alt={"Logotipo do GC ou da Loja"}
-          src={currentStore?.logo ? currentStore.logo : '/placeholder.png'}
+          src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : currentStore?.logo ? currentStore.logo : '/placeholder.png'}
           width={200}
           height={200}
           className={``}

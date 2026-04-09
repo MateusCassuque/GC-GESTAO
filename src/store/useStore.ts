@@ -14,13 +14,14 @@ interface StoreState {
     currentStoreData?: Partial<IStoreCreate>
     saving: boolean
     loading: boolean
-
+    tenant?: "app" | "local" | "store"
     fetchStore: (slug: string) => Promise<void>
     fetchStores: () => Promise<void>
     getPlans: () => Promise<void>
     setUserStore: (store: IStoreShow) => Promise<void>
 
-    setCurrentStore: (storeData: Partial<IStoreCreate>) => Promise<void>
+    setTenant: () => Promise<void>
+    setCurrentStore: (storeData: Partial<IStoreCreate>) => void
     createStore: (data: IStoreCreate, ownerId: string) => Promise<void | string>
     updateStore: (id: string, data: Partial<IStoreCreate>) => Promise<void | string>
 
@@ -34,8 +35,14 @@ export const useStore = create<StoreState>((set, get) => ({
     saving: false,
     loading: false,
     plans: [],
-    setCurrentStore: async (storeData) => {
+    setCurrentStore: (storeData) => {
         set(state => ({ currentStoreData: { ...state.currentStoreData, ...storeData } }))
+    },
+
+    setTenant: async () => {
+        const res = await axios.get('/api/tenant')
+        if (res.data) set({ tenant: res.data })
+        return
     },
 
     fetchStores: async () => {

@@ -1,88 +1,140 @@
-'use client'
-
-interface props {
+interface Props {
     product: {
-        name: string;
-        id: string;
-        storeId: string;
-        createdAt: Date;
-        updatedAt: Date;
-        type: string | null;
-        description: string | null;
-        isActive: boolean;
-        price: number | null;
-        stock: number;
-        size: string | null;
-        color: string | null;
-        middleStock: number;
-        slowStock: number;
-        categoryId: string | null;
-
+        name: string
+        price: number | null
         productImages: {
-            id: string;
-            fileId: string;
-            productid: string;
-            url: string;
-            position: number;
-        }[];
+            id: string
+            fileId: string
+            productid: string
+            url: string
+            position: number
+        }[]
     }
 }
-export const ImageOg: React.FC<props> = ({ product }) => {
-    const image = product.productImages[0].url || '/placeholder.png'
+
+function formatKz(value: number | null) {
+    if (!value) return '—'
+    return new Intl.NumberFormat('pt-AO').format(value) + ' Kz'
+}
+
+export const ImageOg = ({ product }: Props) => {
+    const image = product.productImages?.[0]?.url || '/placeholder.png' || 'https://via.placeholder.com/400'
+
+    const price = product.price ?? 0
+    const oldPrice = price * 1.3 // simula desconto
+    const discount = Math.round(((oldPrice - price) / oldPrice) * 100)
+
     return (
         <div
             style={{
                 width: '1200px',
                 height: '630px',
                 display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                background: true ? '#ff4d4f' : '#fff',
-                color: true ? '#fff' : '#000',
-                fontSize: 60,
-                fontWeight: 'bold',
-                textAlign: 'center',
-                padding: '40px',
-                boxSizing: 'border-box',
-                position: 'relative'
-            }
-            }
+                background:
+                    'linear-gradient(135deg, #0f172a, #1e293b, #020617)',
+                color: '#fff',
+                fontFamily: 'sans-serif',
+                padding: '60px',
+                boxSizing: 'border-box'
+            }}
         >
-            <img
-                src={image}
-                width={400}
-                height={400}
-                style={{ objectFit: 'contain', marginBottom: '20px' }}
-            />
+            {/* LEFT */}
+            <div
+                style={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between'
+                }}
+            >
+                {/* LOGO */}
+                <div style={{ fontSize: 28, opacity: 0.8 }}>
+                    🛒 TudoAqui
+                </div>
 
-            {product.name}
-            <span style={{ fontSize: 50, marginTop: '20px' }}>
-                ${product.price} {true ? '🔥 Promoção!' : ''}
-            </span>
-
-            {
-                true && (
+                {/* CONTENT */}
+                <div>
                     <div
-                        style={
-                            {
-                                position: 'absolute',
-                                top: 40,
-                                right: 40,
-                                backgroundColor: '#fff',
-                                color: '#ff4d4f',
-                                padding: '10px 20px',
-                                fontSize: 36,
-                                fontWeight: 'bold',
-                                borderRadius: 20,
-                                boxShadow: '0 0 10px rgba(0,0,0,0.3)'
-                            }
-                        }
+                        style={{
+                            fontSize: 64,
+                            fontWeight: 'bold',
+                            lineHeight: 1.1,
+                            marginBottom: 20
+                        }}
                     >
-                        {false ? `${product.price}% OFF` : 'OFERTA!'}
+                        {product.name.length > 40
+                            ? product.name.slice(0, 40) + '...'
+                            : product.name}
                     </div>
-                )
-            }
+
+                    {/* PRICE */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+                        <span
+                            style={{
+                                fontSize: 56,
+                                fontWeight: 'bold',
+                                color: '#22c55e'
+                            }}
+                        >
+                            {formatKz(price)}
+                        </span>
+
+                        <span
+                            style={{
+                                fontSize: 32,
+                                textDecoration: 'line-through',
+                                opacity: 0.6
+                            }}
+                        >
+                            {formatKz(oldPrice)}
+                        </span>
+                    </div>
+
+                    {/* BADGE */}
+                    <div
+                        style={{
+                            marginTop: 20,
+                            background: '#ef4444',
+                            padding: '10px 20px',
+                            borderRadius: 20,
+                            fontSize: 28,
+                            fontWeight: 'bold',
+                            display: 'inline-block'
+                        }}
+                    >
+                        🔥 {discount}% OFF
+                    </div>
+                </div>
+
+                {/* CTA */}
+                <div
+                    style={{
+                        fontSize: 28,
+                        opacity: 0.8
+                    }}
+                >
+                    Compra agora antes que acabe 🚀
+                </div>
+            </div>
+
+            {/* RIGHT */}
+            <div
+                style={{
+                    flex: 1,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center'
+                }}
+            >
+                <img
+                    src={image}
+                    style={{
+                        width: 500,
+                        height: 500,
+                        objectFit: 'contain'
+                    }}
+                />
+            </div>
         </div>
     )
 }
