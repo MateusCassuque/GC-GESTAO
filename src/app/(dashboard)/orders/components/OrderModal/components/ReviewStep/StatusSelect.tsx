@@ -6,7 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
 import { useOrderModal } from '@/store/orderModalStore'
 import { TruckIcon } from '@heroicons/react/20/solid'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Eye } from 'lucide-react'
+import Link from 'next/link'
 import { useState } from 'react'
 
 const statusConfig = {
@@ -65,9 +66,10 @@ export function StatusSelect({ form, mode: modeState, notBord }: { form: any, no
 }
 
 export function StatusSelected() {
-    const { editingOrder, mode } = useOrderModal()
+    const { editingOrder, mode, closeModal } = useOrderModal()
     const config = Object.entries(statusConfig).find((e, con) => e[0] == editingOrder?.status)?.[1]
     const [copy, setCopy] = useState(false)
+
 
     return (
         <>
@@ -98,6 +100,18 @@ export function StatusSelected() {
                                 Total: formatCurrency(editingOrder?.total || 0),
                             })
                         }}> {copy ? <Check /> : <Copy />} </Button>
+
+                    <Button
+                        variant={'secondary'}
+                        className='cursor-pointer'
+                        asChild>
+                        <Link href={`/orders/${editingOrder?.id}`} onClick={e => {
+                            e.stopPropagation()
+                            closeModal()
+                        }}>
+                            <Eye />
+                        </Link>
+                    </Button>
                 </div>
             }
 

@@ -24,7 +24,7 @@ export default function FakeDashboard() {
             "Novo pedido recebido 🛒",
             "Pagamento confirmado 💰",
             "Novo cliente registrado 👤",
-            "Saque solicitado 💳"
+            "Transferência confirmada 💳"
         ]
 
         const interval = setInterval(() => {

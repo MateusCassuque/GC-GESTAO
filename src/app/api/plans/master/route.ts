@@ -11,49 +11,84 @@ export async function GET(req: Request) {
                 name: "Starter",
                 price: 0,
                 maxProducts: 2,
+                comissao: 5,
                 maxUsers: 1,
-                features: {
-                    Produtos: 2,
-                    Usuários: 1,
-                    Praso: '15 dias',
-                    Comissão: '5%'
-                }
+                features: [
+                    'Registra até 2 Produtos',
+                    '2 usuário',
+                    'Praso de 15 dias',
+                    '5% de Comissão sobre as vendas',
+                    'Loja online básica',
+                    'Catálogo de produtos',
+                    'Gestão de pedidos',
+                    'Painel simples'
+                ],
+                desc: 'Para começar a testar e validar seu negócio',
+                highlight: false,
+                cta: 'Começar grátis'
             },
             {
                 name: "Pro",
-                price: 10000,
-                maxProducts: 25,
+                price: 6500,
+                maxProducts: 7,
+                comissao: 1.5,
                 maxUsers: 5,
-                features: {
-                    Produtos: 25,
-                    Usuários: 5,
-                    Praso: '1 Mês',
-                    Comissão: '3%'
-                }
+                features: [
+                    'Tudo do plano Start',
+                    'Registra até 7 Produtos',
+                    '5 usuário',
+                    '3.5% de Comissão sobre as vendas',
+                    'Relatórios avançados',
+                    'Controle de estoque',
+                    'Notificações em tempo real',
+                    'Gestão de equipa',
+                    'App instalável (PWA)'
+                ],
+                desc: 'Para negócios que querem crescer de verdade',
+                highlight: false,
+                cta: 'Começar Pro'
             },
             {
                 name: "Business",
-                price: 15000,
-                maxProducts: 50,
+                price: 10500,
+                desc: 'Para operações sérias e em crescimento rápido',
+                maxProducts: 25,
                 maxUsers: 15,
-                features: {
-                    Produtos: 50,
-                    Usuários: 15,
-                    Praso: '1 Mês',
-                    Comissão: '2.8%'
-                }
+                comissao: 1.1,
+                features: [
+                    'Tudo do Pro',
+                    'Registra até 25 Produtos',
+                    '15 usuário',
+                    '2% de Comissão sobre as vendas',
+                    'Faturação automática',
+                    'API e integrações',
+                    'Suporte prioritário',
+                    // 'Múltiplas lojas',
+                    // 'Automação de processos'
+                ],
+                highlight: true,
+                cta: 'Escalar agora',
             },
             {
-                name: "premiun",
+                name: "Premiun",
+                desc: 'Para operações de Alto Nível',
                 price: 25000,
-                maxProducts: 100,
-                maxUsers: 20,
-                features: {
-                    Produtos: 100,
-                    Usuários: 20,
-                    Praso: '1 Mês',
-                    Comissão: '2%'
-                }
+                maxProducts: 999999,
+                maxUsers: 100,
+                comissao: 1,
+                features: [
+                    'Tudo do Business',
+                    'Produtos Ilimitados',
+                    'Até 100 usuário',
+                    '1% de Comissão sobre as vendas',
+                    'Faturação automática',
+                    'API e integrações',
+                    'Suporte prioritário',
+                    'Múltiplas lojas',
+                    // 'Automação de processos'
+                ],
+                highlight: false,
+                cta: 'Começar premiun',
             }
         ]
 
@@ -61,10 +96,13 @@ export async function GET(req: Request) {
             name: string
             id: string
             createdAt: Date
+            comissao: number | null
             price: number
             maxProducts: number
             maxUsers: number
             features: JsonValue
+            highlight: boolean | null
+            cta: string | null
         }[] = []
 
         for (const data of datas) {

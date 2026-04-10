@@ -1,7 +1,7 @@
 "use client"
 
 const benefits = [
-    { title: "Economia de tempo", desc: "Tudo centralizado em uma plataforma." },
+    { title: "Economisa tempo", desc: "Tudo centralizado em uma plataforma." },
     { title: "Aumente vendas", desc: "Receba pagamentos de forma automática." },
     { title: "Controle total", desc: "Analytics em tempo real sobre suas vendas." }
 ]

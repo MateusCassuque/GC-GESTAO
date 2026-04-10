@@ -596,6 +596,10 @@ model Plan {
   maxProducts Int
   maxUsers    Int
   features    Json?
+  highlight   Boolean? @default(false)
+  desc        String?
+  cta         String?
+  comissao    Float?   @default(1.1)
   createdAt   DateTime @default(now())
 
   stores Store[]

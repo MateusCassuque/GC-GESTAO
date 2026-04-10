@@ -4,12 +4,12 @@ import { motion } from 'framer-motion'
 import { CreditCard, User } from 'lucide-react'
 import { useCreateOrderModal } from '@/store/orderModalStore'
 import { useEffect } from 'react'
-import Pricing, { IPlan } from '@/app/(home)/components/home/components/pricing'
 import { ModalFooterPlan } from '../ModalFooter'
 import { usePlanModal } from '@/store/plan'
 import { useStore } from '@/store'
 import { toast } from 'sonner'
 import { LogoLoading } from '@/components/layout'
+import Pricing, { IPlan } from '@/app/(home)/components/home/components/landing/pricing'
 
 
 
