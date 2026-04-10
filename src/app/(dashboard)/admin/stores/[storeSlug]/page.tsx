@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { Phone, PhoneCall } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LogoLoading } from '@/components/layout'
-import ProductGrid from '@/app/(home)/components/product-grid'
+import ProductGrid from '@/app/(home)/components/store/product-grid'
 import DashboardPage from '@/app/(dashboard)/(stores)/dashboard'
 
 

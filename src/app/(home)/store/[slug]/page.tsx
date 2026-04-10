@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { Phone, PhoneCall } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LogoLoading } from '@/components/layout'
-import ProductGrid from '../../components/product-grid'
+import ProductGrid from '../../components/store/product-grid'
 
 
 export default function StorePage() {
@@ -16,7 +16,7 @@ export default function StorePage() {
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
     // const [index, setIndex] = useState(0)
 
-    
+
     useEffect(() => {
         if (!slug) return
         fetchStore(slug?.toString() || '')

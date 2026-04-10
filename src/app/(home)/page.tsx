@@ -1,15 +1,15 @@
-import Benefits from "./components/home/components/benefits"
-import FakeDashboard from "./components/home/components/demo"
-import Footer from "./components/home/components/footer"
-import DashboardPreview from "./components/home/components/landing/dashboard-preview"
-import FinalCTA from "./components/home/components/landing/final-cta"
-import Hero from "./components/home/components/landing/hero"
-import Pricing from "./components/home/components/landing/pricing"
-import Problem from "./components/home/components/landing/problem"
-import SocialProof from "./components/home/components/landing/social-proof"
-import Solution from "./components/home/components/landing/solution"
-import StickyCtaMobile from "./components/home/components/landing/sticky-cta-mobile"
-import ValueProposition from "./components/home/components/landing/value-proposition"
+import Benefits from "./components/landing/benefits"
+import FakeDashboard from "./components/landing/demo"
+import Footer from "./components/landing/footer"
+import DashboardPreview from "./components/landing/dashboard-preview"
+import FinalCTA from "./components/landing/final-cta"
+import Hero from "./components/landing/hero"
+import Pricing from "./components/landing/pricing"
+import Problem from "./components/landing/problem"
+import SocialProof from "./components/landing/social-proof"
+import Solution from "./components/landing/solution"
+import StickyCtaMobile from "./components/landing/sticky-cta-mobile"
+import ValueProposition from "./components/landing/value-proposition"
 
 export default function LandingPage() {
     return (
@@ -22,7 +22,7 @@ export default function LandingPage() {
                 <Problem />
                 <Solution />
                 <SocialProof />
-                <Pricing isLand/>
+                <Pricing isLand />
                 <Benefits />
                 <FinalCTA />
 

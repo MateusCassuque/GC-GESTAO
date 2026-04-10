@@ -2,13 +2,13 @@
 
 
 import { useMarketplace } from "@/store/store/useMarktplace"
-import ProductGrid from "../../components/product-grid"
+import ProductGrid from "../../components/store/product-grid"
 import { useEffect } from "react"
-import ProductSearch from "../../components/product-search"
-import ProductFilters from "../../components/product-filters"
+import ProductSearch from "../../components/store/product-search"
+import ProductFilters from "../../components/store/product-filters"
 import { LogoLoading } from "@/components/layout"
-import ProductCategoryFilter from "../../components/product-filter-category"
-import ProductFilterPrice from "../../components/product-filter-price"
+import ProductCategoryFilter from "../../components/store/product-filter-category"
+import ProductFilterPrice from "../../components/store/product-filter-price"
 import { Button } from "@/components/ui/button"
 import { FilterX, X } from "lucide-react"
 

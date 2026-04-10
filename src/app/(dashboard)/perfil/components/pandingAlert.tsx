@@ -39,8 +39,8 @@ export default function Panding() {
             className="rounded-2xl border shadow bg-card px-4 w-fit mx-2"
         >
             <div className="mt-2 sm:text-2xl font-semibold">
-                <h1 className='p-4'>Pagamento Em Andamento</h1>
-                <p><span className="not-sm:text-xs text-sm text-muted-foreground">A conta será libera após Finalizar o pagamento</span></p>
+                <h1 className='p-4'>{currentPayment.status === 'CONFIRMED' ? 'Detalhes do último Pagamento' : 'Pagamento Em Andamento'}</h1>
+                {currentPayment.status != 'CONFIRMED' ? <p><span className="not-sm:text-xs text-sm text-muted-foreground">A conta será libera após Finalizar o pagamento</span></p> : null}
             </div>
             <div className="flex flex-wrap gap-2 items-center justify-center">
 

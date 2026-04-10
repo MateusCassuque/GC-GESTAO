@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { Box, Boxes, FileQuestion, Store } from 'lucide-react'
-import FakeDashboard from '../demo'
+import FakeDashboard from './demo'
 
 export default function Hero() {
     return (

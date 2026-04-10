@@ -9,7 +9,7 @@ import { usePlanModal } from '@/store/plan'
 import { useStore } from '@/store'
 import { toast } from 'sonner'
 import { LogoLoading } from '@/components/layout'
-import Pricing, { IPlan } from '@/app/(home)/components/home/components/landing/pricing'
+import Pricing, { IPlan } from '@/app/(home)/components/landing/pricing'
 
 
 

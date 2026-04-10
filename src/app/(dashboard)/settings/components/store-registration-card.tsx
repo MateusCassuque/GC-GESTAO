@@ -14,7 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Form, FormField, FormMessage } from '@/components/ui/form'
 import { InputWithIcon, TextAreaWithIcon } from '@/components/lib'
 import { useRouter } from 'next/navigation'
-import Pricing, { IPlan } from '@/app/(home)/components/home/components/landing/pricing'
+import Pricing, { IPlan } from '@/app/(home)/components/landing/pricing'
 
 
 export function StoreRegistrationCard() {

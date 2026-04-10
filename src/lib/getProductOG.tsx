@@ -2,13 +2,13 @@
 
 
 import { formatCurrency } from './utils'
-import ProductGallery from "@/app/(home)/components/product-gallery"
+import ProductGallery from "@/app/(home)/components/store/product-gallery"
 import { LogoLoading } from "@/components/layout"
 import { useMarketplace } from "@/store/store/useMarktplace"
 import { useEffect } from "react"
-import ProductBuyBox from "@/app/(home)/components/product-buy-box"
-import ProductReviews from "@/app/(home)/components/product-reviews"
-import RelatedProducts from "@/app/(home)/components/related-products"
+import ProductBuyBox from "@/app/(home)/components/store/product-buy-box"
+import ProductReviews from "@/app/(home)/components/store/product-reviews"
+import RelatedProducts from "@/app/(home)/components/store/related-products"
 import Head from 'next/head'
 
 
@@ -21,7 +21,7 @@ export default function ProductDetailsOG({ id }: { id: string }) {
     }, [id])
 
     if (!id) return null
- 
+
 
     if (loading) return <LogoLoading />
 
