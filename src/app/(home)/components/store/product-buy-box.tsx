@@ -2,11 +2,11 @@
 
 import { Button } from "@/components/ui/button"
 import { IProduto } from "@/types"
-import StockInfo from "./stockInfo"
 import Rating from "./product-rating"
 import { ShoppingBag } from "lucide-react"
 import { formatCurrency } from "@/lib/utils"
 import { useOrderModal } from "@/store/orderModalStore"
+import StockInfo from "./stockInfo"
 
 
 export default function ProductBuyBox({ product }: { product: IProduto }) {
