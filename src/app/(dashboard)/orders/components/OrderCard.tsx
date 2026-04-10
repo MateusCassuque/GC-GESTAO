@@ -14,14 +14,10 @@ import {
     MoreVertical,
     Eye,
     Edit,
-    Trash2,
     Receipt,
-    Currency,
-    Truck,
-    CopyCheck,
     Copy,
     Check,
-    RouteOff
+    ShoppingBag,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -51,6 +47,7 @@ import { useEffect, useState } from 'react'
 import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
 import { useTransactionsModal } from '../../finances/components/modalTransactions/useModal'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 const statusConfig = {
     PENDENTE: {
@@ -120,6 +117,7 @@ const statusConfig = {
 
 interface OrderCardProps {
     order: IOrder
+    isCustomer?: boolean
     onView: () => void
     onEdit: () => void
     onDelete: () => void
@@ -127,14 +125,14 @@ interface OrderCardProps {
     variant?: 'grid' | 'list'
 }
 
-export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignment, variant = 'grid' }: OrderCardProps) {
+export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignment, variant = 'grid', isCustomer }: OrderCardProps) {
     const status = statusConfig[order.status as keyof typeof statusConfig]
     const StatusIcon = status.icon
     const formattedDate = format(new Date(order.createdAt), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })
     const { marcarEntrega, cancelar } = useOrderStore()
     const [copy, setCopy] = useState(false)
     const { openModal } = useTransactionsModal()
-    const { loading } = useFinance()
+    const { push } = useRouter()
 
 
     const form = useForm({ defaultValues: { status: '' as OrderStatus } })
@@ -169,33 +167,53 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 whileHover={{ scale: 1.01 }}
-                className="group"
+                className="group mx-2"
+                onClick={e => {
+                    e.stopPropagation()
+                    e.preventDefault()
+                    push(`/orders/${order.id}`)
+                }}
             >
-                <div className="flex items-center gap-4 p-4 border rounded-lg hover:shadow-md transition-all bg-white">
+                <div className="flex items-center gap-4 p-4 border rounded-2xl hover:shadow-md transition-all bg-white">
                     <div className={`w-1 h-12 rounded-full ${status.color}`} />
 
-                    <div className="flex-1 grid grid-cols-6 gap-4 items-center">
+                    <div className="flex-1 grid sm:grid-cols-6 grid-cols-2 gap-6 items-center">
                         <div className="col-span-1">
                             <p className="font-mono text-sm font-medium">#{order.id.slice(-8)}</p>
                             <p className="text-xs text-muted-foreground">{formattedDate}</p>
                         </div>
 
-                        <div className="col-span-1">
-                            <p className="font-medium ">{order.customer?.name || 'Cliente não informado'}</p>
-                            {order.customer?.user?.telefone && (
-                                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                                    <Phone className="h-3 w-3" />
-                                    {order.customer?.user.telefone}
-                                </p>
-                            )}
-                        </div>
+                        {isCustomer ?
+                            <div className="col-span-1">
+                                {order.items.map(it => {
+                                    return (
+                                        <>
+                                            <p className="font-medium ">{it.product?.name}</p>
+                                            <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                                <ShoppingBag className="h-3 w-3" />
+                                                {it.quantity} x {formatCurrency(it.price)}
+                                            </p>
+                                        </>
+                                    )
+                                })}
+                            </div>
+                            : <div className="col-span-1">
+                                <p className="font-medium ">{order.customer?.name || 'Cliente não informado'}</p>
+                                {order.customer?.user?.telefone && (
+                                    <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                        <Phone className="h-3 w-3" />
+                                        {order.customer?.user.telefone}
+                                    </p>
+                                )}
+                            </div>
+                        }
 
-                        <div className="col-span-1">
+                        {isCustomer ? null : <div className="col-span-1">
                             <Badge variant="outline" className="gap-1">
                                 <Package className="h-3 w-3" />
                                 {order.items?.length} itens
                             </Badge>
-                        </div>
+                        </div>}
 
                         <div className="col-span-1">
                             <div className="flex items-center gap-2">
@@ -206,7 +224,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                         </div>
 
                         <div className="col-span-1">
-                            <p className="text-lg font-bold">{order.total.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
+                            <p className="text-lg font-bold">{formatCurrency(order.total)}</p>
                         </div>
 
                         <div className="col-span-1 flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -214,13 +232,14 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                                 e.stopPropagation()
                             }} asChild>
                                 <Link href={`/orders/${order.id}`}>
-                                    <Eye className="mr-2 h-4 w-4" />
+                                    <Eye className="h-4 w-4" />
                                 </Link>
                             </Button>
 
-                            <Button variant="ghost" size="icon" onClick={onEdit}>
+                            {/* <Button variant="ghost" size="icon" onClick={onEdit}>
                                 <Edit className="h-4 w-4" />
-                            </Button>
+                            </Button> */}
+
                             {/* <Button variant="ghost" size="icon" onClick={onDelete}>
                                 <Trash2 className="h-4 w-4" />
                             </Button> */}

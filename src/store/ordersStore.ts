@@ -12,14 +12,14 @@ interface OrderStore {
     isRefresh: boolean
     isSaving: boolean
     isLoading: boolean
-
+    ordersByStatus?: {
+        _count: number
+        status: OrderStatus
+    }[],
     KPi?: {
         totalOrders: number
         averageTicket: number
-        ordersByStatus: {
-            _count: number
-            status: OrderStatus
-        }[],
+        ordersByStatus: OrderStore['ordersByStatus'],
 
         topProducts: {
             _sum: { quantity: number },
@@ -44,6 +44,7 @@ interface OrderStore {
 
     fetchOrderById: (orderId: string) => Promise<void>
     fetchOrders: (storeId: string, isRefresh?: boolean) => Promise<void>
+    fetchCustomerOrders: (customerId: string, isRefresh?: boolean) => Promise<void>
     fetchOrdersKPi: (storeId: string) => Promise<void>
 
     updateDeliveryStatus: (deliveryId: string, status: DeliveryStatus) => Promise<void>
@@ -94,9 +95,41 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
                 set({ orders: data, nextCursor, pages: total })
             }
         } catch (error) {
-            console.log(error)
             toast.error('Erro ao buscar pedidos')
             // console.error('Erro ao buscar pedidos:', error)
+        } finally {
+            isRefresh ? set({ isRefresh: false }) : set({ isLoading: false })
+        }
+    },
+
+    fetchCustomerOrders: async (customerId, isRefresh) => {
+        isRefresh ? set({ isRefresh: true }) : set({ isLoading: true })
+        try {
+            const { filters } = get()
+            const params = new URLSearchParams({ customerId })
+
+            if (filters.status) params.append('status', filters.status)
+            if (filters.deliveredAt) params.append('deliveredAt', filters.deliveredAt)
+            if (filters.nextCursor) params.append('cursor', filters.nextCursor)
+            if (filters.page) params.append('page', filters.page.toString())
+
+            const response = await axios.get(`/api/orders/customer?${params}`)
+            if (response.data.success) {
+                const data = response.data.data.orders
+                const nextCursor = response.data.data.nextCursor
+                const total = response.data.data.total
+                const status = response.data.data.ordersByStatus
+                set({
+                    orders: data, nextCursor, pages: total, ordersByStatus: status?.map((e: any) => {
+                        return {
+                            _count: e._count.status,
+                            status: e.status
+                        }
+                    })
+                })
+            }
+        } catch (error) {
+            toast.error('Erro ao buscar pedidos')
         } finally {
             isRefresh ? set({ isRefresh: false }) : set({ isLoading: false })
         }

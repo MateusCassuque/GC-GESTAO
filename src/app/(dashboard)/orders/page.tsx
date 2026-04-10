@@ -104,15 +104,6 @@ export default function OrdersPage() {
         )
     }, [orders, search])
 
-    // Contagem por status
-    // const statusCounts = useMemo(() => {
-    //     const counts: Record<string, number> = {}
-    //     orders.forEach((order: any) => {
-    //         counts[order.status] = (counts[order.status] || 0) + 1
-    //     })
-    //     return counts
-    // }, [orders])
-
     const handleRefresh = async () => {
         setFilters({ status: undefined, deliveredAt: undefined })
         setdata('')
