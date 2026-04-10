@@ -14,6 +14,6 @@ export async function GET(req: Request) {
 
         return NextResponse.json(plan)
     } catch (err: any) {
-        return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })
+        return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' + err} })
     }
 }
