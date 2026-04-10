@@ -66,7 +66,7 @@ export default function OrdersPage() {
     const [dayFilter, setDayFilter] = useState<'today' | 'yesterday' | 'tomorrow' | 'future' | 'nextMonth'>('today')
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
     const { currentStore } = useStore()
-    const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment, loadProducts,loadDeliverys } = useOrderModal()
+    const { openCreateModal, openEditModal, openViewModal, openDeliveryAssignment, loadProducts, loadDeliverys } = useOrderModal()
     const { fetchOrders, fetchOrdersKPi, setFilters, KPi, isLoading: loading, isRefresh, isSaving, orders, filters, nextCursor, pages } = useOrderStore()
 
     const p = nextCursor ? 1 : 0
@@ -270,7 +270,7 @@ export default function OrdersPage() {
 
             {/* Status Summary Cards */}
             <div className="sm:grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 not-sm:hidden">
-                {KPi?.ordersByStatus.map((ordersByState) => (
+                {KPi?.ordersByStatus?.map((ordersByState) => (
                     <Button
                         key={ordersByState.status}
                         variant="outline"
