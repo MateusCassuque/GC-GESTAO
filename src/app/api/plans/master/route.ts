@@ -70,7 +70,7 @@ export async function GET(req: Request) {
                 cta: 'Escalar agora',
             },
             {
-                name: "Premiun",
+                name: "premiun",
                 desc: 'Para operações de Alto Nível',
                 price: 25000,
                 maxProducts: 999999,
