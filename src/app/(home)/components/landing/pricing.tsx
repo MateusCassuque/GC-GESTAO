@@ -66,8 +66,8 @@ export default function Pricing({ isRegister, isLand, onSelect }: { isRegister?:
                 {/* PRICING GRID */}
                 <div className="grid md:grid-cols-4 gap-6 items-stretch">
 
-                    {filteredPlans.map((plan, i) => {
-                        const features: string[] = plan?.features as string[] || []
+                    {filteredPlans?.map((plan, i) => {
+                        const features: string[] = plan?.features as string[]||undefined
                         return (
                             <motion.div
                                 key={i}
