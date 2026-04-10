@@ -105,14 +105,14 @@ export default function Pricing({ isRegister, isLand, onSelect }: { isRegister?:
                                         </div>
 
                                         {/* FEATURES */}
-                                        <div className="space-y-3">
-                                            {features.length && features.map((f, idx) => (
+                                        {features.length ? <div className="space-y-3">
+                                            {features.map((f, idx) => (
                                                 <div key={idx} className="flex items-start gap-2 text-sm">
                                                     <Check className="w-4 h-4 text-primary mt-0.5" />
                                                     <span>{f}</span>
                                                 </div>
                                             ))}
-                                        </div>
+                                        </div> : null}
 
                                         {/* CTA */}
                                         <button
