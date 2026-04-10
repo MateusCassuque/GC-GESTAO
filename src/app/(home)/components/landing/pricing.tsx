@@ -67,7 +67,7 @@ export default function Pricing({ isRegister, isLand, onSelect }: { isRegister?:
                 <div className="grid md:grid-cols-4 gap-6 items-stretch">
 
                     {filteredPlans?.map((plan, i) => {
-                        const features: string[] = plan?.features as string[]||undefined
+                        const features: string[] = plan?.features as string[] || []
                         return (
                             <motion.div
                                 key={i}
@@ -106,7 +106,7 @@ export default function Pricing({ isRegister, isLand, onSelect }: { isRegister?:
 
                                         {/* FEATURES */}
                                         <div className="space-y-3">
-                                            {features?.map((f, idx) => (
+                                            {features.length && features.map((f, idx) => (
                                                 <div key={idx} className="flex items-start gap-2 text-sm">
                                                     <Check className="w-4 h-4 text-primary mt-0.5" />
                                                     <span>{f}</span>
