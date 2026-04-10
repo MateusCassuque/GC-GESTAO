@@ -6,7 +6,7 @@ export async function GET(req: Request) {
     try {
 
         const plan = await prisma.plan.findFirst({
-            where: { name: 'premiun' }
+            where: { name: 'Premiun' }
         })
 
 
@@ -14,6 +14,6 @@ export async function GET(req: Request) {
 
         return NextResponse.json(plan)
     } catch (err: any) {
-        return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' + err} })
+        return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' + err } })
     }
 }
