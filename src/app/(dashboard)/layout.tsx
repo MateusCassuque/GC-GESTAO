@@ -54,12 +54,12 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
     <main>
       <div className="flex items-start">
 
-        {((currentUser?.storeId && currentStore?.isActive) || currentUser?.role === 'ADMIN') ? <div className={`${currentStore?.id || currentUser?.role === 'ADMIN' ? 'hidden md:flex flex-col fixed z-50 top-0 left-0 md:w-[20.7%] lg:w-[12.7%] h-screen bg-card border-r' : ''}`}>
+        {((currentUser?.storeId && currentStore?.isActive) || currentUser?.role === 'ADMIN') ? <div className={`${currentStore?.id || currentUser?.role === 'ADMIN' ? 'hidden md:flex flex-col fixed z-50 top-0 left-0 md:w-[20.7%] lg:w-[12.7%] h-screen bg-card/80 border-r' : ''}`}>
           <Sidebar role={currentUser?.role || ''} />
         </div> : null}
 
         {/* Drop dawn Menu fixed right */}
-        <div className={`${((currentStore?.id && currentStore?.isActive) || currentUser?.role === 'ADMIN') ? 'sm:w-[80%] lg:w-[85%] xl:w-[86.7%] not-sm:w-full' : ''} fixed z-50 top-0 right-0 w-full`}>
+        <div className={`${((currentStore?.id && currentStore?.isActive) || currentUser?.role === 'ADMIN') ? 'sm:w-[80%] lg:w-[85%] xl:w-[87.4%] not-sm:w-full' : ''} fixed z-50 top-0 right-0 w-full`}>
           <Topbar />
         </div>
 

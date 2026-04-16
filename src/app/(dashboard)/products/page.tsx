@@ -113,7 +113,7 @@ export default function StockPage() {
                     icon={ShoppingBag}
                     title="Total em Stock"
                     value={KPI?.stock.data.totalStock}
-                    growth={parseFloat(((KPI?.stock.data.totalStock || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
+                    growth={parseFloat(((KPI?.stock.data.totalStock || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1)) || 0}
                     delay={0.3}
                     key={3}
                 />
@@ -121,7 +121,7 @@ export default function StockPage() {
                     icon={Store}
                     title='Stock - Loja'
                     value={KPI?.stock.data.storeStock || ''}
-                    growth={parseFloat(((KPI?.stock.data.storeStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1))}
+                    growth={parseFloat(((KPI?.stock.data.storeStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1)) || 0}
                     delay={0.4}
                     key={4}
                 />
@@ -131,7 +131,7 @@ export default function StockPage() {
                     title='Stock - Entregadores'
                     value={KPI?.stock.data.deliveryStock || ''}
                     delay={0.5}
-                    growth={parseFloat(((KPI?.stock.data.deliveryStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1))}
+                    growth={parseFloat(((KPI?.stock.data.deliveryStock || 0) / (KPI?.stock.data.totalStock || 0) * 100).toFixed(1)) || 0}
                     key={5}
                 />
 
@@ -139,8 +139,8 @@ export default function StockPage() {
                     icon={ChartArea}
                     title="Total Vendidas"
                     value={KPI?.stock.data.totalSalles}
-                    growth={parseFloat(((KPI?.stock.data.totalSalles || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))}
-                    description={<p className='m-0 p-0 text-sm text-muted-foreground'>{formatCurrency(KPI?.stock.data.totalSallesValue || 0)}</p>}
+                    growth={parseFloat((((KPI?.stock.data.totalSalles || 0) / (KPI?.stock.data.totalEntrada || 0) * 100).toFixed(1))) || 0}
+                    description={<p className='m-0 p-0 text-sm text-muted-foreground'>{formatCurrency(KPI?.stock.data?.totalSallesValue || 0)}</p>}
                     delay={0.5}
                     key={6}
                 />
@@ -169,7 +169,7 @@ export default function StockPage() {
                     key={8}
                 />
                     : undefined}
-                {KPI?.sales.data.topProducts.length ? <StatCard
+                {KPI?.sales.data?.topProducts?.length ? <StatCard
                     icon={Star}
                     title="Produto mais Vendido"
                     value={KPI?.sales.data.topProducts[0]?._sum.quantity}
