@@ -11,13 +11,13 @@ export async function GET(req: Request) {
                 name: "Starter",
                 price: 5500,
                 maxProducts: 2,
-                comissao: 5,
+                comissao: 2,
                 maxUsers: 1,
                 features: [
                     'Registra até 2 Produtos',
                     '2 usuário',
                     'Praso de 15 dias',
-                    '5% de Comissão sobre as vendas',
+                    '2% de Comissão sobre as vendas',
                     'Loja online básica',
                     'Catálogo de produtos',
                     'Gestão de pedidos',
@@ -25,7 +25,7 @@ export async function GET(req: Request) {
                 ],
                 desc: 'Para começar a testar e validar seu negócio',
                 highlight: false,
-                cta: 'Começar grátis'
+                cta: 'Começar Fácil'
             },
             {
                 name: "Pro",
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
                     'Tudo do plano Start',
                     'Registra até 7 Produtos',
                     '5 usuário',
-                    '3.5% de Comissão sobre as vendas',
+                    '1.5% de Comissão sobre as vendas',
                     'Relatórios avançados',
                     'Controle de estoque',
                     'Notificações em tempo real',
@@ -59,7 +59,7 @@ export async function GET(req: Request) {
                     'Tudo do Pro',
                     'Registra até 25 Produtos',
                     '15 usuário',
-                    '2% de Comissão sobre as vendas',
+                    '1.1% de Comissão sobre as vendas',
                     'Faturação automática',
                     'API e integrações',
                     'Suporte prioritário',
@@ -117,6 +117,6 @@ export async function GET(req: Request) {
 
         return NextResponse.json(plans)
     } catch (err: any) {
-        return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' } })
+        return NextResponse.json({ error: { message: 'Erro ao buscar os dados.' + err } })
     }
 }

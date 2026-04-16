@@ -45,7 +45,7 @@ export const AuthForm = ({ login }: IAuthProps) => {
 
 
   return (
-    <div className="flex min-h-[80dvh] items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+    <div className="flex min-h-[80dvh] items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-4">
         <div className="flex items-center justify-center w-full m-0 p-0">
           <Image

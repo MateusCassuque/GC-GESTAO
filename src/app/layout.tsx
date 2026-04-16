@@ -53,7 +53,11 @@ export default async function RootLayout({
           >
             {/* {userId && <NotificationProvider userId={userId} />} */}
             {/* {userId && <OneSignalManager userId={userId} />} */}
-            {children}
+            <div className="absolute inset-0 bg-linear-to-br from-red-500/20 via-transparent to-orange-400/20 blur-3xl" />
+
+            <div className="relative">
+              {children}
+            </div>
 
 
             <EasterEggs />

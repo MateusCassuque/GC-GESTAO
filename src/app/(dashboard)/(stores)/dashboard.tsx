@@ -62,7 +62,7 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
 
     return (
         <>
-            <div className="min-h-screen bg-background p-4">
+            <div className="min-h-screen p-4">
                 <div className="mx-auto max-w-7xl space-y-8">
                     {/* Header */}
                     <>

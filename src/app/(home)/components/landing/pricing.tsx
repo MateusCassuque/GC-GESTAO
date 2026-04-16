@@ -3,12 +3,11 @@
 import { motion } from 'framer-motion'
 import { Check } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
-import { usePayments } from '@/store/plan'
 import { useStore } from '@/store'
 import { useEffect, useMemo, useState } from 'react'
 import { formatCurrency } from '@/lib/utils'
 import { JsonValue } from '@prisma/client/runtime/library'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 
 export interface IPlan {
     name: string
@@ -27,6 +26,9 @@ export interface IPlan {
 export default function Pricing({ isRegister, isLand, onSelect }: { isRegister?: boolean, isLand?: boolean, onSelect?: (plan: IPlan) => void }) {
     const { plans, currentStore, currentStoreSlug, getPlans } = useStore()
     const [selected, setSelected] = useState(plans[2])
+    const path = usePathname()
+    const register = path.startsWith('/perfil')
+
     const { push } = useRouter()
     useEffect(() => {
         getPlans()
@@ -64,7 +66,7 @@ export default function Pricing({ isRegister, isLand, onSelect }: { isRegister?:
                 </div>
 
                 {/* PRICING GRID */}
-                <div className="grid md:grid-cols-4 gap-6 items-stretch">
+                <div className={`grid ${register ? 'md:grid-cols-2' : 'md:grid-cols-4'} gap-6 items-stretch`}>
 
                     {filteredPlans?.map((plan, i) => {
                         const features: string[] = plan?.features as string[] || []
