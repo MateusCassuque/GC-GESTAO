@@ -9,7 +9,7 @@ export async function GET(req: Request) {
         const datas = [
             {
                 name: "Starter",
-                price: 0,
+                price: 5500,
                 maxProducts: 2,
                 comissao: 5,
                 maxUsers: 1,
@@ -50,7 +50,7 @@ export async function GET(req: Request) {
             },
             {
                 name: "Business",
-                price: 14500,
+                price: 13500,
                 desc: 'Para operações sérias e em crescimento rápido',
                 maxProducts: 25,
                 maxUsers: 15,
