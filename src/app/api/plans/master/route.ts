@@ -29,7 +29,7 @@ export async function GET(req: Request) {
             },
             {
                 name: "Pro",
-                price: 6500,
+                price: 10500,
                 maxProducts: 7,
                 comissao: 1.5,
                 maxUsers: 5,
@@ -50,7 +50,7 @@ export async function GET(req: Request) {
             },
             {
                 name: "Business",
-                price: 10500,
+                price: 14500,
                 desc: 'Para operações sérias e em crescimento rápido',
                 maxProducts: 25,
                 maxUsers: 15,
