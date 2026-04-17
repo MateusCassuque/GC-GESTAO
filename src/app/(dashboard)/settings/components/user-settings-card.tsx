@@ -71,20 +71,6 @@ export function UserSettingsCard() {
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleSubmit)}>
                     <CardContent className="space-y-6 m-4">
-                        {/* Avatar Section */}
-                        {/* <div className="flex items-center gap-4">
-                            <Avatar className="h-20 w-20">
-                                <AvatarImage src={currentUser?.image || ''} />
-                                <AvatarFallback className="text-lg">
-                                    {currentUser?.name?.charAt(0).toUpperCase() || 'MC'}
-                                </AvatarFallback>
-                            </Avatar>
-                            {true && <Button variant="outline" size="sm">
-                                <Upload className="h-4 w-4 mr-2" />
-                                Alterar foto
-                            </Button>}
-                        </div> */}
-
                         <UploadProfile
                             image={currentUser?.image}
                         />

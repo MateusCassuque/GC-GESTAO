@@ -10,7 +10,7 @@ import { ImageUp, Pen } from "lucide-react"
 import { useState } from "react"
 import { useImage } from "./useImage"
 import { ShowImage } from "../layout"
-import { getCloudinarySignature, uploadToCloudinary } from "@/db/user/cloudinary"
+import {  uploadToCloudinary } from "@/db/user/cloudinary"
 import { useStore, useUsers, useUserStore } from "@/store"
 import { toast } from "sonner"
 
@@ -124,6 +124,7 @@ export const UploadProfile: React.FC<props> = ({ image, isBanner, isLogo }) => {
                     <FreelaAviso
                         key={'clientPictureSend'}
                         Icon={Pen}
+                        type="ghost"
                         setOpen={setOpen}
                         open={open}
                         isCancel

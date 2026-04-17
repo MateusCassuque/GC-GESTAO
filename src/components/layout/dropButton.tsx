@@ -128,7 +128,7 @@ export default function Topbar() {
     <>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-card/75 px-4 backdrop-blur md:px-6">
         <div className="flex items-center gap-2">
-          <Link href={'/'}>
+          <Link href={'/perfil'}>
             <Image
               alt={"Logotipo do GC"}
               src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : '/placeholder.png'}

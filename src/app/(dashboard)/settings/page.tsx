@@ -6,12 +6,15 @@ import { UserSettingsCard } from './components/user-settings-card'
 import { StoreSettingsCard } from './components/store-settings-card'
 import { StoreRegistrationCard } from './components/store-registration-card'
 import { useUserStore } from '@/store'
+import { UserPrivaceSettingsCard } from './components/user-settings-privace-card'
+import { Lock, Store, User } from 'lucide-react'
 
 export default function SettingsPage() {
     const { currentUser, loading: userLoading } = useUserStore()
-    const [hasStore, setHasStore] = useState<boolean | null>(null)
+    // const [hasStore, setHasStore] = useState<boolean | null>(null)
     const [activeTab, setActiveTab] = useState(currentUser?.storeId ? 'user' : 'store')
-
+    const admin = currentUser?.role === 'ADMIN'
+    const gerente = currentUser?.role === 'STORE_OWNER'
 
     if (userLoading) {
         return (
@@ -31,11 +34,24 @@ export default function SettingsPage() {
             </div>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-                <TabsList className="grid w-full grid-cols-2 lg:w-100">
-                    <TabsTrigger value="user">Dados do Usuário</TabsTrigger>
-                    {currentUser && (currentUser.role === 'ADMIN' || currentUser?.role === 'STORE_OWNER') ? <TabsTrigger value="store">
-                        {currentUser?.storeId ? 'Configurações da Loja' : 'Registrar Loja'}
-                    </TabsTrigger> : null}
+                <TabsList className={`grid w-full ${(admin || gerente) ? 'grid-cols-3' : 'grid-cols-2'} lg:w-100`}>
+                    {currentUser ?
+                        <>
+                            {(admin || gerente) ? <TabsTrigger value="store">
+                                <Store />
+                                Loja
+                            </TabsTrigger> : null}
+                            <TabsTrigger value="user">
+                                <User />
+                                Usuário
+                            </TabsTrigger>
+                            <TabsTrigger value="pass">
+                                <Lock />
+                                Privacidade
+                            </TabsTrigger>
+
+                        </> : null
+                    }
                 </TabsList>
 
                 <TabsContent value="store">
@@ -48,6 +64,10 @@ export default function SettingsPage() {
 
                 <TabsContent value="user">
                     <UserSettingsCard />
+                </TabsContent>
+
+                <TabsContent value="pass">
+                    <UserPrivaceSettingsCard />
                 </TabsContent>
             </Tabs>
         </div>

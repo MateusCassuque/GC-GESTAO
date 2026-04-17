@@ -1,4 +1,5 @@
 import { disableUser, EnableUser, getUserById, updateUser } from '@/db/user/internalUser'
+import { CriptPassword } from '@/lib/criptPass'
 import { NextRequest, NextResponse } from 'next/server'
 
 
@@ -24,7 +25,8 @@ export async function PUT(req: Request, context: any) {
             return NextResponse.json({ error: { message: 'ID não fornecido', status: 400 } })
         }
 
-        const { name, address, telefone, password, image, fileId } = await req.json()
+        const { name, address, telefone, password: recivedPassword, image, fileId } = await req.json()
+        const password = CriptPassword(recivedPassword)
 
         const updated = await updateUser(id, { name, address, telefone, password, image, fileId })
         return NextResponse.json(updated)

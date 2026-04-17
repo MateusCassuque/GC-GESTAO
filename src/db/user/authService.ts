@@ -43,15 +43,17 @@ export async function authLoad(): Promise<Omit<IUserAuth, 'password'> | Error> {
     if (!user) {
       return new Error("Conta não existe.")
     }
-    // console.table(user.Profile)
+
+    const defaultPass = CriptPassword('tudoAqui123#')
+    const isDefault = defaultPass === user.password
+
 
     revalidatePath("/")
-    // const response = user
 
-    // console.log('Auth User:')
-    // console.table(response)
-
-    return user
+    return {
+      isDefault,
+      ...user,
+    }
   } catch (error) {
     return new Error(
       (error as Error).message || "Erro ao autenticar usuário"

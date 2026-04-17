@@ -25,6 +25,13 @@ export default function HomePageProfile() {
         <LogoLoading />
         : (
           <>
+
+            {currentUser?.isDefault ?
+              <p className="not-sm:text-sm text-orange-400 text-center p-2">
+                ⚠ A tua palavra passe actual é a padrão do sistema (tudoAqui123#). Altere-a imediatamente em Definições - Privacidade
+              </p> : null
+            }
+
             {currentUser?.role == 'ADMIN' ? (
               <DashboardComponent />
 

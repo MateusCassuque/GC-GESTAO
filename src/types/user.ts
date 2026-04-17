@@ -13,6 +13,7 @@ export interface IUser extends userRegister {
   storeId?: string | null
   telefone?: string | null
   address?: string | null
+  isDefault?: boolean
 
   deliveryMan?: IDeliveryMan | null
   deliveryManId?: string
