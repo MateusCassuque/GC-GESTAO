@@ -174,7 +174,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                     push(`/orders/${order.id}`)
                 }}
             >
-                <div className="flex items-center gap-4 p-4 border rounded-2xl hover:shadow-md transition-all bg-white">
+                <div className="flex items-center gap-4 p-4 border rounded-2xl hover:shadow-md transition-all bg-card">
                     <div className={`w-1 h-12 rounded-full ${status.color}`} />
 
                     <div className="flex-1 grid sm:grid-cols-6 grid-cols-2 gap-6 items-center">

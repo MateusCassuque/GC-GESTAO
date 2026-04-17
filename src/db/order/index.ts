@@ -9,7 +9,6 @@ import { OrderFormData } from '@/types'
 import { DeliveryStatus, OrderStatus, StockHistoryReason, TransactionState, UserRole } from '@prisma/client'
 import { subDays, subMonths, addDays, addMonths } from 'date-fns'
 import { revalidatePath } from 'next/cache'
-import { custom } from 'zod'
 
 
 export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string, cursor?: string, page?: number) {
@@ -213,6 +212,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
     try {
         const session = await auth()
         const start = data.deliveredAt ? new Date(data.deliveredAt).toISOString() : new Date().toISOString()
+        const cliente = session?.user.role === 'CUSTOMER'
 
         if (!data.customerId && !data.customer?.name) {
             return { success: false, error: 'Cliente não informado' }
@@ -228,6 +228,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
         const order = await prisma.$transaction(async (tx) => {
             // Cria ou busca cliente
             const password = CriptPassword('tudoAqui123#')
+
             const customerId = data.customerId ? data.customerId : (await tx.user.create({
                 data: {
                     name: data.customer?.name || '',
@@ -272,7 +273,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 },
             })
 
-            if (session) {
+            if (data.deliveryManId && !cliente) {
                 const newOrderDelivery = data.local ? null : await tx.order.update({
                     where: { id: newOrder.id },
                     data: {
@@ -420,7 +421,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     userid: session?.user?.id || customer?.userId || '',
                     tipo: 'new',
                     descricao:
-                        `Pedido registrado por ${session?.user?.name || data.customer?.name} - ${session?.user?.role ? session.user.role === 'STORE_OWNER' ? 'Gerente' : 'Vendedor' : 'Cliente'}`
+                        `Pedido registrado por ${session?.user?.name || data.customer?.name} - ${session?.user?.role ? session.user.role === 'STORE_OWNER' ? 'Gerente' : session.user.role === 'CUSTOMER' ? 'Cliente' : 'Vendedor' : 'Loja'}`
                 }
             })
 

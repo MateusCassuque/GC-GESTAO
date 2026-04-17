@@ -32,20 +32,20 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
     const [copy, setCopy] = useState(false)
 
     const baseUrl = window.location.host.split('/')
-
     const { currentStore, currentStoreSlug } = useStore()
     const { currentUser } = useUserStore()
     const { openCreateModal } = usePlanModal()
 
     const planStatus = currentStore?.subscriptions?.status || currentStoreSlug?.subscriptions?.status
     const plan = currentStore?.subscriptions?.plan || currentStoreSlug?.subscriptions?.plan
+    const admin = currentUser?.role === 'ADMIN'
 
     useEffect(() => {
         if (currentStore?.id) {
             fetchKPI(currentStore.id)
             loadCustomers(currentStore.id)
             loadProducts(currentStore.id)
-        } else if (currentUser?.role === 'ADMIN' && storeId) {
+        } else if (admin && storeId) {
             fetchKPI(storeId)
             loadCustomers(storeId)
             loadProducts(storeId)
@@ -57,7 +57,7 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
 
 
 
-    if (!currentUser?.storeId && currentUser?.role != 'ADMIN') return <SettingsPage />
+    if (!currentUser?.storeId && !admin) return <SettingsPage />
     if (loading) return <div className="mx-auto p-6 my-10"><DashboardSkeleton /></div>
 
     return (
@@ -70,24 +70,32 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
                             <div className="flex flex-col gap-2">
                                 <h1 className="text-2xl font-bold">{currentStore?.name || currentStoreSlug?.name}</h1>
 
-                                {!currentStore?.nif && !currentStoreSlug?.nif ? undefined : <div className="text-sm">
-                                    NIF: <span className="font-semibold">{currentStore?.nif || currentStoreSlug?.nif}</span>
-                                </div>}
+                                {admin ?
+                                    <>
+                                        {!currentStore?.nif && !currentStoreSlug?.nif ? undefined : <div className="text-sm">
+                                            NIF: <span className="font-semibold">{currentStore?.nif || currentStoreSlug?.nif}</span>
+                                        </div>}
 
-                                <p className="text-sm text-muted-foreground">
-                                    Status:
-                                    <span className="ml-2 font-semibold text-green-600">
-                                        {currentStore?.isActive || currentStoreSlug?.isActive ? 'Activo' : 'Desativada'}
-                                    </span>
-                                </p>
+                                        <p className="text-sm text-muted-foreground">
+                                            Status:
+                                            <span className="ml-2 font-semibold text-green-600">
+                                                {currentStore?.isActive || currentStoreSlug?.isActive ? 'Activo' : 'Desativada'}
+                                            </span>
+                                        </p>
 
-                                <div className="text-sm text-muted-foreground sm:max-w-3xl">
-                                    {currentStore?.description?.substring(0, 250) || currentStoreSlug?.description?.substring(0, 250)}
-                                </div>
+                                        <div className="text-sm text-muted-foreground sm:max-w-3xl">
+                                            {currentStore?.description?.substring(0, 250) || currentStoreSlug?.description?.substring(0, 250)}
+                                        </div>
+                                    </> : null
+                                }
                             </div>
 
                             <div className="text-sm flex flex-col gap-2">
-                                <p> Telefone: <span className="font-semibold">{currentStore?.telefone || currentStoreSlug?.telefone}</span></p>
+                                {admin ?
+                                    <>
+                                        <p> Telefone: <span className="font-semibold">{currentStore?.telefone || currentStoreSlug?.telefone}</span></p>
+                                    </> : null
+                                }
                                 <Link href={`/payments/${currentStore?.id || currentStoreSlug?.id || ''}/store`}>
                                     <Badge variant={(planStatus === 'ACTIVE' ? 'outline' : 'destructive')} className={``} >
                                         <p className={`italic text-muted-foreground ${planStatus === 'ACTIVE' ? '' : 'text-white'}`}>Plano {plan?.name} -
@@ -105,9 +113,13 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
                             </div>
 
                             <div className="text-sm flex flex-col gap-2">
-                                <p>
-                                    Endereço: <span className="font-semibold">{currentStore?.address || currentStoreSlug?.address}</span>
-                                </p>
+                                {admin ?
+                                    <>
+                                        <p>
+                                            Endereço: <span className="font-semibold">{currentStore?.address || currentStoreSlug?.address}</span>
+                                        </p>
+                                    </> : null
+                                }
 
                                 <p className='italic text-muted-foreground'>Válido até &nbsp;
                                     {formatDate(currentStore?.subscriptions?.currentPeriodEnd || currentStoreSlug?.subscriptions?.currentPeriodEnd || '', true)}

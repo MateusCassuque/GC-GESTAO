@@ -6,5 +6,6 @@
   "editor.tabSize": 4,
   "files.autoSaveWhenNoErrors": true,
   "files.autoSaveWorkspaceFilesOnly": true,
-  "workbench.editor.tabSizingFixedMaxWidth": 50
+  "workbench.editor.tabSizingFixedMaxWidth": 50,
+  "prisma.pinToPrisma6": true
 }

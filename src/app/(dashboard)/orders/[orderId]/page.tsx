@@ -32,7 +32,7 @@ export default function OrderIdPage() {
         if (orderId) {
             fetchOrderById(orderId.toString())
         }
-    }, [orderId])
+    }, [orderId, currentUser])
 
     const emEntrega = async (id: string) => {
         const res = await marcarEntrega(id)

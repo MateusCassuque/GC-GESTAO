@@ -166,8 +166,8 @@ export async function completeOrder(orderId: string, contaId?: string) {
             })
 
             await createNotification({
-                title: 'Nova Entraga Em Rota',
-                message: `Pedido #${order.id.substring(0, 7)} foi marcado em Rota as ${formatDate(order.delivery?.startedAt || '')}`,
+                title: 'Entraga Concluida',
+                message: `Pedido #${order.id.substring(0, 7)} foi marcado como Entregue ${formatDate(order.delivery?.startedAt || '')}`,
                 link: `/orders/${order.id}`,
                 userId: order.customer?.user.id
             })

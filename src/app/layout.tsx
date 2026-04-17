@@ -53,7 +53,7 @@ export default async function RootLayout({
           >
             {/* {userId && <NotificationProvider userId={userId} />} */}
             {/* {userId && <OneSignalManager userId={userId} />} */}
-            <div className="absolute inset-0 bg-linear-to-br from-red-500/20 via-transparent to-orange-400/20 blur-3xl" />
+            <div className="absolute inset-0 bg-linear-to-br from-primary/3 via-transparent to-orange-400/10 blur-3xl" />
 
             <div className="relative">
               {children}

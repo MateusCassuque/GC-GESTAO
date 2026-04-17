@@ -1,4 +1,5 @@
 'use client'
+
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useStore, useUserStore } from "@/store"
@@ -18,6 +19,13 @@ import { useEffect } from "react"
 export const DropMenu: React.FC = () => {
   const { currentUser } = useUserStore()
 
+  const { currentStore, tenant, setTenant } = useStore()
+
+  useEffect(() => {
+    setTenant()
+  }, [setTenant])
+
+
   return (
     <div className="flex items-center gap-4">
       <NotificationBell />
@@ -28,7 +36,7 @@ export const DropMenu: React.FC = () => {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="rounded-full">
             <Avatar>
-              <AvatarImage src={currentUser?.image ? currentUser.image : "/placeholder.png"} alt="AvatarLogo" />
+              <AvatarImage src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : currentUser?.image ? currentUser.image : "/placeholder.png"} alt="AvatarLogo" />
               <AvatarFallback>FLA</AvatarFallback>
             </Avatar>
           </Button>
@@ -108,7 +116,7 @@ export default function Topbar() {
   const pathname = usePathname()
   sidebarItems
   const moble = useMediaQuery('(max-width:600px)')
- const { tenant, setTenant } = useStore()
+  const { tenant, setTenant } = useStore()
 
 
   useEffect(() => {

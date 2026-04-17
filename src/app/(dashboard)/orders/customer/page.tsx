@@ -247,7 +247,7 @@ export default function CustomersOrdersPage() {
                 <p>
                     Mostrando {filteredOrders.length} {filteredOrders.length === 1 ? 'pedido' : 'pedidos'}
                 </p>
-                <p>Total: {filteredOrders.reduce((acc, order: any) => acc + order.total, 0).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
+                {/* <p>Total: {filteredOrders.reduce((acc, order: any) => acc + order.total, 0).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p> */}
             </div>
 
             {/* Orders Grid/List */}
