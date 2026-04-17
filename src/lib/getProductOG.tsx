@@ -1,7 +1,6 @@
 'use client'
 
 
-import { formatCurrency } from './utils'
 import ProductGallery from "@/app/(home)/components/store/product-gallery"
 import { LogoLoading } from "@/components/layout"
 import { useMarketplace } from "@/store/store/useMarktplace"
@@ -9,7 +8,6 @@ import { useEffect } from "react"
 import ProductBuyBox from "@/app/(home)/components/store/product-buy-box"
 import ProductReviews from "@/app/(home)/components/store/product-reviews"
 import RelatedProducts from "@/app/(home)/components/store/related-products"
-import Head from 'next/head'
 
 
 
@@ -43,15 +41,15 @@ export default function ProductDetailsOG({ id }: { id: string }) {
                 </div>
             </div>
 
-            <div className="mx-2">
+            {/* <div className="mx-2">
                 <ProductReviews reviews={[
                     { rating: 3, comment: 'Bom produto', id: 'dsas2531s' },
                     { rating: 2, comment: 'Demorou a chegar', id: '52352f' },
                     { rating: 5, comment: 'Produto bom de mais', id: '457fg' }
                 ]} />
-            </div>
+            </div> */}
 
-            <RelatedProducts products={relacionados} />
+            {relacionados.length ? <RelatedProducts products={relacionados} /> : null}
 
         </div>
     )

@@ -21,8 +21,7 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
     // ${ baseUrl[0]?.startsWith('localhost:3000') ? 'http://' : 'https://' }${ baseUrl[0]}
 
     const url = `https://tudo-aqui.shop/produto/${product.id}`
-    const image = product.productImages[0]?.url || '/images/tudoAqui.png'
-    //  `https://tudo-aqui.shop/api/og?productId=${product.id}`
+    const image = product.productImages[0]?.url || '/images/tudoAqui03.png' //  `https://tudo-aqui.shop/api/og?productId=${product.id}`
 
     const og = {
         title: `${product.name}${true ? ' - Promoção🔥' : ''} - ${formatCurrency(product.price || 0)}`,
