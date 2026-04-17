@@ -28,7 +28,7 @@ export const sidebarItems = {
 
   STORE_SALES: [
     { label: "Painel", href: "/perfil", icon: Store },
-    { label: "Encomendas", href: "/orders", icon: ShoppingCart },
+    // { label: "Encomendas", href: "/orders", icon: ShoppingCart },
     // { label: "Pedidos", href: "/orders", icon: ShoppingCart },
 
   ],

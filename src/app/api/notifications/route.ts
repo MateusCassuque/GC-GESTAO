@@ -24,7 +24,7 @@ export async function GET(req: Request) {
         const role = searchParams.get('role') as UserRole
         
         const admin = role === 'ADMIN'
-        const store = role === 'STORE_OWNER'
+        const store = role === 'STORE_OWNER' || 'STORE_SALES'
         
         const storeNData =store? await getNotifications(storeId):[]
         const AdminNData =admin? await getAdminNotifications():[]

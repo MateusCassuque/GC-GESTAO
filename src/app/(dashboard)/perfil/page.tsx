@@ -9,6 +9,7 @@ import Panding from "./components/pandingAlert"
 import { usePayments } from "@/store/plan"
 import { useEffect } from "react"
 import CustomersOrdersPage from "../orders/customer/page"
+import OrdersPage from "../orders/page"
 
 export default function HomePageProfile() {
   const { currentUser, loading } = useUserStore()
@@ -55,6 +56,8 @@ export default function HomePageProfile() {
               </>
             ) : currentUser?.role == 'CUSTOMER' ? (
               <CustomersOrdersPage />
+            ) : currentUser?.role == 'STORE_SALES' ? (
+              <OrdersPage />
             ) : null}
           </>
         )}
