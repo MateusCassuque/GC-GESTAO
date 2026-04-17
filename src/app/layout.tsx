@@ -10,7 +10,7 @@ import { useStore, useUserStore } from "@/store"
 
 
 export const metadata = {
-  title: 'GC-Gestão',
+  title: 'Tudo Aqui',
   description: 'Loja online com delivery e painel de gestão adiministrativo.',
 }
 
