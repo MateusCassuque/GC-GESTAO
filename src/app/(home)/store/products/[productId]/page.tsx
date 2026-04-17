@@ -12,7 +12,7 @@ export const metadata = {
 
 export default async function ProductDetailsPage({ params }: { params: Promise<{ productId: string }> }) {
     const { productId } = await params
-    const product = await prisma.product.findUnique({ where: { id: productId }, })
+    const product = await prisma.product.findUnique({ where: { id: productId }, include: { productImages: true } })
 
     if (!product) return null
 
@@ -20,8 +20,9 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
     // ${ baseUrl[0]?.startsWith('localhost:3000') ? 'http://' : 'https://' }${ baseUrl[0] }
     // ${ baseUrl[0]?.startsWith('localhost:3000') ? 'http://' : 'https://' }${ baseUrl[0]}
 
-    const url = `https://gc-gestao.vercel.app/produto/${product.id}`
-    const image = `https://gc-gestao.vercel.app/api/og?productId=${product.id}`
+    const url = `https://tudo-aqui.shop/produto/${product.id}`
+    const image = product.productImages[0]?.url || '/images/tudoAqui.png'
+    //  `https://tudo-aqui.shop/api/og?productId=${product.id}`
 
     const og = {
         title: `${product.name}${true ? ' - Promoção🔥' : ''} - ${formatCurrency(product.price || 0)}`,

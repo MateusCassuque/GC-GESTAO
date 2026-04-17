@@ -91,6 +91,7 @@ export async function GetProductIdOG(id: string) {
 
         return { success: true, data: product }
     } catch (error) {
+        console.log(error)
         return { success: false, error: 'Erro ao buscar produtos' }
     }
 }

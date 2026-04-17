@@ -9,11 +9,11 @@ export async function GET(req: Request) {
     const productId = searchParams.get('productId')
 
     if (!productId) {
-        return new Response('Produto não encontrado', { status: 404 })
+        return new Response('ProdutoId não encontrado', { status: 404 })
     }
 
     const product = await GetProductIdOG(productId)
-
+    console.log(product)
     if (!product.data) {
         return new Response('Produto não encontrado', { status: 404 })
     }

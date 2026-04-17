@@ -18,7 +18,7 @@ function formatKz(value: number | null) {
 }
 
 export const ImageOg = ({ product }: Props) => {
-    const image = product.productImages?.[0]?.url || '/placeholder.png' || 'https://via.placeholder.com/400'
+    const image = product.productImages?.[0]?.url || 'https://tudo-aqui.shop/images/tudoAqui.png' || 'https://via.placeholder.com/400'
 
     const price = product.price ?? 0
     const oldPrice = price * 1.3 // simula desconto
@@ -99,7 +99,7 @@ export const ImageOg = ({ product }: Props) => {
                             borderRadius: 20,
                             fontSize: 28,
                             fontWeight: 'bold',
-                            display: 'inline-block'
+                            display: 'block'
                         }}
                     >
                         🔥 {discount}% OFF
