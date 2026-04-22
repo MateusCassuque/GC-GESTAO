@@ -197,26 +197,6 @@ export default function CustomersOrdersPage() {
                     setDayFilter('today')
                 }}>Hoje</Button>
 
-                <Button size={'sm'} variant={dayFilter === 'tomorrow' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setDayFilter('tomorrow')
-                    setdata('tomorrow')
-                }}>Amanhã</Button>
-
-                <Button size={'sm'} variant={dayFilter === 'future' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setDayFilter('future')
-                    setdata('future')
-                }}>Esta Semana</Button>
-
-                <Button size={'sm'} variant={dayFilter === 'nextMonth' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setDayFilter('nextMonth')
-                    setdata('nextMonth')
-                }}>Esta Mês</Button>
             </div>
 
             {/* Status Summary Cards */}
