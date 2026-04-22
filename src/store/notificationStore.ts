@@ -25,24 +25,11 @@ export const useNotificationStore = create<State>((set, get) => ({
   unreadCount: 0,
   loading: false,
 
-  // setAdminList: async (user) => {
-  //   const notifications = await getAdminNotifications(user)
-
-  //   const unread = notifications.filter(i => !i.read).length
-
-  //   set({ list: notifications, unreadCount: unread })
-  //   unread > 0 ? setAppBadge(unread) : clearAppBadge()
-  // },
-
   setList: async (userId, role, storeId) => {
     try {
       set({ loading: true })
 
       const params = new URLSearchParams({ userId })
-
-      if (role) params.append('role', role)
-      if (storeId) params.append('storeId', storeId)
-
       const notifications = await axios.get(`/api/notifications?${params}`)
 
       if (notifications.data.success) {

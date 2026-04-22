@@ -409,7 +409,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     title: 'Nova Encomenda',
                     message: `Nova Encomenda enviada com sucesso.`,
                     link: `/orders/${newOrder.id}`,
-                    userId: newOrder.customer?.userId
+                    customerId: newOrder.customerId
                 })
 
                 await createNotification({
@@ -612,7 +612,6 @@ export async function markAsRun(orderId: string) {
                 title: 'Nova Entraga Em Rota',
                 message: `Pedido #${or.id.substring(0, 7)} foi marcado em Rota as ${formatDate(or.delivery?.startedAt || '')}`,
                 link: `/orders/${or.id}`,
-                // userId: deliveryManId
                 storeId: or.storeId
             })
 
@@ -620,8 +619,7 @@ export async function markAsRun(orderId: string) {
                 title: 'Nova Entraga Em Rota',
                 message: `Pedido #${or.id.substring(0, 7)} foi marcado em Rota as ${formatDate(or.delivery?.startedAt || '')}`,
                 link: `/orders/${or.id}`,
-                userId: or.customer?.userId
-                // storeId: or.storeId
+                customerId: or.customerId
             })
 
             return or
@@ -669,16 +667,14 @@ export async function markAsCancel(orderId: string) {
                 title: 'Entrega cancelada',
                 message: `Pedido #${or.id.substring(0, 7)} foi cancelado as ${formatDate(or.delivery?.startedAt || '')}`,
                 link: `/orders/${or.id}`,
-                // userId: deliveryManId
-                storeId: or.storeId
+                userId: or.delivery?.deliveryMan.userId
             })
 
             await createNotification({
-                title: 'Nova Entraga Em Rota',
-                message: `Pedido #${or.id.substring(0, 7)} foi marcado em Rota as ${formatDate(or.delivery?.startedAt || '')}`,
+                title: 'Entrega cancelada',
+                message: `Pedido #${or.id.substring(0, 7)} foi cancelado as ${formatDate(or.delivery?.startedAt || '')}`,
                 link: `/orders/${or.id}`,
-                userId: or.customer?.user.id
-                // storeId: or.storeId
+                customerId: or.customerId
             })
 
             await tx.orderHistory.create({

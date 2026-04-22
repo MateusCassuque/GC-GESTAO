@@ -9,6 +9,7 @@ export interface INotification {
   createdAt: Date
 
   storeId: string | null
+  customerId?: string | null
   userId: string | null
 }
 
@@ -18,5 +19,6 @@ export interface INotificationsCreate {
   message: string,
   link?: string,
   storeId?: string | null,
+  customerId?: string | null
   userId?: string | null
 }

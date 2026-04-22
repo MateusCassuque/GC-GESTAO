@@ -554,11 +554,12 @@ model Expense {
 }
 
 model Notification {
-  id      String  @id @default(uuid())
+  id      String   @id @default(uuid())
   title   String?
   link    String?
   message String
-  read    Boolean @default(false)
+  read    Boolean  @default(false)
+  isAdmin Boolean? @default(false)
 
   // Clara distinção: ou para user ou para store
   userId     String?

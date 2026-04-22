@@ -3,10 +3,10 @@
 import { INotification, INotificationsCreate } from '@/types/notification'
 import { prisma } from '@/lib/prisma'
 
-export async function createNotification({ title, message, link, userId, storeId }: INotificationsCreate) {
+export async function createNotification({ title, message, link, userId, customerId, storeId }: INotificationsCreate) {
   try {
     const notification = await prisma.notification.create({
-      data: { userId, title, message, link, storeId },
+      data: { userId, title, message, link, storeId, customerId },
     })
 
     return { success: true, data: notification }
@@ -15,25 +15,39 @@ export async function createNotification({ title, message, link, userId, storeId
   }
 }
 
-export async function getNotifications(storeId: string) {
-  try {
-    const notications = await prisma.notification.findMany({
-      where: { storeId },
-      orderBy: { createdAt: 'desc' }
-    })
-
-    return { success: true, data: notications }
-  } catch (error) {
-    return { success: false, error: 'Erro ao buscar notificações' }
-  }
-}
-
 export async function getUSerNotifications(userId: string) {
   try {
-    const notications = await prisma.notification.findMany({
-      where: { userId },
+    const user = await prisma.user.findUnique({
+      where: { id: userId }, include: {
+        customer: true,
+      }
+    })
+    if (!user) throw new Error('Usuário não encontrado')
+
+    const notications = user.role === 'CUSTOMER' ? await prisma.notification.findMany({
+      where: { customerId: user.customer?.id || '' },
       orderBy: { createdAt: 'desc' }
     })
+      : user.role === 'DELIVERY' ? await prisma.notification.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: 'desc' }
+      })
+        : user.role === 'STORE_OWNER' || user.role === 'STORE_SALES' ? await prisma.notification.findMany({
+          where: {
+            storeId: user.storeId,
+            AND: [
+              { userId: null },
+              { isAdmin: false },
+              { customerId: null },
+            ]
+          },
+          orderBy: { createdAt: 'desc' }
+        })
+          : user.role === 'ADMIN' ? await prisma.notification.findMany({
+            where: { isAdmin: true },
+            orderBy: { createdAt: 'desc' }
+          })
+            : []
 
     return { success: true, data: notications }
   } catch (error) {
@@ -41,11 +55,19 @@ export async function getUSerNotifications(userId: string) {
   }
 }
 
-export async function getAdminNotifications() {
+export async function fixNotifications() {
   try {
-    const notications = await prisma.notification.findMany({
-      where: { storeId: null, userId: null },
-      orderBy: { createdAt: 'desc' }
+    const notications = await prisma.notification.updateMany({
+      where: {
+        AND: [
+          { userId: null },
+          { storeId: null },
+          { customerId: null },
+        ]
+      },
+      data: {
+        isAdmin: true
+      }
     })
 
     return { success: true, data: notications }

@@ -156,12 +156,10 @@ export async function completeOrder(orderId: string, contaId?: string) {
                 })
             }
 
-
             await createNotification({
                 title: 'Nova Entraga Concluida',
                 message: `Pedido #${order.id.substring(0, 7)} foi marcado ${order.status.toLowerCase()} as ${formatDate(new Date().toISOString())}`,
                 link: `/orders/${order.id}`,
-                // userId: deliveryManId
                 storeId: order.storeId
             })
 
@@ -169,7 +167,7 @@ export async function completeOrder(orderId: string, contaId?: string) {
                 title: 'Entraga Concluida',
                 message: `Pedido #${order.id.substring(0, 7)} foi marcado como Entregue ${formatDate(order.delivery?.startedAt || '')}`,
                 link: `/orders/${order.id}`,
-                userId: order.customer?.user.id
+                customerId: order.customerId
             })
 
             await tx.orderHistory.create({
