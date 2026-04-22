@@ -32,7 +32,7 @@ export async function createStoreUser(storeId: string, data: IUserData) {
         const plan = await checkPlanLimit(storeId)
 
         const count = await prisma.user.count({
-            where: { storeId }
+            where: { storeId, role: { not: 'CUSTOMER' } }
         })
 
         if (count >= plan.maxUsers) {

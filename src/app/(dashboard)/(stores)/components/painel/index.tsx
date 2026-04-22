@@ -24,6 +24,19 @@ export default function TopDashboard({ data }: { data: DashboardKPIs }) {
 
     return (
         <div className="p-6 space-y-6">
+            {/* Stats */}
+            <div className="grid md:grid-cols-5 gap-4">
+                {kpi.sales.data?.hoje.vendas ? <StatsCard title="Vendas Hoje" value={formatCurrency(kpi.sales.data.hoje.vendas)} /> : null}
+
+                {kpi.sales.data?.hoje.vendasPendentes ? <StatsCard title="Valores Pendentes Hoje" value={formatCurrency(kpi.sales.data.hoje.vendasPendentes)} /> : null}
+
+                {kpi.sales.data?.hoje.byStatusHoje.map(vh => (
+                    <StatsCard
+                        title={`Total ${vh.status === 'EM_ENTREGA' ? 'em rota' : vh.status.toLowerCase()} hoje`}
+                        value={vh._count}
+                    />
+                ))}
+            </div>
 
             {/* Top performers */}
             <div className="grid md:grid-cols-2 gap-6">

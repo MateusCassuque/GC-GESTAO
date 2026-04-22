@@ -44,7 +44,7 @@ export function Sidebar({ role, }: { role: string }) {
         <Image
           alt={"Logotipo do GC ou da Loja"}
           src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : currentStore?.logo ? currentStore.logo : '/placeholder.png'}
-          width={200}
+          width={350}
           height={200}
           className={``}
         />

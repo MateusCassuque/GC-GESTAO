@@ -271,6 +271,9 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     },
                     salerId: session?.user?.id
                 },
+                include: {
+                    customer: { include: { user: true } }
+                }
             })
 
             if (data.deliveryManId && !cliente) {
@@ -301,7 +304,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     title: 'Nova Entraga agendada',
                     message: `Tens uma nova entrega em ${newOrderDelivery.deliveryAddress} aos ${formatDate(newOrderDelivery.delivery?.startedAt || '')}`,
                     link: `/orders/${newOrderDelivery.id}`,
-                    userId: newOrderDelivery.delivery?.deliveryMan.userId
+                    storeId
                 })
             }
 
@@ -397,6 +400,7 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                 })
 
             }
+
             const customer = await tx.customer.findUnique({ where: { id: customerId }, include: { user: true } })
 
             if (!session || session.user.role === 'CUSTOMER') {
@@ -404,12 +408,12 @@ export async function createOrder(storeId: string, data: OrderFormData) {
                     title: 'Nova Encomenda',
                     message: `Nova Encomenda enviada com sucesso.`,
                     link: `/orders/${newOrder.id}`,
-                    userId: customer?.user.id
+                    userId: newOrder.customer?.userId
                 })
 
                 await createNotification({
                     title: 'Nova Encomenda',
-                    message: `Tem uma nova Encomenda de ${data.customer?.name}`,
+                    message: `Tem uma nova Encomenda de ${newOrder.customer?.name || ''}`,
                     link: `/orders/${newOrder.id}`,
                     storeId: storeId
                 })
@@ -418,10 +422,14 @@ export async function createOrder(storeId: string, data: OrderFormData) {
             await tx.orderHistory.create({
                 data: {
                     orderId: newOrder.id,
-                    userid: session?.user?.id || customer?.userId || '',
+                    userid: session?.user?.id || newOrder.customer?.userId || '',
                     tipo: 'new',
                     descricao:
-                        `Pedido registrado por ${session?.user?.name || data.customer?.name} - ${session?.user?.role ? session.user.role === 'STORE_OWNER' ? 'Gerente' : session.user.role === 'CUSTOMER' ? 'Cliente' : 'Vendedor' : 'Loja'}`
+                        `Pedido registrado por ${session?.user?.name || newOrder.customer?.name} - ${session?.user?.role
+                            ? session.user.role === 'STORE_OWNER' ? 'Gerente'
+                                : session.user.role === 'CUSTOMER' ? 'Cliente'
+                                    : ''
+                            : 'Loja'}`
                 }
             })
 
@@ -611,7 +619,7 @@ export async function markAsRun(orderId: string) {
                 title: 'Nova Entraga Em Rota',
                 message: `Pedido #${or.id.substring(0, 7)} foi marcado em Rota as ${formatDate(or.delivery?.startedAt || '')}`,
                 link: `/orders/${or.id}`,
-                userId: or.customer?.user.id
+                userId: or.customer?.userId
                 // storeId: or.storeId
             })
 

@@ -2,16 +2,17 @@
 
 import { prisma } from "@/lib/prisma"
 import { buildDateFilter } from "@/lib/utils-date"
-import { subMonths } from "date-fns"
+import { subDays, subMonths } from "date-fns"
 
 export async function getSalesKPIs(storeId: string, dateRange?: any) {
     try {
         const filter = buildDateFilter(dateRange)
         const now = new Date()
+        const ontem = subDays(now, 1)
         const pastManth = subMonths(now, 1)
         const pastOfPastManth = subMonths(pastManth, 1)
 
-        const [orders, byStatus, bestSaler, salesProducts, actual, anterior, geral] = await Promise.all([
+        const [orders, byStatus, bestSaler, salesProducts, actual, anterior, geral, vendasHoje, byStatusHoje] = await Promise.all([
             prisma.order.count({
                 where: { storeId, ...filter }
             }),
@@ -85,6 +86,33 @@ export async function getSalesKPIs(storeId: string, dateRange?: any) {
                     _count: { salerId: 'desc' },
                 },
             }),
+
+            prisma.order.groupBy({
+                by: ["status"],
+                where: {
+                    // status: 'ENTREGUE',
+                    createdAt: {
+                        gte: ontem,
+                        lte: now
+                    },
+                    storeId
+                },
+                _sum: { total: true },
+                orderBy: {
+                    _count: { salerId: 'desc' },
+                },
+            }),
+
+            prisma.order.groupBy({
+                by: ["status"],
+                where: {
+                    storeId, createdAt: {
+                        gte: ontem,
+                        lte: now
+                    },
+                },
+                _count: true
+            }),
         ])
 
         const saler = await prisma.user.findUnique({ where: { id: bestSaler[0].salerId || '' } })
@@ -105,6 +133,11 @@ export async function getSalesKPIs(storeId: string, dateRange?: any) {
             mesAnterior: {
                 valor: anterior.length ? anterior[0]._sum.total || 0 : 0,
                 grown: anterior.length ? (((anterior[0]._sum.total || 0) / (actual[0]._sum.total || 0)) * 100) : 0
+            },
+            hoje: {
+                vendas: vendasHoje.filter(v => v.status === 'ENTREGUE').reduce((acc, vh) => acc + (vh._sum.total || 0), 0),
+                vendasPendentes: vendasHoje.filter(v => (v.status != 'ENTREGUE' && v.status != 'CANCELADA')).reduce((acc, vh) => acc + (vh._sum.total || 0), 0),
+                byStatusHoje
             },
             topProducts: salesProducts.filter((sp, i) => i <= 2), salesProducts
         }

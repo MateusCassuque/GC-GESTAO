@@ -12,7 +12,7 @@ export async function GET(req: Request) {
                 price: 5500,
                 maxProducts: 2,
                 comissao: 2,
-                maxUsers: 1,
+                maxUsers: 2,
                 features: [
                     'Registra até 2 Produtos',
                     '2 usuário',

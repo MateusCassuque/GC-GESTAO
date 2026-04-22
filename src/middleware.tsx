@@ -84,7 +84,11 @@ export default async function middleware(request: NextRequest) {
     // 🏪 SUBDOMÍNIO → loja
     if (!isRootDomain && !isGlobalRoutes && !isVercel) {
       // evita loop
-      if (!pathname.startsWith('/store')) {
+      if (pathname === '/store/products') {
+        return NextResponse.redirect(
+          new URL('/', request.url)
+        )
+      } else if (!pathname.startsWith('/store/')) {
         return NextResponse.rewrite(
           new URL(`/store/${subdomain}${pathname}`, request.url)
         )
@@ -95,7 +99,7 @@ export default async function middleware(request: NextRequest) {
       return response
     }
 
-    if (pathname.startsWith('/store/products/')) return NextResponse.next()
+    if (pathname.startsWith('/store/products/')) { return NextResponse.next() }
 
     if (publicPaths.includes(pathname)) {
       if ((pathname === '/entrar' || pathname === '/cadastrar') && session) {

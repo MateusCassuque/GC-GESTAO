@@ -40,6 +40,11 @@ export type DashboardKPIs = {
         data: {
             totalOrders: number
             ordersByStatus: Array<{ _count: number, status: OrderStatus }>
+            hoje: {
+                vendas: number
+                vendasPendentes: number
+                byStatusHoje: Array<{ _count: number, status: OrderStatus }>
+            },
             bestSaler: {
                 name: string | undefined
                 image: string | null | undefined

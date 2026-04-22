@@ -149,15 +149,9 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
                             </Button>
                         </div> : null}
 
-                        {/* Cabeçalho description */}
-                        <div>
-                            <p className="text-muted-foreground">Visão geral do negócio</p>
-                        </div>
                     </>
 
                     {KPI ? <TopDashboard data={KPI} /> : null}
-
-                    {/* Gráficos e Tabelas */}
 
                     {/* Relatórios */}
                     {/* <FinaceRelatorio storeId={storeId} /> */}

@@ -126,18 +126,18 @@ export default function Topbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-card/75 px-4 backdrop-blur md:px-6">
-        <div className="flex items-center gap-2">
-          <Link href={'/perfil'}>
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-card/75  backdrop-blur md:px-6">
+        <div className="">
+          <Link href={'/perfil'} className="flex items-center gap-2">
             <Image
               alt={"Logotipo do GC"}
               src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : '/placeholder.png'}
-              width={moble ? 35 : 70}
-              height={moble ? 35 : 70}
-              className={``}
+              width={135}
+              height={70}
+              className={`sm:hidden`}
             />
+            <span className="text-sm font-medium not-sm:hidden">{sidebarItems.ADMIN.find(i => i.href == pathname)?.label.toUpperCase() || 'Dashboard'}</span>
           </Link>
-          <span className="text-sm font-medium">{sidebarItems.ADMIN.find(i => i.href == pathname)?.label.toUpperCase() || 'Dashboard'}</span>
         </div>
 
         <div className="flex items-center gap-4">

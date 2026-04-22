@@ -63,7 +63,6 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
         })
 
         const hostMode = await getTenant()
-        console.table(hostMode)
         return { success: true, data: hostMode === 'local' ? products : products.filter(pr => pr.productImages.length) }
     } catch (error) {
         return { success: false, error: 'Erro ao buscar produtos' }
@@ -91,7 +90,6 @@ export async function GetProductIdOG(id: string) {
 
         return { success: true, data: product }
     } catch (error) {
-        console.log(error)
         return { success: false, error: 'Erro ao buscar produtos' }
     }
 }
