@@ -10,13 +10,15 @@ import { motion } from "framer-motion"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { CheckCircle, XCircle, FileText, PhoneCall, Loader2, Truck, MessageSquare, Trash2 } from "lucide-react"
+import { CheckCircle, XCircle, FileText, PhoneCall, Loader2, Truck, MessageSquare, Trash2, MessageCircleMore, Star } from "lucide-react"
 import { SkeletonOrderPage } from "./components/skeletonOrderPage"
 import { formatCurrency, formatDate } from "@/lib/utils"
 import { Separator } from "@/components/ui/separator"
 import { FreelaAviso } from "@/components/shared/modalAviso"
 import { useTransactionsModal } from "../../finances/components/modalTransactions/useModal"
 import TransactionsModal from "../../finances/components/modalTransactions/modal"
+import { ModalBluer } from "@/components/shared/modalBlur"
+import { ComentForm } from "./components/comentForm"
 
 export default function OrderIdPage() {
     const { orderId } = useParams()
@@ -24,6 +26,7 @@ export default function OrderIdPage() {
     const { closeModal, openDeliveryAssignment } = useOrderModal()
     const { currentUser } = useUserStore()
     const [open, setOpen] = useState(false)
+    const [openComment, setOpenComment] = useState(false)
     const { openModal } = useTransactionsModal()
     const owner = (currentUser?.role === 'STORE_OWNER' || currentUser?.role === 'STORE_SALES') && currentOrder?.store?.id === currentUser?.storeId
     const ownerDeliver = (currentUser?.role === 'STORE_OWNER' || currentUser?.role === 'STORE_SALES' || currentUser?.role === 'DELIVERY') && currentOrder?.store?.id === currentUser?.storeId
@@ -56,6 +59,8 @@ export default function OrderIdPage() {
     if (!currentOrder) return <div className="">
         <p>Pedido não encontrado</p>
     </div>
+
+    const review = currentOrder.reviews[0]
 
     return (
         <div className={`container mx-auto p-6 space-y-8 mb-20 max-w-4xl ${open ? 'blur-xs' : ''}`}>~
@@ -215,18 +220,61 @@ export default function OrderIdPage() {
                         </div>}
                     />
                 }
+            </motion.div> :
+                <>
+                    {currentOrder.status === 'ENTREGUE' && !currentOrder.reviews?.length ?
+                        <Button className="flex items-center gap-2" onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            setOpenComment(true)
+                        }}>
+                            <MessageSquare className="w-4 h-4" /> Enviar Comentário
+                        </Button> : null
+                    }
+                </>
+            }
 
+            {review ?
+                <Card className="shadow-md rounded-2xl">
+                    <CardHeader>
+                        <CardTitle>Valiação</CardTitle>
+                    </CardHeader>
 
-                {/* <Button variant="secondary" className="flex items-center gap-2">
-                                <MessageSquare className="w-4 h-4" /> Enviar Mensagem
-                              </Button> */}
-            </motion.div> : null}
+                    <CardContent className="space-y-2 text-sm">
+                        <p className="flex items-center gap-3">
+                            <strong>{review.userName}</strong>
+                            {[...Array(review.rating)].map((_, i) => (
+                                <Star className="text-amber-400 w-4 h-4" fill="#ffb900"/>
+                            ))}
+                        </p>
+                        <Separator />
+                        <p>{review.comment}</p>
+                    </CardContent>
+                </Card> : null
+            }
 
             {/* Timeline de eventos */}
             <EventeTimeLine atividades={currentOrder?.orderHistories || []} />
             <OrderModal onClose={() => { closeModal() }} />
             <TransactionsModal />
-
+            <ModalBluer
+                title={`Avaliação de Atendimento`}
+                Icon={MessageCircleMore}
+                open={openComment}
+                onChange={setOpenComment}
+                position="end"
+                size="large"
+                corpo={
+                    <div className="flex ">
+                        <ComentForm
+                            userId={currentUser?.id || ''}
+                            userName={currentUser?.name || ''}
+                            productId={currentOrder.items[0].productId || ''}
+                            orderId={currentOrder.id}
+                        />
+                    </div>
+                }
+            />
         </div>
     )
 }

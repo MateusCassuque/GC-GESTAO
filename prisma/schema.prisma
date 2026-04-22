@@ -120,7 +120,6 @@ enum SubscriptionStatus {
   CANCELED
 }
 
-
 model User {
   id            String     @id @default(cuid())
   name          String
@@ -141,7 +140,7 @@ model User {
 
   // Para STORE_OWNER/STAFF
   storeId String?
-  store   Store?  @relation(fields: [storeId], references: [id])
+  store   Store?  @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   accounts      Account[]
   sessions      Session[]
@@ -152,6 +151,7 @@ model User {
   updatedAt      DateTime       @updatedAt
   orderHistories OrderHistory[]
   payments       Payment[]
+  reviews        Review[]
 
   @@index([storeId])
 }
@@ -181,7 +181,7 @@ model DeliveryMan {
   name    String
   docInfo Json? // Para documentos (tipo, número, etc) quando necessário
 
-  user           User            @relation(fields: [userId], references: [id])
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   deliveries     Delivery[] // Preparado para futuro
   deliveryStocks DeliveryStock[]
 
@@ -205,7 +205,7 @@ model Account {
   id_token          String?
   session_state     String?
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
   @@index([userId])
@@ -217,7 +217,7 @@ model Session {
   userId       String
   expires      DateTime
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -273,7 +273,7 @@ model ProductCategory {
   name     String
   isActive Boolean @default(true)
 
-  store    Store     @relation(fields: [storeId], references: [id])
+  store    Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
   products Product[]
 
   createdAt DateTime @default(now())
@@ -298,10 +298,10 @@ model Product {
   slowStock   Int @default(1)
 
   storeId String
-  store   Store  @relation(fields: [storeId], references: [id])
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   categoryId String?
-  category   ProductCategory? @relation(fields: [categoryId], references: [id])
+  category   ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -311,16 +311,16 @@ model Product {
   deliveryStocks DeliveryStock[]
   lots           Lot[]
   productImages  productImages[]
+  reviews        Review[]
 
   @@index([storeId])
   @@index([categoryId])
-  reviews Review[]
 }
 
 model productImages {
   id String @id @default(uuid())
 
-  product   Product @relation(fields: [productid], references: [id])
+  product   Product @relation(fields: [productid], references: [id], onDelete: Cascade)
   productid String
 
   url      String
@@ -345,7 +345,7 @@ model Lot {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  product        Product         @relation(fields: [productId], references: [id])
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
   stockHistories StockHistory[]
   deliveryStocks DeliveryStock[]
   orderItems     OrderItem[]
@@ -366,9 +366,9 @@ model StockHistory {
   updatedAt DateTime @updatedAt
   createdAt DateTime @default(now())
 
-  product Product @relation(fields: [productId], references: [id])
-  lot     Lot?    @relation(fields: [lotId], references: [id])
-  order   Order?  @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  lot     Lot?    @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([productId])
   @@index([lotId])
@@ -391,20 +391,21 @@ model Order {
 
   // PONTO DE EXTENSÃO: Preparado para entregas complexas no futuro
   deliveryId String?
-  delivery   Delivery? @relation(fields: [deliveryId], references: [id])
+  delivery   Delivery? @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
 
-  store          Store?         @relation(fields: [storeId], references: [id])
-  customer       Customer?      @relation(fields: [customerId], references: [id])
+  store          Store?         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer       Customer?      @relation(fields: [customerId], references: [id], onDelete: Cascade)
   items          OrderItem[]
   transactions   Transaction[]
   stockHistories StockHistory[]
   orderHistories OrderHistory[]
 
-  saler   User?   @relation(fields: [salerId], references: [id])
+  saler   User?   @relation(fields: [salerId], references: [id], onDelete: Cascade)
   salerId String?
 
   updatedAt DateTime? @updatedAt
   createdAt DateTime  @default(now())
+  reviews   Review[]
 
   @@index([storeId])
   @@index([customerId])
@@ -417,8 +418,8 @@ model OrderHistory {
   orderId String
   userid  String
 
-  order Order @relation(fields: [orderId], references: [id])
-  user  User  @relation(fields: [userid], references: [id])
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userid], references: [id], onDelete: Cascade)
 
   tipo      String
   descricao String
@@ -438,9 +439,9 @@ model OrderItem {
   productId String
   lotId     String?
 
-  order   Order   @relation(fields: [orderId], references: [id])
-  product Product @relation(fields: [productId], references: [id])
-  lot     Lot?    @relation(fields: [lotId], references: [id])
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  lot     Lot?    @relation(fields: [lotId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -480,7 +481,7 @@ model Balance {
   storeId String @unique
   amount  Float  @default(0)
 
-  store Store @relation(fields: [storeId], references: [id])
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   updatedAt DateTime @updatedAt
 }
@@ -542,8 +543,8 @@ model Expense {
   amount   Float
   note     String?
 
-  store         Store             @relation(fields: [storeId], references: [id])
-  accountFrom   FinancialAccount? @relation(fields: [accountFromid], references: [id])
+  store         Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  accountFrom   FinancialAccount? @relation(fields: [accountFromid], references: [id], onDelete: Cascade)
   accountFromid String?
 
   createdAt DateTime @default(now())
@@ -564,9 +565,9 @@ model Notification {
   storeId    String?
   customerId String?
 
-  user     User?     @relation(fields: [userId], references: [id])
-  store    Store?    @relation(fields: [storeId], references: [id])
-  customer Customer? @relation(fields: [customerId], references: [id])
+  user     User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store    Store?    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 
@@ -664,10 +665,16 @@ model Review {
   rating    Int
   comment   String
   userId    String
+  userName  String
+  orderId   String
   productId String
 
-  product Product @relation(fields: [productId], references: [id])
+  order     Order    @relation(fields: [orderId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
   @@index([productId])
+  @@index([userId])
+  @@index([orderId])
 }

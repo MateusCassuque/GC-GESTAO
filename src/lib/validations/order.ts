@@ -17,7 +17,7 @@ export const orderItemSchema = z.object({
     quantity: z.number().int().positive('Quantidade deve ser maior que 0'),
     price: z.number().positive('Preço deve ser maior que 0'),
     name: z.string(),
-    id:z.string().optional()
+    id: z.string().optional()
 })
 
 export const createOrderSchemaStep3 = z.object({
@@ -33,6 +33,11 @@ export const updateOrderSchema = z.object({
     customerId: z.string().optional(),
     status: z.nativeEnum(OrderStatus).optional(),
     items: z.array(orderItemSchema).optional(),
+})
+
+export const AvaliacaoSchema = z.object({
+    nota: z.string(),
+    comentario: z.string().max(250, 'deve conter no maxímo 250 caracteres').min(3, "deve ter pelo menos 3 caracteres"),
 })
 
 // Tipos

@@ -199,6 +199,7 @@ export async function getOrderById(orderId: string) {
                 },
                 orderHistories: true,
                 store: true,
+                reviews: true
             },
         })
 

@@ -1,5 +1,5 @@
 import { DeliveryStatus, OrderHistory, OrderStatus } from "@prisma/client"
-import { IOrderItem, IStore, ITransaction, IDelivery, ICustomer } from "."
+import { IOrderItem, IStore, ITransaction, IDelivery, ICustomer, IUser, IProduto } from "."
 
 
 
@@ -15,6 +15,8 @@ export interface IOrder extends IOrderCreate {
 
     store?: IStore
     transactions: ITransaction[]
+
+    reviews: IAvaliacao[]
 
     items: IOrderItem[]
     customer?: ICustomer
@@ -58,6 +60,7 @@ export type OrderWithRelations = {
 
     store?: IStore
     orderHistories?: OrderHistory[]
+    reviews: IAvaliacao[] | []
 
     items: Array<{
         id: string
@@ -117,4 +120,21 @@ export type CustomerInlineData = {
     name: string
     telefone?: string
     address?: string
+}
+
+
+export interface AvaliacaoBase {
+    rating: number
+    comment: string
+    userId: string
+    productId: string
+    orderId: string
+    userName: string
+}
+
+export interface IAvaliacao extends AvaliacaoBase {
+    id: string
+    user?: IUser
+    product?: IProduto
+    createdAt: Date
 }
