@@ -2,7 +2,7 @@
 
 import { SelectWithIcon } from "@/components/lib"
 import { useMarketplace } from "@/store/store/useMarktplace"
-import { Filter } from "lucide-react"
+import { Filter, ListFilter } from "lucide-react"
 
 
 interface props {
@@ -20,11 +20,12 @@ export default function ProductFilters({ onSort }: props) {
     return (
         <div className="flex gap-4">
             <SelectWithIcon
-                icon={Filter}
+                icon={ListFilter}
                 onChange={onSort}
                 options={options}
-                placeholder="Ordenar por"
+                placeholder="Ordenar"
                 not_edit
+                notPrimary
                 value={filters.sort}
             />
         </div>

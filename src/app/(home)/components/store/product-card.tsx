@@ -12,9 +12,10 @@ import { useEffect } from "react"
 
 interface props {
     product: IProduto
+    isMoble?: boolean
 }
 
-export default function ProductCard({ product }: props) {
+export default function ProductCard({ product, isMoble }: props) {
     const { tenant, setTenant } = useStore()
 
     useEffect(() => {
@@ -28,38 +29,31 @@ export default function ProductCard({ product }: props) {
             transition={{ duration: 0.2 }}
         >
 
-            <Card className="p-3 hover:shadow-xl transition">
+            <Card className="p-1 hover:shadow-xl transition border-none">
 
-                <Link href={`/store/products/${product.id}`}>
-
+                <Link href={`/store/products/${product.id}`} target="_blank">
                     <div className="relative">
-
                         <img
-                            className="w-full h-56 object-cover rounded-lg"
+                            className="w-full sm:h-56 object-cover rounded-lg"
                             src={product.productImages?.length ? product.productImages[0].url
                                 : product.store?.logo || tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png'
                                     : '/placeholder.png'}
                         />
-
-
-
                         {true && (
-                            <span className="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded">
+                            <span className="absolute  left-2 bg-red-500 text-white text-xs px-1 py-1 rounded">
                                 -{15}%
                             </span>
                         )}
-
                     </div>
-
                 </Link>
 
-                <div className="mt-3 space-y-1">
+                <div className="mt-3 space-y-1 px-2">
 
-                    <h3 className="text-sm font-medium line-clamp-2">
+                    <h3 className="sm:text-sm text-xs font-medium text-muted-foreground line-clamp-2">
                         {product.name}
                     </h3>
 
-                    <div className="flex items-center gap-1 text-yellow-500">
+                    {/* <div className="flex items-center gap-1 text-yellow-500">
 
                         <Star className="h-4 w-4" />
 
@@ -67,15 +61,15 @@ export default function ProductCard({ product }: props) {
                             {4.5}
                         </span>
 
-                    </div>
+                    </div> */}
 
-                    <p className="text-lg font-bold text-primary">
+                    <p className="sm:text-lg text-sm font-bold text-primary">
                         {formatCurrency(product.price)}
                     </p>
 
                 </div>
 
-                <Button asChild size="lg" className="w-full" onClick={(c) => {
+                {/* <Button asChild size="lg" className="w-full" onClick={(c) => {
                     c.stopPropagation()
                     // c.preventDefault()
                     // openCreateModal()
@@ -84,7 +78,7 @@ export default function ProductCard({ product }: props) {
                         Ver Produto
                         <ShoppingBag />
                     </Link>
-                </Button>
+                </Button> */}
 
             </Card>
 

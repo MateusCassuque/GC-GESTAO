@@ -19,9 +19,9 @@ export function SelectWithIcon({ icon: Icon, placeholder, options, value, onChan
 
   return (
     <div className={`flex items-center gap-2 ${not_edit ? 'border-0' : 'border'} rounded-lg px-1 py-1 w-fit`}>
-      <Icon size={20} className={`${notPrimary ? '' : 'text-primary'}`} />
+      <Icon size={20} className={`${notPrimary ? 'text-muted-foreground' : 'text-primary'}`} />
       <Select disabled={readonly} value={value} onValueChange={onChange}>
-        <SelectTrigger className="border-0 focus:ring-0 ">
+        <SelectTrigger className="border-0 focus:ring-0 not-sm:text-xs ">
           <SelectValue placeholder={placeholder} />
           {/* {placeholder} */}
         </SelectTrigger>

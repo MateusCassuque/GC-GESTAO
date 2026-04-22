@@ -3,7 +3,7 @@
 import { SelectWithIcon } from "@/components/lib"
 import { useCategoreisClient } from "@/store"
 import { useMarketplace } from "@/store/store/useMarktplace"
-import { LucideListFilter } from "lucide-react"
+import { Filter, LucideListFilter } from "lucide-react"
 import { useEffect, useState } from "react"
 
 
@@ -34,11 +34,12 @@ export default function ProductCategoryFilter({ onFilter }: props) {
     return (
         <div className="flex gap-4">
             <SelectWithIcon
-                icon={LucideListFilter}
+                icon={Filter}
                 onChange={onFilter}
                 options={categoriesList}
-                placeholder="Filtrar por"
+                placeholder="Agrupar"
                 not_edit
+                notPrimary
                 value={filters.category}
                 startOption="Limpar"
             />

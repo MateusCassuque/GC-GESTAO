@@ -108,26 +108,24 @@ export default function StoreTopbar() {
   sidebarItems
   const moble = useMediaQuery('(max-width:600px)')
 
-   const { tenant, setTenant } = useStore()
-  
-  
-    useEffect(() => {
-      setTenant()
-    }, [setTenant])
+  const { tenant, setTenant } = useStore()
+
+
+  useEffect(() => {
+    setTenant()
+  }, [setTenant])
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/80 px-4 backdrop-blur md:px-6">
-        <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between  bg-background/80 px-4 backdrop-blur md:px-6">
+        <div className="flex items-center w-35 h-25 relative">
           <Link href={'/store/products'} className="flex items-center gap-2">
             <Image
-              alt={"Logotipo do GC"}
+              alt={"Logotipo do Tudo Aqui"}
               src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : '/placeholder.png'}
-              width={moble ? 35 : 70}
-              height={moble ? 35 : 70}
-              className={``}
+             fill
+              className={`w-96`}
             />
-            <span className="text-sm font-medium">Loja</span>
           </Link>
         </div>
 
