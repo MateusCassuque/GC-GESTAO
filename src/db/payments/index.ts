@@ -154,6 +154,7 @@ export async function AprovPaymentOrder(id: string) {
                     title: `📝 Novo Pagamento`,
                     message: `Nova solicitação de Pagamento.`,
                     link: `/payments/${payment.id}`,
+                    isAdmin: true
                 }
             })
         })

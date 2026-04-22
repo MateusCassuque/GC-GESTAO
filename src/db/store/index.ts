@@ -96,6 +96,15 @@ export async function createStore(data: IStoreCreate, ownerId: string) {
                 }
             })
 
+            await tx.notification.create({
+                data: {
+                    isAdmin: true,
+                    title: `Nova Loja`,
+                    message: `Uma nova loja foi registrado,${store.name}.`,
+                    link: `/admin/stores/${store.slug}`,
+                }
+            })
+
             return store
         })
         return { success: true, data: str }

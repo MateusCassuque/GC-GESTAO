@@ -21,7 +21,7 @@ export async function getUSerNotifications(userId: string) {
       where: { id: userId }, include: {
         customer: true,
       }
-    })
+    }) 
     if (!user) throw new Error('Usuário não encontrado')
 
     const notications = user.role === 'CUSTOMER' ? await prisma.notification.findMany({
