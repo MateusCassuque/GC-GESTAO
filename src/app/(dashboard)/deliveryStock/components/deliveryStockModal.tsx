@@ -27,7 +27,7 @@ import { Label } from "@/components/ui/label"
 import { POSProductSelector } from "@/components/shared/superComboBox"
 
 const schema = z.object({
-    deliveryManId: z.string().nonempty(),
+    deliveryManId: z.string().optional(),
     lotId: z.string().optional(),
     productId: z.string().optional(),
     quantity: z.string().nonempty()
@@ -81,7 +81,7 @@ export function DeliveryStockModal() {
         if (currentStore?.id) {
             if (typeModal === 'ASSIGN') {
                 if (currentUser?.id && (currentUser.role === 'ADMIN' || currentUser.role === 'STORE_OWNER')) {
-                    const res = await assignStockToDeliveryMan(data.deliveryManId, data.productId || '', parseInt(data.quantity), currentStore.id)
+                    const res = await assignStockToDeliveryMan(data.deliveryManId || '', data.productId || '', parseInt(data.quantity), currentStore.id)
                     if (res) closeModal()
                 } else {
                     toast.error('Usuário não autorizado')
@@ -89,7 +89,7 @@ export function DeliveryStockModal() {
                 }
             }
             else if (typeModal === 'TRANSFER') {
-                const res = await transferStockTo(deliveryStock?.id || '', data.deliveryManId, parseInt(data.quantity), currentStore.id)
+                const res = await transferStockTo(deliveryStock?.id || '', data.deliveryManId || '', parseInt(data.quantity), currentStore.id)
                 if (res) closeModal()
             } else if (typeModal === 'RETURN') {
                 const res = await returnStock(deliveryStock?.id || '', parseInt(data.quantity), currentStore.id)
@@ -168,7 +168,6 @@ export function DeliveryStockModal() {
                             type="submit"
                             disabled={loading}
                         >
-                            {/* Confirmar Devolução */}
                             Salvar
                             {loading ? <Loader2 className="animate-spin" /> : <Save />}
                         </Button>

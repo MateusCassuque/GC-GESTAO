@@ -29,28 +29,28 @@ export default function ProductCard({ product, isMoble }: props) {
             transition={{ duration: 0.2 }}
         >
 
-            <Card className="p-1 hover:shadow-xl transition border-none">
+            <Card className="p-1 hover:shadow-xl transition border-none shadow-none not-sm:h-52 bg-transparent">
 
                 <Link href={`/store/products/${product.id}`} target="_blank">
                     <div className="relative">
                         <img
-                            className="w-full sm:h-56 object-cover rounded-lg"
+                            className="w-full sm:h-56 object-cover rounded-2xl shadow hover:shadow-none"
                             src={product.productImages?.length ? product.productImages[0].url
                                 : product.store?.logo || tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png'
                                     : '/placeholder.png'}
                         />
                         {true && (
-                            <span className="absolute  left-2 bg-red-500 text-white text-xs px-1 py-1 rounded">
+                            <span className="absolute top-0 left-2 bg-red-500 text-white text-xs px-1 py-1 rounded">
                                 -{15}%
                             </span>
                         )}
                     </div>
                 </Link>
 
-                <div className="mt-3 space-y-1 px-2">
+                <div className="space-y-1 px-2">
 
                     <h3 className="sm:text-sm text-xs font-medium text-muted-foreground line-clamp-2">
-                        {product.name}
+                        {product.name.substring(0,39)}
                     </h3>
 
                     {/* <div className="flex items-center gap-1 text-yellow-500">
