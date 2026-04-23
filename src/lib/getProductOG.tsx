@@ -41,9 +41,10 @@ export default function ProductDetailsOG({ id }: { id: string }) {
                 </div>
             </div>
 
-            <div className="mx-2">
+            {currentProduct.reviews ? <div className="mx-2">
                 <ProductReviews reviews={currentProduct.reviews} />
-            </div>
+            </div> : null
+            }
 
             {relacionados.length ? <RelatedProducts products={relacionados} /> : null}
 

@@ -12,7 +12,7 @@ export default function RelatedProducts({ products }: { products: IProduto[] }) 
                 Produtos relacionados
             </h2>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mx-2">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 space-y-10 sm:gap-6 mx-2">
 
                 {products.map((product) => (
                     <ProductCard key={product.id} product={product} />
