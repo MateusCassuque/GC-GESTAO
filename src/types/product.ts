@@ -4,6 +4,7 @@ import { ICategory } from "./category"
 import { IOrderItem } from "./orderItems"
 import { DeliveryStock, StockHistory } from "@prisma/client"
 import { IProductImage } from "./image"
+import { IAvaliacao } from "./orders"
 
 
 export interface IProduto extends IProdutoCreate {
@@ -16,6 +17,7 @@ export interface IProduto extends IProdutoCreate {
     productImages: IProductImage[] | []
 
     lots: Lot[] | []
+    reviews: IAvaliacao[] | []
 
     category?: ICategory
     orderItems?: IOrderItem

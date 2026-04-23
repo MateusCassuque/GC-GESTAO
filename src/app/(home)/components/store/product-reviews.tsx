@@ -1,6 +1,6 @@
 import Rating from "./product-rating";
 
-export default function ProductReviews({ reviews }: { reviews: { rating: number, comment :string,id:string}[] }) {
+export default function ProductReviews({ reviews }: { reviews: { rating: number, comment: string, id: string, userName: string }[] }) {
 
     return (
 
@@ -14,7 +14,10 @@ export default function ProductReviews({ reviews }: { reviews: { rating: number,
 
                 <div key={r.id} className="border-b pb-4">
 
-                    <Rating rating={r.rating} />
+                    <div className="flex gap-1">
+                        <p className="font-medium">{r.userName}</p> - 
+                        <Rating rating={r.rating} />
+                    </div>
 
                     <p className="text-sm mt-2">
                         {r.comment}

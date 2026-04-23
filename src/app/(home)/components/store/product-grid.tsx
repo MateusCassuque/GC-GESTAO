@@ -12,7 +12,7 @@ interface props {
 export default function ProductGrid({ products }: props) {
     return (
         <motion.div
-            className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-6 mx-2"
+            className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 space-y-10 sm:gap-6 mx-2"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
         >
@@ -21,4 +21,4 @@ export default function ProductGrid({ products }: props) {
             ))}
         </motion.div>
     )
-}
+} 

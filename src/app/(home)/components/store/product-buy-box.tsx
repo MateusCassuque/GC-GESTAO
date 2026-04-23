@@ -7,20 +7,27 @@ import { ShoppingBag } from "lucide-react"
 import { formatCurrency } from "@/lib/utils"
 import { useOrderModal } from "@/store/orderModalStore"
 import StockInfo from "./stockInfo"
+import ProductVariants from "./product-variants"
+import { useMemo } from "react"
 
 
 export default function ProductBuyBox({ product }: { product: IProduto }) {
     const { openBuyModal } = useOrderModal()
 
-    return (
+    const media = useMemo(() => {
+        const ratings = product.reviews.reduce((acc, r) => acc + r.rating, 0)
+        return ratings / 10
+    }, [product])
 
+
+    return (
         <div className="sticky not-sm:border-none sm:mx-1 top-24 space-y-6 border sm:p-6 rounded-xl">
 
             <h1 className="sm:text-2xl text-xl font-bold">
                 {product.name}
             </h1>
 
-            <Rating rating={4.5} />
+            <Rating rating={media} />
 
             <p className="sm:text-3xl text-2xl font-bold text-primary">
                 {formatCurrency(product.price)}
@@ -50,15 +57,7 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
                 </p>
             )}
 
-            {product?.lots?.map((lot) => (
-                <>
-                    {lot.variante?.map((value: any) => (
-                        <p className="text-sm text-muted-foreground">
-                            {`${value}`}
-                        </p>
-                    ))}
-                </>
-            ))}
+            <ProductVariants variants={product.lots} />
 
         </div>
 

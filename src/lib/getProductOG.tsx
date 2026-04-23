@@ -41,13 +41,9 @@ export default function ProductDetailsOG({ id }: { id: string }) {
                 </div>
             </div>
 
-            {/* <div className="mx-2">
-                <ProductReviews reviews={[
-                    { rating: 3, comment: 'Bom produto', id: 'dsas2531s' },
-                    { rating: 2, comment: 'Demorou a chegar', id: '52352f' },
-                    { rating: 5, comment: 'Produto bom de mais', id: '457fg' }
-                ]} />
-            </div> */}
+            <div className="mx-2">
+                <ProductReviews reviews={currentProduct.reviews} />
+            </div>
 
             {relacionados.length ? <RelatedProducts products={relacionados} /> : null}
 

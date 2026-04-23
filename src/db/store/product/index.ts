@@ -51,6 +51,7 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
             include: {
                 store: true,
                 productImages: true,
+                reviews: true
             },
 
             orderBy:
@@ -100,9 +101,10 @@ export async function GetProductId(id: string) {
         const product = await prisma.product.findUniqueOrThrow({
             where: { id },
             include: {
-                productImages: true,
-                store: true,
                 lots: true,
+                store: true,
+                reviews: true,
+                productImages: true,
                 category: { select: { name: true } }
             }
         })

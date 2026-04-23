@@ -16,7 +16,7 @@ export interface IOrder extends IOrderCreate {
     store?: IStore
     transactions: ITransaction[]
 
-    reviews: IAvaliacao[]
+    reviews: IAvaliacao[] | []
 
     items: IOrderItem[]
     customer?: ICustomer
