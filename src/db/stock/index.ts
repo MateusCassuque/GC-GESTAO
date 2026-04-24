@@ -258,10 +258,11 @@ export async function getProductById(productId: string) {
                         deliveryStocks: { orderBy: { createdAt: 'desc' }, where: { quantityRemaining: { gt: 0 } } },
                     }
                 },
-                category: true
+                category: true,
+                reviews: true,
+                productImages: true,
             }
         })
-        // console.log(product?.lots[0].stockHistories)
         return { success: true, data: product }
     } catch (error) {
         return { success: false, error: (error as Error).message || 'Erro ao buscar dados' }

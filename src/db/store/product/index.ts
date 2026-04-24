@@ -128,7 +128,10 @@ export async function GetProductId(id: string) {
                 createdAt: 'desc'
             }
         })
-        return { success: true, data: { product, relacionados } }
+
+        const hostMode = await getTenant()
+
+        return { success: true, data: { product, relacionados: hostMode === 'local' ? relacionados : relacionados.filter(pr => pr.productImages.length) } }
     } catch (error) {
         return { success: false, error: 'Erro ao buscar produtos' }
     }
