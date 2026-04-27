@@ -94,19 +94,6 @@ export async function AprovPayment(id: string) {
                 },
             })
 
-            await tx.store.update({
-                where: { id: payment.store.id }, data: {
-                    isActive: true
-                }
-            })
-
-            await tx.subscription.update({
-                where: { id: payment.store.subscriptions?.id }, data: {
-                    status: 'ACTIVE',
-                    currentPeriodEnd: month
-                }
-            })
-
             await tx.notification.create({
                 data: {
                     storeId: payment.store.id,
@@ -127,6 +114,8 @@ export async function AprovPaymentOrder(id: string) {
     try {
         const session = await auth()
         const user = session?.user
+        const hoje = new Date()
+        const month = addMonths(hoje, 1)
 
         if (!user) throw new Error('Usuário não encontrado')
         if (user.role != 'STORE_OWNER') throw new Error('Usuário não autorizado')
@@ -149,6 +138,20 @@ export async function AprovPaymentOrder(id: string) {
                 },
             })
 
+            await tx.store.update({
+                where: { id: payment.store.id }, data: {
+                    isActive: true
+                }
+            })
+
+            await tx.subscription.update({
+                where: { id: payment.store.subscriptions?.id }, data: {
+                    status: 'ACTIVE',
+                    currentPeriodEnd: month
+                }
+            })
+
+
             await tx.notification.create({
                 data: {
                     title: `📝 Novo Pagamento`,
@@ -169,6 +172,7 @@ export async function PaymentReject(id: string) {
     try {
         const session = await auth()
         const user = session?.user
+        const hoje = new Date()
 
         if (!user) throw new Error('Usuário não encontrado')
         if (user.role != 'ADMIN') throw new Error('Usuário não autorizado')
@@ -190,6 +194,19 @@ export async function PaymentReject(id: string) {
                     userid: user.id,
                     userConfirmeAt: new Date().toISOString()
                 },
+            })
+
+            await tx.store.update({
+                where: { id: payment.store.id }, data: {
+                    isActive: false
+                }
+            })
+
+            await tx.subscription.update({
+                where: { id: payment.store.subscriptions?.id }, data: {
+                    status: 'CANCELED',
+                    currentPeriodEnd: hoje
+                }
             })
 
             await tx.notification.create({
