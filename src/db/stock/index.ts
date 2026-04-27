@@ -201,10 +201,14 @@ export async function adjustStock(productId: string, quantity: number, data: aju
  * Remover produto (soft delete)
  */
 export async function disableProduct(productId: string) {
+    const product = await prisma.product.findUnique({ where: { id: productId } })
+
+    if (!product) throw new Error('Produto não encontrado!')
+
     return prisma.product.update({
         where: { id: productId },
         data: {
-            isActive: false
+            isActive: product.isActive ? false : true
         }
     })
 }

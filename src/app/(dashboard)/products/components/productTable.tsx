@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { ArrowUpNarrowWideIcon, Eye, FilePen, ImagePlus, MoreHorizontal, ShieldClose } from 'lucide-react'
+import { ArrowUpNarrowWideIcon, Eye, FilePen, FileText, ImagePlus, MoreHorizontal, ShieldClose } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCategories, useStock } from '@/store'
 import { IProduto } from '@/types'
@@ -22,7 +22,7 @@ interface props {
 
 export const ProductTable: React.FC<props> = ({ products }) => {
     const { categories } = useCategories()
-    const { loading: isLoading } = useStock()
+    const { loading: isLoading, toggleActive } = useStock()
 
     const { push } = useRouter()
 
@@ -40,20 +40,10 @@ export const ProductTable: React.FC<props> = ({ products }) => {
         return 'Stock Alto'
     }
 
-
-    const handleToggleActive = async (product: any) => {
-        const confirm = window.confirm(`Tem certeza que deseja ${product.active ? 'desativar' : 'ativar'} este produto?`)
+    const handleToggleActive = async (product: IProduto) => {
+        const confirm = window.confirm(`Tem certeza que deseja ${product.isActive ? 'desativar' : 'ativar'} este produto?`)
         if (!confirm) return
-        // try {
-        //     setLoadingAction(`toggle-${product.id}`)
-        //     await toggleProductActive(product.id)
-        //     toast.success(`Produto ${product.active ? 'desativado' : 'ativado'}!`)
-        //     refreshStock()
-        // } catch (err: any) {
-        //     toast.error(err.message || 'Erro ao atualizar status')
-        // } finally {
-        //     setLoadingAction(null)
-        // }
+        await toggleActive(product.id)
     }
 
     return (
@@ -112,19 +102,28 @@ export const ProductTable: React.FC<props> = ({ products }) => {
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent>
                                                 <DropdownMenuItem onClick={() => push(`/products/${product.id}`)}><Eye /> Detalhes</DropdownMenuItem>
-                                                <Separator />
-                                                {/* <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem> */}
-                                                <DropdownMenuItem onClick={() => OpenModal('AJUST', [], product)}><ArrowUpNarrowWideIcon /> Ajustar Stock</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => OpenModal('IMAGE', [], product)}><ImagePlus />
-                                                    {product.productImages?.length ? 'Alterar Imagens' : 'Adicionar Imagens'}
-                                                </DropdownMenuItem>
-                                                {/* <DropdownMenuItem
-                                                    onClick={() => handleToggleActive(product)}
+                                                <DropdownMenuItem
+                                                    onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        e.preventDefault()
+                                                        handleToggleActive(product)
+                                                    }}
                                                     disabled={isLoading}
+                                                    className={`${product.isActive ? 'text-red-700' : 'text-green-700'}`}
                                                 >
                                                     <ShieldClose />
                                                     {isLoading ? 'Carregando...' : product.isActive ? 'Desativar' : 'Ativar'}
-                                                </DropdownMenuItem> */}
+                                                </DropdownMenuItem>
+                                                <Separator />
+                                                <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}><FileText /> Editar</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => OpenModal('AJUST', [], product)}>
+                                                    <ArrowUpNarrowWideIcon /> Ajustar Stock
+                                                </DropdownMenuItem>
+
+                                                <DropdownMenuItem onClick={() => OpenModal('IMAGE', [], product)}>
+                                                    <ImagePlus />
+                                                    {product.productImages?.length ? 'Alterar Imagens' : 'Adicionar Imagens'}
+                                                </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>
@@ -135,5 +134,5 @@ export const ProductTable: React.FC<props> = ({ products }) => {
                 )}
             </motion.div>
         </div>
-    ) 
+    )
 }

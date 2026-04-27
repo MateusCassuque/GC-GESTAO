@@ -51,7 +51,7 @@ interface StockState {
 
     updateProduct: (id: string, data: Partial<IProdutoCreate>) => Promise<void | string>
     createProduct: (data: IProdutoCreate) => Promise<void | string>
-    deleteProduct: (id: string) => Promise<void>
+    toggleActive: (id: string) => Promise<void>
 
     adjustStock: (id: string, amount: number) => Promise<void | boolean>
 
@@ -151,7 +151,7 @@ export const useStock = create<StockState>((set, get) => ({
         } finally { set({ loading: false }) }
     },
 
-    deleteProduct: async (id) => {
+    toggleActive: async (id) => {
         set({ loading: true })
         try {
             await axios.delete(`/api/stock/${id}`)

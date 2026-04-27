@@ -33,6 +33,7 @@ export async function PUT(req: Request, context: any) {
             price,
             middleStock,
             slowStock,
+            description,
             color,
             size,
             type,
@@ -58,7 +59,7 @@ export async function PUT(req: Request, context: any) {
             return NextResponse.json(updated)
         }
 
-        const updated = await updateProduct(id, { name, price, middleStock, slowStock, color, size, type })
+        const updated = await updateProduct(id, { name, price, middleStock, slowStock, color, size, type, description })
         return NextResponse.json(updated)
     } catch (error) {
         return NextResponse.json({ error: 'Erro do Servidor', success: false })

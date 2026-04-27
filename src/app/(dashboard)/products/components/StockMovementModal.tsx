@@ -10,6 +10,8 @@ import { ViewProduct } from "./viewProdcut"
 import StepMovementLot from "./lotStep"
 import StepReview from "./StepReview"
 import PropertyImagesStep from "@/components/shared/propertyImagesStep"
+import { PenLine } from "lucide-react"
+import StepProductEdit from "./StepProductEdit"
 
 interface props {
     onClose?: () => void
@@ -28,7 +30,11 @@ export default function StockMovementModal({ onClose }: props) {
                                 : step === 3 ? 'Detalhes do Produto' : ''}
                     </DialogTitle> : typeModal === 'VIEW' ? <DialogTitle className="border-b p-6">
                         Detalhes do Produto
-                    </DialogTitle> : undefined}
+                    </DialogTitle>
+                        : typeModal === 'EDIT' ?
+                            <DialogTitle className="border-b p-6 flex gap-4 items-center">Editar Produto <PenLine /></DialogTitle>
+                            : null
+                    }
                 </DialogHeader>
 
                 <AnimatePresence mode="wait">
@@ -76,6 +82,14 @@ export default function StockMovementModal({ onClose }: props) {
                         {/* {step === 5 && <motion.div key={4} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
                             <StepReview />
                         </motion.div>} */}
+                    </div> : undefined}
+
+                    {typeModal === 'EDIT' ? <div className="relative">
+                        {step === 1 && (
+                            <motion.div key={0} initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}>
+                                <StepProductEdit />
+                            </motion.div>
+                        )}
                     </div> : undefined}
                 </AnimatePresence>
             </DialogContent>
