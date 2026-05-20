@@ -9,6 +9,7 @@ import { useOrderModal } from "@/store/orderModalStore"
 import StockInfo from "./stockInfo"
 import ProductVariants from "./product-variants"
 import { useMemo } from "react"
+import ReactMarkdown from 'react-markdown'
 
 
 export default function ProductBuyBox({ product }: { product: IProduto }) {
@@ -52,9 +53,10 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
             </div>
 
             {product.description && (
-                <p className="text-sm ">
-                    {`${product.description}`}
-                </p>
+                <div className="text-sm ">
+                    <ReactMarkdown children={product.description ? product.description : ''} />
+
+                </div>
             )}
 
             <ProductVariants variants={product.lots} />
