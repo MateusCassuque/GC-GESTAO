@@ -22,7 +22,7 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
 
 
     return (
-        <div className="sticky not-sm:border-none sm:mx-1 top-24 space-y-6 border sm:p-6 rounded-xl">
+        <div className="sticky not-sm:border-none sm:mx-1 top-24 space-y-6 border sm:p-6 rounded-xl not-sm:max-w-md p-5">
 
             <h1 className="sm:text-2xl text-xl font-bold">
                 {product.name}
@@ -53,10 +53,7 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
             </div>
 
             {product.description && (
-                <div className="text-sm ">
-                    <ReactMarkdown children={product.description ? product.description : ''} />
-
-                </div>
+                <ReactMarkdown children={product.description ? product.description : ''} />
             )}
 
             <ProductVariants variants={product.lots} />
