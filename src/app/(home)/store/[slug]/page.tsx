@@ -29,36 +29,36 @@ export default function StorePage() {
     </div>
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+        <div className="min-h-screen bg-background text-foreground">
 
             {/* Header da Loja */}
-            <div className="relative w-full h-64 md:h-96">
+            <div className="relative h-64 w-full overflow-hidden border-b border-white/10 md:h-96">
                 <img
-                    src={currentStoreSlug?.logo || '/placeholder.png'}
-                    alt="Banner da Loja"
-                    className="w-full h-full object-cover"
+                    src={currentStoreSlug?.logo || '/images/kshop-mark.png'}
+                    alt={`Banner da loja ${currentStoreSlug?.name}`}
+                    className="h-full w-full object-cover opacity-60"
                 />
-                <div className="absolute bottom-6 left-6 bg-black/30 p-4 rounded">
-                    <h1 className="text-3xl md:text-4xl font-bold">{currentStoreSlug?.name}</h1>
-                    <p className="text-center text-muted-foreground italic">NIF: {currentStoreSlug?.nif}</p>
-                    <div className="flex items-center mt-2">
-                        {/* {Array.from({ length: Math.round(5) }).map((_, i) => (
-                            <Star key={i} className="text-yellow-400 mr-1" />
-                        ))}
-                        <span className="ml-2 text-gray-200">({10} avaliações)</span> */}
-                    </div>
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-[#05070f]/60 to-transparent" />
+                <div aria-hidden className="absolute -right-20 top-10 size-64 rounded-full bg-sky-500/20 blur-[100px]" />
+
+                <div className="absolute bottom-6 left-6 right-6">
+                    <h1 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">{currentStoreSlug?.name}</h1>
+                    <p className="mt-1 text-sm italic text-slate-400">NIF: {currentStoreSlug?.nif}</p>
                 </div>
             </div>
 
             {/* Sobre a Loja */}
-            <div className="container mx-auto px-4 mt-12">
-                <h2 className="text-2xl md:text-3xl font-bold mb-4">Sobre a Loja</h2>
-                <p className="text-gray-700 dark:text-gray-300">{currentStoreSlug?.description}</p>
+            <div className="container relative mx-auto mt-12 px-4">
+                <div className="surface rounded-2xl p-6 md:p-8">
+                    <h2 className="mb-4 text-2xl font-semibold tracking-tight md:text-3xl">Sobre a loja</h2>
+                    <p className="leading-relaxed text-muted-foreground">{currentStoreSlug?.description}</p>
+                </div>
             </div>
 
             {/* Contato e Redes */}
-            <div className="container mx-auto px-4 mt-12 mb-12">
-                <h2 className="text-2xl md:text-3xl font-bold mb-4">Contato</h2>
+            <div className="container mx-auto px-4 mt-6 mb-12">
+                <div className="surface rounded-2xl p-6 md:p-8">
+                <h2 className="text-2xl font-semibold tracking-tight mb-4 md:text-3xl">Contacto</h2>
                 <div className="flex flex-wrap gap-4">
                     {currentStoreSlug.telefone && (
                         <div className="flex gap-4 items-center">
@@ -94,8 +94,9 @@ export default function StorePage() {
                     )}
 
                     {currentStoreSlug.address && (
-                        <p className="">{currentStoreSlug.address}</p>
+                        <p className="text-muted-foreground">{currentStoreSlug.address}</p>
                     )}
+                </div>
                 </div>
             </div>
 
@@ -139,7 +140,7 @@ export default function StorePage() {
                         />
                         <div className="flex-1">
                             <h2 className="text-2xl md:text-3xl font-bold">{currentStoreSlug.products[index].name}</h2>
-                            <p className="text-primary text-xl mt-2">{currentStoreSlug.products[index].price.toLocaleString()} Kz</p>
+                            <p className="text-primary text-xl mt-2">{currentStoreSlug.products[index].price.toLocaleString('pt-AO')} Kz</p>
                             <Button className="mt-4">Adicionar ao Carrinho</Button>
                         </div>
                     </motion.div>

@@ -84,7 +84,7 @@ export function DeliveryStockCards({ stock }: Props) {
             </div>
 
             {/* Tabela */}
-            <motion.div layout className="mb-20">
+            <motion.div layout>
                 {loading ? <StockTableSkeleton rows={5} /> : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {FilteredTx.map((tx) => {

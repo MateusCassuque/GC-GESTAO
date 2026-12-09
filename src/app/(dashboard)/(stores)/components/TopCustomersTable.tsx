@@ -11,6 +11,7 @@ import {
 import { formatCurrency } from '@/lib/utils';
 import { useOrderModal } from '@/store/orderModalStore';
 import { motion } from 'framer-motion'
+import { SectionCard } from '@/components/layout/SectionCard'
 
 interface TopCustomersTableProps {
     customers: Array<{ _sum: { total: number }; customerId: string }>
@@ -24,29 +25,31 @@ export function TopCustomersTable({ customers }: TopCustomersTableProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.4 }}
-            className="rounded-xl border bg-card shadow p-4"
         >
-            <h3 className="mb-4 text-lg font-semibold">Principais Clientes</h3>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Cliente</TableHead>
-                        <TableHead className="text-right">Total Gasto</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {customers.map((customer, index) => (
-                        <TableRow key={index}>
-                            <TableCell className="font-mono text-xs">
-                                {customerList.find(e => e.id === customer.customerId)?.name}
-                            </TableCell>
-                            <TableCell className="text-right">
-                                {formatCurrency(customer._sum.total)}
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+            <SectionCard title="Principais Clientes" description="Por valor total gasto" flush>
+                <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Cliente</TableHead>
+                                <TableHead className="text-right">Total Gasto</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {customers.map((customer, index) => (
+                                <TableRow key={index}>
+                                    <TableCell className="font-medium">
+                                        {customerList.find(e => e.id === customer.customerId)?.name || '—'}
+                                    </TableCell>
+                                    <TableCell className="text-right font-medium tabular-nums">
+                                        {formatCurrency(customer._sum.total)}
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
+            </SectionCard>
         </motion.div>
     )
 }

@@ -1,33 +1,41 @@
-import Benefits from "./components/landing/benefits"
-import FakeDashboard from "./components/landing/demo"
-import Footer from "./components/landing/footer"
-import DashboardPreview from "./components/landing/dashboard-preview"
-import FinalCTA from "./components/landing/final-cta"
-import Hero from "./components/landing/hero"
-import Pricing from "./components/landing/pricing"
-import Problem from "./components/landing/problem"
-import SocialProof from "./components/landing/social-proof"
-import Solution from "./components/landing/solution"
-import StickyCtaMobile from "./components/landing/sticky-cta-mobile"
-import ValueProposition from "./components/landing/value-proposition"
+import { KShopNavbar } from "./components/landing/kshop/navbar"
+import { KShopHero } from "./components/landing/kshop/hero"
+import { KShopSocial } from "./components/landing/kshop/social"
+import { KShopFeatures } from "./components/landing/kshop/features"
+import { KShopHowItWorks } from "./components/landing/kshop/how-it-works"
+import { KShopDemo } from "./components/landing/kshop/demo"
+import { KShopTestimonials } from "./components/landing/kshop/testimonials"
+import { KShopPricing } from "./components/landing/kshop/pricing"
+import { KShopFaq } from "./components/landing/kshop/faq"
+import { KShopFinalCta } from "./components/landing/kshop/final-cta"
+import { KShopFooter } from "./components/landing/kshop/footer"
+import { KShopStickyCta } from "./components/landing/kshop/sticky-cta"
+
+export const metadata = {
+    title: 'KShop — A sua loja online, pronta para vender',
+    description:
+        'Crie a sua loja online em minutos. Catálogo, encomendas, pagamentos, stock e entregas numa só plataforma, feita para empreendedores angolanos.',
+}
 
 export default function LandingPage() {
     return (
-        <main className="flex flex-col max-h-screen overflow-hidden">
-            <div className="relative max-h-screen overflow-auto">
-                <Hero />
-                <ValueProposition /> {/* NOVA SEÇÃO ESTRATÉGICA */}
-                <DashboardPreview />
-                <Problem />
-                <Solution />
-                <SocialProof />
-                <Pricing isLand />
-                <Benefits />
-                <FinalCTA />
+        <div className="min-h-screen overflow-x-clip bg-[#05070f] text-white selection:bg-sky-400/30 selection:text-white">
+            <KShopNavbar />
 
-                <Footer />
-                <StickyCtaMobile />
-            </div>
-        </main>
+            <main>
+                <KShopHero />
+                <KShopSocial />
+                <KShopFeatures />
+                <KShopHowItWorks />
+                <KShopDemo />
+                <KShopTestimonials />
+                <KShopPricing />
+                <KShopFaq />
+                <KShopFinalCta />
+            </main>
+
+            <KShopFooter />
+            <KShopStickyCta />
+        </div>
     )
 }

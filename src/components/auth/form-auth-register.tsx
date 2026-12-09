@@ -46,7 +46,7 @@ export default function CadastroForm() {
   return (
     <Form {...form}>
       <div className="space-y-4 text-center mb-10">
-        <p className="text-muted-foreground md:text-lg">Registra facilmente um novo Freelancer / Cliente.</p>
+        <p className="text-muted-foreground md:text-lg">Crie a sua conta e comece a vender com a KShop.</p>
       </div>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-w-md mx-auto">

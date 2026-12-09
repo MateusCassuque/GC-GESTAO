@@ -40,7 +40,7 @@ export default function FakeDashboard() {
         <div className="grid md:grid-cols-3 gap-4">
 
             {/* METRICS */}
-            <Card title="Receita" value={`Kz ${revenue.toLocaleString()}`} />
+            <Card title="Receita" value={`Kz ${revenue.toLocaleString('pt-AO')}`} />
             <Card title="Pedidos" value={orders} />
             <Card title="Clientes" value="89" />
 

@@ -12,6 +12,7 @@ import { motion } from 'framer-motion'
 import { useFinance } from "@/store"
 import { useEffect, useState } from "react"
 import { formatCurrency } from "@/lib/utils"
+import { SectionCard } from "@/components/layout/SectionCard"
 
 export const COLORS = ["#0088FE", "#00C49F", "#ef4444", '#16a34a']
 
@@ -43,29 +44,33 @@ export function OrdersChart() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
-            className="rounded-2xl shadow flex flex-col h-96 justify-center border bg-card p-4"
         >
-            <h3 className="mb-4 text-lg font-semibold">Geral </h3>
-            <ResponsiveContainer width="100%" height={320}>
-                <PieChart>
-                    <Pie
-                        data={data}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={true}
-                        outerRadius={100}
-                        fill="#8884d8"
-                        dataKey="value"
-                        label={({ value, percent }) => `${formatCurrency(value)} ${(percent * 100).toFixed(0)}%`}
-                    >
-                        {data.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                    </Pie>
-                    <Tooltip />
-                    <Legend />
-                </PieChart>
-            </ResponsiveContainer>
+            <SectionCard
+                title="Visão Geral"
+                description="Receitas, entradas, despesas e lucro"
+                bodyClassName="flex h-80 flex-col justify-center"
+            >
+                <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                        <Pie
+                            data={data}
+                            cx="50%"
+                            cy="50%"
+                            labelLine={true}
+                            outerRadius={100}
+                            fill="#8884d8"
+                            dataKey="value"
+                            label={({ value, percent }) => `${formatCurrency(value)} ${(percent * 100).toFixed(0)}%`}
+                        >
+                            {data.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                        </Pie>
+                        <Tooltip />
+                        <Legend />
+                    </PieChart>
+                </ResponsiveContainer>
+            </SectionCard>
         </motion.div>
     )
 }

@@ -3,8 +3,9 @@
 import { DashboardSkeleton } from "../(stores)/components/DashboardSkeleton"
 import { AnimatedWrapper } from "./components/AnimatedWrapper"
 import PagamentosAdmin from "./components/pagamentos"
-import { ArrowDown, ChartArea, } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { ArrowDown, ChartArea, CreditCard } from "lucide-react"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PageHeader } from "@/components/layout/PageHeader"
 import { useEffect, useState } from "react"
 import { usePayments } from "@/store/plan"
 import { useUserStore } from "@/store"
@@ -24,30 +25,24 @@ export default function PaymentsPage() {
     }, [currentUser])
 
     return (
-        <div className="p-6 space-y-6">
-            <div className="flex flex-col items-end sm:flex-row sm:justify-between gap-4">
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        size={'sm'}
-                        variant={page === 'Relatórios' ? 'default' : 'outline'}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            setPage('Relatórios')
-                        }} >Relatórios <ChartArea />
-                    </Button>
-
-                    <Button
-                        size={'sm'}
-                        variant={page === 'Pagamentos' ? 'default' : 'outline'}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            setPage('Pagamentos')
-                        }} >Pagamentos <ArrowDown />
-                    </Button>
-                </div>
-            </div>
+        <div className="mx-auto max-w-7xl space-y-5">
+            <PageHeader
+                icon={CreditCard}
+                title="Pagamentos"
+                description="Acompanhe recebimentos, confirmações e pendências"
+                actions={
+                    <Tabs value={page} onValueChange={(v: any) => setPage(v)}>
+                        <TabsList>
+                            <TabsTrigger value="Relatórios">
+                                Relatórios <ChartArea />
+                            </TabsTrigger>
+                            <TabsTrigger value="Pagamentos">
+                                Pagamentos <ArrowDown />
+                            </TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+                }
+            />
 
             {isLoading ? (
                 <DashboardSkeleton />

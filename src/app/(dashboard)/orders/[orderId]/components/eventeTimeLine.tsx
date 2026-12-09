@@ -8,7 +8,7 @@ interface IeventTimeProps { atividades: OrderHistory[] }
 
 export const EventeTimeLine: React.FC<IeventTimeProps> = ({ atividades }) => {
     return (
-        <Card className="shadow-md rounded-2xl mb-20">
+        <Card className="rounded-2xl shadow-sm">
             <CardHeader>
                 <CardTitle>Histórico</CardTitle>
             </CardHeader>

@@ -16,10 +16,10 @@ export default function FinaceRelatorio({ storeId }: { storeId?: string }) {
     const { KPI } = useFinance()
 
     return (
-        <div className="">
+        <div className="space-y-6">
 
             {/* Cards Financeiros */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                 <StatCard
                     icon={WalletCards}
                     title="Saldo em Contas"
@@ -58,19 +58,16 @@ export default function FinaceRelatorio({ storeId }: { storeId?: string }) {
 
             <DashboardChartPremium storeId={storeId} />
 
-            <div className="sm:p-6">
-                <ExpensesByCategoryDetails data={KPI?.expensesChart.map((ds, i) => {
-                    return {
-                        name: ds.category,
-                        total: ds.value,
-                        quantity: ds.quantity,
-                        color: COLORS[i]
-                    }
-                }) || []} />
-            </div>
+            <ExpensesByCategoryDetails data={KPI?.expensesChart.map((ds, i) => {
+                return {
+                    name: ds.category,
+                    total: ds.value,
+                    quantity: ds.quantity,
+                    color: COLORS[i]
+                }
+            }) || []} />
 
-
-            <div className="grid sm:grid-cols-2 mx-auto my-10 gap-4">
+            <div className="grid gap-6 sm:grid-cols-2">
                 <OrdersChart key={'lucros'} />
                 <ExpensesGrafic />
 

@@ -4,68 +4,76 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { usePathname } from 'next/navigation'
 import { sidebarItems } from '@/lib/constantes'
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { Progress } from '@/components/ui/progress'
+import { cn } from '@/lib/utils'
 
 export function TabNavigation({ role }: { role: string }) {
   const pathname = usePathname()
   const [count, setCount] = useState(0)
-  const [padding, StartTransition] = useTransition()
+  const [isPending, startTransition] = useTransition()
 
+  const items = sidebarItems[role as keyof typeof sidebarItems] || []
 
-  const handleCount = (value: number) => {
-    setInterval(() => {
-      if (!padding) {
-        setCount(count => count - count)
-        return clearInterval(undefined)
-      }
-      setCount(count => count + value)
-    }, 500)
-  }
+  useEffect(() => {
+    if (!isPending) {
+      setCount(0)
+      return
+    }
 
+    setCount(15)
+    const id = setInterval(() => setCount(c => (c < 85 ? c + 15 : c)), 180)
+    return () => clearInterval(id)
+  }, [isPending])
 
   return (
-    <>
-      <nav className="fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-card border-t px-2 sm:hidden">
-        {padding ? <Progress value={count} /> : undefined}
+    <nav className="fixed inset-x-3 bottom-3 z-50 flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-background/85 shadow-[var(--shadow-float)] backdrop-blur-2xl sm:hidden">
+      <Progress
+        value={count}
+        className={cn("h-0.5 rounded-none transition-opacity", isPending ? "opacity-100" : "opacity-0")}
+      />
 
-        <div className="flex w-full items-center justify-around py-3">
-          {(sidebarItems[role as keyof typeof sidebarItems] || []).map(tab => {
-            const isActive = pathname === tab.href
-            const Icon = tab.icon
+      <div className="flex w-full items-center justify-around px-1.5 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] pt-1.5">
+        {items.map(tab => {
+          const isActive = pathname === tab.href
+          const Icon = tab.icon
 
-            return (
-              <Link key={tab.href} href={tab.href} className="relative flex flex-col items-center gap-1"
-                onClick={() => StartTransition(() => {
-                  handleCount(50)
-                })}
-              >
-                <motion.div
-                  animate={{
-                    scale: isActive ? 1.2 : 1,
-                    color: isActive ? 'var(--primary)' : 'var(--muted-foreground)',
-                  }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  className="flex flex-col items-center"
-                >
-                  <Icon size={20} />
-                  <span className="text-xs">{tab.label}</span>
-                </motion.div>
-
-                {/* Indicador animado */}
-                {isActive && (
-                  <motion.span
-                    layoutId="tab-indicator"
-                    className="absolute -bottom-2 h-1 w-14 rounded-full bg-primary"
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  />
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              onClick={() => startTransition(() => { })}
+              aria-current={isActive ? 'page' : undefined}
+              className={cn(
+                'relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-1.5 transition-colors',
+                isActive ? 'bg-primary/10' : 'hover:bg-accent/60'
+              )}
+            >
+              <motion.div
+                animate={{ scale: isActive ? 1.06 : 1 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                className={cn(
+                  'flex flex-col items-center gap-0.5 transition-colors',
+                  isActive ? 'text-primary' : 'text-muted-foreground'
                 )}
-              </Link>
-            )
-          })}
+              >
+                <Icon size={20} strokeWidth={isActive ? 2.3 : 1.9} />
+                <span className="max-w-full truncate text-[11px] font-medium">
+                  {tab.label}
+                </span>
+              </motion.div>
 
-        </div>
-      </nav>
-    </>
+              {isActive && (
+                <motion.span
+                  layoutId="tab-indicator"
+                  className="absolute -top-1.5 h-0.5 w-7 rounded-full bg-primary"
+                  transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+                />
+              )}
+            </Link>
+          )
+        })}
+      </div>
+    </nav>
   )
 }

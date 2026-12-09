@@ -1,15 +1,16 @@
+import Link from "next/link"
 
 export default function Footer() {
   return (
     <>
       {/* Footer */}
-      <footer className="text-center py-6 text-sm text-muted-foreground border-t border-muted mt-12">
+      <footer className="mt-12 border-t border-white/[0.08] py-6 text-center text-sm text-muted-foreground">
         <div className="space-x-4">
-          <a href="#" className="hover:text-primary">Política de Privacidade</a>
-          <a href="#" className="hover:text-primary">Termos</a>
-          <a href="#" className="hover:text-primary">Contacto</a>
+          <Link href="/privacidade" className="transition-colors hover:text-primary">Política de Privacidade</Link>
+          <Link href="/termos" className="transition-colors hover:text-primary">Termos</Link>
+          <Link href="/#contacto" className="transition-colors hover:text-primary">Contacto</Link>
         </div>
-        <p className="mt-4">© 2025 CG - Gestão. Todos os direitos reservados a <strong>{"Kodeza LDA 📦".toUpperCase()}</strong> .</p>
+        <p className="mt-4">© {new Date().getFullYear()} KShop · Todos os direitos reservados a <strong>KODEZA LDA</strong>.</p>
       </footer>
     </>
   )

@@ -131,7 +131,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
     }, [deliveryMen])
 
     return (
-        <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto mb-20">
+        <div className="mx-auto max-w-7xl space-y-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex flex-col gap-2">

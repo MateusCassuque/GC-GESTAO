@@ -3,8 +3,8 @@ import Confirmacao from "@/components/lib/confirmacao";
 
 
 export const metadata = {
-  title: 'Confirmação de Registro — Freelancers de Angola',
-  description: 'Encontre e contrate freelancers talentosos em Angola. Página de Confirmação.',
+  title: 'Confirmação de registo',
+  description: 'Confirme o seu registo na KShop e comece a vender online.',
 }
 
 export default function ConfirmacaoPage() {

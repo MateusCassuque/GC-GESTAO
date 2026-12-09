@@ -16,7 +16,7 @@ interface props {
 }
 
 export default function ProductCard({ product, isMoble }: props) {
-    const { tenant, setTenant } = useStore()
+    const { setTenant } = useStore()
 
     useEffect(() => {
         setTenant()
@@ -36,8 +36,7 @@ export default function ProductCard({ product, isMoble }: props) {
                         <img
                             className="not-sm:h-36 object-cover rounded-2xl shadow hover:shadow-none"
                             src={product.productImages?.length ? product.productImages[0].url
-                                : product.store?.logo || tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png'
-                                    : '/placeholder.png'}
+                                : product.store?.logo || '/images/kshop-mark.png'}
                         />
                         {true && (
                             <span className="absolute top-0 left-2 bg-red-500 text-white text-xs px-1 py-1 rounded">

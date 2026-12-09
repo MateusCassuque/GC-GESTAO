@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 48" width="260" height="48" role="img" aria-label="KShop">
+  <defs>
+    <linearGradient id="kshop-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="45%" stop-color="#22b8ff"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="kshop-orange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#ff7a00"/>
+    </linearGradient>
+    <linearGradient id="kshop-word" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="45%" stop-color="#22b8ff"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <path d="M6.5 8.5h4.4l3.4 16.8a4.3 4.3 0 0 0 4.2 3.5h13.4a4.3 4.3 0 0 0 4.2-3.4L38.6 14.5H12.8" fill="none" stroke="url(#kshop-blue)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="20.5" cy="36.5" r="2.9" fill="url(#kshop-blue)"/>
+    <circle cx="32.5" cy="36.5" r="2.9" fill="url(#kshop-blue)"/>
+    <path d="M40.5 18.5h5.2M39.5 23.8h6M38.5 29h5" stroke="url(#kshop-orange)" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+  <text x="58" y="32" font-family="Geist, Inter, 'Segoe UI', system-ui, sans-serif" font-size="27" font-weight="800" font-style="italic" letter-spacing="-1">
+    <tspan fill="url(#kshop-word)">K</tspan><tspan fill="#ffffff">Shop</tspan>
+  </text>
+  <rect x="150" y="10" width="5" height="5" rx="1" transform="rotate(45 152.5 12.5)" fill="#ff7a00"/>
+</svg>

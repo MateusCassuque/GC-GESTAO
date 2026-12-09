@@ -44,7 +44,7 @@ import { useForm } from 'react-hook-form'
 import { OrderStatus } from '@prisma/client'
 import { useFinance, useOrderStore } from '@/store'
 import { useEffect, useState } from 'react'
-import { copyObjectPretty, formatCurrency, formatDate } from '@/lib/utils'
+import { copyObjectPretty, formatCurrency, formatDate, cn } from '@/lib/utils'
 import { useTransactionsModal } from '../../finances/components/modalTransactions/useModal'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -56,6 +56,7 @@ const statusConfig = {
         textColor: 'text-yellow-700',
         borderColor: 'border-yellow-200',
         bgLight: 'bg-yellow-50',
+        soft: 'bg-amber-500/10 text-amber-700 ring-amber-500/20 dark:text-amber-400',
         icon: Clock,
         progress: 0,
     },
@@ -65,6 +66,7 @@ const statusConfig = {
         textColor: 'text-blue-700',
         borderColor: 'border-blue-200',
         bgLight: 'bg-blue-50',
+        soft: 'bg-sky-500/10 text-sky-700 ring-sky-500/20 dark:text-sky-400',
         icon: Receipt,
         progress: 25,
     },
@@ -74,6 +76,7 @@ const statusConfig = {
         textColor: 'text-purple-700',
         borderColor: 'border-purple-200',
         bgLight: 'bg-purple-50',
+        soft: 'bg-violet-500/10 text-violet-700 ring-violet-500/20 dark:text-violet-400',
         icon: Package,
         progress: 50,
     },
@@ -83,6 +86,7 @@ const statusConfig = {
         textColor: 'text-green-700',
         borderColor: 'border-green-200',
         bgLight: 'bg-green-50',
+        soft: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-400',
         icon: Package,
         progress: 75,
     },
@@ -92,6 +96,7 @@ const statusConfig = {
         textColor: 'text-orange-700',
         borderColor: 'border-orange-200',
         bgLight: 'bg-orange-50',
+        soft: 'bg-orange-500/10 text-orange-700 ring-orange-500/20 dark:text-orange-400',
         icon: MapPin,
         progress: 90,
     },
@@ -101,6 +106,7 @@ const statusConfig = {
         textColor: 'text-emerald-700',
         borderColor: 'border-emerald-200',
         bgLight: 'bg-emerald-50',
+        soft: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-400',
         icon: Package,
         progress: 100,
     },
@@ -110,6 +116,7 @@ const statusConfig = {
         textColor: 'text-red-700',
         borderColor: 'border-red-200',
         bgLight: 'bg-red-50',
+        soft: 'bg-red-500/10 text-red-700 ring-red-500/20 dark:text-red-400',
         icon: Package,
         progress: 0,
     },
@@ -174,12 +181,12 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                     push(`/orders/${order.id}`)
                 }}
             >
-                <div className="flex items-center gap-4 p-4 border rounded-2xl hover:shadow-md transition-all bg-card">
-                    <div className={`w-1 h-12 rounded-full ${status.color}`} />
+                <div className="surface surface-hover flex items-center gap-4 rounded-2xl p-4">
+                    <div className={`h-12 w-1 rounded-full ${status.color}`} />
 
                     <div className="flex-1 grid sm:grid-cols-6 grid-cols-2 gap-6 items-center">
                         <div className="col-span-1">
-                            <p className="font-mono text-sm font-medium">#{order.id.slice(-8)}</p>
+                            <p className="text-sm font-semibold tracking-tight">#{order.id.slice(-8)}</p>
                             <p className="text-xs text-muted-foreground">{formattedDate}</p>
                         </div>
 
@@ -258,23 +265,24 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
             whileHover={{ y: -4 }}
             transition={{ type: "spring", stiffness: 300 }}
         >
-            <Card className="overflow-hidden group cursor-pointer" onClick={onView}>
-                <div className={`h-1 ${status.color}`} />
+            <Card className="group cursor-pointer overflow-hidden border-0 shadow-[var(--shadow-card)] ring-1 ring-border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]" onClick={onView}>
+                <div className={`h-[3px] ${status.color}`} />
 
                 <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="font-mono text-sm text-muted-foreground">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                                 #{order.id.slice(-8)}
                             </p>
-                            <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                            <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                                 <Clock className="h-3 w-3" />
                                 {formattedDate}
                             </p>
                         </div>
 
-                        <div className=" flex items-center gap-4">
+                        <div className=" flex items-center gap-2">
                             <Button variant={'secondary'}
+                                size="icon"
                                 onPointerLeave={(e) => {
                                     setCopy(false)
                                 }}
@@ -292,7 +300,7 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                                         Horário: formatDate(order.delivery?.startedAt || ''),
                                         Total: formatCurrency(order.total),
                                     })
-                                }}> {copy ? <Check /> : <Copy />} </Button>
+                                }}> {copy ? <Check className="size-4" /> : <Copy className="size-4" />} </Button>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                                     <Button variant="ghost" className="h-8 w-8 p-0">
@@ -343,20 +351,20 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                 </CardHeader>
 
                 <CardContent className="pb-2">
-                    <div className="flex items-center gap-2 mb-3">
-                        <div className={`p-2 rounded-lg ${status.bgLight}`}>
-                            <StatusIcon className={`h-4 w-4 ${status.textColor}`} />
-                        </div>
-                        <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm font-medium">{status.label}</span>
-                                <Badge variant="outline" className="text-xs">
-                                    {order.items?.length} {order.items?.length === 1 ? 'item' : 'itens'}
-                                </Badge>
-                            </div>
-                            <Progress value={status.progress} className="h-1 mt-1" />
-                        </div>
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                        <span className={cn(
+                            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1',
+                            status.soft
+                        )}>
+                            <StatusIcon className="size-3" />
+                            {status.label}
+                        </span>
+                        <Badge variant="outline" className="text-[11px] font-medium text-muted-foreground">
+                            {order.items?.length} {order.items?.length === 1 ? 'item' : 'itens'}
+                        </Badge>
                     </div>
+
+                    <Progress value={status.progress} className="mb-4 h-1" />
 
                     <div className="space-y-2">
                         <div className="flex items-center gap-2 text-sm">
@@ -379,20 +387,15 @@ export function OrderCard({ order, onView, onEdit, onDelete, onDeliveryAssignmen
                     </div>
                 </CardContent>
 
-                <CardFooter className="flex justify-between items-center pt-2 border-t">
+                <CardFooter className="flex justify-between items-center border-t bg-muted/20 pt-3">
                     <div>
-                        <p className="text-xs text-muted-foreground">Total</p>
-                        <p className="text-lg font-bold">{order.total.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Total</p>
+                        <p className="text-lg font-semibold tracking-tight tabular-nums">{formatCurrency(order.total)}</p>
                     </div>
 
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={(e) => { e.stopPropagation(); onView() }}
-                    >
+                    <span className="flex size-8 items-center justify-center rounded-full bg-background text-muted-foreground ring-1 ring-border transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground group-hover:ring-primary">
                         <ChevronRight className="h-4 w-4" />
-                    </Button>
+                    </span>
                 </CardFooter>
             </Card>
         </motion.div>

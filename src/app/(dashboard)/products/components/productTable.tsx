@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { ArrowUpNarrowWideIcon, Eye, FilePen, FileText, ImagePlus, MoreHorizontal, ShieldClose } from 'lucide-react'
+import { ArrowUpNarrowWideIcon, Boxes, Eye, FilePen, FileText, ImagePlus, MoreHorizontal, ShieldClose } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCategories, useStock } from '@/store'
 import { IProduto } from '@/types'
@@ -47,10 +47,22 @@ export const ProductTable: React.FC<props> = ({ products }) => {
     }
 
     return (
-        <div className="p-6 mb-20">
+        <div className="space-y-6">
             {/* Tabela */}
             <motion.div layout>
-                {isLoading ? <StockTableSkeleton rows={5} /> : (
+                {isLoading ? <StockTableSkeleton rows={5} /> : products.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+                        <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 ring-1 ring-primary/10">
+                            <Boxes className="size-6 text-primary" />
+                        </div>
+                        <div>
+                            <p className="font-medium">Nenhum produto encontrado</p>
+                            <p className="mt-0.5 text-sm text-muted-foreground">
+                                Ajuste os filtros ou adicione um novo produto.
+                            </p>
+                        </div>
+                    </div>
+                ) : (
                     <Table>
                         <TableHeader>
                             <TableRow>

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Home, Menu, Phone, Text, X } from 'lucide-react'
 import { useState } from 'react'
 import { Tema } from './tema'
+import { KShopLogo } from '@/components/brand/kshop-logo'
 
 export const navItems = [
   { name: 'Início', path: '/', icon: <Home className='text-primary w-5 h-5 mx-2' /> },
@@ -26,8 +27,8 @@ export const Header: React.FC<IHeaderProps> = ({ onHero }) => {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <Link href="/" className="flex items-center gap-2">
-            <span className="text-2xl font-bold text-primary">Freela AO</span>
+          <Link href="/" className="flex items-center gap-2" aria-label="KShop — início">
+            <KShopLogo />
           </Link>
         </motion.div>
 

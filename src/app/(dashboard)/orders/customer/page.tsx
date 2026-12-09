@@ -17,6 +17,7 @@ import {
     RefreshCw,
     Package,
     Calendar,
+    ShoppingBag,
     ArrowLeft,
     ArrowRight,
 } from 'lucide-react'
@@ -26,6 +27,8 @@ import { useOrderStore, useUserStore } from '@/store'
 import { useOrderModal } from '@/store/orderModalStore'
 import { OrderStatus } from '@prisma/client'
 import { LogoLoading } from '@/components/layout'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Toolbar, ToolbarGroup } from '@/components/layout/Toolbar'
 import { DownloadList } from '@/components/shared/download'
 import { handleExport } from '@/hooks/export'
 import { OrderSkeleton } from '../components/OrderSkeleton'
@@ -103,132 +106,123 @@ export default function CustomersOrdersPage() {
     if (isSaving) return <LogoLoading />
 
     return (
-        <div className="container mx-auto py-6 space-y-6 sm:px-6 mb-20">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-1">
-                <div>
-                    <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                        Gerir Pedidos
-                    </h1>
-                    <p className="text-muted-foreground mt-1">
-                        Gerencie todas tuas Compras
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleRefresh}
-                        disabled={isRefresh}
-                    >
-                        <RefreshCw className={`h-4 w-4 ${isRefresh ? 'animate-spin' : ''}`} />
-                    </Button>
-
-                    <DownloadList
-                        onCSV={() => { handleExport('csv', 'order', filteredOrders) }}
-                        onEXCEL={() => { handleExport('excel', 'order', filteredOrders) }}
-                        onPDF={() => { handleExport('pdf', 'order', filteredOrders) }}
-                    />
-                </div>
-            </div>
-
-            {/* Filters Bar */}
-            <div className="flex flex-col lg:flex-row gap-4">
-                <div className="flex flex-wrap gap-4 space-y-4">
-                    <div className=" flex gap-2 not-sm:w-[90%] not-sm:ml-1">
-                        <Select onValueChange={e => { setdata(e); setDayFilter(data as "today" | "yesterday" | "tomorrow" | "future" | "nextMonth") }}>
-                            <SelectTrigger className="w-37.5">
-                                <Calendar className="h-4 w-4 mr-2" />
-                                <SelectValue placeholder="Período" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">Todos</SelectItem>
-                                <SelectItem value="today">Hoje</SelectItem>
-                                <SelectItem value="week">a Semana</SelectItem>
-                                <SelectItem value="month">a um Mês</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        <Select value={statusFilter} onValueChange={setStatusFilter}>
-                            <SelectTrigger className="w-45">
-                                <Filter className="h-4 w-4 mr-2" />
-                                <SelectValue placeholder="Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {statusFilterOptions.map((option) => (
-                                    <SelectItem key={option.value} value={option.value}>
-                                        {option.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    <div className="not-sm:ml-2">
-                        <Input
-                            type='date'
-                            onChange={(e) => {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                setdata(e.target.value)
-                            }}
-                        />
-                    </div>
-
-                </div>
-
-
-            </div>
-
-            {/* Buttons filters */}
-            <div className="flex flex-wrap gap-4 not-sm:ml-1">
-                <Button size={'sm'} variant={dayFilter === 'yesterday' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setDayFilter('yesterday')
-                    setdata('yesterday')
-                }}>Ontem</Button>
-
-                <Button size={'sm'} variant={dayFilter === 'today' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setdata('today')
-                    setDayFilter('today')
-                }}>Hoje</Button>
-
-            </div>
-
-            {/* Status Summary Cards */}
-            <div className="sm:grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 not-sm:hidden">
-                {ordersByStatus?.map((ordersByState) => (
-                    <Button
-                        key={ordersByState.status}
-                        variant="outline"
-                        className={cn(
-                            "h-auto py-2 px-3 justify-start hover:bg-accent",
-                            ordersByState.status === statusFilter && "ring-2 ring-primary bg-accent"
-                        )}
-                        onClick={() => setStatusFilter(ordersByState.status)}
-                    >
-                        <Badge
-                            variant="secondary"
-                            className="mr-2"
+        <div className="mx-auto max-w-7xl space-y-5">
+            <PageHeader
+                icon={ShoppingBag}
+                title="Os Meus Pedidos"
+                description="Acompanhe todas as suas compras"
+                actions={
+                    <>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={handleRefresh}
+                            disabled={isRefresh}
+                            aria-label="Actualizar pedidos"
                         >
-                            {ordersByState._count}
-                        </Badge>
-                        <span className="text-xs truncate">{ordersByState.status.toUpperCase() === 'EM_ENTREGA' ? 'EM ROTA' : ordersByState.status.toUpperCase()}</span>
+                            <RefreshCw className={cn('h-4 w-4', isRefresh && 'animate-spin')} />
+                        </Button>
+
+                        <DownloadList
+                            onCSV={() => { handleExport('csv', 'order', filteredOrders) }}
+                            onEXCEL={() => { handleExport('excel', 'order', filteredOrders) }}
+                            onPDF={() => { handleExport('pdf', 'order', filteredOrders) }}
+                        />
+                    </>
+                }
+            />
+
+            {/* Barra de filtros */}
+            <Toolbar>
+                <ToolbarGroup>
+                    <Select onValueChange={e => { setdata(e); setDayFilter(data as "today" | "yesterday" | "tomorrow" | "future" | "nextMonth") }}>
+                        <SelectTrigger className="w-37.5">
+                            <Calendar className="h-4 w-4 mr-2" />
+                            <SelectValue placeholder="Período" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Todos</SelectItem>
+                            <SelectItem value="today">Hoje</SelectItem>
+                            <SelectItem value="week">a Semana</SelectItem>
+                            <SelectItem value="month">a um Mês</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                        <SelectTrigger className="w-45">
+                            <Filter className="h-4 w-4 mr-2" />
+                            <SelectValue placeholder="Status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {statusFilterOptions.map((option) => (
+                                <SelectItem key={option.value} value={option.value}>
+                                    {option.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+
+                    <Input
+                        type='date'
+                        className="w-37.5"
+                        onChange={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            setdata(e.target.value)
+                        }}
+                    />
+                </ToolbarGroup>
+            </Toolbar>
+
+            {/* Atalhos de período */}
+            <div className="flex flex-wrap gap-2">
+                {([
+                    ['yesterday', 'Ontem'],
+                    ['today', 'Hoje'],
+                ] as const).map(([key, label]) => (
+                    <Button
+                        key={key}
+                        size="sm"
+                        variant={dayFilter === key ? 'default' : 'outline'}
+                        className="rounded-full"
+                        onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            setDayFilter(key)
+                            setdata(key)
+                        }}
+                    >
+                        {label}
                     </Button>
                 ))}
             </div>
 
-            {/* Results Info */}
-            <div className="flex justify-between items-center text-sm text-muted-foreground not-sm:mx-1">
-                <p>
-                    Mostrando {filteredOrders.length} {filteredOrders.length === 1 ? 'pedido' : 'pedidos'}
-                </p>
-                {/* <p>Total: {filteredOrders.reduce((acc, order: any) => acc + order.total, 0).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p> */}
+            {/* Resumo por status */}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+                {ordersByStatus?.map((ordersByState) => (
+                    <button
+                        key={ordersByState.status}
+                        type="button"
+                        onClick={() => setStatusFilter(ordersByState.status)}
+                        className={cn(
+                            'rounded-xl border bg-card px-3 py-2.5 text-left transition-all duration-200 hover:border-primary/40 hover:shadow-sm',
+                            ordersByState.status === statusFilter && 'border-primary bg-primary/5 ring-1 ring-primary'
+                        )}
+                    >
+                        <span className="block text-lg font-semibold tabular-nums leading-none">
+                            {ordersByState._count}
+                        </span>
+                        <span className="mt-1 block truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                            {ordersByState.status === 'EM_ENTREGA' ? 'Em rota' : ordersByState.status.replace('_', ' ').toLowerCase()}
+                        </span>
+                    </button>
+                ))}
             </div>
+
+            {/* Resultados */}
+            <p className="text-sm text-muted-foreground">
+                {filteredOrders.length} {filteredOrders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}
+            </p>
 
             {/* Orders Grid/List */}
             {loading ? (
@@ -263,7 +257,7 @@ export default function CustomersOrdersPage() {
 
             {filteredOrders.length != 0 && (
                 <>
-                    <div className={`flex flex-wrap min-w-full ${'justify-between'} items-center mb-20`}>
+                    <div className="flex min-w-full flex-wrap items-center justify-between gap-3">
                         <div className="">
                             {(cursor > 1) ? <Button variant={'outline'} size={'sm'} key={'back'} onClick={(e) => {
                                 e.stopPropagation()

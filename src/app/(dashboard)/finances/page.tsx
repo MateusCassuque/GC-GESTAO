@@ -1,11 +1,12 @@
 "use client"
 
-import { ArrowDown, ChartArea, GitBranchIcon, } from "lucide-react"
+import { ArrowDown, ChartArea, GitBranchIcon, Wallet } from "lucide-react"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PageHeader } from "@/components/layout/PageHeader"
 import { DashboardSkeleton } from "../(stores)/components/DashboardSkeleton"
 import { AnimatedWrapper } from "./components/AnimatedWrapper"
 import { useFinance, useStock, useStore } from "@/store"
 import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
 import TransactionsModal from "./components/modalTransactions/modal"
 import FinaceRelatorio from "./components/relatorios"
 import Pagamentos from "./components/pagamentos"
@@ -30,40 +31,27 @@ export default function FinancePage() {
     }, [currentStore?.id])
 
     return (
-        <div className="p-6 space-y-6">
-            <div className="flex flex-col items-end sm:flex-row sm:justify-between gap-4">
-                <div className="flex flex-wrap gap-2">
-                    <Button
-                        size={'sm'}
-                        variant={page === 'Relatórios' ? 'default' : 'outline'}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            setPage('Relatórios')
-                        }} >Relatórios <ChartArea />
-                    </Button>
-
-                    <Button
-                        size={'sm'}
-                        variant={page === 'Pagamentos' ? 'default' : 'outline'}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            setPage('Pagamentos')
-                        }} >Pagamentos <ArrowDown />
-                    </Button>
-
-                    <Button
-                        size={'sm'}
-                        variant={page === 'contas' ? 'default' : 'outline'}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            e.preventDefault()
-                            setPage('contas')
-                        }} >Contas <GitBranchIcon />
-                    </Button>
-                </div>
-            </div>
+        <div className="mx-auto max-w-7xl space-y-5">
+            <PageHeader
+                icon={Wallet}
+                title="Finanças"
+                description="Receitas, despesas e rentabilidade do negócio"
+                actions={
+                    <Tabs value={page} onValueChange={(v: any) => setPage(v)}>
+                        <TabsList>
+                            <TabsTrigger value="Relatórios">
+                                Relatórios <ChartArea />
+                            </TabsTrigger>
+                            <TabsTrigger value="Pagamentos">
+                                Pagamentos <ArrowDown />
+                            </TabsTrigger>
+                            <TabsTrigger value="contas">
+                                Contas <GitBranchIcon />
+                            </TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+                }
+            />
 
             {loading ? (
                 <DashboardSkeleton />

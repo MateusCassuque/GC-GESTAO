@@ -22,7 +22,7 @@ export function transformProducts(products: any[]) {
         Preço: p.price,
         quantidade: p.stock,
         Categoria: p.category?.name || '-',
-        CriadoEm: new Date(p.createdAt).toLocaleDateString()
+        CriadoEm: new Date(p.createdAt).toLocaleDateString('pt-PT')
     }))
 }
 

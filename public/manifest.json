@@ -1,21 +1,23 @@
 {
-  "name": "CG-Gestao",
-  "short_name": "CG",
+  "name": "KShop — A sua loja online",
+  "short_name": "KShop",
   "start_url": "/",
   "display": "fullscreen",
-  "background_color": "#ffffff",
-  "theme_color": "#1a498f",
-  "description": "O Melhor Mini ERP de Angola. Cria facilmente tua loja e começa a vendar.",
+  "background_color": "#05070f",
+  "theme_color": "#05070f",
+  "description": "Crie a sua loja online em minutos. Catálogo, encomendas, pagamentos, stock e entregas numa só plataforma, feita para empreendedores angolanos.",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

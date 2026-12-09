@@ -11,6 +11,7 @@ import {
 import { formatCurrency } from '@/lib/utils'
 import { ITop } from '@/types/admin'
 import { motion } from 'framer-motion'
+import { SectionCard } from '@/components/layout/SectionCard'
 
 interface TopCustomersTableProps {
     tops: ITop[]
@@ -27,33 +28,35 @@ export function TopTable({ tops, title, name, isTotal, isValue }: TopCustomersTa
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.4 }}
-            className="rounded-xl border bg-card shadow p-4"
         >
-            <h3 className="mb-4 text-lg font-semibold">{title}</h3>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>{name}</TableHead>
-                        {isTotal ? <TableHead className="text-right">Total</TableHead> : null}
-                        {isValue ? <TableHead className="text-right">Valor</TableHead> : null}
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {tops.map((top, index) => (
-                        <TableRow key={top.id} className={`cursor-pointer hover:text-primary hover:bg-border ${Number.isInteger((index + 1) / 2) ? 'bg-primary text-white' : ''}`}>
-                            <TableCell className="font-mono text-xs">
-                                {top.name}
-                            </TableCell>
-                            {isTotal ? <TableCell className="text-right">
-                                {top.count}
-                            </TableCell> : null}
-                            {isValue ? <TableCell className="text-right">
-                                {formatCurrency(top.sum || 0)}
-                            </TableCell> : null}
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+            <SectionCard title={title} flush>
+                <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{name}</TableHead>
+                                {isTotal ? <TableHead className="text-right">Total</TableHead> : null}
+                                {isValue ? <TableHead className="text-right">Valor</TableHead> : null}
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {tops.map((top) => (
+                                <TableRow key={top.id} className="cursor-pointer transition-colors hover:bg-primary/5">
+                                    <TableCell className="font-medium">
+                                        {top.name}
+                                    </TableCell>
+                                    {isTotal ? <TableCell className="text-right font-medium tabular-nums">
+                                        {top.count}
+                                    </TableCell> : null}
+                                    {isValue ? <TableCell className="text-right font-medium tabular-nums">
+                                        {formatCurrency(top.sum || 0)}
+                                    </TableCell> : null}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
+            </SectionCard>
         </motion.div>
     )
 }

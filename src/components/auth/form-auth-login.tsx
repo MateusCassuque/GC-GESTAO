@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { Button } from "@/components/ui/button"
-import { Mail, Lock, Loader2 } from "lucide-react"
+import { Mail, Lock, Loader2, LogIn } from "lucide-react"
 import { loginSchema } from "@/lib/validations/auth"
 import { InputWithIcon, } from "../lib"
 
@@ -91,9 +91,16 @@ export const LoginForm: React.FC<ILonginProps> = ({ onPanding }) => {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? 'Entrando...' : 'Entrar'}
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : '🚀'}
+        <Button type="submit" className="h-11 w-full text-sm font-semibold" disabled={loading}>
+          {loading ? (
+            <>
+              <Loader2 className="size-4 animate-spin" /> A entrar…
+            </>
+          ) : (
+            <>
+              Entrar <LogIn className="size-4" />
+            </>
+          )}
         </Button>
       </form>
     </Form>

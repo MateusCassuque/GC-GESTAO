@@ -1,11 +1,13 @@
 /* APP */
-name:CG- Gestão
-version: 1.6.2
+name: KShop
+description: A sua loja online, pronta para vender
+version: 3.5.0
 
 /* TEAM */
 Developer: Mateus Cassuque
+Company: Kodeza Lda
 Website: https://mateuscassuque.vercel.app
 From: Angola
 
 /* THANKS */
-Build withe Next.js, Tailwind, Shadcn
+Built with Next.js, Tailwind, Shadcn

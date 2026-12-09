@@ -20,10 +20,10 @@ export function ExpensesByCategoryDetails({ data }: Props) {
     const totalQuantity = data.reduce((acc, item) => acc + item.quantity, 0)
 
     return (
-        <Card className="w-full rounded-2xl shadow-sm border bg-white dark:bg-zinc-900">
+        <Card className="w-full rounded-2xl border bg-card shadow-sm">
             <CardHeader>
                 <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    💸 Detalhamento de Despesas por Categoria
+                    Despesas por Categoria
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
                     Lista completa de todas as categorias de despesas e seus valores
@@ -54,12 +54,14 @@ export function ExpensesByCategoryDetails({ data }: Props) {
                                         transition={{ delay: index * 0.05 }}
                                         className="border-b last:border-none"
                                     >
-                                        <td className="py-4 flex items-center gap-2">
-                                            <span
-                                                className="w-3 h-3 rounded-full"
-                                                style={{ backgroundColor: item.color }}
-                                            />
-                                            {item.name}
+                                        <td className="py-4">
+                                            <span className="flex items-center gap-2">
+                                                <span
+                                                    className="w-3 h-3 shrink-0 rounded-full"
+                                                    style={{ backgroundColor: item.color }}
+                                                />
+                                                {item.name}
+                                            </span>
                                         </td>
 
                                         <td className="text-center">

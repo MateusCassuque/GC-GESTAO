@@ -37,12 +37,28 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
+  /* --- raios suaves e coerentes --- */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* --- sombras em camadas (profundidade subtil) --- */
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+  --shadow-sm: 0 1px 2px -1px rgb(15 23 42 / 0.06), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+  --shadow-md: 0 2px 4px -2px rgb(15 23 42 / 0.06), 0 6px 16px -6px rgb(15 23 42 / 0.1);
+  --shadow-lg: 0 4px 8px -4px rgb(15 23 42 / 0.06), 0 14px 32px -12px rgb(15 23 42 / 0.14);
+  --shadow-xl: 0 8px 16px -8px rgb(15 23 42 / 0.08), 0 24px 48px -20px rgb(15 23 42 / 0.18);
+
+  /* sombra específica de cartões: borda + elevação em duas camadas */
+  --shadow-card: 0 0 0 1px rgb(15 23 42 / 0.03), 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -16px rgb(15 23 42 / 0.14);
+  --shadow-card-hover: 0 0 0 1px rgb(15 23 42 / 0.04), 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 40px -22px rgb(15 23 42 / 0.22);
+  --shadow-float: 0 1px 1px rgb(15 23 42 / 0.03), 0 12px 32px -12px rgb(15 23 42 / 0.18), 0 32px 64px -32px rgb(15 23 42 / 0.18);
+
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in-up: fade-in-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes accordion-down {
     from {
@@ -63,100 +79,137 @@
       height: 0;
     }
   }
+
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(14.559% 0.00278 68.426);
+  /* --- superfícies com profundidade (nada de branco puro) --- */
+  --radius: 0.75rem;
+  --background: oklch(0.977 0.004 250);
+  --foreground: oklch(0.2 0.012 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
+  --card-foreground: oklch(0.2 0.012 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(41.495% 0.12677 258.68);
-  --primary-foreground: oklch(0.98 0.016 73.684);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.2 0.012 260);
+
+  /* --- azul/ciano da marca KShop --- */
+  --primary: oklch(0.6 0.17 232);
+  --primary-foreground: oklch(0.985 0.01 250);
+
+  --secondary: oklch(0.955 0.006 255);
+  --secondary-foreground: oklch(0.25 0.012 260);
+  --muted: oklch(0.955 0.006 255);
+  --muted-foreground: oklch(0.52 0.016 260);
+  --accent: oklch(0.945 0.01 258);
+  --accent-foreground: oklch(0.25 0.012 260);
+
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(44.233% 0.12544 258.795 / 0.836);
-  --chart-1: oklch(44.233% 0.12544 258.795 / 0.836);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(44.233% 0.12544 258.795 / 0.836);
-  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(44.233% 0.12544 258.795 / 0.836);
+  --border: oklch(0.925 0.005 255);
+  --input: oklch(0.915 0.006 255);
+  --ring: oklch(0.6 0.17 232 / 0.55);
+
+  --chart-1: oklch(0.65 0.17 232);
+  --chart-2: oklch(0.72 0.13 195);
+  --chart-3: oklch(0.75 0.16 60);
+  --chart-4: oklch(0.65 0.17 255);
+  --chart-5: oklch(0.72 0.16 162);
+
+  --sidebar: oklch(0.99 0.002 250);
+  --sidebar-foreground: oklch(0.2 0.012 260);
+  --sidebar-primary: oklch(0.6 0.17 232);
+  --sidebar-primary-foreground: oklch(0.985 0.01 250);
+  --sidebar-accent: oklch(0.945 0.01 258);
+  --sidebar-accent-foreground: oklch(0.25 0.012 260);
+  --sidebar-border: oklch(0.925 0.005 255);
+  --sidebar-ring: oklch(0.6 0.17 232);
 }
 
 .dark {
-  --background: oklch(14.401% 0.02374 222.418);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(44.233% 0.12544 258.795 / 0.836);
-  --primary-foreground: oklch(0.98 0.016 73.684);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.145 0.02 264);
+  --foreground: oklch(0.965 0.008 250);
+  --card: oklch(0.192 0.022 264);
+  --card-foreground: oklch(0.965 0.008 250);
+  --popover: oklch(0.175 0.02 264);
+  --popover-foreground: oklch(0.965 0.008 250);
+
+  --primary: oklch(0.74 0.16 230);
+  --primary-foreground: oklch(0.145 0.02 260);
+
+  --secondary: oklch(0.235 0.02 264);
+  --secondary-foreground: oklch(0.965 0.008 250);
+  --muted: oklch(0.225 0.018 264);
+  --muted-foreground: oklch(0.71 0.02 255);
+  --accent: oklch(0.265 0.025 264);
+  --accent-foreground: oklch(0.965 0.008 250);
+
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(44.233% 0.12544 258.795 / 0.836);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(44.233% 0.12544 258.795 / 0.836);
-  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(44.233% 0.12544 258.795 / 0.836);
+  --ring: oklch(0.74 0.16 230 / 0.55);
+
+  --chart-1: oklch(0.72 0.16 232);
+  --chart-2: oklch(0.78 0.13 195);
+  --chart-3: oklch(0.79 0.16 65);
+  --chart-4: oklch(0.7 0.18 270);
+  --chart-5: oklch(0.72 0.16 162);
+
+  --sidebar: oklch(0.16 0.022 264);
+  --sidebar-foreground: oklch(0.965 0.008 250);
+  --sidebar-primary: oklch(0.74 0.16 230);
+  --sidebar-primary-foreground: oklch(0.145 0.02 260);
+  --sidebar-accent: oklch(0.245 0.025 264);
+  --sidebar-accent-foreground: oklch(0.965 0.008 250);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.74 0.16 230);
+
+  /* sombras adaptadas a superfícies escuras */
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px -18px rgb(0 0 0 / 0.8);
+  --shadow-card-hover: 0 0 0 1px rgb(255 255 255 / 0.07), 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 44px -24px rgb(0 0 0 / 0.9);
+  --shadow-float: 0 1px 1px rgb(0 0 0 / 0.25), 0 14px 34px -14px rgb(0 0 0 / 0.75), 0 34px 70px -36px rgb(0 0 0 / 0.8);
 }
 
 /* =========================
    STORE (loja.*)
 ========================= */
 [data-theme="store"] {
-  --primary: oklch(66.288% 0.2272 35.958);
+  --primary: oklch(0.74 0.16 230);
+  --primary-foreground: oklch(0.145 0.02 260);
+  --ring: oklch(0.74 0.16 230 / 0.55);
+  --sidebar-primary: oklch(0.74 0.16 230);
+  --sidebar-ring: oklch(0.74 0.16 230);
 }
 
 /* =========================
-   APP (app.* → azul SaaS)
+   APP (app.* → identidade KShop)
 ========================= */
 [data-theme="app"] {
-  /* 🔥 teu primeiro tema */
-  --primary: oklch(41.495% 0.12677 258.68);
-
-  --ring: oklch(44% 0.12 258);
+  --primary: oklch(0.74 0.16 230);
+  --primary-foreground: oklch(0.145 0.02 260);
+  --ring: oklch(0.74 0.16 230 / 0.55);
+  --sidebar-primary: oklch(0.74 0.16 230);
+  --sidebar-ring: oklch(0.74 0.16 230);
 }
 
 /* =========================
-   ADMIN (admin.* → dark premium)
+   ADMIN (admin.* → dark premium KShop)
 ========================= */
 [data-theme="admin"] {
-  /* LIGHT (raro, mas útil) */
-  --primary: oklch(0.55 0.15 260);
+  --primary: oklch(0.74 0.16 230);
+  --primary-foreground: oklch(0.145 0.02 260);
+  --ring: oklch(0.74 0.16 230 / 0.55);
+  --sidebar-primary: oklch(0.74 0.16 230);
+  --sidebar-ring: oklch(0.74 0.16 230);
 }
 
 @layer base {
@@ -164,7 +217,165 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.018em;
+  }
+
+  /* anel de foco consistente e discreto */
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--ring) 90%, transparent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}
+
+/* =========================
+   Utilitários premium
+========================= */
+
+/* cartão com desfoque de fundo (glass subtil) */
+@utility glass {
+  background-color: color-mix(in oklab, var(--card) 72%, transparent);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+
+/* texto com gradiente da marca */
+@utility text-gradient {
+  background-image: linear-gradient(100deg, #a5f3fc 0%, #22b8ff 45%, #2563eb 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* fundo do botão principal da marca (ciano → azul) */
+@utility brand-gradient {
+  background-image: linear-gradient(to right, #0ea5e9, #22d3ee);
+}
+
+/* texto sobre o gradiente da marca */
+@utility brand-gradient-text {
+  color: #03101f;
+}
+
+/* brilho suave à volta de elementos da marca */
+@utility brand-glow {
+  box-shadow: 0 8px 24px -8px rgb(34 184 255 / 0.8);
+}
+
+/* superfície vítrea escura, usada na sidebar, topbar e auth */
+@utility brand-surface {
+  background-color: color-mix(in oklab, var(--card) 82%, transparent);
+  border: 1px solid color-mix(in oklab, #ffffff 8%, transparent);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+}
+
+/* grelha subtil do hero, reutilizável em fundos escuros */
+@utility brand-grid {
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.07) 1px, transparent 1px);
+  background-size: 58px 58px;
+}
+
+/* superfície de cartão: borda + sombra coerentes em todo o produto */
+@utility surface {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+@utility surface-hover {
+  transition: box-shadow 220ms ease, transform 220ms ease, border-color 220ms ease;
+
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: color-mix(in oklab, var(--primary) 22%, var(--border));
+  }
+}
+
+/* atmosfera de fundo: manchas radiais muito suaves atrás do conteúdo */
+@utility app-mesh {
+  background-image:
+    radial-gradient(48rem 32rem at 12% -8%, rgb(14 165 233 / 0.12), transparent 60%),
+    radial-gradient(40rem 26rem at 95% 0%, rgb(34 211 238 / 0.08), transparent 65%),
+    radial-gradient(50rem 30rem at 60% 110%, rgb(255 122 0 / 0.06), transparent 70%);
+}
+
+/* esconde a barra de scroll mantendo o scroll */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* linha divisória que se desvanece nas pontas */
+@utility hairline {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--border) 100%, transparent) 18%,
+    color-mix(in oklab, var(--border) 100%, transparent) 82%,
+    transparent
+  );
+}
+
+/* barra de scroll discreta */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

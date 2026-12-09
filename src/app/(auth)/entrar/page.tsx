@@ -2,8 +2,8 @@ import { AuthForm } from "@/components/auth/auth-form"
 
 
 export const metadata = {
-  title: 'Entrar — GC - Gestão',
-  description: 'Loja online com delivery e painel de gestão adiministrativo.',
+  title: 'Entrar',
+  description: 'Entre na sua conta KShop e continue a gerir a sua loja online.',
 }
 
 export default function SignUpPage() {

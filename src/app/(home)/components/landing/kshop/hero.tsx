@@ -1,0 +1,158 @@
+'use client'
+
+import Link from 'next/link'
+import { motion } from 'framer-motion'
+import { ArrowRight, BadgeCheck, Check, PlayCircle, ShieldCheck, Sparkles } from 'lucide-react'
+import { DashboardMock } from './mock'
+
+const trust = ['Sem cartão de crédito', 'Pronto em 5 minutos', 'Suporte em português']
+
+export function KShopHero() {
+    return (
+        <section className="relative overflow-hidden pt-32 pb-16 sm:pt-36 lg:pt-44 lg:pb-24">
+            {/* fundo */}
+            <div aria-hidden className="pointer-events-none absolute inset-0">
+                <div
+                    className="absolute inset-0"
+                    style={{
+                        backgroundImage:
+                            'linear-gradient(to right, rgba(148,163,184,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.07) 1px, transparent 1px)',
+                        backgroundSize: '58px 58px',
+                        maskImage: 'radial-gradient(ellipse 75% 55% at 50% 0%, black 35%, transparent 100%)',
+                        WebkitMaskImage: 'radial-gradient(ellipse 75% 55% at 50% 0%, black 35%, transparent 100%)',
+                    }}
+                />
+                <div className="absolute -top-40 left-1/2 h-[34rem] w-[54rem] -translate-x-1/2 rounded-full bg-sky-500/20 blur-[120px]" />
+                <div className="absolute -top-24 right-0 h-72 w-72 rounded-full bg-cyan-400/10 blur-[100px]" />
+                <div className="absolute top-40 left-0 h-64 w-64 rounded-full bg-orange-500/10 blur-[100px]" />
+            </div>
+
+            <div className="relative mx-auto max-w-7xl px-5 sm:px-6">
+                <div className="mx-auto max-w-3xl text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300 backdrop-blur"
+                    >
+                        <span className="relative flex size-1.5">
+                            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+                        </span>
+                        Já disponível em Angola
+                        <Sparkles className="size-3.5 text-sky-300" />
+                    </motion.div>
+
+                    <motion.h1
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.05 }}
+                        className="mt-6 text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.4rem]"
+                    >
+                        A sua loja online,{' '}
+                        <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent">
+                            pronta para vender
+                        </span>{' '}
+                        em minutos.
+                    </motion.h1>
+
+                    <motion.p
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.12 }}
+                        className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed text-slate-400 sm:text-lg"
+                    >
+                        A <span className="font-semibold text-slate-200">KShop</span> junta catálogo, encomendas, pagamentos,
+                        stock e entregas numa só plataforma — simples de usar e feita para empreendedores angolanos.
+                    </motion.p>
+
+                    <motion.div
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.18 }}
+                        className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+                    >
+                        <Link
+                            href="/cadastrar"
+                            className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 px-7 text-sm font-semibold text-[#03101f] shadow-[0_16px_40px_-12px_rgba(34,184,255,0.85)] transition-all hover:shadow-[0_20px_50px_-12px_rgba(34,184,255,1)] sm:w-auto"
+                        >
+                            Criar a minha loja
+                            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                        </Link>
+
+                        <a
+                            href="#demonstracao"
+                            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.03] px-6 text-sm font-medium text-slate-200 backdrop-blur transition-colors hover:bg-white/[0.07] sm:w-auto"
+                        >
+                            <PlayCircle className="size-4 text-sky-300" />
+                            Ver demonstração
+                        </a>
+                    </motion.div>
+
+                    <motion.ul
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.6, delay: 0.3 }}
+                        className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-500"
+                    >
+                        {trust.map((t) => (
+                            <li key={t} className="inline-flex items-center gap-1.5">
+                                <Check className="size-3.5 text-emerald-400" />
+                                {t}
+                            </li>
+                        ))}
+                    </motion.ul>
+                </div>
+
+                {/* mock com cartões flutuantes */}
+                <motion.div
+                    initial={{ opacity: 0, y: 60 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative mx-auto mt-14 max-w-5xl lg:mt-20"
+                >
+                    <div aria-hidden className="absolute -inset-x-10 -bottom-10 top-10 rounded-[3rem] bg-sky-500/10 blur-3xl" />
+
+                    <div className="relative rounded-[1.4rem] border border-white/10 bg-white/[0.03] p-1.5 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur sm:p-2">
+                        <DashboardMock />
+                    </div>
+
+                    {/* cartão flutuante — pedido */}
+                    <motion.div
+                        animate={{ y: [0, -9, 0] }}
+                        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                        className="absolute -left-10 -top-24 hidden w-52 rounded-xl border border-white/10 bg-[#0a1020]/90 p-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl min-[1400px]:block"
+                    >
+                        <div className="flex items-center gap-2">
+                            <span className="flex size-7 items-center justify-center rounded-lg bg-sky-400/15 text-sky-300">
+                                <BadgeCheck className="size-3.5" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-[10px] font-semibold text-white">Novo pedido</p>
+                                <p className="text-[9px] text-slate-400">Vestido Floral · agora</p>
+                            </div>
+                        </div>
+                        <p className="mt-2 text-sm font-semibold tabular-nums text-emerald-300">+ 18 500 Kz</p>
+                    </motion.div>
+
+                    {/* cartão flutuante — pagamento */}
+                    <motion.div
+                        animate={{ y: [0, 10, 0] }}
+                        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+                        className="absolute -right-8 bottom-14 hidden w-48 rounded-xl border border-white/10 bg-[#0a1020]/90 p-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl min-[1400px]:block"
+                    >
+                        <div className="flex items-center gap-2">
+                            <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-400/15 text-emerald-300">
+                                <ShieldCheck className="size-3.5" />
+                            </span>
+                            <div>
+                                <p className="text-[10px] font-semibold text-white">Pagamento confirmado</p>
+                                <p className="text-[9px] text-slate-400">Transferência · Kz 42 000</p>
+                            </div>
+                        </div>
+                    </motion.div>
+                </motion.div>
+            </div>
+        </section>
+    )
+}

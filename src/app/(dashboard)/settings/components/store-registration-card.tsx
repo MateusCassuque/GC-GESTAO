@@ -332,7 +332,7 @@ export function StoreRegistrationCard() {
             {/* Step 3: Preferências */}
             {step === 4 && (
                 <div className="space-y-2 mx-4 mb-5 flex flex-col items-center justify-center">
-                    <h3 className="font-medium">Finalizar Registro ✅</h3>
+                    <h3 className="font-medium">Finalizar Registro</h3>
 
                     <div className="grid gap-4">
                         <p className="text-muted-foreground">Verifica se todas as informações estão correctas antes de salva📝</p>

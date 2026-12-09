@@ -8,7 +8,7 @@ import { LogIn, LogOut, Settings2, User } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { usePathname } from "next/navigation"
 import { sidebarItems } from "@/lib/constantes"
-import Image from "next/image"
+import { KShopLogo } from "@/components/brand/kshop-logo"
 import NotificationBell from "@/components/notification/NotificationBell"
 import { StoreReloadButton } from "../store-reload-button"
 import { Tema } from "@/components/shared"
@@ -28,7 +28,7 @@ export const StoreDropMenu: React.FC = () => {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="rounded-full">
             <Avatar>
-              <AvatarImage src={currentUser?.image ? currentUser.image : "/placeholder.png"} alt="AvatarLogo" />
+              <AvatarImage src={currentUser?.image ? currentUser.image : "/images/kshop-mark.png"} alt="KShop" />
               <AvatarFallback>FLA</AvatarFallback>
             </Avatar>
           </Button>
@@ -108,7 +108,7 @@ export default function StoreTopbar() {
   sidebarItems
   const moble = useMediaQuery('(max-width:600px)')
 
-  const { tenant, setTenant } = useStore()
+  const { currentStoreSlug, setTenant } = useStore()
 
 
   useEffect(() => {
@@ -117,17 +117,17 @@ export default function StoreTopbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between  bg-background/80 px-4 backdrop-blur md:px-6">
-        <div className="flex items-center w-35 h-25 relative">
-          <Link href={'/store/products'} className="flex items-center gap-2">
-            <Image
-              alt={"Logotipo do Tudo Aqui"}
-              src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : '/placeholder.png'}
-             fill
-              className={`w-96`}
-            />
-          </Link>
-        </div>
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/10 bg-[#05070f]/80 px-4 backdrop-blur-2xl md:px-6">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-sky-400/40 to-transparent" />
+
+        <Link href={'/store/products'} className="flex min-w-0 items-center gap-3">
+          <KShopLogo />
+          {currentStoreSlug?.name ? (
+            <span className="hidden max-w-48 truncate border-l border-white/10 pl-3 text-sm font-medium text-slate-300 sm:block">
+              {currentStoreSlug.name}
+            </span>
+          ) : null}
+        </Link>
 
         <div className="flex items-center gap-4">
           <StoreDropMenu />

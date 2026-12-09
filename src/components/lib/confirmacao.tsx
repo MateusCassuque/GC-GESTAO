@@ -4,6 +4,7 @@ import { CheckCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import { KShopLogo } from '@/components/brand/kshop-logo'
 
 interface IConfirmaProps {
   perfil?: boolean
@@ -15,30 +16,35 @@ export default function Confirmacao({ perfil, skills, image }: IConfirmaProps) {
 
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-8 text-center">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#05070f] p-8 text-center text-white">
+      <div aria-hidden className="brand-grid pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_70%_55%_at_50%_35%,black_20%,transparent_100%)]" />
+      <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 size-[34rem] -translate-x-1/2 rounded-full bg-sky-500/20 blur-[120px]" />
+
+      <KShopLogo className="relative mb-10" />
+
       <motion.div
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        className="mb-6"
+        className="relative mb-6 flex size-20 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10"
       >
-        <CheckCircle size={64} className="text-primary" />
+        <CheckCircle size={48} className="text-emerald-400" />
       </motion.div>
-      <h1 className="text-3xl font-bold mb-2">
-        {perfil ? '🎉 Registro confirmado!' : '🎉 Cadastro confirmado!'}
+
+      <h1 className="relative mb-2 text-3xl font-semibold tracking-tight">
+        {perfil ? '🎉 Registo confirmado!' : '🎉 Conta criada com sucesso!'}
       </h1>
-      <p className="text-muted-foreground mb-6">
+      <p className="relative mb-8 max-w-md text-sm leading-relaxed text-slate-400">
         {perfil ?
-          `Obrigado por Configurar devidamente o teu perfil. 
-          clica em continuar para salvar e seguir 🚀`
+          `Obrigado por configurar devidamente o teu perfil. Clica em continuar para guardar e seguir 🚀`
           :
-          'Obrigado por se juntar a nós. Em breve você receberá novidades por e-mail🚀'}
+          'Obrigado por se juntar à KShop. Em breve receberá novidades por e-mail 🚀'}
       </p>
 
       {perfil ? (
         <Link
           href="#"
-          className="inline-flex items-center gap-2 px-5 py-3 bg-primary text-white rounded-xl hover:scale-105 transition"
+          className="brand-gradient relative inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-[#03101f] shadow-[0_16px_40px_-12px_rgba(34,184,255,0.85)] transition hover:brightness-105"
           onClick={(e) => {
             e.preventDefault()
             // savePerfil()
@@ -49,13 +55,13 @@ export default function Confirmacao({ perfil, skills, image }: IConfirmaProps) {
       ) : (
         <Link
           href="#"
-          className="inline-flex items-center gap-2 px-5 py-3 bg-primary text-white rounded-xl hover:scale-105 transition"
+          className="brand-gradient relative inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-[#03101f] shadow-[0_16px_40px_-12px_rgba(34,184,255,0.85)] transition hover:brightness-105"
           onClick={(e) => {
             e.preventDefault()
             route.replace('/entrar')
           }}
         >
-          Entrar na Conta
+          Entrar na conta
         </Link>
       )}
     </div>

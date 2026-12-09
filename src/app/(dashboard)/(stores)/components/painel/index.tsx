@@ -6,10 +6,10 @@ import { PaymentMethods } from "./PaymentMethods"
 import { ProductSales } from "./ProductSales"
 import { StatsCard } from "./StatsCard"
 import { TopPerformer } from "./TopPerformer"
-import { useEffect, useMemo } from "react"
+import { useMemo } from "react"
 import { useOrderModal } from "@/store/orderModalStore"
-import { useFinance, useStore } from "@/store"
 import { formatCurrency } from "@/lib/utils"
+import { Banknote, Bike, CalendarDays, Clock, ShoppingCart, TrendingUp, Users } from "lucide-react"
 
 
 export default function TopDashboard({ data }: { data: DashboardKPIs }) {
@@ -23,30 +23,40 @@ export default function TopDashboard({ data }: { data: DashboardKPIs }) {
     const totalVendas = kpi.sales.data?.topProducts.reduce((acc, p) => acc + p._sum.quantity, 0)
 
     return (
-        <div className="p-6 space-y-6">
-            {/* Stats */}
-            <div className="grid md:grid-cols-5 gap-4">
-                {kpi.sales.data?.hoje.vendas ? <StatsCard title="Vendas Hoje" value={formatCurrency(kpi.sales.data.hoje.vendas)} /> : null}
+        <div className="space-y-7">
+            {/* Hoje */}
+            <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                    <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Hoje</h2>
+                    <span aria-hidden className="hairline h-px flex-1" />
+                </div>
 
-                {kpi.sales.data?.hoje.vendasPendentes ? <StatsCard title="Valores Pendentes Hoje" value={formatCurrency(kpi.sales.data.hoje.vendasPendentes)} /> : null}
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <StatsCard icon={Banknote} title="Vendas Hoje" value={formatCurrency(kpi.sales.data?.hoje.vendas ?? 0)} />
 
-                {kpi.sales.data?.hoje.byStatusHoje.map(vh => (
-                    <StatsCard
-                        title={`Total ${vh.status === 'EM_ENTREGA' ? 'em rota' : vh.status.toLowerCase()} hoje`}
-                        value={vh._count}
-                    />
-                ))}
+                    <StatsCard icon={Clock} title="Pendentes Hoje" value={formatCurrency(kpi.sales.data?.hoje.vendasPendentes ?? 0)} delay={0.05} />
+
+                    {(kpi.sales.data?.hoje.byStatusHoje || []).slice(0, 2).map((vh, i) => (
+                        <StatsCard
+                            key={vh.status}
+                            icon={vh.status === 'EM_ENTREGA' ? Bike : ShoppingCart}
+                            title={`${vh.status === 'EM_ENTREGA' ? 'Em rota' : vh.status.replace('_', ' ').toLowerCase()} hoje`}
+                            value={vh._count}
+                            delay={0.1 + i * 0.05}
+                        />
+                    ))}
+                </div>
             </div>
 
             {/* Top performers */}
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-4">
                 {kpi.sales.data?.bestSaler ? <TopPerformer
                     title="Melhor Vendedor"
                     name={kpi.sales.data.bestSaler.name}
                     value={formatCurrency(kpi.sales.data.bestSaler.valor || 0)}
                     quantity={kpi.sales.data.bestSaler.quantity}
                     image={kpi.sales.data.bestSaler.image}
-                    color="from-blue-600 to-indigo-600"
+                    accent="blue"
                 /> : null
                 }
                 {kpi.deliveries.topDelivers[0]?.deliveryManId ? <TopPerformer
@@ -54,27 +64,53 @@ export default function TopDashboard({ data }: { data: DashboardKPIs }) {
                     name={deliveryMans.find(dly => dly.id === kpi.deliveries.topDelivers[0].deliveryManId)?.name}
                     image={deliveryMans.find(dly => dly.id === kpi.deliveries.topDelivers[0].deliveryManId)?.user?.image}
                     value={kpi.deliveries.topDelivers[0]._count.deliveryManId}
-                    color="from-green-600 to-emerald-600"
+                    accent="green"
                 /> : null
                 }
             </div>
 
-            {/* Stats */}
-            <div className="grid md:grid-cols-4 gap-4">
-                {kpi.sales.data?.esteMes ? <StatsCard title="Vendas do Mês" value={formatCurrency(kpi.sales.data.esteMes.valor)} trend={`${kpi.sales.data.esteMes.grown.toFixed()}%`} /> : null
-                }
-                {kpi.sales.data?.mesAnterior ? <StatsCard title="Mês Anterior" value={formatCurrency(kpi.sales.data.mesAnterior.valor)} trend={`${kpi.sales.data.mesAnterior.grown.toFixed()}%`} /> : null}
+            {/* Este mês */}
+            <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                    <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Actividade</h2>
+                    <span aria-hidden className="hairline h-px flex-1" />
+                </div>
 
-                {kpi.deliveries.entregas.length ? <StatsCard title="Entregas"
-                    value={kpi.deliveries.entregas.length}
-                    trend={`+${((kpi.deliveries.entregas.length / kpi.deliveries.totalDeliveries) * 100).toFixed()}%`} /> : null
-                }
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <StatsCard
+                        icon={TrendingUp}
+                        title="Vendas do Mês"
+                        value={formatCurrency(kpi.sales.data?.esteMes.valor ?? 0)}
+                        trend={kpi.sales.data?.esteMes ? `${kpi.sales.data.esteMes.grown.toFixed()}%` : undefined}
+                    />
 
-                <StatsCard title="Vendedores Ativos" value={kpi?.users.users?.filter(u => u.role === 'STORE_OWNER' || u.role === 'STORE_SALES').length} trend="+1" />
+                    <StatsCard
+                        icon={CalendarDays}
+                        title="Mês Anterior"
+                        value={formatCurrency(kpi.sales.data?.mesAnterior.valor ?? 0)}
+                        trend={kpi.sales.data?.mesAnterior ? `${kpi.sales.data.mesAnterior.grown.toFixed()}%` : undefined}
+                        delay={0.05}
+                    />
+
+                    <StatsCard
+                        icon={Bike}
+                        title="Entregas"
+                        value={kpi.deliveries.entregas.length}
+                        trend={kpi.deliveries.totalDeliveries ? `+${((kpi.deliveries.entregas.length / kpi.deliveries.totalDeliveries) * 100).toFixed()}%` : undefined}
+                        delay={0.1}
+                    />
+
+                    <StatsCard
+                        icon={Users}
+                        title="Vendedores Ativos"
+                        value={kpi?.users.users?.filter(u => u.role === 'STORE_OWNER' || u.role === 'STORE_SALES').length ?? 0}
+                        delay={0.15}
+                    />
+                </div>
             </div>
 
             {/* Middle */}
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {kpi.sales.data?.topProducts ? <ProductSales products={kpi.sales.data.topProducts.map(pr => {
                     return {
                         name: products.find(p => p.id === pr.productId)?.name || '',

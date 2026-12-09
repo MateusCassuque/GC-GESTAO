@@ -3,10 +3,12 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Input } from '@/components/ui/input'
-import { Eye, Loader2, LockKeyhole, MoreVertical, Search, UserPen, UserPlus, UserRoundX } from 'lucide-react'
+import { Eye, Loader2, LockKeyhole, MoreVertical, Search, UserPen, UserPlus, UserRoundX, Users } from 'lucide-react'
 import { UserActions } from './userActions'
 import { useStore, useUsers, useUserStore } from '@/store'
 import { LogoLoading } from '@/components/layout'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Toolbar } from '@/components/layout/Toolbar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
@@ -56,42 +58,43 @@ export default function UsersPage() {
 
 
     return (
-        <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto mb-20">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                <h1 className="text-xl md:text-2xl font-bold">🤵Team da Loja</h1>
-            </div>
-
-            {/* Filtros e pesquisa */}
-            <div className="flex flex-col md:flex-row md:items-center gap-4">
-                <div className="flex w-full gap-2 items-center">
-                    <Search />
-                    <Input
-                        placeholder="Buscar por nome ou email"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="flex-1"
-                    />
-                </div>
-
-                <div className="flex gap-4 items-center">
-                    <Button onClick={(e) => {
-                        e.stopPropagation()
-                        e.preventDefault()
-                        OpenModal('create')
-                    }} size="sm">
-                        Novo <UserPlus />
-                    </Button>
-
-                    <div className="flex w-full gap-2 justify-end items-center">
+        <div className="mx-auto max-w-7xl space-y-5">
+            <PageHeader
+                icon={Users}
+                title="Equipa da Loja"
+                description="Gerencie gerentes, entregadores, parceiros e clientes"
+                actions={
+                    <>
                         <DownloadList
                             onCSV={() => { handleExport('csv', 'peaple', filteredUsers) }}
                             onEXCEL={() => { handleExport('excel', 'peaple', filteredUsers) }}
                             onPDF={() => { handleExport('pdf', 'peaple', filteredUsers) }}
                         />
-                    </div>
+
+                        <Button onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            OpenModal('create')
+                        }}>
+                            <UserPlus className="mr-2 h-4 w-4" />
+                            Novo Membro
+                        </Button>
+                    </>
+                }
+            />
+
+            {/* Filtros e pesquisa */}
+            <Toolbar>
+                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-muted/50 px-3 py-2">
+                    <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <Input
+                        placeholder="Buscar por nome ou email..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="h-auto border-0 bg-transparent p-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                    />
                 </div>
-            </div>
+            </Toolbar>
 
             <Tabs defaultValue={role} onValueChange={setRole}>
                 <TabsList className='w-full grid grid-cols-3 sm:grid-cols-6'>
@@ -127,19 +130,19 @@ export default function UsersPage() {
                                         variants={itemVariants}
                                         whileHover={{ scale: 1.02 }}
                                         transition={{ duration: 0.3 }}
-                                        className="flex flex-col md:flex-row md:items-center justify-between gap-2 p-4 bg-white dark:bg-slate-800 rounded-md shadow"
+                                        className="flex flex-col rounded-2xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md md:flex-row md:items-center md:justify-between md:gap-4"
                                     >
                                         <div className="flex flex-col sm:flex-row sm:gap-4 flex-1">
                                             <p className="font-medium">{user.name}</p>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400">{user.email}</p>
+                                            <p className="text-sm text-muted-foreground">{user.email}</p>
                                         </div>
                                         <div className="flex items-center gap-4 mt-2 md:mt-0">
-                                            <div className="space-x-4">
-                                                <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                                            <div className="flex gap-2">
+                                                <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                                                     {user.role == 'STORE_OWNER' ? 'GERENTE' : user.role == 'STORE_STAFF' ? 'PARCEIRO' : user.role == 'DELIVERY' ? 'ENTREGADOR' : 'ADMIN'}
                                                 </span>
-                                                <span className={`px-2 py-1 text-xs font-semibold rounded-full ${user.status == 'ACTIVO' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
-                                                    'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${user.status == 'ACTIVO' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' :
+                                                    'bg-red-500/10 text-red-600 dark:text-red-400'
                                                     }`}>
                                                     {user.status}
                                                 </span>

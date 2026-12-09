@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="KShop">
+  <defs>
+    <linearGradient id="kshop-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="45%" stop-color="#22b8ff"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="kshop-orange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#ff7a00"/>
+    </linearGradient>
+  </defs>
+  <path d="M6.5 8.5h4.4l3.4 16.8a4.3 4.3 0 0 0 4.2 3.5h13.4a4.3 4.3 0 0 0 4.2-3.4L38.6 14.5H12.8" fill="none" stroke="url(#kshop-blue)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="20.5" cy="36.5" r="2.9" fill="url(#kshop-blue)"/>
+  <circle cx="32.5" cy="36.5" r="2.9" fill="url(#kshop-blue)"/>
+  <path d="M40.5 18.5h5.2M39.5 23.8h6M38.5 29h5" stroke="url(#kshop-orange)" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

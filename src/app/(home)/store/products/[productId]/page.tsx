@@ -21,7 +21,7 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
     // ${ baseUrl[0]?.startsWith('localhost:3000') ? 'http://' : 'https://' }${ baseUrl[0]}
 
     const url = `https://tudo-aqui.shop/produto/${product.id}`
-    const image = product.productImages[0]?.url || '/images/tudoAqui03.png' //  `https://tudo-aqui.shop/api/og?productId=${product.id}`
+    const image = product.productImages[0]?.url || '/images/kshop-mark.png' //  `https://tudo-aqui.shop/api/og?productId=${product.id}`
 
     const og = {
         title: `${product.name}${true ? ' - Promoção🔥' : ''} - ${formatCurrency(product.price || 0)}`,
@@ -46,7 +46,7 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
                 <meta property="og:image" content={og.image} />
                 <meta property="og:image:alt" content={product.name} />
                 <meta property="og:url" content={og.url} />
-                <meta property="og:site_name" content="Tudo Aqui" />
+                <meta property="og:site_name" content="KShop" />
                 <meta property="product:price:amount" content={formatCurrency(og.price || 0)} />
                 <meta property="product:price:currency" content={og.currency} />
                 <meta property="product:availability" content={og.availability} />

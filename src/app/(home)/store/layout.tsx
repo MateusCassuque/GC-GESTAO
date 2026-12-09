@@ -6,7 +6,7 @@ import StoreTopbar from "@/components/layout/OnUse/StoredropButton"
 export default function DashboardLayout({ children, }: { children: React.ReactNode }) {
 
     return (
-        <main>
+        <main className="min-h-screen bg-background text-foreground">
             <StoreTopbar />
             {children}
             <OrderModal />

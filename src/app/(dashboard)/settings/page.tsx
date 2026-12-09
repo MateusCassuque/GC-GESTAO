@@ -7,7 +7,8 @@ import { StoreSettingsCard } from './components/store-settings-card'
 import { StoreRegistrationCard } from './components/store-registration-card'
 import { useUserStore } from '@/store'
 import { UserPrivaceSettingsCard } from './components/user-settings-privace-card'
-import { Lock, Store, User } from 'lucide-react'
+import { Lock, Settings, Store, User } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export default function SettingsPage() {
     const { currentUser, loading: userLoading } = useUserStore()
@@ -25,13 +26,12 @@ export default function SettingsPage() {
     }
 
     return (
-        <div className="container mx-auto py-10 px-4 max-w-4xl">
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold">Configurações</h1>
-                <p className="text-muted-foreground mt-2">
-                    Gerencie suas configurações pessoais e da sua loja
-                </p>
-            </div>
+        <div className="mx-auto max-w-4xl space-y-6">
+            <PageHeader
+                icon={Settings}
+                title="Configurações"
+                description="Gerencie suas configurações pessoais e da sua loja"
+            />
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
                 <TabsList className={`grid w-full ${(admin || gerente) ? 'grid-cols-3' : 'grid-cols-2'} lg:w-100`}>

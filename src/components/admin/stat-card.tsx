@@ -1,31 +1,30 @@
 'use client'
 
-import { color, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { ArrowDownRight, ArrowUpRight, LucideIcon } from 'lucide-react'
-import { useEffect } from 'react'
-import { ArrowTrendingDownIcon, ArrowTrendingUpIcon } from '@heroicons/react/20/solid'
+import { cn } from '@/lib/utils'
 
 const styles = [
   {
     type: 'success',
-    color: 'border-green-700',
-    textColor: 'text-green-700'
+    color: 'border-emerald-600/40',
+    textColor: 'text-emerald-600 dark:text-emerald-400'
   },
   {
     type: 'error',
-    color: 'border-red-700',
-    textColor: 'text-red-700'
+    color: 'border-red-600/40',
+    textColor: 'text-red-600 dark:text-red-400'
   },
   {
     type: 'info',
-    color: 'border-cyan-700',
-    textColor: 'text-cyan-700'
+    color: 'border-cyan-600/40',
+    textColor: 'text-cyan-700 dark:text-cyan-400'
   },
   {
     type: 'panding',
-    color: 'border-orange-600',
-    textColor: 'text-orange-600'
+    color: 'border-orange-500/40',
+    textColor: 'text-orange-600 dark:text-orange-400'
   },
 ]
 
@@ -43,7 +42,6 @@ interface StatCardProps {
   down?: boolean
 
   onclick?: () => void
-
 }
 
 export const StatCard: React.FC<StatCardProps> = ({
@@ -59,49 +57,65 @@ export const StatCard: React.FC<StatCardProps> = ({
   down,
   onclick
 }) => {
-  const isPositive = growth && growth >= 50
+  const isPositive = growth !== undefined && growth >= 0
   const style = styles.find(e => e.type === mode)
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay }}
+      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -3 }}
     >
       <Card
-        className={`rounded-2xl ${notBorder ? 'border-none shadow-none' : style?.color ? style?.color : ''} ${onclick ? 'cursor-pointer' : ''}`}
+        className={cn(
+          "group relative overflow-hidden rounded-2xl py-0 shadow-sm transition-shadow duration-300 hover:shadow-md",
+          notBorder ? 'border-none bg-transparent shadow-none' : '',
+          style?.color,
+          onclick ? 'cursor-pointer' : ''
+        )}
         onClick={(e) => {
           e.stopPropagation()
           e.preventDefault()
           onclick?.()
         }}
       >
-        <CardContent className={`px-5 ${description ? 'h-fit' : 'h-20'}`}>
-          <div className="flex gap-6 items-center">
-            <Icon className='bg-secondary w-12 h-12 p-3 rounded-3xl text-primary' />
-            <div className="">
-              <p className="text-sm text-muted-foreground flex justify-between w-full">
-                {title}
-                {up ? <ArrowTrendingUpIcon className={`w-5 h-5 ${style?.textColor}`} /> : null}
-                {down ? <ArrowTrendingDownIcon className={`w-5 h-5 ${style?.textColor}`} /> : null}
+        {!notBorder ? (
+          <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-primary/10 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
+        ) : null}
+
+        <CardContent className={cn("relative px-5 py-5", description ? 'h-fit' : '')}>
+          <div className="flex items-center gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+              <Icon className="size-5" />
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+                <span className="truncate">{title}</span>
+                {up ? <ArrowUpRight className={cn("size-5 shrink-0", style?.textColor)} /> : null}
+                {down ? <ArrowDownRight className={cn("size-5 shrink-0", style?.textColor)} /> : null}
               </p>
-              <h2 className={`text-xl sm:text-2xl ${notBorder ? 'sm:text-3xl' : ''} ${style?.textColor ? style.textColor : ''}  font-bold mt-1`}>{value}</h2>
+
+              <h2 className={cn(
+                "mt-1 truncate text-xl font-semibold tracking-tight tabular-nums sm:text-2xl",
+                notBorder ? 'sm:text-3xl' : '',
+                style?.textColor
+              )}>
+                {value}
+              </h2>
 
               {growth !== undefined && (
-                <div className="flex items-center mt-2 text-sm">
-                  {isPositive ? (
-                    <ArrowUpRight className="h-4 w-4 text-emerald-500 mr-1" />
-                  ) : (
-                    <ArrowDownRight className="h-4 w-4 text-red-500 mr-1" />
-                  )}
-                  <span className={isPositive ? "text-emerald-500" : "text-red-500"}>
-                    {growth}%
-                  </span>
+                <div className={cn(
+                  "mt-1.5 flex items-center gap-1 text-xs font-medium",
+                  isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                )}>
+                  {isPositive ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
+                  <span>{growth}%</span>
                 </div>
               )}
 
               {description}
-
             </div>
           </div>
         </CardContent>

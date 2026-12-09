@@ -13,25 +13,15 @@ import {
     SelectValue,
 } from '@/components/ui/select'
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Badge } from '@/components/ui/badge'
-import {
     Plus,
     Search,
     Filter,
     Grid3x3,
     List,
     RefreshCw,
-    Download,
-    FileText,
     Package,
     Calendar,
+    ShoppingBag,
     ArrowLeft,
     ArrowRight,
 } from 'lucide-react'
@@ -44,6 +34,8 @@ import { useOrderModal } from '@/store/orderModalStore'
 import { OrderModal } from './components/OrderModal/OrderModal'
 import { OrderStatus } from '@prisma/client'
 import { LogoLoading } from '@/components/layout'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Toolbar, ToolbarGroup } from '@/components/layout/Toolbar'
 import TransactionsModal from '../finances/components/modalTransactions/modal'
 import { DownloadList } from '@/components/shared/download'
 import { handleExport } from '@/hooks/export'
@@ -58,6 +50,24 @@ const statusFilterOptions = [
     { value: 'ENTREGUE', label: 'Entregue' },
     { value: 'CANCELADA', label: 'Cancelada' },
 ]
+
+const periodShortcuts = [
+    ['yesterday', 'Ontem'],
+    ['today', 'Hoje'],
+    ['tomorrow', 'Amanhã'],
+    ['future', 'Esta Semana'],
+    ['nextMonth', 'Este Mês'],
+] as const
+
+const statusTone: Record<string, string> = {
+    PENDENTE: 'bg-amber-500',
+    CONFIRMADA: 'bg-sky-500',
+    EM_PREPARACAO: 'bg-violet-500',
+    PRONTA: 'bg-emerald-500',
+    EM_ENTREGA: 'bg-orange-500',
+    ENTREGUE: 'bg-primary',
+    CANCELADA: 'bg-red-500',
+}
 
 export default function OrdersPage() {
     const [search, setSearch] = useState('')
@@ -104,6 +114,11 @@ export default function OrdersPage() {
         )
     }, [orders, search])
 
+    const totalOrders = useMemo(
+        () => filteredOrders.reduce((acc, order: any) => acc + order.total, 0),
+        [filteredOrders]
+    )
+
     const handleRefresh = async () => {
         setFilters({ status: undefined, deliveredAt: undefined })
         setdata('')
@@ -119,27 +134,21 @@ export default function OrdersPage() {
     if (isSaving) return <LogoLoading />
 
     return (
-        <div className="container mx-auto py-6 space-y-6 sm:px-6 mb-20">
-            {/* Header */}
-            <>
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-1">
-                    <div>
-                        <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                            Gerir Vendas
-                        </h1>
-                        <p className="text-muted-foreground mt-1">
-                            Gerencie todos os pedidos da sua loja
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="mx-auto max-w-7xl space-y-5">
+            <PageHeader
+                icon={ShoppingBag}
+                title="Encomendas"
+                description="Acompanhe e gerencie todos os pedidos da sua loja"
+                actions={
+                    <>
                         <Button
                             variant="outline"
                             size="icon"
                             onClick={handleRefresh}
                             disabled={isRefresh}
+                            aria-label="Actualizar pedidos"
                         >
-                            <RefreshCw className={`h-4 w-4 ${isRefresh ? 'animate-spin' : ''}`} />
+                            <RefreshCw className={cn('h-4 w-4', isRefresh && 'animate-spin')} />
                         </Button>
 
                         <DownloadList
@@ -148,155 +157,144 @@ export default function OrdersPage() {
                             onPDF={() => { handleExport('pdf', 'order', filteredOrders) }}
                         />
 
-                        <Button
-                            onClick={openCreateModal}
-                            className="bg-linear-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary"
-                        >
+                        <Button onClick={openCreateModal}>
                             <Plus className="mr-2 h-4 w-4" />
                             Novo Pedido
                         </Button>
-                    </div>
-                </div>
-            </>
+                    </>
+                }
+            />
 
-            {/* Filters Bar */}
-            <div className="flex flex-col lg:flex-row gap-4">
-                <div className="flex-1 flex items-center gap-2 bg-muted/30 rounded-lg p-1 not-sm:my-5">
-                    <Search className="h-4 w-4 text-muted-foreground ml-2" />
+            {/* Barra de filtros */}
+            <Toolbar>
+                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-muted/50 px-3 py-2">
+                    <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
                     <Input
                         placeholder="Buscar por ID, cliente ou telefone..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="h-auto border-0 bg-transparent p-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                     />
                 </div>
 
-                <div className="flex flex-wrap gap-4 space-y-4">
+                <ToolbarGroup>
+                    <Select onValueChange={e => { setdata(e); setDayFilter(data as "today" | "yesterday" | "tomorrow" | "future" | "nextMonth") }}>
+                        <SelectTrigger className="w-37.5">
+                            <Calendar className="h-4 w-4 mr-2" />
+                            <SelectValue placeholder="Período" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Todos</SelectItem>
+                            <SelectItem value="today">Hoje</SelectItem>
+                            <SelectItem value="week">a Semana</SelectItem>
+                            <SelectItem value="month">a um Mês</SelectItem>
+                        </SelectContent>
+                    </Select>
 
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                        <SelectTrigger className="w-45">
+                            <Filter className="h-4 w-4 mr-2" />
+                            <SelectValue placeholder="Status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {statusFilterOptions.map((option) => (
+                                <SelectItem key={option.value} value={option.value}>
+                                    {option.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
 
-                    <div className=" flex gap-2 not-sm:w-[90%] not-sm:ml-1">
-                        <Select onValueChange={e => { setdata(e); setDayFilter(data as "today" | "yesterday" | "tomorrow" | "future" | "nextMonth") }}>
-                            <SelectTrigger className="w-37.5">
-                                <Calendar className="h-4 w-4 mr-2" />
-                                <SelectValue placeholder="Período" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">Todos</SelectItem>
-                                <SelectItem value="today">Hoje</SelectItem>
-                                <SelectItem value="week">a Semana</SelectItem>
-                                <SelectItem value="month">a um Mês</SelectItem>
-                            </SelectContent>
-                        </Select>
+                    <Input
+                        type='date'
+                        className="w-37.5"
+                        onChange={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            setdata(e.target.value)
+                        }}
+                    />
 
-                        <Select value={statusFilter} onValueChange={setStatusFilter}>
-                            <SelectTrigger className="w-45">
-                                <Filter className="h-4 w-4 mr-2" />
-                                <SelectValue placeholder="Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {statusFilterOptions.map((option) => (
-                                    <SelectItem key={option.value} value={option.value}>
-                                        {option.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-
-                    <div className="not-sm:ml-2">
-                        <Input
-                            type='date'
-                            onChange={(e) => {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                setdata(e.target.value)
-                            }}
-                        />
-                    </div>
-
-                    <Tabs value={viewMode} onValueChange={(v: any) => setViewMode(v)} className='not-sm:hidden'>
+                    <Tabs value={viewMode} onValueChange={(v: any) => setViewMode(v)}>
                         <TabsList>
-                            <TabsTrigger value="grid">
+                            <TabsTrigger value="grid" aria-label="Vista em grelha">
                                 <Grid3x3 className="h-4 w-4" />
                             </TabsTrigger>
-                            <TabsTrigger value="list">
+                            <TabsTrigger value="list" aria-label="Vista em lista">
                                 <List className="h-4 w-4" />
                             </TabsTrigger>
                         </TabsList>
                     </Tabs>
-                </div>
+                </ToolbarGroup>
+            </Toolbar>
 
-
-            </div>
-
-            {/* Buttons filters */}
-            <div className="flex flex-wrap gap-4 not-sm:ml-1">
-                <Button size={'sm'} variant={dayFilter === 'yesterday' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setDayFilter('yesterday')
-                    setdata('yesterday')
-                }}>Ontem</Button>
-
-                <Button size={'sm'} variant={dayFilter === 'today' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setdata('today')
-                    setDayFilter('today')
-                }}>Hoje</Button>
-
-                <Button size={'sm'} variant={dayFilter === 'tomorrow' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setDayFilter('tomorrow')
-                    setdata('tomorrow')
-                }}>Amanhã</Button>
-
-                <Button size={'sm'} variant={dayFilter === 'future' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setDayFilter('future')
-                    setdata('future')
-                }}>Esta Semana</Button>
-
-                <Button size={'sm'} variant={dayFilter === 'nextMonth' ? 'default' : 'outline'} onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setDayFilter('nextMonth')
-                    setdata('nextMonth')
-                }}>Esta Mês</Button>
-            </div>
-
-            {/* Status Summary Cards */}
-            <div className="sm:grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 not-sm:hidden">
-                {KPi?.ordersByStatus?.map((ordersByState) => (
+            {/* Atalhos de período */}
+            <div className="flex flex-wrap gap-2">
+                {periodShortcuts.map(([key, label]) => (
                     <Button
-                        key={ordersByState.status}
-                        variant="outline"
-                        className={cn(
-                            "h-auto py-2 px-3 justify-start hover:bg-accent",
-                            ordersByState.status === statusFilter && "ring-2 ring-primary bg-accent"
-                        )}
-                        onClick={() => setStatusFilter(ordersByState.status)}
+                        key={key}
+                        size="sm"
+                        variant={dayFilter === key ? 'default' : 'outline'}
+                        className="rounded-full"
+                        onClick={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            setdata(key)
+                            setDayFilter(key)
+                        }}
                     >
-                        <Badge
-                            variant="secondary"
-                            className="mr-2"
-                        >
-                            {ordersByState._count}
-                        </Badge>
-                        <span className="text-xs truncate">{ordersByState.status.toUpperCase() === 'EM_ENTREGA' ? 'EM ROTA' : ordersByState.status.toUpperCase()}</span>
+                        {label}
                     </Button>
                 ))}
             </div>
 
-            {/* Results Info */}
-            <div className="flex justify-between items-center text-sm text-muted-foreground not-sm:mx-1">
-                <p>
-                    Mostrando {filteredOrders.length} {filteredOrders.length === 1 ? 'pedido' : 'pedidos'}
+            {/* Resumo por status */}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+                {KPi?.ordersByStatus?.map((ordersByState) => {
+                    const active = ordersByState.status === statusFilter
+                    return (
+                        <button
+                            key={ordersByState.status}
+                            type="button"
+                            onClick={() => setStatusFilter(ordersByState.status)}
+                            className={cn(
+                                'group relative overflow-hidden rounded-xl border bg-card px-3 py-3 text-left transition-all duration-200',
+                                active
+                                    ? 'border-primary/40 bg-primary/[0.05] shadow-[var(--shadow-card)]'
+                                    : 'hover:-translate-y-px hover:border-border hover:shadow-sm'
+                            )}
+                        >
+                            <span
+                                className={cn(
+                                    'absolute inset-y-0 left-0 w-0.5 transition-opacity',
+                                    statusTone[ordersByState.status] || 'bg-muted-foreground',
+                                    active ? 'opacity-100' : 'opacity-40 group-hover:opacity-70'
+                                )}
+                            />
+                            <span className="block text-xl font-semibold leading-none tabular-nums">
+                                {ordersByState._count}
+                            </span>
+                            <span className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                                <span className={cn('size-1.5 rounded-full', statusTone[ordersByState.status] || 'bg-muted-foreground')} />
+                                <span className="truncate">
+                                    {ordersByState.status === 'EM_ENTREGA' ? 'Em rota' : ordersByState.status.replace('_', ' ').toLowerCase()}
+                                </span>
+                            </span>
+                        </button>
+                    )
+                })}
+            </div>
+
+            {/* Resultados */}
+            <div className="flex items-center justify-between gap-3 rounded-xl border bg-card/60 px-4 py-2.5 text-sm backdrop-blur-sm">
+                <p className="text-muted-foreground">
+                    <span className="font-semibold text-foreground tabular-nums">{filteredOrders.length}</span>{' '}
+                    {filteredOrders.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}
                 </p>
-                <p>Total: {filteredOrders.reduce((acc, order: any) => acc + order.total, 0).toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
+                <p className="text-muted-foreground">
+                    Total:{' '}
+                    <span className="font-semibold text-foreground tabular-nums">{formatCurrency(totalOrders)}</span>
+                </p>
             </div>
 
             {/* Orders Grid/List */}
@@ -306,16 +304,16 @@ export default function OrdersPage() {
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="text-center py-12"
+                    className="surface rounded-2xl py-16 text-center"
                 >
-                    <div className="bg-muted/30 rounded-full p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                        <Package className="h-8 w-8 text-muted-foreground" />
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 ring-1 ring-primary/10">
+                        <Package className="h-7 w-7 text-primary" />
                     </div>
-                    <h3 className="text-lg font-medium mb-2">Nenhum pedido encontrado</h3>
-                    <p className="text-muted-foreground mb-4">
+                    <h3 className="mb-1 text-lg font-semibold">Nenhum pedido encontrado</h3>
+                    <p className="mb-5 text-sm text-muted-foreground">
                         {search || statusFilter !== 'all'
-                            ? 'Tente ajustar os filtros'
-                            : 'Comece criando seu primeiro pedido'}
+                            ? 'Tente ajustar os filtros de pesquisa'
+                            : 'Comece criando o seu primeiro pedido'}
                     </p>
                     {!search && statusFilter === 'all' && (
                         <Button onClick={openCreateModal}>
@@ -325,7 +323,7 @@ export default function OrdersPage() {
                     )}
                 </motion.div>
             ) : viewMode === 'grid' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 sm:gap-4 mx-1 not-sm:space-y-6">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {filteredOrders.map((order: any) => (
                         <OrderCard
                             key={order.id}
@@ -339,7 +337,7 @@ export default function OrdersPage() {
                     ))}
                 </div>
             ) : (
-                <div className="space-y-2 not-sm:space-y-6">
+                <div className="space-y-3">
                     {filteredOrders.map((order: any) => (
                         <OrderCard
                             key={order.id}
@@ -355,35 +353,31 @@ export default function OrdersPage() {
             )}
 
             {filteredOrders.length != 0 && (
-                <>
-                    <div className={`flex flex-wrap min-w-full ${'justify-between'} items-center mb-20`}>
-                        <div className="">
-                            {(cursor > 1) ? <Button variant={'outline'} size={'sm'} key={'back'} onClick={(e) => {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                setCursorNext((cursor || 1) - 1)
-                                setPage(page - 1)
-                            }}>
-                                <ArrowLeft />
-                                {/* Voltar */}
-                            </Button> : null}
-                        </div>
-
-                        {nextCursor || page ? <p className='text-muted-foreground text-sm'>{`página ${page} de ${pN}`}</p> : null}
-
-                        <div className="">
-                            {(page || nextCursor) && (page < parseInt(pN)) ? <Button key={'next'} variant={'outline'} size={'sm'} onClick={(e) => {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                setPage(page ? page + 1 : 2)
-                                setCursorNext(cursor == 0 ? 2 : cursor + 1)
-                            }}>
-                                {/* Proxímo */}
-                                <ArrowRight />
-                            </Button> : null}
-                        </div>
+                <div className="flex min-w-full flex-wrap items-center justify-between gap-3">
+                    <div>
+                        {(cursor > 1) ? <Button variant={'outline'} size={'sm'} key={'back'} onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            setCursorNext((cursor || 1) - 1)
+                            setPage(page - 1)
+                        }}>
+                            <ArrowLeft />
+                        </Button> : null}
                     </div>
-                </>
+
+                    {nextCursor || page ? <p className='text-muted-foreground text-sm'>{`página ${page} de ${pN}`}</p> : null}
+
+                    <div>
+                        {(page || nextCursor) && (page < parseInt(pN)) ? <Button key={'next'} variant={'outline'} size={'sm'} onClick={(e) => {
+                            e.stopPropagation()
+                            e.preventDefault()
+                            setPage(page ? page + 1 : 2)
+                            setCursorNext(cursor == 0 ? 2 : cursor + 1)
+                        }}>
+                            <ArrowRight />
+                        </Button> : null}
+                    </div>
+                </div>
             )}
             <OrderModal />
             <TransactionsModal />

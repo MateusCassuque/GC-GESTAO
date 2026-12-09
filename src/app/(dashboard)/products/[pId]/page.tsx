@@ -11,8 +11,10 @@ import { motion } from "framer-motion"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ImagePlus, PackagePlus, Pen } from "lucide-react"
+import { ImagePlus, PackagePlus, Pen, ArrowLeft, Package } from "lucide-react"
 import { useImage } from "@/components/shared/useImage"
+import { PageHeader } from "@/components/layout/PageHeader"
+import Link from "next/link"
 
 
 
@@ -31,25 +33,35 @@ export default function ProductIdPage() {
     if (loading) return <LogoLoading />
 
     return (
-        <div className={`container mx-auto p-6 space-y-8 mb-20 max-w-4xl ${false ? 'blur-xs' : ''}`}>~
+        <div className="mx-auto max-w-4xl space-y-6">
             {/* Cabeçalho */}
             <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="flex items-center justify-between"
             >
-                <h1 className="text-2xl font-bold">Produto #{pId?.toString().substring(0, 9)}</h1>
+                <PageHeader
+                    icon={Package}
+                    title={`Produto #${pId?.toString().substring(0, 9)}`}
+                    description="Detalhes e gestão do produto"
+                    badge={
+                        <Badge
+                            variant={currentProduct?.isActive ? "default" : "destructive"}
+                            className={`text-sm px-3 py-1`}
+                        >
+                            {currentProduct?.isActive ? 'Activo' : 'Desativado'}
+                        </Badge>
+                    }
+                    actions={
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href="/products">
+                                <ArrowLeft className="mr-2 h-4 w-4" />
+                                Voltar
+                            </Link>
+                        </Button>
+                    }
+                />
             </motion.div>
-
-            <p className="text-end">
-                <Badge
-                    variant={currentProduct?.isActive ? "default" : "destructive"}
-                    className={`text-sm px-3 py-1`}
-                >
-                    {currentProduct?.isActive ? 'Activo' : 'Desativado'}
-                </Badge>
-            </p>
 
             <Card className="shadow-md rounded-2xl">
                 <CardHeader>
@@ -161,7 +173,7 @@ export default function ProductIdPage() {
                 </CardContent>
             </Card>
 
-            <Card className="shadow-md rounded-2xl mb-20">
+            <Card className="rounded-2xl shadow-sm">
                 <CardHeader>
                     <CardTitle>Informações dos Lotes</CardTitle>
                 </CardHeader>

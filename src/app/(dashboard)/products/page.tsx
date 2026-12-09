@@ -2,8 +2,12 @@
 
 import { ArrowDown, ArrowDown10, BikeIcon, Box, Boxes, ChartArea, ChartColumn, EyeOff, Plus, Search, ShoppingBag, ShoppingCart, Star, Store, Truck, } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Input } from '@/components/ui/input'
 import { useDashboardStore } from '@/store/stock/dashboard-store'
-import { InputWithIcon, SelectWithIcon } from '@/components/lib'
+import { SelectWithIcon } from '@/components/lib'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Toolbar, ToolbarGroup } from '@/components/layout/Toolbar'
+import { SectionCard } from '@/components/layout/SectionCard'
 import StockMovementModal from './components/StockMovementModal'
 import { useStockMovement } from '@/store/stock/useStockModal'
 import { DownloadList } from '@/components/shared/download'
@@ -71,28 +75,41 @@ export default function StockPage() {
     }, [media])
 
     return (
-        <div className="p-6 mb-20">
-            {/* Header */}
-            <div className="flex justify-between items-center mb-10">
-                <div className="space-y-2 mx-5">
-                    <h1 className="text-xl md:text-2xl font-bold">
-                        📦 Gestão de Stock
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Controle e monitoramento de produtos
-                    </p>
-                </div>
+        <div className="mx-auto max-w-7xl space-y-5">
+            <PageHeader
+                icon={Boxes}
+                title="Gestão de Stock"
+                description="Controle e monitoramento de produtos, entradas e saídas"
+                actions={
+                    <>
+                        <Tabs defaultValue={media ? 'show' : 'notShow'} onValueChange={(v: any) => setShowKpi(v)}>
+                            <TabsList>
+                                <TabsTrigger value='show' aria-label="Mostrar indicadores">
+                                    <ChartColumn />
+                                </TabsTrigger>
+                                <TabsTrigger value='notShow' aria-label="Ocultar indicadores">
+                                    <EyeOff />
+                                </TabsTrigger>
+                            </TabsList>
+                        </Tabs>
 
-                <Tabs defaultValue={media ? 'show' : 'notShow'} onValueChange={(v: any) => setShowKpi(v)}>
-                    <TabsList>
-                        <TabsTrigger value='show'><ChartColumn /></TabsTrigger>
-                        <TabsTrigger value='notShow'><EyeOff /></TabsTrigger>
-                    </TabsList>
-                </Tabs>
-            </div>
+                        <Button asChild variant={'outline'}>
+                            <Link href={'/deliveryStock'}>
+                                E-Stock
+                                <BikeIcon />
+                            </Link>
+                        </Button>
+
+                        <Button onClick={() => { OpenModal('CREATE', categories) }}>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Novo Produto
+                        </Button>
+                    </>
+                }
+            />
 
             {/* KPI */}
-            {showKpi === 'show' ? <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 mb-20">
+            {showKpi === 'show' ? <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 <StatCard
                     icon={Boxes}
                     title='Produtos'
@@ -193,8 +210,18 @@ export default function StockPage() {
             </div> : undefined}
 
             {/* Filtros */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-4">
-                <div className="flex items-center gap-2">
+            <Toolbar>
+                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-muted/50 px-3 py-2">
+                    <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <Input
+                        placeholder="Buscar produto..."
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                        className="h-auto border-0 bg-transparent p-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                    />
+                </div>
+
+                <ToolbarGroup>
                     <SelectWithIcon
                         icon={Box}
                         onChange={value => setCategoryFilter(value || null)}
@@ -206,11 +233,17 @@ export default function StockPage() {
                                 value: c.id
                             }
                         })}
-                        placeholder='Filtrar por'
+                        placeholder='Categoria'
                         not_edit
                     />
-                    <Button variant={lowStockOnly ? 'destructive' : 'outline'} onClick={() => setLowStockOnly(!lowStockOnly)}>
-                        {lowStockOnly ? 'Todos' : 'Stock baixo'}
+
+                    <Button
+                        size="sm"
+                        variant={lowStockOnly ? 'destructive' : 'outline'}
+                        className="rounded-full"
+                        onClick={() => setLowStockOnly(!lowStockOnly)}
+                    >
+                        {lowStockOnly ? 'Mostrar todos' : 'Stock baixo'}
                     </Button>
 
                     <DownloadList
@@ -218,33 +251,18 @@ export default function StockPage() {
                         onPDF={() => handleExport('pdf', 'product', filteredStock)}
                         onEXCEL={() => handleExport('excel', 'product', filteredStock)}
                     />
-                </div>
-
-                <InputWithIcon
-                    icon={Search}
-                    not_edit
-                    placeholder="Buscar produto..."
-                    value={search}
-                    onChange={e => setSearch(e.target.value)}
-                    className="w-full md:w-64"
-                />
-
-                <div className=" flex gap-4">
-                    <Button asChild variant={'outline'}>
-                        <Link href={'/deliveryStock'}>
-                            E-Stock
-                            <BikeIcon />
-                        </Link>
-                    </Button>
-                    <Button onClick={() => { OpenModal('CREATE', categories) }} >
-                        Novo Produto
-                        <Plus />
-                    </Button>
-                </div>
-            </div>
+                </ToolbarGroup>
+            </Toolbar>
 
             {/* Tabela */}
-            <ProductTable products={filteredStock} />
+            <SectionCard
+                title="Produtos"
+                description={`${filteredStock.length} ${filteredStock.length === 1 ? 'produto listado' : 'produtos listados'}`}
+                icon={Boxes}
+                flush
+            >
+                <ProductTable products={filteredStock} />
+            </SectionCard>
 
             {/* Modals */}
             <StockMovementModal />

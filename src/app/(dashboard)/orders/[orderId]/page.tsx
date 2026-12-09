@@ -10,7 +10,7 @@ import { motion } from "framer-motion"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { CheckCircle, XCircle, FileText, PhoneCall, Loader2, Truck, MessageSquare, Trash2, MessageCircleMore, Star } from "lucide-react"
+import { CheckCircle, XCircle, FileText, PhoneCall, Loader2, Truck, MessageSquare, Trash2, MessageCircleMore, Star, ArrowLeft, Package } from "lucide-react"
 import { SkeletonOrderPage } from "./components/skeletonOrderPage"
 import { formatCurrency, formatDate } from "@/lib/utils"
 import { Separator } from "@/components/ui/separator"
@@ -19,6 +19,8 @@ import { useTransactionsModal } from "../../finances/components/modalTransaction
 import TransactionsModal from "../../finances/components/modalTransactions/modal"
 import { ModalBluer } from "@/components/shared/modalBlur"
 import { ComentForm } from "./components/comentForm"
+import { PageHeader } from "@/components/layout/PageHeader"
+import Link from "next/link"
 
 export default function OrderIdPage() {
     const { orderId } = useParams()
@@ -63,25 +65,35 @@ export default function OrderIdPage() {
     const review = currentOrder.reviews[0]
 
     return (
-        <div className={`container mx-auto p-6 space-y-8 mb-20 max-w-4xl ${open ? 'blur-xs' : ''}`}>~
+        <div className={`mx-auto max-w-4xl space-y-6 ${open ? 'blur-xs' : ''}`}>
             {/* Cabeçalho */}
             <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="flex items-center justify-between"
             >
-                <h1 className="text-2xl font-bold">Pedido #{orderId?.toString().substring(0, 9)}</h1>
+                <PageHeader
+                    icon={Package}
+                    title={`Pedido #${orderId?.toString().substring(0, 9)}`}
+                    description="Detalhes completos do pedido"
+                    badge={
+                        <Badge
+                            variant={currentOrder?.status === "EM_ENTREGA" ? "default" : currentOrder?.status === "ENTREGUE" ? "secondary" : "outline"}
+                            className={`text-sm px-3 py-1 ${(currentOrder?.status === "ENTREGUE" || currentOrder?.status === "CANCELADA") ? '' : 'animate-pulse'}`}
+                        >
+                            {currentOrder?.status === 'EM_ENTREGA' ? 'EM ROTA' : currentOrder?.status}
+                        </Badge>
+                    }
+                    actions={
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href="/orders">
+                                <ArrowLeft className="mr-2 h-4 w-4" />
+                                Voltar
+                            </Link>
+                        </Button>
+                    }
+                />
             </motion.div>
-
-            <p className="text-end">
-                <Badge
-                    variant={currentOrder?.status === "EM_ENTREGA" ? "default" : currentOrder?.status === "ENTREGUE" ? "secondary" : "outline"}
-                    className={`text-sm px-3 py-1 ${(currentOrder?.status === "ENTREGUE" || currentOrder?.status === "CANCELADA") ? '' : 'animate-pulse'}`}
-                >
-                    {currentOrder?.status === 'EM_ENTREGA' ? 'EM ROTA' : currentOrder?.status}
-                </Badge>
-            </p>
 
             {/* Infos principais */}
             <Card className="shadow-md rounded-2xl">

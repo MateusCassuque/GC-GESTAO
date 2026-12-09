@@ -3,15 +3,37 @@ import { ThemeProvider } from "next-themes"
 import MySessionProvider from "@/provider/session"
 import { Toaster } from "sonner"
 import { EasterEggs } from "@/components/layout/OnUse/EasterEggs"
-import { auth } from "@/lib/auth"
 import { getTenant } from "@/lib/getHost"
 import Head from "./head"
-import { useStore, useUserStore } from "@/store"
+import { GeistSans } from "geist/font/sans"
+import { GeistMono } from "geist/font/mono"
 
 
 export const metadata = {
-  title: 'Tudo Aqui',
-  description: 'Loja online com delivery e painel de gestão adiministrativo.',
+  applicationName: 'KShop',
+  title: {
+    default: 'KShop — A sua loja online, pronta para vender',
+    template: '%s · KShop',
+  },
+  description:
+    'Crie a sua loja online em minutos. Catálogo, encomendas, pagamentos, stock e entregas numa só plataforma, feita para empreendedores angolanos.',
+  keywords: ['loja online', 'Angola', 'gestão', 'encomendas', 'stock', 'delivery', 'KShop'],
+  authors: [{ name: 'Kodeza Lda' }],
+  creator: 'Kodeza Lda',
+  openGraph: {
+    type: 'website',
+    locale: 'pt_AO',
+    siteName: 'KShop',
+    title: 'KShop — A sua loja online, pronta para vender',
+    description:
+      'Catálogo, encomendas, pagamentos, stock e entregas numa só plataforma, feita para empreendedores angolanos.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'KShop — A sua loja online, pronta para vender',
+    description:
+      'Crie a sua loja online em minutos. Catálogo, encomendas, pagamentos, stock e entregas numa só plataforma.',
+  },
 }
 
 
@@ -26,17 +48,17 @@ export default async function RootLayout({
   const theme = themeMode === 'store' || themeMode === 'local' ? 'store' : 'app'
 
   return (
-    <html lang="pt-Ao" data-theme={theme}>
+    <html lang="pt-Ao" data-theme={theme} className={`dark ${GeistSans.variable} ${GeistMono.variable}`}>
       <head>
         <Head />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#1a498f" />
+        <meta name="theme-color" content="#05070f" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-        <meta name="author" content="Mateus Cassuque" />
+        <meta name="author" content="Kodeza Lda" />
         <meta name="designer" content="Mateus Cassuque" />
-        <meta name="copyright" content="© 2025 Mateus Cassuque" />
+        <meta name="copyright" content="© 2026 Kodeza Lda" />
 
       </head>
 
@@ -45,15 +67,14 @@ export default async function RootLayout({
       >
         <MySessionProvider>
           <ThemeProvider
-            enableSystem={true}
-            attribute="data-theme"
-            defaultTheme={theme}
-            forcedTheme={theme}
-          // disableTransitionOnChange
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem={false}
+            disableTransitionOnChange
           >
             {/* {userId && <NotificationProvider userId={userId} />} */}
             {/* {userId && <OneSignalManager userId={userId} />} */}
-            <div className="absolute inset-0 bg-linear-to-br from-primary/3 via-transparent to-orange-400/10 blur-3xl" />
+            <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-orange-400/10 blur-3xl" />
 
             <div className="relative">
               {children}

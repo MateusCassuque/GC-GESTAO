@@ -10,16 +10,43 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Tema } from "../shared"
 import NotificationBell from "../notification/NotificationBell"
 import { ReloadButton } from "./reload-button"
+import { QuickSearch } from "./quickSearch"
 import { usePathname } from "next/navigation"
 import { sidebarItems } from "@/lib/constantes"
-import Image from "next/image"
-import { useMediaQuery } from "usehooks-ts"
+import { KShopLogo } from "@/components/brand/kshop-logo"
 import { useEffect } from "react"
+
+/** Título da página a partir da rota actual (procura em todos os perfis) */
+function getPageTitle(pathname: string): string {
+  const allItems = Object.values(sidebarItems).flat()
+  const match = allItems
+    .filter(i => pathname === i.href || pathname.startsWith(`${i.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]
+
+  if (match) return match.label
+
+  // Rotas fora do menu lateral
+  const fallback: [string, string][] = [
+    ['/settings', 'Configurações'],
+    ['/perfil', 'Perfil'],
+    ['/admin/stores', 'Lojas'],
+    ['/payments', 'Pagamentos'],
+    ['/deliveryStock', 'Stock Entregadores'],
+    ['/parceiros/e-stock', 'E-Stock'],
+    ['/orders/customer', 'Os Meus Pedidos'],
+  ]
+
+  const extra = fallback
+    .filter(([href]) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b[0].length - a[0].length)[0]
+
+  return extra?.[1] || 'Dashboard'
+}
 
 export const DropMenu: React.FC = () => {
   const { currentUser } = useUserStore()
 
-  const { currentStore, tenant, setTenant } = useStore()
+  const { setTenant } = useStore()
 
   useEffect(() => {
     setTenant()
@@ -27,81 +54,71 @@ export const DropMenu: React.FC = () => {
 
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-1.5 sm:gap-2">
       <NotificationBell />
       <ReloadButton />
 
       {/* Avatar Dropdown */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <Avatar>
-              <AvatarImage src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : currentUser?.image ? currentUser.image : "/placeholder.png"} alt="AvatarLogo" />
-              <AvatarFallback>FLA</AvatarFallback>
+          <Button variant="ghost" size="icon" className="rounded-full p-0.5">
+            <Avatar className="size-8 ring-2 ring-border ring-offset-2 ring-offset-background">
+              <AvatarImage src={currentUser?.image || '/images/kshop-mark.png'} alt="KShop" />
+              <AvatarFallback>
+                {currentUser?.name?.[0]?.toUpperCase() || 'U'}
+              </AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="bg-background">
+        <DropdownMenuContent align="end" className="min-w-56">
 
           {currentUser?.id && (
             <>
-              <DropdownMenuLabel>Conta</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-muted-foreground text-xs font-medium">
+                {currentUser.name || 'Conta'}
+              </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              {/* <DropdownMenuItem>Settings</DropdownMenuItem> */}
-              <Link href={`/perfil`} className="hover:text-primary">
-                <DropdownMenuItem>
-                  <div className="flex">
-                    <User className="w-4 h-4 mr-2 text-primary" />
-                    {currentUser.name ? currentUser.name : 'Perfil'}
-                  </div>
-                </DropdownMenuItem>
-              </Link>
 
-              <Link href={`/settings`} className="hover:text-primary">
-                <DropdownMenuItem>
-                  <div className="flex">
-                    <Settings2 className="w-4 h-4 mr-2 text-primary" />
-                    Definições de usuário
-                  </div>
-                </DropdownMenuItem>
-              </Link>
-
-              {/* {(currentUser.role == 'FREELANCER' && currentUser.pessoa?.id) && (
-                <Link href={`/settings/skills`} className="hover:text-primary">
-                  <DropdownMenuItem>
-                    <div className="flex">
-                      <PowerCircleIcon className="w-4 h-4 mr-2 text-primary" />
-                      Definições de Abilidades
-                    </div>
-                  </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href={`/perfil`}>
+                  <User className="w-4 h-4 mr-2 text-primary" />
+                  Perfil
                 </Link>
-              )} */}
+              </DropdownMenuItem>
+
+              <DropdownMenuItem asChild>
+                <Link href={`/settings`}>
+                  <Settings2 className="w-4 h-4 mr-2 text-primary" />
+                  Definições
+                </Link>
+              </DropdownMenuItem>
 
               <DropdownMenuSeparator />
             </>
           )}
-          <DropdownMenuLabel>Sistema</DropdownMenuLabel>
-          <DropdownMenuItem><Tema isMobile /> </DropdownMenuItem>
+
+          <DropdownMenuLabel className="text-muted-foreground text-xs font-medium">Sistema</DropdownMenuLabel>
+          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+            <Tema isMobile />
+          </DropdownMenuItem>
+
           {currentUser?.id
             ?
             <DropdownMenuItem asChild>
               <Link
                 href={'/#'}
-                className="flex items-center w-full text-muted-foreground hover:text-primary transition-colors font-medium"
                 onClick={(e) => {
                   e.preventDefault()
                   signOut()
                 }}>
-                <LogOut size={20} className="mr-3 text-primary" />
-                Sair
+                <LogOut size={18} className="mr-2 text-destructive" />
+                <span className="text-destructive">Sair</span>
               </Link>
             </DropdownMenuItem>
             :
             <DropdownMenuItem asChild>
-              <Link
-                href={'/entrar'}
-                className="flex items-center w-full text-muted-foreground hover:text-primary transition-colors font-medium">
-                <LogIn size={20} className="mr-3 text-primary" />
+              <Link href={'/entrar'}>
+                <LogIn size={18} className="mr-2 text-primary" />
                 Entrar
               </Link>
             </DropdownMenuItem>
@@ -114,10 +131,8 @@ export const DropMenu: React.FC = () => {
 
 export default function Topbar() {
   const pathname = usePathname()
-  sidebarItems
-  const moble = useMediaQuery('(max-width:600px)')
-  const { tenant, setTenant } = useStore()
-
+  const { setTenant } = useStore()
+  const title = getPageTitle(pathname)
 
   useEffect(() => {
     setTenant()
@@ -125,26 +140,35 @@ export default function Topbar() {
 
 
   return (
-    <>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-card/75  backdrop-blur md:px-6">
-        <div className="">
-          <Link href={'/perfil'} className="flex items-center gap-2">
-            <Image
-              alt={"Logotipo do GC"}
-              src={tenant === 'store' || tenant === 'local' ? '/images/tudoAqui.png' : '/placeholder.png'}
-              width={135}
-              height={70}
-              className={`sm:hidden`}
-            />
-            <span className="text-sm font-medium not-sm:hidden">{sidebarItems.ADMIN.find(i => i.href == pathname)?.label.toUpperCase() || 'Dashboard'}</span>
-          </Link>
-        </div>
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-white/10 bg-[#05070f]/70 px-3 backdrop-blur-2xl sm:px-5 lg:px-7">
+      {/* linha divisória que desvanece nas pontas */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-sky-400/30 to-transparent" />
 
-        <div className="flex items-center gap-4">
-          <DropMenu />
+      {/* Marca (mobile) + título */}
+      <div className="flex min-w-0 items-center gap-3 md:w-52 lg:w-60">
+        <Link href={'/perfil'} className="flex shrink-0 items-center md:hidden" aria-label="KShop">
+          <KShopLogo compact />
+        </Link>
 
+        <div className="min-w-0">
+          <p className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/80 md:block">
+            Painel
+          </p>
+          <h1 className="truncate text-[15px] font-semibold leading-tight tracking-tight sm:text-base">
+            {title}
+          </h1>
         </div>
-      </header>
-    </>
+      </div>
+
+      {/* Pesquisa rápida */}
+      <div className="flex flex-1 justify-center px-1">
+        <QuickSearch />
+      </div>
+
+      {/* Acções */}
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <DropMenu />
+      </div>
+    </header>
   )
 }

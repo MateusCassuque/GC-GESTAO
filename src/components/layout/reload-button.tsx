@@ -5,10 +5,14 @@ import { RotateCw } from "lucide-react"
 export const ReloadButton: React.FC = () => {
     const { authenticateUser, reloading } = useUserStore()
 
-
     return (
-        <div className="flex items-center gap-4">
-            <button disabled={reloading} className="p-2 rounded-full bg-card hover:bg-muted/75" onClick={() => { authenticateUser(true) }} > <RotateCw className={`${reloading ? 'animate-spin' : ''} w-5 h-5`} /> </button>
-        </div >
+        <button
+            aria-label="Actualizar dados"
+            disabled={reloading}
+            onClick={() => { authenticateUser(true) }}
+            className="inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+        >
+            <RotateCw className={`size-[18px] ${reloading ? 'animate-spin' : ''}`} />
+        </button>
     )
 }

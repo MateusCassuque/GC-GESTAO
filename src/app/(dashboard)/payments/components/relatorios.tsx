@@ -65,7 +65,7 @@ export default function PaymentRelatorio() {
             {KPI?.graphicData ? <ChartLine chartData={KPI.graphicData} /> : null}
 
 
-            <div className="grid sm:grid-cols-2 mx-auto my-10 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
                 <GraficComparation lista={KPI?.subscriptionsStatus.map(sb => {
                     return {
                         name: sb.status === 'PAST_DUE' ? 'PENDENTE' : sb.status === 'ACTIVE' ? 'ACTIVO' : 'CANCELADO',
