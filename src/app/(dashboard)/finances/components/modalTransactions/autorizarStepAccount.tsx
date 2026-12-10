@@ -100,7 +100,7 @@ export default function AutorizarStepAccount() {
                         }
                     }}
                     className={`p-4 border overflow-auto text-sm text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
-                                    ${((type === 'TRANSFER' && step === 11 && contaIdPara === undefined) || contaId == undefined) ? "border-primary bg-primary/10" : "border-gray-200"}`}
+                                    ${((type === 'TRANSFER' && step === 11 && contaIdPara === undefined) || contaId == undefined) ? "border-primary bg-primary/10" : "border-border"}`}
                 >
 
                     CAIXA - CASH / LOJA
@@ -120,7 +120,7 @@ export default function AutorizarStepAccount() {
                             }
                         }}
                         className={`p-4 border overflow-auto text-sm text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
-                                    ${contaId === t.id || contaIdPara === t.id ? "border-primary bg-primary/10" : "border-gray-200"}`} >
+                                    ${contaId === t.id || contaIdPara === t.id ? "border-primary bg-primary/10" : "border-border"}`} >
 
                         {t.bankName?.toUpperCase()} - {t.name.toUpperCase()}
                     </div>

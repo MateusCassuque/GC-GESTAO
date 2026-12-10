@@ -3,8 +3,7 @@
 import { motion } from 'framer-motion'
 import { Banknote, Landmark, Wallet } from 'lucide-react'
 import { SectionCard } from '@/components/layout/SectionCard'
-import { formatCurrency } from '@/lib/utils'
-import { cn } from '@/lib/utils'
+import { formatCurrency, cn } from '@/lib/utils'
 
 export interface AccountItem {
     id: string

@@ -12,7 +12,7 @@ import { KShopFooter } from "./components/landing/kshop/footer"
 import { KShopStickyCta } from "./components/landing/kshop/sticky-cta"
 
 export const metadata = {
-    title: 'KShop — A sua loja online, pronta para vender',
+    title: { absolute: 'KShop — A sua loja online, pronta para vender' },
     description:
         'Crie a sua loja online em minutos. Catálogo, encomendas, pagamentos, stock e entregas numa só plataforma, feita para empreendedores angolanos.',
 }

@@ -43,7 +43,7 @@ export default function StepMovementLot() {
                             key={t.id}
                             onClick={() => setNewProductData({ lotId: t.id })}
                             className={`p-4 border rounded-lg cursor-pointer transition text-sm 
-                            ${newProductData?.lotId === t.id ? "border-primary bg-primary/10" : "border-gray-200"}`}
+                            ${newProductData?.lotId === t.id ? "border-primary bg-primary/10" : "border-border"}`}
                         >
                             #{t.id.substring(0, 8)} - <span className="font-medium">Custo:</span> {formatCurrency(t.unitCost)} - <span className="font-medium">Quantidade:</span> {t.quantity}
                         </div>

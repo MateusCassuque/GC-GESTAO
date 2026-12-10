@@ -26,7 +26,7 @@ export default function Hero() {
                 </motion.h1>
 
                 <p className="sm:text-lg text-muted-foreground">
-                    Tudo-Aqui é o sistema completo para vender em Angola — loja, clientes e gestão num só lugar.
+                    KShop é o sistema completo para vender em Angola — loja, clientes e gestão num só lugar.
                 </p>
 
                 <Button size="lg" className="text-lg px-8" asChild>

@@ -32,7 +32,7 @@ export default function StepMovementType() {
                         key={t.value}
                         onClick={() => setType(t.value as any)}
                         className={`p-4 border rounded-lg cursor-pointer transition
-          ${type === t.value ? "border-primary bg-primary/10" : "border-gray-200"}`}
+          ${type === t.value ? "border-primary bg-primary/10" : "border-border"}`}
                     >
                         {t.label}
                     </div>

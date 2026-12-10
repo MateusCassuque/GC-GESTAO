@@ -1,18 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-// Map de domínios para favicon
+// Mapa de domínios (host) para favicon
 const faviconMap: Record<string, string> = {
-    'https://gc-gestao.vercel.app/': '/favicons/www.ico',
-    'https://www.tudo-aqui.shop/': '/favicons/loja.ico',
-    'https://tudo-aqui.shop/': '/favicons/loja.ico',
+    'gc-gestao.vercel.app': '/favicons/www.ico',
+    'www.tudo-aqui.shop': '/favicons/loja.ico',
+    'tudo-aqui.shop': '/favicons/loja.ico',
 }
 
 export async function GET(req: NextRequest) {
-    const host = req.headers.get('host') || ''
-    const faviconPath = `https://${host}/${faviconMap[host]}` || `http://${host}/favicons/loja.ico`
-
-    console.log({ faviconPath, host })
+    const host = (req.headers.get('host') || '').split(':')[0]
+    const faviconPath = faviconMap[host] || '/icon.png'
 
     // Redireciona para o favicon correto
-    return NextResponse.redirect(faviconPath)
+    return NextResponse.redirect(new URL(faviconPath, `https://${host}`))
 }

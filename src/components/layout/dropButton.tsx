@@ -97,6 +97,8 @@ export const DropMenu: React.FC = () => {
             </>
           )}
 
+          <DropdownMenuSeparator />
+
           <DropdownMenuLabel className="text-muted-foreground text-xs font-medium">Sistema</DropdownMenuLabel>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
             <Tema isMobile />
@@ -140,14 +142,14 @@ export default function Topbar() {
 
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-white/10 bg-[#05070f]/70 px-3 backdrop-blur-2xl sm:px-5 lg:px-7">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background/70 px-3 backdrop-blur-2xl sm:px-5 lg:px-7 dark:border-white/10 dark:bg-[#05070f]/70">
       {/* linha divisória que desvanece nas pontas */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-sky-400/30 to-transparent" />
 
       {/* Marca (mobile) + título */}
       <div className="flex min-w-0 items-center gap-3 md:w-52 lg:w-60">
         <Link href={'/perfil'} className="flex shrink-0 items-center md:hidden" aria-label="KShop">
-          <KShopLogo compact />
+          <KShopLogo compact variant="auto" />
         </Link>
 
         <div className="min-w-0">

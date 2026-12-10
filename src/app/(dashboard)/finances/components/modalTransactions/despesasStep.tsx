@@ -28,7 +28,7 @@ export default function StepCategory() {
                             setStep(3)
                         }}
                         className={`p-4 border text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
-          ${newTransactionData?.expenseCategory === t.value ? "border-primary bg-primary/10" : "border-gray-200"}`}
+          ${newTransactionData?.expenseCategory === t.value ? "border-primary bg-primary/10" : "border-border"}`}
                     >
                         {t.label.toUpperCase()}
                     </div>

@@ -57,8 +57,11 @@ export function KShopLogo({
 }: {
     className?: string
     compact?: boolean
-    /** `dark` para superfícies escuras (wordmark branco) e `light` para superfícies claras. */
-    variant?: 'dark' | 'light'
+    /**
+     * `dark` para superfícies escuras (wordmark branco), `light` para superfícies
+     * claras e `auto` para seguir o tema activo (`text-foreground`).
+     */
+    variant?: 'dark' | 'light' | 'auto'
     gradientId?: string
 }) {
     return (
@@ -73,7 +76,15 @@ export function KShopLogo({
                     <span className="bg-gradient-to-br from-cyan-200 via-sky-400 to-blue-600 bg-clip-text text-transparent">
                         K
                     </span>
-                    <span className={variant === 'dark' ? 'text-white' : 'text-slate-900'}>Shop</span>
+                    <span
+                        className={cn(
+                            variant === 'dark' && 'text-white',
+                            variant === 'light' && 'text-slate-900',
+                            variant === 'auto' && 'text-foreground'
+                        )}
+                    >
+                        Shop
+                    </span>
                     <span className="absolute -right-2 top-0.5 size-1.5 rotate-45 rounded-[1px] bg-orange-500 shadow-[0_0_10px_rgba(255,122,0,0.9)]" />
                 </span>
             )}

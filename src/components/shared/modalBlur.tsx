@@ -35,13 +35,13 @@ export const ModalBluer: React.FC<ModalBluerProps> = ({ corpo, Icon, title, onCh
 
             {/* Painel */}
             <motion.div
-              className={`fixed top-0 ${position == 'end' ? 'right-0' : position == 'start' ? "left-0" : 'sm:left-[35%]'} h-full w-full ${size == 'medium' ? 'sm:w-xl' : size == 'large' ? 'sm:w-3xl' : 'sm:w-105'} bg-background shadow-2xl z-50 border-l border-zinc-200 dark:border-zinc-700 flex flex-col`}
+              className={`fixed top-0 ${position == 'end' ? 'right-0' : position == 'start' ? "left-0" : 'sm:left-[35%]'} h-full w-full ${size == 'medium' ? 'sm:w-xl' : size == 'large' ? 'sm:w-3xl' : 'sm:w-105'} bg-background shadow-2xl z-50 border-l border-border flex flex-col`}
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 20, stiffness: 250 }}
             >
-              <div className="flex items-center justify-between p-5 border-b border-zinc-200 dark:border-zinc-700">
+              <div className="flex items-center justify-between p-5 border-b border-border">
                 <h3 className="text-lg font-semibold text-primary flex items-center gap-2">
                   <Icon {...iconProps} className="w-5 h-5" /> {title}
                 </h3>

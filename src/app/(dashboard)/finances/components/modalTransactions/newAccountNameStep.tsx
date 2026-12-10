@@ -23,7 +23,7 @@ export default function NewAccountNameStep() {
                             setStep(6)
                         }}
                         className={`p-4 border overflow-auto text-sm text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
-                                    ${bankName === t ? "border-primary bg-primary/10" : "border-gray-200"}`}
+                                    ${bankName === t ? "border-primary bg-primary/10" : "border-border"}`}
                     >
 
                         {t.toUpperCase()}

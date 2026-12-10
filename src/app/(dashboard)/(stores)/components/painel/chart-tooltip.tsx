@@ -5,9 +5,19 @@ import { cn } from '@/lib/utils'
 
 type TooltipFormatter = (value: number, name?: string) => string
 
+interface TooltipPayloadItem {
+    color?: string
+    stroke?: string
+    fill?: string
+    value?: number | string
+    name?: string
+    dataKey?: string | number
+    payload?: { fill?: string }
+}
+
 interface ChartTooltipProps {
     active?: boolean
-    payload?: any[]
+    payload?: TooltipPayloadItem[]
     label?: string | number
     formatter?: TooltipFormatter
     labelFormatter?: (label: string | number) => string

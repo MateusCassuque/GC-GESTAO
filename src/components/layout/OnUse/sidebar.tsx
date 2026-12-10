@@ -54,7 +54,7 @@ export function Sidebar({ role, }: { role: string }) {
           className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/60 to-transparent"
         />
         <Link href="/" className="relative inline-flex w-fit" aria-label="KShop — início">
-          <KShopLogo />
+          <KShopLogo variant="auto" />
         </Link>
         <p className="relative text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
           Painel de gestão

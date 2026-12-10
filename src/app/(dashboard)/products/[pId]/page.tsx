@@ -133,7 +133,7 @@ export default function ProductIdPage() {
                         animate={{ opacity: 1 }}
                     >
 
-                        {/* [{ id: 'dsads', fileId: 'hjgdsf', url: '/images/tudoAqui.png', position: 1 }, { id: 'dsads', fileId: 'hjgdsf', url: '/images/tudoAqui.png', position: 2 }] */}
+                        {/* Placeholder de imagens de produto */}
 
                         {currentProduct?.productImages?.map(img => (
                             <div className="relative" key={img.id} onClick={(e) => {
@@ -144,7 +144,7 @@ export default function ProductIdPage() {
                                 <img
                                     key={img.fileId}
                                     className="not-sm:h-44 object-cover rounded-2xl shadow hover:shadow-none"
-                                    src={img.url || '/images/tudoAqui.png'}
+                                    src={img.url || '/images/kshop-mark.png'}
                                 />
                                 {/* {true && (
                                     <span className="absolute top-0 left-2 bg-red-500 text-white text-xs px-1 py-1 rounded">

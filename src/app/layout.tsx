@@ -48,7 +48,7 @@ export default async function RootLayout({
   const theme = themeMode === 'store' || themeMode === 'local' ? 'store' : 'app'
 
   return (
-    <html lang="pt-Ao" data-theme={theme} className={`dark ${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="pt-Ao" data-theme={theme} suppressHydrationWarning className={`dark ${GeistSans.variable} ${GeistMono.variable}`}>
       <head>
         <Head />
         <link rel="manifest" href="/manifest.json" />

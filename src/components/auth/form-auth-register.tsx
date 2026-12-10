@@ -58,7 +58,7 @@ export default function CadastroForm() {
             <FormItem>
               {/* <FormLabel>Nome completo</FormLabel> */}
               <InputWithIcon icon={User} placeholder="Nome completo" {...field}
-                not_edit className="" />
+                className="" />
               <FormMessage />
             </FormItem>
           )}
@@ -71,7 +71,7 @@ export default function CadastroForm() {
             <FormItem>
               {/* <FormLabel>Email</FormLabel> */}
               <InputWithIcon type="email" icon={Mail} placeholder="Seu e-mail" {...field}
-                not_edit className="" />
+                className="" />
               <FormMessage />
             </FormItem>
           )}
@@ -84,7 +84,7 @@ export default function CadastroForm() {
             <FormItem>
               {/* <FormLabel>Palavra-passe</FormLabel> */}
               <InputWithIcon icon={Lock} placeholder="Palavra Passe" type="password" {...field}
-                not_edit className="" password />
+                className="" password />
               <FormMessage />
             </FormItem>
           )}
@@ -99,7 +99,6 @@ export default function CadastroForm() {
               <SelectWithIcon
                 icon={UserPlus}
                 placeholder="Selecione o seu perfil"
-                not_edit
                 options={[
                   { value: "STORE_OWNER", label: "VENDEDOR" },
                   // { value: "STORE_STAFF", label: "STORE_STAFF" },

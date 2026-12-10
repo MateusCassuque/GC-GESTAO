@@ -31,15 +31,15 @@ export function ImageDropzone({ images, onAddImages, onRemoveImage }: ImageDropz
                 {...getRootProps()}
             >
                 <motion.div
-                    className={`border-2 border-dashed rounded-2xl p-6 cursor-pointer w-full h-60 transition-colors ${isDragActive ? 'border-primary bg-primary/10' : 'border-gray-300 bg-gray-50'
+                    className={`flex h-60 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${isDragActive ? 'border-primary bg-primary/10' : 'border-border bg-card/60 hover:border-primary/40 hover:bg-card'
                         }`}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, ease: 'easeOut' }}
                 >
                     <input {...getInputProps()} />
-                    <ImageIcon className="w-10 h-10 text-gray-400 mb-2" />
-                    <p className="text-gray-600 text-sm text-center">
+                    <ImageIcon className="mb-2 h-10 w-10 text-muted-foreground" />
+                    <p className="text-center text-sm text-muted-foreground">
                         {isDragActive ? 'Solte as imagens aqui…' : 'Arraste ou clique para adicionar imagens'}
                     </p>
                 </motion.div>
@@ -70,7 +70,7 @@ export function ImageDropzone({ images, onAddImages, onRemoveImage }: ImageDropz
                                 {image.file.type.startsWith('image/') ? (
                                     <img src={image.preview} alt="" className="object-cover w-full h-40" />
                                 ) : (
-                                    <div className="flex items-center justify-center h-40 bg-gray-100 text-sm">
+                                    <div className="flex h-40 items-center justify-center bg-muted text-sm">
                                         {image.file.name}
                                     </div>
                                 )}
@@ -83,7 +83,7 @@ export function ImageDropzone({ images, onAddImages, onRemoveImage }: ImageDropz
                                 </button>
 
                                 {image.progress > 0 && image.progress < 100 && (
-                                    <div className="absolute bottom-0 left-0 w-full h-2 bg-gray-200">
+                                    <div className="absolute bottom-0 left-0 h-2 w-full bg-muted">
                                         <motion.div
                                             className="h-2 bg-blue-600"
                                             initial={{ width: 0 }}

@@ -17,13 +17,13 @@ export const OnlineFreelancers = () => {
   //   : onlineUsers
 
   return (
-    <div className="rounded-xl shadow-lg bg-white dark:bg-zinc-900 p-6">
+    <div className="rounded-xl border border-border bg-card p-6 shadow-lg">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
+        <h2 className="text-lg font-semibold text-foreground">
           Online ({onlineUsers.length})
         </h2>
         <select
-          className="text-sm border border-zinc-300 rounded-md p-1"
+          className="text-sm border border-border rounded-md p-1"
           onChange={(e) =>
             setFilter(e.target.value || null)
           }
@@ -38,14 +38,14 @@ export const OnlineFreelancers = () => {
       </div>
 
       {/* {filteredUsers.length === 0 && (
-        <p className="text-sm text-zinc-500">Nenhum freelancer com esta categoria.</p>
+        <p className="text-sm text-muted-foreground">Nenhum freelancer com esta categoria.</p>
       )} */}
 
       <ul className="space-y-4">
         {onlineUsers.map((user) => (
           <li
             key={user.id}
-            className="flex items-center gap-4 border-b pb-3 border-zinc-200 dark:border-zinc-700"
+            className="flex items-center gap-4 border-b pb-3 border-border"
           >
             <Image
               src={user.avatar || '/default-avatar.png'}
@@ -55,11 +55,11 @@ export const OnlineFreelancers = () => {
               className="rounded-full"
             />
             <div className="flex-1">
-              <p className="font-medium text-zinc-800 dark:text-zinc-100">
+              <p className="font-medium text-foreground">
                 {user.name}
               </p>
-              <p className="text-xs text-zinc-500">{user.email}</p>
-              <p className="text-xs text-zinc-400 italic">
+              <p className="text-xs text-muted-foreground">{user.email}</p>
+              <p className="text-xs text-muted-foreground italic">
                 Online há
                 {/* {formatDistanceToNow(new Date(user.joinedAt), { addSuffix: false, locale: pt })} */}
               </p>
@@ -67,7 +67,7 @@ export const OnlineFreelancers = () => {
                 {/* {user.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                    className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground"
                   >
                     {skill}
                   </span>
@@ -82,7 +82,7 @@ export const OnlineFreelancers = () => {
                 Ver Perfil
               </button>
               <button
-                className="text-xs px-2 py-1 border text-zinc-700 dark:text-white rounded-md"
+                className="text-xs px-2 py-1 border border-border text-foreground rounded-md"
                 onClick={() => console.log('Abrir chat com', user.name)}
               >
                 Mensagem

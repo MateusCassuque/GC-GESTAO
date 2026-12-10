@@ -72,8 +72,8 @@ export const LoginForm: React.FC<ILonginProps> = ({ onPanding }) => {
           render={({ field }) => (
             <FormItem>
               {/* <FormLabel>Email</FormLabel> */}
-              <InputWithIcon type="email" icon={Mail} placeholder="Seu e-mail" {...field}  
-              not_edit className=""/>
+              <InputWithIcon type="email" icon={Mail} placeholder="Seu e-mail" {...field}
+              className=""/>
               <FormMessage />
             </FormItem>
           )}
@@ -85,8 +85,8 @@ export const LoginForm: React.FC<ILonginProps> = ({ onPanding }) => {
           render={({ field }) => (
             <FormItem>
               {/* <FormLabel>Palavra-passe</FormLabel> */}
-              <InputWithIcon icon={Lock} placeholder="Palavra Passe" type="password" {...field} password 
-              not_edit className="" />
+              <InputWithIcon icon={Lock} placeholder="Palavra Passe" type="password" {...field} password
+              className="" />
               <FormMessage />
             </FormItem>
           )}

@@ -52,7 +52,7 @@ export default function AutorizarStep() {
                             setId(t?.id || '')
                         }}
                         className={`p-4 border overflow-auto text-sm text-center rounded-lg cursor-pointer transition hover:bg-card-foreground hover:text-secondary
-                                    ${id === t?.id ? "border-primary bg-primary/10" : "border-gray-200"}`}
+                                    ${id === t?.id ? "border-primary bg-primary/10" : "border-border"}`}
                     >
 
                         {`Pedido #${t?.orderId?.substring(0, 8)} 

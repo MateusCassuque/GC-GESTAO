@@ -22,9 +22,9 @@ export default function ProductBuyBox({ product }: { product: IProduto }) {
 
 
     return (
-        <div className="sticky not-sm:border-none sm:mx-1 top-24 space-y-6 border sm:p-6 rounded-xl not-sm:max-w-md p-5">
+        <div className="sticky top-24 space-y-6 rounded-2xl border border-border/70 bg-card/70 p-5 backdrop-blur-sm not-sm:max-w-md not-sm:border-none not-sm:bg-transparent not-sm:backdrop-blur-none sm:mx-1 sm:p-6 dark:border-white/[0.07] dark:bg-white/[0.03]">
 
-            <h1 className="sm:text-2xl text-xl font-bold">
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
                 {product.name}
             </h1>
 

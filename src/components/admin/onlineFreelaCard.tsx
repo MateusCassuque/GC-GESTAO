@@ -9,13 +9,13 @@ export const OnlineFreelaCard = () => {
 
 
   return (
-    <div className="rounded-xl shadow-lg bg-white dark:bg-zinc-900 p-6">
-      <h2 className="text-lg font-semibold mb-4 text-zinc-800 dark:text-zinc-100">
+    <div className="rounded-xl border border-border bg-card p-6 shadow-lg">
+      <h2 className="text-lg font-semibold mb-4 text-foreground">
         Freelancers Online ({users.length})
       </h2>
 
       {users.length === 0 && (
-        <p className="text-sm text-zinc-500">Nenhum freelancer online agora.</p>
+        <p className="text-sm text-muted-foreground">Nenhum freelancer online agora.</p>
       )}
 
       <ul className="space-y-3">
@@ -30,11 +30,11 @@ export const OnlineFreelaCard = () => {
             />
 
             <div>
-              <p className="font-medium text-zinc-800 dark:text-zinc-100">
+              <p className="font-medium text-foreground">
                 {user.name}
               </p>
 
-              <p className="text-xs text-zinc-500">{user.email}</p>
+              <p className="text-xs text-muted-foreground">{user.email}</p>
             </div>
             <span className="ml-auto w-2 h-2 rounded-full bg-green-500 animate-pulse" />
           </li>

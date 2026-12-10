@@ -72,8 +72,11 @@ export const StoreDropMenu: React.FC = () => {
               <DropdownMenuSeparator />
             </>
           )}
-          <DropdownMenuLabel>Sistema</DropdownMenuLabel>
-          <DropdownMenuItem><Tema isMobile /> </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel className="text-muted-foreground text-xs font-medium">Sistema</DropdownMenuLabel>
+          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+            <Tema isMobile />
+          </DropdownMenuItem>
           {currentUser?.id
             ?
             <DropdownMenuItem asChild>
@@ -117,13 +120,13 @@ export default function StoreTopbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/10 bg-[#05070f]/80 px-4 backdrop-blur-2xl md:px-6">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-2xl md:px-6 dark:border-white/10 dark:bg-[#05070f]/80">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-sky-400/40 to-transparent" />
 
         <Link href={'/store/products'} className="flex min-w-0 items-center gap-3">
-          <KShopLogo />
+          <KShopLogo variant="auto" />
           {currentStoreSlug?.name ? (
-            <span className="hidden max-w-48 truncate border-l border-white/10 pl-3 text-sm font-medium text-slate-300 sm:block">
+            <span className="hidden max-w-48 truncate border-l border-border pl-3 text-sm font-medium text-muted-foreground sm:block dark:border-white/10 dark:text-slate-300">
               {currentStoreSlug.name}
             </span>
           ) : null}

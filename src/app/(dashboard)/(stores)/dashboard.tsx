@@ -1,76 +1,79 @@
 'use client'
 
-import { StatusPieChart } from './components/StatusPieChart'
-import { TopProductsTable } from './components/TopProductsTable'
-import { TopCustomersTable } from './components/TopCustomersTable'
-import { UsersByRoleTable } from './components/UsersByRoleTable'
-import { useFinance, useStore, useUserStore } from '@/store'
-import { useDashboardStore } from '@/store/stock/dashboard-store'
 import { useEffect, useState } from 'react'
-import { useOrderModal } from '@/store/orderModalStore'
-import SettingsPage from '../settings/page'
-import { DashboardSkeleton } from './components/DashboardSkeleton'
-import FinaceRelatorio from '../finances/components/relatorios'
-import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { Copy, CopyCheck, Eye, Store } from 'lucide-react'
-import { TopDeliveriesTable } from './components/topDelivereisTable'
-import { RecentOrdersTable } from './components/recentOrdersTable'
-import { Badge } from '@/components/ui/badge'
-import { PageHeader } from '@/components/layout/PageHeader'
-import { formatDate } from '@/lib/utils'
-import { PlanModal } from './components/OrderModal/OrderModal'
+import { useFinance, useStore, useUserStore } from '@/store'
+import { useDashboardStore } from '@/store/stock/dashboard-store'
+import { useOrderModal } from '@/store/orderModalStore'
 import { usePlanModal } from '@/store/plan'
-import DashboardPageTest from './components/painel'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { formatDate } from '@/lib/utils'
+import SettingsPage from '../settings/page'
+import { DashboardSkeleton } from './components/DashboardSkeleton'
+import { PlanModal } from './components/OrderModal/OrderModal'
 import TopDashboard from './components/painel'
-
 
 export default function DashboardPage({ storeId }: { storeId?: string }) {
     const { KPI, loading, fetchKpis } = useDashboardStore()
-    const { loadCustomers, loadProducts } = useOrderModal()
+    const { loadCustomers, loadProducts, loadDeliverys } = useOrderModal()
     const { fetchKPI } = useFinance()
-    const { loadDeliverys } = useOrderModal()
     const [copy, setCopy] = useState(false)
+    const [host, setHost] = useState('')
 
-    const baseUrl = window.location.host.split('/')
     const { currentStore, currentStoreSlug } = useStore()
     const { currentUser } = useUserStore()
     const { openCreateModal } = usePlanModal()
 
+    const admin = currentUser?.role === 'ADMIN'
+    const activeStoreId = admin && storeId ? storeId : currentStore?.id
+
+    // Lido apenas no cliente, para evitar divergências na hidratação.
+    useEffect(() => {
+        if (typeof window !== 'undefined') setHost(window.location.host)
+    }, [])
+
+    const baseUrl = host.split('/')
+
     const planStatus = currentStore?.subscriptions?.status || currentStoreSlug?.subscriptions?.status
     const plan = currentStore?.subscriptions?.plan || currentStoreSlug?.subscriptions?.plan
-    const admin = currentUser?.role === 'ADMIN'
 
     useEffect(() => {
-        if (currentStore?.id) {
-            fetchKPI(currentStore.id)
-            loadCustomers(currentStore.id)
-            loadProducts(currentStore.id)
-        } else if (admin && storeId) {
-            fetchKPI(storeId)
-            loadCustomers(storeId)
-            loadProducts(storeId)
-            fetchKpis(storeId)
-            loadDeliverys(storeId)
+        if (!activeStoreId) return
+
+        fetchKPI(activeStoreId)
+        loadCustomers(activeStoreId)
+        loadProducts(activeStoreId)
+
+        if (admin) {
+            fetchKpis(activeStoreId)
+            loadDeliverys(activeStoreId)
         }
-
-    }, [currentStore, currentUser, storeId])
-
-
+    }, [
+        activeStoreId,
+        admin,
+        fetchKPI,
+        loadCustomers,
+        loadProducts,
+        fetchKpis,
+        loadDeliverys,
+    ])
 
     if (!currentUser?.storeId && !admin) return <SettingsPage />
-    if (loading) return <div className="mx-auto max-w-7xl py-6"><DashboardSkeleton /></div>
 
     return (
         <>
             <div className="mx-auto max-w-7xl space-y-5">
                 <PageHeader
                     icon={Store}
+                    eyebrow="Visão geral"
                     title={currentStore?.name || currentStoreSlug?.name || 'Dashboard'}
                     badge={
                         <Link href={`/payments/${currentStore?.id || currentStoreSlug?.id || ''}/store`}>
-                            <Badge variant={(planStatus === 'ACTIVE' ? 'outline' : 'destructive')}>
-                                <p className={`${planStatus === 'ACTIVE' ? 'text-muted-foreground' : 'text-white'}`}>
+                            <Badge variant={planStatus === 'ACTIVE' ? 'outline' : 'destructive'}>
+                                <p className={planStatus === 'ACTIVE' ? 'text-muted-foreground' : 'text-white'}>
                                     Plano {plan?.name} · {planStatus === 'PAST_DUE' ? 'Suspenso' : planStatus?.toLowerCase()}
                                 </p>
                             </Badge>
@@ -137,26 +140,13 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
                     </p>
                 ) : null}
 
-                {KPI ? <TopDashboard data={KPI} /> : null}
-
-                {/* Relatórios */}
-                {/* <FinaceRelatorio storeId={storeId} /> */}
-
-                {/* Principais Entregadores */}
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <RecentOrdersTable orders={KPI?.deliveries.entregas} />
-                    <TopDeliveriesTable deliveryMans={KPI?.deliveries.topDelivers || []} />
-                </div>
-
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <StatusPieChart data={KPI?.sales.data?.ordersByStatus || []} />
-                    <TopProductsTable products={KPI?.sales.data?.salesProducts || []} />
-                </div>
-
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <TopCustomersTable customers={KPI?.customers.topCustomer || []} />
-                    <UsersByRoleTable users={KPI?.users.users || []} />
-                </div>
+                {loading && !KPI ? (
+                    <DashboardSkeleton />
+                ) : KPI ? (
+                    <TopDashboard data={KPI} />
+                ) : (
+                    <DashboardSkeleton />
+                )}
             </div>
             <PlanModal />
         </>

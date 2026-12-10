@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 
-const stores = ['Dza-Tudo', 'Sara Store', 'Kodeza', 'Casa Nova', 'Freela AO']
+const stores = ['Dza-Tudo', 'Sara Store', 'Kodeza', 'Casa Nova', 'Ndala Store']
 
 const stats = [
     { value: '+120', label: 'lojas activas' },

@@ -129,7 +129,7 @@ export default function ImagesShow({ images, owner }: IImagesShowProps) {
                 <div>
                     <Image
                         src='/placeholder.png'
-                        alt='Logo da CG'
+                        alt='Imagem KShop'
                         className="object-cover rounded-md cursor-pointer"
                         onClick={() => setIsExpanded(true)}
                         width={400} height={300}

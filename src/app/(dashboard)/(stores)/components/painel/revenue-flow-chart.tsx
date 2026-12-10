@@ -13,8 +13,7 @@ import {
 } from 'recharts'
 import { ChartArea, TrendingDown, TrendingUp } from 'lucide-react'
 import { SectionCard } from '@/components/layout/SectionCard'
-import { formatCurrency } from '@/lib/utils'
-import { cn } from '@/lib/utils'
+import { formatCurrency, cn } from '@/lib/utils'
 import { ChartTooltip } from './chart-tooltip'
 import { formatCompactNumber } from './chart-utils'
 

@@ -126,7 +126,7 @@ export const ShowUser: React.FC<UserActionsProps> = ({userId}) => {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.25 }}
-                    className="bg-white dark:bg-slate-800 rounded-md p-6 shadow-lg w-full mx-auto"
+                    className="mx-auto w-full rounded-xl border border-border bg-card p-6 shadow-lg"
                 >
                     <DialogHeader className='w-full border-b p-3 mb-10'>
                         <DialogTitle>{mode === 'Edit' ? <div className='flex gap-2 items-center'><UserPen />Editar Registro 📝</div>

@@ -17,7 +17,7 @@ const statusOptions = [
     { value: 'CONFIRMADA', label: 'Confirmada', color: 'bg-blue-100 text-blue-800' },
     { value: 'EM_PREPARACAO', label: 'Em Preparação', color: 'bg-purple-100 text-purple-800' },
     { value: 'PRONTA', label: 'Pronta', color: 'bg-green-100 text-green-800' },
-    { value: 'EM_ENTREGA', label: 'Em Entrega', color: 'bg-indigo-100 text-indigo-800' },
+    { value: 'EM_ENTREGA', label: 'Em Entrega', color: 'bg-primary/15 text-primary' },
     { value: 'ENTREGUE', label: 'Entregue', color: 'bg-green-100 text-green-800' },
     { value: 'CANCELADA', label: 'Cancelada', color: 'bg-red-100 text-red-800' }
 ]
@@ -73,14 +73,14 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
     ].filter(Boolean).length
 
     return (
-        <div className="bg-white rounded-lg shadow p-4 space-y-4">
+        <div className="bg-card rounded-lg shadow p-4 space-y-4">
             {/* Barra de filtros */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                    <FunnelIcon className="h-5 w-5 text-gray-400" />
-                    <h3 className="text-sm font-medium text-gray-700">Filtros</h3>
+                    <FunnelIcon className="h-5 w-5 text-muted-foreground" />
+                    <h3 className="text-sm font-medium text-foreground">Filtros</h3>
                     {activeFiltersCount > 0 && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary/15 text-primary">
                             {activeFiltersCount} ativo{activeFiltersCount > 1 ? 's' : ''}
                         </span>
                     )}
@@ -88,7 +88,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
 
                 <button
                     onClick={clearFilters}
-                    className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700"
+                    className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
                 >
                     <ArrowPathIcon className="h-4 w-4 mr-1" />
                     Limpar filtros
@@ -99,11 +99,11 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {/* Filtro por Status */}
                 <div className="space-y-1">
-                    <label className="block text-xs font-medium text-gray-500">
+                    <label className="block text-xs font-medium text-muted-foreground">
                         Status
                     </label>
                     <Menu as="div" className="relative">
-                        <Menu.Button className="w-full inline-flex items-center justify-between px-3 py-2 border border-gray-300 rounded-md bg-white text-sm text-gray-700 hover:bg-gray-50">
+                        <Menu.Button className="w-full inline-flex items-center justify-between px-3 py-2 border border-border rounded-md bg-card text-sm text-foreground hover:bg-accent">
                             <span className="truncate">
                                 {selectedStatus.length === 0
                                     ? 'Todos os status'
@@ -111,7 +111,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                                         ? statusOptions.find(s => s.value === selectedStatus[0])?.label
                                         : `${selectedStatus.length} selecionados`}
                             </span>
-                            <ChevronDownIcon className="h-4 w-4 text-gray-400" />
+                            <ChevronDownIcon className="h-4 w-4 text-muted-foreground" />
                         </Menu.Button>
 
                         <Transition
@@ -123,7 +123,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                             leaveFrom="transform opacity-100 scale-100"
                             leaveTo="transform opacity-0 scale-95"
                         >
-                            <Menu.Items className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md py-1 text-sm max-h-60 overflow-auto">
+                            <Menu.Items className="absolute z-10 mt-1 w-full bg-card shadow-lg rounded-md py-1 text-sm max-h-60 overflow-auto">
                                 {statusOptions.map((status) => (
                                     <Menu.Item key={status.value}>
                                         {({ active }) => (
@@ -135,7 +135,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                                                             : [...prev, status.value]
                                                     )
                                                 }}
-                                                className={`px-3 py-2 cursor-pointer flex items-center justify-between ${active ? 'bg-gray-100' : ''
+                                                className={`px-3 py-2 cursor-pointer flex items-center justify-between ${active ? 'bg-muted' : ''
                                                     }`}
                                             >
                                                 <div className="flex items-center space-x-2">
@@ -143,7 +143,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                                                         type="checkbox"
                                                         checked={selectedStatus.includes(status.value)}
                                                         onChange={() => { }}
-                                                        className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                                        className="rounded border-border text-primary focus:ring-primary"
                                                     />
                                                     <span className={`px-2 py-0.5 rounded-full text-xs ${status.color}`}>
                                                         {status.label}
@@ -160,17 +160,17 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
 
                 {/* Filtro por Período */}
                 <div className="space-y-1">
-                    <label className="block text-xs font-medium text-gray-500">
+                    <label className="block text-xs font-medium text-muted-foreground">
                         Período
                     </label>
                     <Listbox value={selectedPeriod} onChange={setSelectedPeriod}>
                         <div className="relative">
-                            <Listbox.Button className="w-full inline-flex items-center justify-between px-3 py-2 border border-gray-300 rounded-md bg-white text-sm text-gray-700 hover:bg-gray-50">
+                            <Listbox.Button className="w-full inline-flex items-center justify-between px-3 py-2 border border-border rounded-md bg-card text-sm text-foreground hover:bg-accent">
                                 <span className="flex items-center">
-                                    <CalendarIcon className="h-4 w-4 text-gray-400 mr-2" />
+                                    <CalendarIcon className="h-4 w-4 text-muted-foreground mr-2" />
                                     {periodOptions.find(p => p.value === selectedPeriod)?.label}
                                 </span>
-                                <ChevronDownIcon className="h-4 w-4 text-gray-400" />
+                                <ChevronDownIcon className="h-4 w-4 text-muted-foreground" />
                             </Listbox.Button>
 
                             <Transition
@@ -179,13 +179,13 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                                 leaveFrom="opacity-100"
                                 leaveTo="opacity-0"
                             >
-                                <Listbox.Options className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md py-1 text-sm">
+                                <Listbox.Options className="absolute z-10 mt-1 w-full bg-card shadow-lg rounded-md py-1 text-sm">
                                     {periodOptions.map((option) => (
                                         <Listbox.Option
                                             key={option.value}
                                             value={option.value}
                                             className={({ active }) =>
-                                                `relative cursor-default select-none py-2 px-3 ${active ? 'bg-indigo-600 text-white' : 'text-gray-900'
+                                                `relative cursor-default select-none py-2 px-3 ${active ? 'bg-primary text-white' : 'text-foreground'
                                                 }`
                                             }
                                         >
@@ -202,7 +202,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                 {selectedPeriod === 'custom' && (
                     <>
                         <div className="space-y-1">
-                            <label className="block text-xs font-medium text-gray-500">
+                            <label className="block text-xs font-medium text-muted-foreground">
                                 Data Inicial
                             </label>
                             <input
@@ -212,12 +212,12 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                                     ...prev,
                                     start: e.target.value
                                 }))}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                className="w-full px-3 py-2 border border-border rounded-md text-sm"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="block text-xs font-medium text-gray-500">
+                            <label className="block text-xs font-medium text-muted-foreground">
                                 Data Final
                             </label>
                             <input
@@ -227,7 +227,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                                     ...prev,
                                     end: e.target.value
                                 }))}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                className="w-full px-3 py-2 border border-border rounded-md text-sm"
                             />
                         </div>
                     </>
@@ -238,7 +238,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                     <div className="flex items-end">
                         <button
                             onClick={applyFilters}
-                            className="w-full px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-700"
+                            className="w-full px-4 py-2 bg-primary text-white rounded-md text-sm hover:bg-primary/90"
                         >
                             Aplicar
                         </button>
@@ -254,7 +254,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                         return (
                             <span
                                 key={status}
-                                className="inline-flex items-center px-2 py-1 rounded-md text-xs bg-gray-100 text-gray-700"
+                                className="inline-flex items-center px-2 py-1 rounded-md text-xs bg-muted text-foreground"
                             >
                                 {option?.label}
                                 <button
@@ -262,7 +262,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                                         setSelectedStatus(prev => prev.filter(s => s !== status))
                                         setTimeout(() => applyFilters(), 0)
                                     }}
-                                    className="ml-1 text-gray-400 hover:text-gray-600"
+                                    className="ml-1 text-muted-foreground hover:text-muted-foreground"
                                 >
                                     <XMarkIcon className="h-3 w-3" />
                                 </button>
@@ -271,14 +271,14 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                     })}
 
                     {selectedPeriod !== 'today' && selectedPeriod !== 'custom' && (
-                        <span className="inline-flex items-center px-2 py-1 rounded-md text-xs bg-gray-100 text-gray-700">
+                        <span className="inline-flex items-center px-2 py-1 rounded-md text-xs bg-muted text-foreground">
                             {periodOptions.find(p => p.value === selectedPeriod)?.label}
                             <button
                                 onClick={() => {
                                     setSelectedPeriod('today')
                                     applyFilters()
                                 }}
-                                className="ml-1 text-gray-400 hover:text-gray-600"
+                                className="ml-1 text-muted-foreground hover:text-muted-foreground"
                             >
                                 <XMarkIcon className="h-3 w-3" />
                             </button>
@@ -286,7 +286,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                     )}
 
                     {customDateRange.start && (
-                        <span className="inline-flex items-center px-2 py-1 rounded-md text-xs bg-gray-100 text-gray-700">
+                        <span className="inline-flex items-center px-2 py-1 rounded-md text-xs bg-muted text-foreground">
                             {new Date(customDateRange.start).toLocaleDateString()}
                             {customDateRange.end && ` - ${new Date(customDateRange.end).toLocaleDateString()}`}
                             <button
@@ -295,7 +295,7 @@ export function OrderFilters({ storeId }: OrderFiltersProps) {
                                     setSelectedPeriod('today')
                                     applyFilters()
                                 }}
-                                className="ml-1 text-gray-400 hover:text-gray-600"
+                                className="ml-1 text-muted-foreground hover:text-muted-foreground"
                             >
                                 <XMarkIcon className="h-3 w-3" />
                             </button>

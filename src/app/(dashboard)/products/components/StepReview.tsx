@@ -92,7 +92,7 @@ export default function StepReview() {
     return (
         <>
             <div className={`my-4 overflow-auto`}>
-                <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-800 space-y-2 not-sm:my-10 not-sm:text-sm">
+                <div className="space-y-2 rounded-lg border border-border bg-card p-4 not-sm:my-10 not-sm:text-sm">
                     <h3 className="text-2xl text-center font-medium" >{'Resumo'.toUpperCase()}</h3>
                     <p className="border-b p-2 flex justify-between">Produto: &nbsp; <span className={``}>
                         {newProductData?.name || product?.name}

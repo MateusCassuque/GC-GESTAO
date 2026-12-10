@@ -32,18 +32,26 @@ export default function StorePage() {
         <div className="min-h-screen bg-background text-foreground">
 
             {/* Header da Loja */}
-            <div className="relative h-64 w-full overflow-hidden border-b border-white/10 md:h-96">
-                <img
-                    src={currentStoreSlug?.logo || '/images/kshop-mark.png'}
-                    alt={`Banner da loja ${currentStoreSlug?.name}`}
-                    className="h-full w-full object-cover opacity-60"
-                />
-                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-[#05070f]/60 to-transparent" />
-                <div aria-hidden className="absolute -right-20 top-10 size-64 rounded-full bg-sky-500/20 blur-[100px]" />
+            <div className="relative h-56 w-full overflow-hidden border-b border-white/10 md:h-72">
+                <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_120%_at_15%_0%,rgba(14,165,233,0.30),transparent_60%)]" />
+                <div aria-hidden className="brand-grid absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+                <div aria-hidden className="absolute -right-16 top-8 size-64 rounded-full bg-sky-500/20 blur-[110px]" />
+                <div aria-hidden className="absolute -left-16 bottom-0 size-56 rounded-full bg-orange-500/15 blur-[110px]" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#05070f] via-[#05070f]/30 to-transparent" />
 
-                <div className="absolute bottom-6 left-6 right-6">
-                    <h1 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">{currentStoreSlug?.name}</h1>
-                    <p className="mt-1 text-sm italic text-slate-400">NIF: {currentStoreSlug?.nif}</p>
+                <div className="absolute inset-x-6 bottom-6 flex items-center gap-4">
+                    <div className="size-16 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-1 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:size-20">
+                        <img
+                            src={currentStoreSlug?.logo || '/images/kshop-mark.png'}
+                            alt={`Logotipo de ${currentStoreSlug?.name}`}
+                            className="size-full rounded-xl object-cover"
+                        />
+                    </div>
+
+                    <div className="min-w-0">
+                        <h1 className="truncate text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">{currentStoreSlug?.name}</h1>
+                        <p className="mt-0.5 text-xs italic text-slate-400 sm:text-sm">NIF: {currentStoreSlug?.nif}</p>
+                    </div>
                 </div>
             </div>
 
@@ -131,7 +139,7 @@ export default function StorePage() {
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -100 }}
                         transition={{ duration: 0.5 }}
-                        className="flex flex-col md:flex-row items-center justify-center bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 gap-6"
+                        className="flex flex-col items-center justify-center gap-6 rounded-2xl border border-border bg-card p-6 shadow-lg md:flex-row"
                     >
                         <img
                             src={currentStoreSlug.products[index].productImages[0].url || '/default-product.jpg'}

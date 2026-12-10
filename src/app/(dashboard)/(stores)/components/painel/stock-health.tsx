@@ -9,8 +9,7 @@ import {
     PackageSearch,
 } from 'lucide-react'
 import { SectionCard } from '@/components/layout/SectionCard'
-import { formatCurrency } from '@/lib/utils'
-import { cn } from '@/lib/utils'
+import { formatCurrency, cn } from '@/lib/utils'
 
 export interface StockSummary {
     totalProducts?: number
@@ -145,10 +144,10 @@ export function StockHealth({ stock, className }: StockHealthProps) {
                 <div className="flex h-52 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center">
                     <PackageSearch className="size-7 text-muted-foreground/50" />
                     <p className="text-sm font-medium text-muted-foreground">
-                        Sem produtos no inventário
+                        Sem dados de stock
                     </p>
                     <p className="max-w-xs text-xs text-muted-foreground/70">
-                        Adicione produtos para acompanhar o stock e a reposição.
+                        Adicione produtos para acompanhar o inventário e a reposição.
                     </p>
                 </div>
             )}

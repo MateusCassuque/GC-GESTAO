@@ -16,12 +16,12 @@ export function StockTableSkeleton({ rows = 5 }) {
             <TableBody>
                 {Array.from({ length: rows }).map((_, i) => (
                     <TableRow key={i}>
-                        <TableCell><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 animate-pulse" /></TableCell>
-                        <TableCell><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24 animate-pulse" /></TableCell>
-                        <TableCell><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-20 animate-pulse" /></TableCell>
-                        <TableCell><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-16 animate-pulse" /></TableCell>
-                        <TableCell><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-16 animate-pulse" /></TableCell>
-                        <TableCell><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-20 animate-pulse" /></TableCell>
+                        <TableCell><div className="h-4 bg-muted rounded w-32 animate-pulse" /></TableCell>
+                        <TableCell><div className="h-4 bg-muted rounded w-24 animate-pulse" /></TableCell>
+                        <TableCell><div className="h-4 bg-muted rounded w-20 animate-pulse" /></TableCell>
+                        <TableCell><div className="h-4 bg-muted rounded w-16 animate-pulse" /></TableCell>
+                        <TableCell><div className="h-4 bg-muted rounded w-16 animate-pulse" /></TableCell>
+                        <TableCell><div className="h-4 bg-muted rounded w-20 animate-pulse" /></TableCell>
                     </TableRow>
                 ))}
             </TableBody>
