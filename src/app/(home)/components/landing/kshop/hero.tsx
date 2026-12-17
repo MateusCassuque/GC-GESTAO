@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowRight, BadgeCheck, Check, PlayCircle, ShieldCheck, Sparkles } from 'lucide-react'
 import { DashboardMock } from './mock'
+import { KShopStarfield } from './starfield'
 
 const trust = ['Sem cartão de crédito', 'Pronto em 5 minutos', 'Suporte em português']
 
@@ -12,19 +13,14 @@ export function KShopHero() {
         <section className="relative overflow-hidden pt-32 pb-16 sm:pt-36 lg:pt-44 lg:pb-24">
             {/* fundo */}
             <div aria-hidden className="pointer-events-none absolute inset-0">
-                <div
-                    className="absolute inset-0"
-                    style={{
-                        backgroundImage:
-                            'linear-gradient(to right, rgba(148,163,184,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.10) 1px, transparent 1px)',
-                        backgroundSize: '58px 58px',
-                        maskImage: 'radial-gradient(ellipse 75% 55% at 50% 0%, black 35%, transparent 100%)',
-                        WebkitMaskImage: 'radial-gradient(ellipse 75% 55% at 50% 0%, black 35%, transparent 100%)',
-                    }}
-                />
                 <div className="absolute -top-40 left-1/2 h-[34rem] w-[54rem] -translate-x-1/2 rounded-full bg-sky-500/10 blur-[120px] dark:bg-sky-500/20" />
-                <div className="absolute -top-24 right-0 h-72 w-72 rounded-full bg-cyan-400/[0.07] blur-[100px] dark:bg-cyan-400/10" />
+                <div className="absolute -top-24 right-0 h-72 w-72 rounded-full bg-cyan-400/[0.07] blur-[100px] dark:bg-cyan-500/15" />
                 <div className="absolute top-40 left-0 h-64 w-64 rounded-full bg-orange-500/[0.07] blur-[100px] dark:bg-orange-500/10" />
+
+                <KShopStarfield className="[mask-image:radial-gradient(ellipse_95%_82%_at_50%_28%,black_32%,transparent_100%)] [-webkit-mask-image:radial-gradient(ellipse_95%_82%_at_50%_28%,black_32%,transparent_100%)]" />
+
+                {/* desvanece suavemente para o fundo da página */}
+                <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-background" />
             </div>
 
             <div className="relative mx-auto max-w-7xl px-5 sm:px-6">
