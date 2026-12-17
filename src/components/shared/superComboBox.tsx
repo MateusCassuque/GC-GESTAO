@@ -62,7 +62,7 @@ export function POSProductSelector({ products, onChange }: Props) {
 
     const selectedItem = createOrderData?.items ? createOrderData.items[0] : undefined
     const selectedLot = selectedItem ?
-        products.find(pr => { pr.id === selectedItem.productId })?.lots.find(lt => lt.id === selectedItem.lotId)
+        products.find((pr) => pr.id === selectedItem.productId)?.lots.find((lt) => lt.id === selectedItem.lotId)
         : undefined
 
 
@@ -78,9 +78,9 @@ export function POSProductSelector({ products, onChange }: Props) {
         p.lots.reduce((acc, l) => acc + l.quantity, 0)
 
     const subtotal = useMemo(() => {
-        if (!lot) return 0
+        if (!lot) return selectedItem ? selectedItem.quantity * selectedItem.price : 0
         return selectedItem ? selectedItem.quantity * selectedItem.price : quantity * lot.sallerPrice
-    }, [quantity, lot])
+    }, [quantity, lot, selectedItem])
 
     function handleQuantity(value: number) {
         if (!lot) return

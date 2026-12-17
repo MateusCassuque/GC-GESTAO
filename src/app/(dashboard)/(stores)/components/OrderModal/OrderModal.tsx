@@ -1,13 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { OrderSteps } from './components/OrderSteps'
 import { PlanStep } from './components/PlanStep'
 import { ReviewStep } from './components/ReviewStep'
-import { useOrderModal } from '@/store/orderModalStore'
 import { useStore } from '@/store'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePlanModal } from '@/store/plan'
@@ -32,12 +31,10 @@ interface IOrderModal {
 }
 
 export function PlanModal({ onClose }: IOrderModal) {
-    // Usando o novo store
     const {
         isOpen,
         mode,
         step,
-        editingPlan,
         direction,
         setStep,
         setDirection,
@@ -45,41 +42,37 @@ export function PlanModal({ onClose }: IOrderModal) {
     } = usePlanModal()
 
     const { currentStore, currentStoreSlug } = useStore()
-
+    const storeName = currentStore?.name || currentStoreSlug?.name
+    const isUpdate = mode === 'edit'
 
     // Reset ao abrir
     useEffect(() => {
-        if (isOpen) {
-            if (mode === 'view' && editingPlan) {
-                setStep(2)
-
-            }  else { setStep(1) }
-
-            setDirection(1)
-        }
-    }, [isOpen, mode, editingPlan])
+        if (!isOpen) return
+        setStep(1)
+        setDirection(1)
+    }, [isOpen, setStep, setDirection])
 
     return (
         <Dialog open={isOpen} onOpenChange={() => onClose ? onClose() : closeModal()}>
-            <DialogContent className={`sm:max-w-3xl p-0 gap-0 overflow-hidden ${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' : ''} bg-card`}>
-                {(mode != 'view') && <>
-                    <DialogHeader className="p-6 pb-0">
-                        <DialogTitle className="text-2xl">
-                            {mode === 'edit' ? 'Editar Pedido' : 'Novo Pedido'}
-                        </DialogTitle>
-                        <DialogDescription>
-                            Preencha as informações abaixo para {mode === 'edit' ? 'atualizar a' : 'criar uma nova'} Subscrição
-                        </DialogDescription>
-                    </DialogHeader>
+            <DialogContent className="sm:max-w-3xl rounded-2xl p-0 gap-0 overflow-hidden bg-card">
+                <DialogHeader className="p-6 pb-0">
+                    <DialogTitle className="text-2xl">
+                        {isUpdate ? 'Actualizar Plano' : 'Registar Plano'}
+                    </DialogTitle>
+                    <DialogDescription>
+                        {isUpdate
+                            ? `Escolha o novo plano de assinatura${storeName ? ` para ${storeName}` : ''}`
+                            : 'Escolha o plano ideal para começar a usar o sistema'}
+                    </DialogDescription>
+                </DialogHeader>
 
-                    <div className="px-6 pt-4">
-                        <OrderSteps currentStep={step} />
-                    </div>
+                <div className="px-6 pt-4">
+                    <OrderSteps currentStep={step} />
+                </div>
 
-                    <Separator className="mt-4" />
-                </>}
+                <Separator className="mt-4" />
 
-                <ScrollArea className={`${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' : 'max-h-[60vh]'}`}>
+                <ScrollArea className="max-h-[60vh]">
                     <div className="p-4">
                         <AnimatePresence mode="wait" custom={direction}>
                             <motion.div
@@ -92,7 +85,7 @@ export function PlanModal({ onClose }: IOrderModal) {
                                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
                             >
                                 {step === 1 && (
-                                    <PlanStep/>
+                                    <PlanStep />
                                 )}
 
                                 {step === 2 && (

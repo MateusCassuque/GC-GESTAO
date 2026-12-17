@@ -6,85 +6,117 @@ import { CriptPassword } from '@/lib/criptPass'
 import { prisma } from '@/lib/prisma'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { OrderFormData } from '@/types'
-import { DeliveryStatus, OrderStatus, StockHistoryReason, TransactionState, UserRole } from '@prisma/client'
-import { subDays, subMonths, addDays, addMonths } from 'date-fns'
+import { DeliveryStatus, OrderStatus, Prisma, StockHistoryReason, TransactionState, UserRole } from '@prisma/client'
+import {
+    subDays,
+    addDays,
+    addMonths,
+    startOfDay,
+    endOfDay,
+    startOfWeek,
+    endOfWeek,
+    startOfMonth,
+    endOfMonth,
+    isValid,
+} from 'date-fns'
 import { revalidatePath } from 'next/cache'
 
 
-export async function getOrders(storeId: string, status?: OrderStatus, deliveredAt?: string, cursor?: string, page?: number) {
-    const agora = new Date()
+const ORDERS_PAGE_SIZE = 6
 
-    const hoje = new Date(agora).toISOString()
-    const amanha = addDays(hoje, 1)
+function buildDeliveredAtFilter(deliveredAt: string | undefined, now: Date): Prisma.DateTimeNullableFilter | undefined {
+    const today = { gte: startOfDay(now), lte: endOfDay(now) }
 
-    const semanaPassada = subDays(hoje, 7).toISOString()
-    const estaSemana = addDays(hoje, 7).toISOString()
+    if (!deliveredAt) return today
 
-    const mesPassado = subMonths(hoje, 1).toISOString()
-    const esteMes = addMonths(hoje, 1).toISOString()
+    switch (deliveredAt) {
+        case 'all':
+            return undefined
+        case 'today':
+            return today
+        case 'yesterday': {
+            const day = subDays(now, 1)
+            return { gte: startOfDay(day), lte: endOfDay(day) }
+        }
+        case 'tomorrow': {
+            const day = addDays(now, 1)
+            return { gte: startOfDay(day), lte: endOfDay(day) }
+        }
+        case 'week':
+            return {
+                gte: startOfWeek(now, { weekStartsOn: 1 }),
+                lte: endOfWeek(now, { weekStartsOn: 1 }),
+            }
+        case 'month':
+            return {
+                gte: startOfMonth(now),
+                lte: endOfMonth(now),
+            }
+        case 'future':
+            return { gte: today.gte, lte: endOfDay(addDays(now, 7)) }
+        case 'nextMonth':
+            return { gte: today.gte, lte: endOfDay(addMonths(now, 1)) }
+        default: {
+            const date = new Date(deliveredAt)
+            if (!isValid(date)) return today
+            return { gte: startOfDay(date), lte: endOfDay(date) }
+        }
+    }
+}
 
-    const ontem = deliveredAt &&
-        (deliveredAt != 'today'
-            && deliveredAt != 'week'
-            && deliveredAt != 'month'
-            && deliveredAt != 'yesterday'
-            && deliveredAt != 'tomorrow'
-            && deliveredAt != 'future'
-            && deliveredAt != 'nextMonth'
-            && deliveredAt != 'all'
-        ) ? subDays(deliveredAt, 1).toISOString() : subDays(hoje, 1).toISOString()
-    const anteontem = subDays(ontem, 1)
-
-    const pageSize = 6
+export async function getOrders(
+    storeId: string,
+    status?: OrderStatus,
+    deliveredAt?: string,
+    cursor?: string,
+    page?: number,
+    search?: string
+) {
+    const now = new Date()
+    const pageSize = ORDERS_PAGE_SIZE
+    const searchTerm = search?.trim()
 
     try {
+        const where: Prisma.OrderWhereInput = {
+            storeId,
+            AND: [
+                status === undefined
+                    ? { status: { not: 'ENTREGUE' } }
+                    : (status as string) === 'all'
+                        ? {}
+                        : { status },
+                { deliveredAt: buildDeliveredAtFilter(deliveredAt, now) },
+                ...(searchTerm
+                    ? [{
+                        OR: [
+                            { id: { contains: searchTerm, mode: 'insensitive' as const } },
+                            { customer: { is: { name: { contains: searchTerm, mode: 'insensitive' as const } } } },
+                            {
+                                customer: {
+                                    is: {
+                                        user: {
+                                            is: { telefone: { contains: searchTerm, mode: 'insensitive' as const } }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                items: {
+                                    some: {
+                                        product: {
+                                            name: { contains: searchTerm, mode: 'insensitive' as const }
+                                        }
+                                    }
+                                }
+                            },
+                        ],
+                    }]
+                    : []),
+            ],
+        }
+
         const orders = await prisma.order.findMany({
-            where: {
-                storeId,
-
-                AND: [
-                    status ? status === 'all' as OrderStatus
-                        ? {} : {
-                            status
-                        } : {
-                        status: { not: 'ENTREGUE' }
-                    },
-
-                    deliveredAt ? {
-                        deliveredAt: deliveredAt === 'today' ? {
-                            gte: ontem,
-                            lte: hoje
-                        } : deliveredAt === 'week' ? {
-                            gte: semanaPassada,
-                            lte: hoje
-                        } : deliveredAt === 'yesterday' ? {
-                            gte: anteontem,
-                            lte: ontem
-                        } : deliveredAt === 'tomorrow' ? {
-                            gte: hoje,
-                            lte: amanha
-                        } : deliveredAt === 'future' ? {
-                            gte: hoje,
-                            lte: estaSemana
-                        } : deliveredAt === 'month' ? {
-                            gte: mesPassado,
-                            lte: hoje
-                        } : deliveredAt === 'nextMonth' ? {
-                            gte: hoje,
-                            lte: esteMes
-                        } : deliveredAt === 'all' ? undefined
-                            : {
-                                gte: ontem,
-                                lte: new Date(deliveredAt).toISOString()
-                            }
-                    } : {
-                        deliveredAt: {
-                            gte: ontem,
-                            lte: hoje
-                        }
-                    }
-                ]
-            },
+            where,
             include: {
                 customer: { include: { user: true } },
                 items: {
@@ -99,76 +131,22 @@ export async function getOrders(storeId: string, status?: OrderStatus, delivered
                 }
             },
             orderBy: { createdAt: 'desc' },
-
-            ...(page ? {
-                skip: (page - 1) * pageSize,
-                take: pageSize + 1,
-
-            } : {
-                take: pageSize + 1,
-            }),
-
-            ...(page && {
-                take: pageSize
-            }),
-
-            ...(cursor && {
-                cursor: { id: cursor }
-            }),
+            ...(page
+                ? {
+                    skip: (page - 1) * pageSize,
+                    take: pageSize,
+                }
+                : {
+                    take: pageSize + 1,
+                }),
+            ...(cursor && !page ? { cursor: { id: cursor } } : {}),
         })
 
-        const total = orders.length ? await prisma.order.count({
-            where: {
-                storeId,
-
-                AND: [
-                    status ? status === 'all' as OrderStatus
-                        ? {} : {
-                            status
-                        } : {
-                        status: { not: 'ENTREGUE' }
-                    },
-
-                    deliveredAt ? {
-                        deliveredAt: deliveredAt === 'today' ? {
-                            gte: ontem,
-                            lte: hoje
-                        } : deliveredAt === 'week' ? {
-                            gte: semanaPassada,
-                            lte: hoje
-                        } : deliveredAt === 'yesterday' ? {
-                            gte: anteontem,
-                            lte: ontem
-                        } : deliveredAt === 'tomorrow' ? {
-                            gte: hoje,
-                            lte: amanha
-                        } : deliveredAt === 'future' ? {
-                            gte: hoje,
-                            lte: estaSemana
-                        } : deliveredAt === 'month' ? {
-                            gte: mesPassado,
-                            lte: hoje
-                        } : deliveredAt === 'nextMonth' ? {
-                            gte: hoje,
-                            lte: esteMes
-                        } : deliveredAt === 'all' ? undefined
-                            : {
-                                gte: ontem,
-                                lte: new Date(deliveredAt).toISOString()
-                            }
-                    } : {
-                        deliveredAt: {
-                            gte: ontem,
-                            lte: hoje
-                        }
-                    }
-                ]
-            },
-        }) : 0
+        const total = await prisma.order.count({ where })
 
         let nextCursor: string | null = null
 
-        if (orders.length > pageSize) {
+        if (!page && orders.length > pageSize) {
             const next = orders.pop()
             nextCursor = next?.id ?? null
         }
@@ -458,15 +436,69 @@ export async function updateOrder(orderId: string, deliveryId: string, data: Par
             })
 
             if (!existingOrder) throw new Error('Pedido não encontrado')
+
             const total = data.items?.reduce((acc, it) => acc + (it.quantity * it.price), 0)
+
+            let customerId = data.customerId
+            if (!customerId && data.customer?.name) {
+                const password = CriptPassword('tudoAqui123#')
+                const newCustomer = await tx.user.create({
+                    data: {
+                        name: data.customer.name,
+                        email: `${Date.now()}@temp.com`,
+                        role: 'CUSTOMER' as UserRole,
+                        telefone: data.customer.telefone || '',
+                        address: data.customer.address || '',
+                        password,
+                        storeId: existingOrder.storeId,
+                        customer: {
+                            create: {
+                                name: data.customer.name,
+                                storeId: existingOrder.storeId,
+                            }
+                        }
+                    },
+                    include: { customer: true }
+                })
+
+                customerId = newCustomer.customer?.id
+            }
+
+            const deliveredAt = data.deliveredAt ? new Date(data.deliveredAt) : undefined
+            const validDeliveredAt =
+                deliveredAt && !Number.isNaN(deliveredAt.getTime())
+                    ? deliveredAt.toISOString()
+                    : undefined
+
             await tx.order.update({
                 where: { id: orderId },
                 data: {
+                    ...(customerId ? { customer: { connect: { id: customerId } } } : {}),
                     deliveryAddress: data.deliveryAddress,
                     deliveryFee: data.deliveryFee,
-                    deliveredAt: new Date(data.deliveredAt || '').toISOString(),
-                    delivery: { update: { deliveryManId: data.deliveryManId, startedAt: new Date(data.deliveredAt || '').toISOString() } },
-                    total: total ? total : existingOrder.total
+                    ...(validDeliveredAt ? { deliveredAt: validDeliveredAt } : {}),
+                    ...(data.deliveryManId
+                        ? existingOrder.delivery
+                            ? {
+                                delivery: {
+                                    update: {
+                                        deliveryManId: data.deliveryManId,
+                                        ...(validDeliveredAt ? { startedAt: validDeliveredAt } : {}),
+                                    }
+                                }
+                            }
+                            : {
+                                delivery: {
+                                    create: {
+                                        storeid: existingOrder.storeId,
+                                        deliveryManId: data.deliveryManId,
+                                        status: DeliveryStatus.ATRIBUIDA,
+                                        ...(validDeliveredAt ? { startedAt: validDeliveredAt } : {}),
+                                    }
+                                }
+                            }
+                        : {}),
+                    total: total !== undefined ? total : data.total ?? existingOrder.total
                 }
             })
 

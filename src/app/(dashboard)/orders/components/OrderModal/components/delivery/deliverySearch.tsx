@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { Check, Phone, MapPin, Search, UserPlus } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Check, MapPin, Phone, Search, UserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
@@ -10,118 +10,151 @@ import { cn } from '@/lib/utils'
 import { useOrderModal } from '@/store/orderModalStore'
 import { useStore } from '@/store'
 
-
-export function DeliverySearch({ form }: {
+export function DeliverySearch({
+    form,
+}: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     form: any
 }) {
     const [open, setOpen] = useState(false)
+    const [search, setSearch] = useState('')
     const { deliveryMans, loadDeliverys } = useOrderModal()
     const { currentStore } = useStore()
-    const [filteredCustomers, setFilteredCustomers] = useState(deliveryMans)
-    const [deliverManSearch, setDeliveryManSearch] = useState('')
 
-    // Filtros
-    useEffect(() => {
-        if (deliverManSearch) {
-            const filtered = deliveryMans.filter(c =>
-                c.name.toLowerCase().includes(deliverManSearch.toLowerCase()) ||
-                c.user?.telefone?.includes(deliverManSearch)
-            )
-            setFilteredCustomers(filtered)
-        } else {
-            setFilteredCustomers(deliveryMans)
-        }
-    }, [deliverManSearch, deliveryMans])
-
-    // Get deliver Mans
     useEffect(() => {
         if (currentStore?.id) {
             loadDeliverys(currentStore.id)
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentStore?.id])
 
+    const filteredDeliveryMans = useMemo(() => {
+        const term = search.trim().toLowerCase()
+        if (!term) return deliveryMans
+
+        return deliveryMans.filter((man) => {
+            const phone = man.user?.telefone?.toLowerCase() || ''
+            const address = man.user?.address?.toLowerCase() || ''
+            return (
+                man.name.toLowerCase().includes(term) ||
+                phone.includes(term) ||
+                address.includes(term)
+            )
+        })
+    }, [deliveryMans, search])
 
     return (
-        <div className="space-y-4">
-            <FormField
-                control={form.control}
-                name="deliveryManId"
-                render={({ field }) => (
+        <FormField
+            control={form.control}
+            name="deliveryManId"
+            render={({ field }) => {
+                const selected = deliveryMans.find((man) => man.id === field.value)
+
+                return (
                     <FormItem>
-                        <FormLabel>Selecionar Entregador</FormLabel>
-                        <Popover open={open} onOpenChange={setOpen}>
+                        <FormLabel>Entregador</FormLabel>
+                        <Popover
+                            open={open}
+                            onOpenChange={(value) => {
+                                setOpen(value)
+                                if (!value) setSearch('')
+                            }}
+                        >
                             <PopoverTrigger asChild>
                                 <FormControl>
                                     <Button
+                                        type="button"
                                         variant="outline"
                                         role="combobox"
+                                        aria-expanded={open}
                                         className={cn(
-                                            "w-full justify-between h-auto py-3",
-                                            !field.value && "text-muted-foreground"
+                                            'h-10 w-full justify-between rounded-xl border-border/70 bg-background px-3 text-left font-normal',
+                                            !field.value && 'text-muted-foreground'
                                         )}
                                     >
-                                        {field.value
-                                            ? deliveryMans.find((c) => c.id === field.value)?.name
-                                            : "Buscar Entregador..."}
-                                        <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        <span className="flex min-w-0 items-center gap-2">
+                                            <UserRound className="size-4 shrink-0 text-muted-foreground" />
+                                            <span className="truncate">
+                                                {selected ? selected.name : 'Selecionar entregador...'}
+                                            </span>
+                                        </span>
+                                        <Search className="size-4 shrink-0 opacity-50" />
                                     </Button>
                                 </FormControl>
                             </PopoverTrigger>
-                            <PopoverContent className="w-100 p-0">
-                                <Command>
+                            <PopoverContent className="w-[min(24rem,calc(100vw-2rem))] p-0" align="start">
+                                <Command shouldFilter={false}>
                                     <CommandInput
-                                        placeholder="Digite nome ou telefone..."
-                                        value={deliverManSearch}
-                                        onValueChange={setDeliveryManSearch}
+                                        placeholder="Buscar por nome, telefone ou endereço..."
+                                        value={search}
+                                        onValueChange={setSearch}
                                     />
-                                    <CommandEmpty className="py-6 text-center">
-                                        <div className="space-y-3">
-                                            <UserPlus className="h-10 w-10 mx-auto text-muted-foreground" />
-                                            <p className="text-sm text-muted-foreground">
-                                                Nenhum Entregador encontrado
-                                            </p>
-                                        </div>
-                                    </CommandEmpty>
-                                    {filteredCustomers.length > 0 && (
+                                    {filteredDeliveryMans.length === 0 ? (
+                                        <CommandEmpty className="py-6 text-center">
+                                            <div className="space-y-1 px-4">
+                                                <UserRound className="mx-auto size-8 text-muted-foreground" />
+                                                <p className="text-sm font-medium">
+                                                    Nenhum entregador encontrado
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Tente outro termo de pesquisa.
+                                                </p>
+                                            </div>
+                                        </CommandEmpty>
+                                    ) : null}
+                                    {filteredDeliveryMans.length > 0 ? (
                                         <CommandGroup heading="Entregadores">
-                                            {filteredCustomers.map((deliveryMan) => (
-                                                <CommandItem
-                                                    key={deliveryMan.id}
-                                                    value={deliveryMan.id}
-                                                    onSelect={() => {
-                                                        field.onChange(deliveryMan.id)
-                                                        setOpen(false)
-                                                    }}
-                                                    className="flex items-center gap-3 p-3"
-                                                >
-                                                    <div className="flex-1">
-                                                        <p className="font-medium">{deliveryMan.name}</p>
-                                                        <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
-                                                            <Phone className="h-3 w-3" />
-                                                            {deliveryMan.user?.telefone}
-                                                            {deliveryMan.user?.address && (
-                                                                <>
-                                                                    <span>•</span>
-                                                                    <MapPin className="h-3 w-3" />
-                                                                    {deliveryMan.user?.address}
-                                                                </>
-                                                            )}
-                                                        </p>
-                                                    </div>
-                                                    {deliveryMan.id === field.value && (
-                                                        <Check className="h-4 w-4 text-primary" />
-                                                    )}
-                                                </CommandItem>
-                                            ))}
+                                            <div className="max-h-72 overflow-y-auto">
+                                                {filteredDeliveryMans.map((man) => (
+                                                    <CommandItem
+                                                        key={man.id}
+                                                        value={man.id}
+                                                        onSelect={() => {
+                                                            field.onChange(man.id)
+                                                            setOpen(false)
+                                                            setSearch('')
+                                                        }}
+                                                        className="flex items-center gap-3 px-3 py-2.5"
+                                                    >
+                                                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground">
+                                                            {man.name.slice(0, 1).toUpperCase()}
+                                                        </div>
+                                                        <div className="min-w-0 flex-1">
+                                                            <p className="truncate text-sm font-medium">
+                                                                {man.name}
+                                                            </p>
+                                                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                                                                {man.user?.telefone ? (
+                                                                    <span className="inline-flex items-center gap-1">
+                                                                        <Phone className="size-3" />
+                                                                        {man.user.telefone}
+                                                                    </span>
+                                                                ) : null}
+                                                                {man.user?.address ? (
+                                                                    <span className="inline-flex items-center gap-1 truncate">
+                                                                        <MapPin className="size-3 shrink-0" />
+                                                                        <span className="truncate">
+                                                                            {man.user.address}
+                                                                        </span>
+                                                                    </span>
+                                                                ) : null}
+                                                            </div>
+                                                        </div>
+                                                        {man.id === field.value ? (
+                                                            <Check className="size-4 shrink-0 text-primary" />
+                                                        ) : null}
+                                                    </CommandItem>
+                                                ))}
+                                            </div>
                                         </CommandGroup>
-                                    )}
+                                    ) : null}
                                 </Command>
                             </PopoverContent>
                         </Popover>
                         <FormMessage />
                     </FormItem>
-                )}
-            />
-        </div>
+                )
+            }}
+        />
     )
 }

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowRight, LogIn, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { KShopLogo } from './logo'
+import { ThemeToggle } from './theme-toggle'
 
 const links = [
     { label: 'Recursos', href: '#recursos' },
@@ -29,13 +30,13 @@ export function KShopNavbar() {
             className={cn(
                 'fixed inset-x-0 top-0 z-50 transition-all duration-300',
                 scrolled
-                    ? 'border-b border-white/10 bg-[#05070f]/80 backdrop-blur-2xl'
+                    ? 'border-b border-border bg-background/80 backdrop-blur-2xl'
                     : 'border-b border-transparent bg-transparent'
             )}
         >
             <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:h-20">
                 <Link href="/" aria-label="KShop — início" className="shrink-0">
-                    <KShopLogo />
+                    <KShopLogo variant="auto" />
                 </Link>
 
                 <nav className="hidden items-center gap-1 lg:flex">
@@ -43,7 +44,7 @@ export function KShopNavbar() {
                         <a
                             key={l.href}
                             href={l.href}
-                            className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+                            className="rounded-lg px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
                         >
                             {l.label}
                         </a>
@@ -51,9 +52,11 @@ export function KShopNavbar() {
                 </nav>
 
                 <div className="hidden items-center gap-2 lg:flex">
+                    <ThemeToggle />
+
                     <Link
                         href="/entrar"
-                        className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/5 hover:text-white"
+                        className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-accent/70 hover:text-foreground"
                     >
                         <LogIn className="size-4" />
                         Entrar
@@ -68,21 +71,25 @@ export function KShopNavbar() {
                     </Link>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => setOpen((v) => !v)}
-                    aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-                    aria-expanded={open}
-                    className="inline-flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white lg:hidden"
-                >
-                    {open ? <X className="size-5" /> : <Menu className="size-5" />}
-                </button>
+                <div className="flex items-center gap-2 lg:hidden">
+                    <ThemeToggle />
+
+                    <button
+                        type="button"
+                        onClick={() => setOpen((v) => !v)}
+                        aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+                        aria-expanded={open}
+                        className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-card/70 text-foreground"
+                    >
+                        {open ? <X className="size-5" /> : <Menu className="size-5" />}
+                    </button>
+                </div>
             </div>
 
             {/* menu mobile */}
             <div
                 className={cn(
-                    'overflow-hidden border-t border-white/10 bg-[#05070f]/95 backdrop-blur-2xl transition-all duration-300 lg:hidden',
+                    'overflow-hidden border-t border-border bg-background/95 backdrop-blur-2xl transition-all duration-300 lg:hidden',
                     open ? 'max-h-96 opacity-100' : 'max-h-0 border-transparent opacity-0'
                 )}
             >
@@ -92,7 +99,7 @@ export function KShopNavbar() {
                             key={l.href}
                             href={l.href}
                             onClick={() => setOpen(false)}
-                            className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white"
+                            className="block rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent/70 hover:text-foreground"
                         >
                             {l.label}
                         </a>
@@ -101,7 +108,7 @@ export function KShopNavbar() {
                     <div className="grid gap-2 pt-3">
                         <Link
                             href="/entrar"
-                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-white"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-foreground"
                         >
                             <LogIn className="size-4" /> Entrar
                         </Link>

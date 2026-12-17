@@ -10,6 +10,7 @@ import { IAvaliacao } from "./orders"
 export interface IProduto extends IProdutoCreate {
     id: string
     createdAt: Date
+    updatedAt?: Date
     isActive: boolean
 
     store?: IStore

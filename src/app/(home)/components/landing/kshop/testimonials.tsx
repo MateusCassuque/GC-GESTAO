@@ -28,7 +28,7 @@ const testimonials = [
 export function KShopTestimonials() {
     return (
         <section className="relative overflow-hidden py-20 sm:py-28">
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent" />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
 
             <div className="mx-auto max-w-7xl px-5 sm:px-6">
                 <SectionHeading
@@ -36,7 +36,7 @@ export function KShopTestimonials() {
                     title={
                         <>
                             Quem já vende com a KShop{' '}
-                            <span className="text-slate-500">não volta atrás</span>
+                            <span className="text-muted-foreground/70">não volta atrás</span>
                         </>
                     }
                     description="Empreendedores de todo o país usam a KShop todos os dias para vender mais e gerir melhor."
@@ -50,9 +50,9 @@ export function KShopTestimonials() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: '-60px' }}
                             transition={{ duration: 0.4, delay: i * 0.08 }}
-                            className="relative flex flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition-colors hover:border-white/20"
+                            className="relative flex flex-col rounded-2xl border border-border bg-card/60 p-6 transition-colors hover:border-sky-400/40"
                         >
-                            <Quote className="size-5 text-sky-400/50" />
+                            <Quote className="size-5 text-sky-500/50" />
 
                             <div className="mt-3 flex gap-0.5">
                                 {Array.from({ length: 5 }).map((_, s) => (
@@ -60,17 +60,17 @@ export function KShopTestimonials() {
                                 ))}
                             </div>
 
-                            <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-slate-300">
+                            <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-foreground/85">
                                 “{t.quote}”
                             </blockquote>
 
-                            <figcaption className="mt-6 flex items-center gap-3 border-t border-white/[0.08] pt-4">
-                                <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-sky-500/40 to-blue-700/40 text-[11px] font-semibold text-white ring-1 ring-white/10">
+                            <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-4">
+                                <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-sky-500/40 to-blue-700/40 text-[11px] font-semibold text-white ring-1 ring-border">
                                     {t.initials}
                                 </span>
                                 <div>
-                                    <p className="text-xs font-semibold text-white">{t.name}</p>
-                                    <p className="text-[11px] text-slate-500">{t.role}</p>
+                                    <p className="text-xs font-semibold text-foreground">{t.name}</p>
+                                    <p className="text-[11px] text-muted-foreground">{t.role}</p>
                                 </div>
                             </figcaption>
                         </motion.figure>

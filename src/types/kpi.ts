@@ -39,6 +39,9 @@ export type DashboardKPIs = {
     sales: {
         data: {
             totalOrders: number
+            averageTicket?: number
+            totalRevenue?: number
+            deliveredOrders?: number
             ordersByStatus: Array<{ _count: number, status: OrderStatus }>
             hoje: {
                 vendas: number

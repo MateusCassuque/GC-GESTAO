@@ -1,30 +1,25 @@
 'use client'
 
-import { usePlanModal } from '@/store/plan'
 import { useStore } from '@/store'
-import { CreditCard } from 'lucide-react'
+import { Store } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
-interface DeliveryInfoProps {
-    // form: any
-}
-
-export const StoreInfo: React.FC<DeliveryInfoProps> = () => {
+export const StoreInfo = () => {
     const { currentStore, currentStoreSlug } = useStore()
+    const storeName = currentStore?.name || currentStoreSlug?.name || 'Loja não identificada'
 
     return (
-        <div className="border rounded-lg p-4">
+        <div className="rounded-2xl border bg-card p-4">
             <h4 className="font-medium mb-3 flex items-center gap-2">
-                <CreditCard className="h-4 w-4" />
-                Plano
+                <Store className="h-4 w-4" />
+                Loja
             </h4>
             <div className="space-y-1 text-sm flex flex-col flex-wrap">
-                <p><span className="text-muted-foreground">Loja: &nbsp; </span><Badge variant={'outline'}>{currentStore?.name.toUpperCase() || currentStoreSlug?.name.toUpperCase()}</Badge> </p>
-                {/* <p><span className="text-muted-foreground">Produtos:</span> {plan?.maxProducts}</p>
-                <p><span className="text-muted-foreground">Usuários:</span> {plan?.maxUsers}</p>
-                <p><span className="text-muted-foreground">Preço:</span> <Badge>{formatCurrency(plan?.price || 0)}</Badge> </p> */}
+                <p>
+                    <span className="text-muted-foreground">Loja:&nbsp;</span>
+                    <Badge variant="outline">{storeName.toUpperCase()}</Badge>
+                </p>
             </div>
-
         </div>
     )
 }

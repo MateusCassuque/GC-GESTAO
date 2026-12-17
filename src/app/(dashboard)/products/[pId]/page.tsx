@@ -1,227 +1,123 @@
 'use client'
-import { useParams, useRouter } from "next/navigation"
-import { ViewProduct } from "../components/viewProdcut"
-import StockMovementModal from "../components/StockMovementModal"
-import { useStock, useUserStore } from "@/store"
-import { useEffect } from "react"
-import { LogoLoading, ShowImage } from "@/components/layout"
-import { useStockMovement } from "@/store/stock/useStockModal"
-import { formatCurrency } from "@/lib/utils"
-import { motion } from "framer-motion"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { ImagePlus, PackagePlus, Pen, ArrowLeft, Package } from "lucide-react"
-import { useImage } from "@/components/shared/useImage"
-import { PageHeader } from "@/components/layout/PageHeader"
-import Link from "next/link"
 
-
+import { useEffect, useMemo, useRef } from 'react'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import { ArrowLeft, PackageSearch } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { LogoLoading, ShowImage } from '@/components/layout'
+import { useStock, useUserStore } from '@/store'
+import { useStockMovement } from '@/store/stock/useStockModal'
+import { useImage } from '@/components/shared/useImage'
+import StockMovementModal from '../components/StockMovementModal'
+import { ProductHeader } from './components/product-header'
+import { ProductStats } from './components/product-stats'
+import { ProductGallery } from './components/product-gallery'
+import { ProductLots } from './components/product-lots'
+import { ProductHistory } from './components/product-history'
+import { ProductDetails } from './components/product-details'
+import { ProductHealth } from './components/product-health'
+import { ProductDeliveries } from './components/product-deliveries'
+import { ProductReviews } from './components/product-reviews'
+import { computeProductMetrics } from './components/product-metrics'
 
 export default function ProductIdPage() {
     const { pId } = useParams()
+    const productId = pId?.toString() || ''
+
     const { currentProduct, loading, getProduct } = useStock()
     const { currentUser } = useUserStore()
-    const { OpenModal } = useStockMovement()
+    const { OpenModal, open: modalOpen } = useStockMovement()
     const { OpenImage } = useImage()
 
+    const wasModalOpen = useRef(modalOpen)
 
     useEffect(() => {
-        getProduct(pId?.toString() || '')
-    }, [pId, currentUser])
+        if (!productId) return
+        getProduct(productId)
+    }, [productId, currentUser, getProduct])
 
-    if (loading) return <LogoLoading />
+    // Actualiza os dados do produto sempre que o modal (editar, ajustar, imagens) fecha.
+    useEffect(() => {
+        if (wasModalOpen.current && !modalOpen && productId) {
+            getProduct(productId)
+        }
+        wasModalOpen.current = modalOpen
+    }, [modalOpen, productId, getProduct])
+
+    const metrics = useMemo(
+        () => (currentProduct ? computeProductMetrics(currentProduct) : null),
+        [currentProduct]
+    )
+
+    const isCurrentProduct =
+        Boolean(currentProduct) && currentProduct?.id === productId
+
+    if (loading && !isCurrentProduct) return <LogoLoading />
+
+    if (!currentProduct || !isCurrentProduct || !metrics) {
+        return (
+            <div className="mx-auto flex max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
+                <span className="flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground ring-1 ring-border">
+                    <PackageSearch className="size-6" />
+                </span>
+                <h1 className="mt-4 text-xl font-semibold tracking-tight">
+                    Produto não encontrado
+                </h1>
+                <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+                    Não foi possível carregar os dados deste produto. Ele pode ter sido
+                    removido ou o endereço está incorrecto.
+                </p>
+                <Button asChild variant="outline" className="mt-5">
+                    <Link href="/products">
+                        <ArrowLeft className="size-4" />
+                        Voltar aos produtos
+                    </Link>
+                </Button>
+            </div>
+        )
+    }
 
     return (
-        <div className="mx-auto max-w-4xl space-y-6">
-            {/* Cabeçalho */}
-            <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-            >
-                <PageHeader
-                    icon={Package}
-                    title={`Produto #${pId?.toString().substring(0, 9)}`}
-                    description="Detalhes e gestão do produto"
-                    badge={
-                        <Badge
-                            variant={currentProduct?.isActive ? "default" : "destructive"}
-                            className={`text-sm px-3 py-1`}
-                        >
-                            {currentProduct?.isActive ? 'Activo' : 'Desativado'}
-                        </Badge>
-                    }
-                    actions={
-                        <Button variant="outline" size="sm" asChild>
-                            <Link href="/products">
-                                <ArrowLeft className="mr-2 h-4 w-4" />
-                                Voltar
-                            </Link>
-                        </Button>
-                    }
-                />
-            </motion.div>
+        <div className="mx-auto max-w-6xl space-y-5 pb-10">
+            <ProductHeader
+                product={currentProduct}
+                lotsCount={metrics.lotsCount}
+                onEdit={() => OpenModal('EDIT', [], currentProduct)}
+                onAdjust={() => OpenModal('AJUST', [], currentProduct)}
+                onImages={() => OpenModal('IMAGE', [], currentProduct)}
+                onOpenImage={(url, legend) => OpenImage(url, legend)}
+            />
 
-            <Card className="shadow-md rounded-2xl">
-                <CardHeader>
-                    <CardTitle>Informações do Produto</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                    <p className=""> <strong>Nome:</strong> <span> {currentProduct?.name}</span> </p>
-                    <p className=""> <strong className="">Categória:</strong> <span>{currentProduct?.category?.name || '-'}</span></p>
-                    {currentProduct?.type ? <p className=""> <strong>Tipo:</strong> <span> {currentProduct.type}</span> </p> : undefined}
-                    {currentProduct?.size ? <p className=""> <strong>Tamanho:</strong> <span> {currentProduct.size}</span> </p> : undefined}
-                    {currentProduct?.color ? <p className=""> <strong>Cor:</strong> <span> {currentProduct.color}</span> </p> : undefined}
+            <ProductStats product={currentProduct} metrics={metrics} />
 
-                    {/* <div className="flex justify-end mt-10">
-                        <Button
-                            variant="outline"
-                            className="flex items-center gap-2"
-                            onClick={(e) => {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                OpenModal('EDIT', [], currentProduct)
-                            }}
-                        >
-                            <Pen className="w-4 h-4" />
-                            Editar
-                        </Button>
-                    </div> */}
-                </CardContent>
-            </Card>
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+                <div className="min-w-0 space-y-5">
+                    <ProductGallery
+                        product={currentProduct}
+                        onImages={() => OpenModal('IMAGE', [], currentProduct)}
+                        onOpenImage={(url, legend) => OpenImage(url, legend)}
+                    />
+                    <ProductLots product={currentProduct} />
+                    <ProductHistory metrics={metrics} />
+                    <ProductReviews
+                        product={currentProduct}
+                        averageRating={metrics.averageRating}
+                    />
+                </div>
 
-            <Card className="shadow-md rounded-2xl">
-                <CardHeader>
-                    <CardTitle>Informações de Stock</CardTitle>
-                </CardHeader>
-
-                <CardContent className="space-y-2 text-sm">
-                    <div className="flex flex-col gap-4">
-                        <p className=""> <strong>Qt em Stock:</strong> <span> {currentProduct?.stock}</span> </p>
-                        <p className=""> <strong className="">Stock Médio:</strong> <span>{currentProduct?.middleStock}</span></p>
-                        {currentProduct?.slowStock ? <p className=""> <strong> Stock Baixo:</strong> <span> {currentProduct.slowStock}</span> </p> : undefined}
-                        {currentProduct?.price ? <p className=""> <strong>Preço:</strong> <span className=""> {formatCurrency(currentProduct.price)}</span> </p> : undefined}
-                        {currentProduct?.price ? <p className=""> <strong className=""> Total Em Stock: </strong> <span className="text-green-700"> {formatCurrency(currentProduct.price * currentProduct.stock)}</span> </p> : undefined}
-                    </div>
-
-                    <div className="flex justify-end mt-10">
-                        <Button
-                            variant="outline"
-                            className="flex items-center gap-2"
-                            onClick={(e) => {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                OpenModal('AJUST', [], currentProduct)
-                            }}
-                        >
-                            <PackagePlus className="w-4 h-4" />
-                            Ajustar o Stock
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <Card className="shadow-md rounded-2xl">
-                <CardHeader>
-                    <CardTitle>Imagens do Produto</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                    <motion.div
-                        className="grid md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 space-y-10 sm:gap-6 mx-2"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                    >
-
-                        {/* Placeholder de imagens de produto */}
-
-                        {currentProduct?.productImages?.map(img => (
-                            <div className="relative" key={img.id} onClick={(e) => {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                OpenImage(img.url, `${currentProduct?.name} - ${img.position}`)
-                            }}>
-                                <img
-                                    key={img.fileId}
-                                    className="not-sm:h-44 object-cover rounded-2xl shadow hover:shadow-none"
-                                    src={img.url || '/images/kshop-mark.png'}
-                                />
-                                {/* {true && (
-                                    <span className="absolute top-0 left-2 bg-red-500 text-white text-xs px-1 py-1 rounded">
-                                        -{15}%
-                                    </span>
-                                )} */}
-                            </div>
-                        ))}
-
-                    </motion.div>
-
-                    <div className="flex justify-end">
-                        <Button
-                            variant="secondary"
-                            className="flex items-center gap-2 mt-10"
-                            onClick={(e) => {
-                                e.stopPropagation()
-                                e.preventDefault()
-                                OpenModal('IMAGE', [], currentProduct)
-                            }}
-                        >
-                            <ImagePlus className="w-4 h-4" />
-                            Adicionar Imagens
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <Card className="rounded-2xl shadow-sm">
-                <CardHeader>
-                    <CardTitle>Informações dos Lotes</CardTitle>
-                </CardHeader>
-
-                <CardContent className="space-y-2 text-sm">
-                    {currentProduct?.lots?.map((lt) => {
-                        const totalA = lt.stockHistories?.filter(e => e.type === 'IN' && e.reason === 'PRODUCT_ENTRY').reduce((acc, h) => acc + h.quantity, 0)
-                        const totalV = lt.stockHistories?.filter(e => e.type === 'OUT' && e.reason === 'ORDER_CREATE').reduce((acc, h) => acc + h.quantity, 0)
-                        const totalAt = lt.deliveryStocks?.reduce((acc, d) => acc + d.quantityRemaining, 0)
-                        // console.log(lt.deliveryStocks)
-                        return (
-                            <div className="bg-primary/7 gap-2 py-2 px-6 rounded-2xl" key={lt.id}>
-                                <p className="border-b border-white/25 p-1">
-                                    <span className="">Lot:</span> <strong className="">#{lt.id.substring(0, 7)}</strong>
-                                </p>
-
-                                <p className="border-b border-white/25 p-1">
-                                    <span className="">Total até agora: </span> <strong className="">{totalA}</strong>
-                                </p>
-
-                                <p className="border-b border-white/25 p-1">
-                                    <span className="">Qt Actual: </span> <strong className="">{lt.quantity}</strong>
-                                </p>
-
-                                <p className="border-b border-white/25 p-1">
-                                    <span className="">Custo Unitário: </span> <strong className="">{formatCurrency(lt.unitCost)}</strong>
-                                </p>
-
-                                <p className="border-b border-white/25 p-1">
-                                    <span>Custo Total: </span> <strong className="text-red-950">{formatCurrency(lt.unitCost * totalA)}</strong>
-                                </p>
-
-                                <p className="border-b border-white/25 p-1">
-                                    <span>Total Vendido: </span> <strong className="text-green-950">{totalV * -1} - {formatCurrency(currentProduct.price * (totalV * -1))}</strong>
-                                </p>
-
-                                <p className="border-b border-white/25 p-1">
-                                    <span>Total Com Entregadores: </span> <strong className="text-red-950">{totalAt}</strong>
-                                </p>
-                            </div>
-                        )
-                    })}
-                </CardContent>
-            </Card>
+                <aside className="min-w-0 space-y-5">
+                    <ProductDetails
+                        product={currentProduct}
+                        lotsCount={metrics.lotsCount}
+                    />
+                    <ProductHealth product={currentProduct} metrics={metrics} />
+                    <ProductDeliveries metrics={metrics} />
+                </aside>
+            </div>
 
             <StockMovementModal />
             <ShowImage />
-
         </div>
     )
 }

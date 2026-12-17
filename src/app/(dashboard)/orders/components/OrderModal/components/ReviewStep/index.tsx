@@ -1,7 +1,8 @@
 'use client'
 
+import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Receipt } from 'lucide-react'
+import { ClipboardCheck, Receipt } from 'lucide-react'
 import { CustomerInfo } from './CustomerInfo'
 import { ItemsList } from './ItemsList'
 import { StatusSelect, StatusSelected } from './StatusSelect'
@@ -11,34 +12,30 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { CreateOrderInputStep3, createOrderSchemaStep3 } from '@/lib/validations/order'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { Form } from '@/components/ui/form'
-import { useEffect } from 'react'
 import { ModalFooter } from '../ModalFooter'
-import { useStore, useUserStore } from '@/store'
+import { useStore } from '@/store'
 import { toast } from 'sonner'
 import { OrderStatus } from '@prisma/client'
-import { signIn } from 'next-auth/react'
 
-interface ReviewStepProps {
-    // total: number
-}
-
-export function ReviewStep({ }: ReviewStepProps) {
+export function ReviewStep() {
     const { currentStore } = useStore()
     const { createOrderData } = useCreateOrderModal()
-    const { authenticateUser } = useUserStore()
-    const { mode, editingOrder, isSaving, isOpen, createOrder, updateOrder, buy, setStep, setDirection } = useOrderModal()
+    const { mode, editingOrder, isSaving, isOpen, createOrder, updateOrder, buy, setStep, setDirection, closeModal } =
+        useOrderModal()
 
     const form = useForm<CreateOrderInputStep3>({
         resolver: zodResolver(createOrderSchemaStep3),
         defaultValues: {
-            status: 'PENDENTE'
-        }
+            status: 'PENDENTE',
+        },
     })
 
     const onSubmit = form.handleSubmit(async (data: CreateOrderInputStep3) => {
         try {
             if (mode === 'edit' && editingOrder) {
                 await updateOrder(editingOrder.id, editingOrder.delivery?.id || '', {
+                    customerId: createOrderData?.customerId,
+                    customer: createOrderData?.customer,
                     items: createOrderData?.items,
                     total: createOrderData?.total,
                     deliveryManId: createOrderData?.deliveryManId,
@@ -46,50 +43,54 @@ export function ReviewStep({ }: ReviewStepProps) {
                     deliveredAt: createOrderData?.deliveredAt,
                     deliveryAddress: createOrderData?.deliveryAddress,
                 })
-            } else if (mode === 'create') {
-                if (currentStore?.id) {
-                    await createOrder(currentStore.id, {
-                        deliveryAddress: createOrderData?.deliveryAddress,
-                        deliveryFee: createOrderData?.deliveryFee || 0,
-                        status: data.status,
-                        items: createOrderData?.items || [],
-                        ...createOrderData
-
-                    })
-                    return
-                }
-                return toast.error('Usuário não autorizado')
-            } else if (mode === 'buy') {
-                if (createOrderData?.storeId) {
-                    await buy(createOrderData.storeId, {
-                        deliveryAddress: createOrderData?.deliveryAddress,
-                        deliveryFee: createOrderData?.deliveryFee || 0,
-                        status: data.status,
-                        items: createOrderData?.items || [],
-                        ...createOrderData
-
-                    })
-                    return
-                }
-                return toast.error('Produto indisponível')
+                return
             }
-        } catch (error) {
+
+            if (mode === 'create') {
+                if (!currentStore?.id) {
+                    return toast.error('Loja não identificada')
+                }
+
+                await createOrder(currentStore.id, {
+                    ...createOrderData,
+                    deliveryAddress: createOrderData?.deliveryAddress,
+                    deliveryFee: createOrderData?.deliveryFee || 0,
+                    status: data.status,
+                    items: createOrderData?.items || [],
+                })
+                return
+            }
+
+            if (mode === 'buy') {
+                if (!createOrderData?.storeId) {
+                    return toast.error('Produto indisponível')
+                }
+
+                await buy(createOrderData.storeId, {
+                    ...createOrderData,
+                    deliveryAddress: createOrderData?.deliveryAddress,
+                    deliveryFee: createOrderData?.deliveryFee || 0,
+                    status: data.status,
+                    items: createOrderData?.items || [],
+                })
+            }
+        } catch {
             // Erro já é tratado no store
         }
     })
 
     // Reset ao abrir
     useEffect(() => {
-        if (isOpen) {
-            if ((mode === 'edit' || mode === 'view') && editingOrder) {
-                form.reset({
-                    status: editingOrder.status?.toString() as OrderStatus,
-                })
-            } else {
-                form.reset({
-                    status: 'PENDENTE'
-                })
-            }
+        if (!isOpen) return
+
+        if ((mode === 'edit' || mode === 'view') && editingOrder) {
+            form.reset({
+                status: editingOrder.status?.toString() as OrderStatus,
+            })
+        } else {
+            form.reset({
+                status: 'PENDENTE',
+            })
         }
     }, [isOpen, mode, editingOrder, form])
 
@@ -98,38 +99,56 @@ export function ReviewStep({ }: ReviewStepProps) {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
+            className="space-y-4"
         >
-            <div className="flex items-center gap-2 text-lg font-medium">
-                <Receipt className="h-5 w-5" />
-                <h3>Revisar Pedido</h3>
+            <div className="flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+                    <ClipboardCheck className="size-4" />
+                </span>
+                <div className="min-w-0">
+                    <h3 className="text-base font-semibold leading-tight tracking-tight">
+                        Revisão do pedido
+                    </h3>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                        {mode === 'edit'
+                            ? 'Confirme os dados atualizados antes de guardar as alterações.'
+                            : mode === 'buy'
+                                ? 'Confirme a encomenda antes de finalizar a compra.'
+                                : 'Confirme os dados do cliente, entrega e itens antes de criar o pedido.'}
+                    </p>
+                </div>
             </div>
 
             <Form {...form}>
-                <form onSubmit={onSubmit}>
-                    <div className="space-y-4">
-                        <StatusSelected />
+                <form onSubmit={onSubmit} className="space-y-3">
+                    <StatusSelected />
 
-                        <CustomerInfo />
+                    <CustomerInfo />
 
-                        <DeliveryInfo />
+                    <DeliveryInfo />
 
-                        <ItemsList />
+                    <ItemsList />
 
-                        {mode === 'create' ? <StatusSelect form={form} mode='create' /> : null}
-                    </div>
+                    {mode === 'create' ? <StatusSelect form={form} mode="create" /> : null}
                 </form>
             </Form>
 
+            <div className="flex items-start gap-2 rounded-xl border bg-muted/20 px-3 py-2.5 text-xs text-muted-foreground">
+                <Receipt className="mt-0.5 size-3.5 shrink-0" />
+                <p>Confirme os valores e os dados de entrega. Pode voltar atrás para corrigir qualquer passo.</p>
+            </div>
 
-            {mode !== 'view' && <ModalFooter
-                key={'step3'}
-                loading={isSaving}
-                onCancel={() => { }}
-                onNext={onSubmit}
-                onPrev={() => { setStep(3); setDirection(-1) }}
-                textButton={mode === 'edit' ? 'Salvar' : undefined}
-            />}
+            {mode !== 'view' ? (
+                <ModalFooter
+                    loading={isSaving}
+                    onCancel={closeModal}
+                    onNext={() => onSubmit()}
+                    onPrev={() => {
+                        setStep(3)
+                        setDirection(-1)
+                    }}
+                />
+            ) : null}
         </motion.div>
     )
 }

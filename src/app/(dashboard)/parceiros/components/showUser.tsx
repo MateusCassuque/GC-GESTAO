@@ -11,9 +11,8 @@ import {
 } from '@/components/ui/dialog'
 // import axios from 'axios'
 import { motion } from 'framer-motion'
-import { IUser } from '@/types'
 import { InputWithIcon, SelectWithIcon } from '@/components/lib'
-import { ArrowBigRightDash, Check, Copy, Eye, FilePlus, FileText, Loader2, Lock, LockKeyhole, LockKeyholeOpen, Mail, MapPin, Pen, Phone, Save, Trash2, UserPen, UserPlus, Users2 } from 'lucide-react'
+import { Check, Copy, Eye, FileText, Loader2, LockKeyhole, Mail, MapPin, Phone, Save, UserPen, UserPlus, Users2 } from 'lucide-react'
 import { Form, FormDescription, FormField, FormItem, FormMessage } from '@/components/ui/form'
 import { useForm } from 'react-hook-form'
 import { passwordSchema, passwordType, userRegisterSchema, USerRegisterType } from '@/lib/validations/user'
@@ -21,7 +20,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useStore } from '@/store/useStore'
 import { useUsers, useUserStore } from '@/store'
 import { toast } from 'sonner'
-import { UserRole } from '@prisma/client'
 import { copyObjectPretty, formatDate } from '@/lib/utils'
 import { CriptPassword } from '@/lib/criptPass'
 
@@ -29,37 +27,37 @@ interface UserActionsProps {
     userId: string
 }
 
-export const ShowUser: React.FC<UserActionsProps> = ({userId}) => {
+export const ShowUser: React.FC<UserActionsProps> = () => {
     const { currentStore } = useStore()
     const { currentUser } = useUserStore()
-    const { openModal, mode, saving, currentParceiro, CloseModal, createUser, updateUser } = useUsers()
+    const { openModal, mode, saving, modalUser, CloseModal, createUser, updateUser } = useUsers()
     const [copy, setCopy] = useState(false)
 
     const form = useForm<USerRegisterType>({
         resolver: zodResolver(userRegisterSchema),
         defaultValues: {
-            name: currentParceiro?.name || '',
-            role: currentParceiro?.role,
-            email: currentParceiro?.email || '',
-            address: currentParceiro?.address || '',
-            telefone: currentParceiro?.telefone || '',
+            name: modalUser?.name || '',
+            role: modalUser?.role,
+            email: modalUser?.email || '',
+            address: modalUser?.address || '',
+            telefone: modalUser?.telefone || '',
         }
     })
 
     const formPassword = useForm<passwordType>({
         resolver: zodResolver(passwordSchema),
         defaultValues: {
-            password: currentParceiro?.name || '',
-            confirmePassword: currentParceiro?.role,
+            password: modalUser?.name || '',
+            confirmePassword: modalUser?.role,
         }
     })
 
     const handleSave = async (data: USerRegisterType) => {
         const storeId = currentStore?.id
-        if (storeId && (mode === 'create' || (mode === 'Edit' && currentParceiro?.id))) {
+        if (storeId && (mode === 'create' || (mode === 'Edit' && modalUser?.id))) {
             const res = mode === 'create'
                 ? await createUser(storeId, { ...data })
-                : await updateUser(currentParceiro?.id || '', { ...data })
+                : await updateUser(modalUser?.id || '', { ...data })
 
             if (res && mode === 'create') {
                 form.setValue('telefone', '')
@@ -84,8 +82,8 @@ export const ShowUser: React.FC<UserActionsProps> = ({userId}) => {
         if (password != confirmePassword)
             return toast.error('Senhas diferentes')
 
-        if (mode === 'password' && currentParceiro?.id) {
-            await updateUser(currentParceiro?.id || '', { password: criptedPassword })
+        if (mode === 'password' && modalUser?.id) {
+            await updateUser(modalUser?.id || '', { password: criptedPassword })
             return CloseModal()
         }
     }
@@ -100,12 +98,12 @@ export const ShowUser: React.FC<UserActionsProps> = ({userId}) => {
     }
 
     useEffect(() => {
-        if ((mode === 'Edit' || mode === 'view') && currentParceiro) {
-            form.setValue('telefone', currentParceiro?.telefone || '')
-            form.setValue('address', currentParceiro?.address || '')
-            form.setValue('email', currentParceiro?.email || '')
-            form.setValue('name', currentParceiro?.name || '')
-            form.setValue('role', currentParceiro?.role || '')
+        if ((mode === 'Edit' || mode === 'view') && modalUser) {
+            form.setValue('telefone', modalUser?.telefone || '')
+            form.setValue('address', modalUser?.address || '')
+            form.setValue('email', modalUser?.email || '')
+            form.setValue('name', modalUser?.name || '')
+            form.setValue('role', modalUser?.role || '')
         } else {
             form.setValue('telefone', '')
             form.setValue('address', '')
@@ -115,7 +113,7 @@ export const ShowUser: React.FC<UserActionsProps> = ({userId}) => {
             formPassword.setValue('password', '')
             formPassword.setValue('confirmePassword', '')
         }
-    }, [mode, openModal])
+    }, [mode, openModal, modalUser, form, formPassword])
 
 
     return (
@@ -259,13 +257,13 @@ export const ShowUser: React.FC<UserActionsProps> = ({userId}) => {
                                                 e.stopPropagation()
                                                 e.preventDefault()
                                                 copyObjectPretty({
-                                                    nome: currentParceiro?.name || '',
-                                                    telefone: currentParceiro?.telefone || '',
-                                                    email: currentParceiro?.email || '',
-                                                    Endereço: currentParceiro?.address || '',
-                                                    Estado: currentParceiro?.status || '',
-                                                    Registrado_em: formatDate(currentParceiro?.createdAt || ''),
-                                                    Actualizado_em: formatDate(currentParceiro?.updatedAt || '')
+                                                    nome: modalUser?.name || '',
+                                                    telefone: modalUser?.telefone || '',
+                                                    email: modalUser?.email || '',
+                                                    Endereço: modalUser?.address || '',
+                                                    Estado: modalUser?.status || '',
+                                                    Registrado_em: formatDate(modalUser?.createdAt || ''),
+                                                    Actualizado_em: formatDate(modalUser?.updatedAt || '')
                                                 })
                                                 setCopy(true)
                                             }}>
@@ -280,7 +278,7 @@ export const ShowUser: React.FC<UserActionsProps> = ({userId}) => {
 
                         : <Form {...formPassword}>
                             <form onSubmit={formPassword.handleSubmit(handleSavePassword)} >
-                                {currentParceiro?.name}
+                                {modalUser?.name}
                                 <div className="space-y-4 mt-4 max-w-md">
                                     <FormField
                                         name="password"

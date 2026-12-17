@@ -97,7 +97,7 @@ export function KShopPricing() {
                     title={
                         <>
                             Preços simples,{' '}
-                            <span className="text-slate-500">sem surpresas</span>
+                            <span className="text-muted-foreground/70">sem surpresas</span>
                         </>
                     }
                     description="Escolha o plano certo para o momento do seu negócio. Pode mudar ou cancelar quando quiser, sem taxas escondidas."
@@ -114,8 +114,8 @@ export function KShopPricing() {
                             className={cn(
                                 'relative flex flex-col rounded-2xl border p-6 transition-colors',
                                 plan.highlight
-                                    ? 'border-sky-400/40 bg-gradient-to-b from-sky-500/[0.12] to-transparent shadow-[0_30px_80px_-40px_rgba(34,184,255,0.6)]'
-                                    : 'border-white/10 bg-white/[0.02] hover:border-white/20'
+                                    ? 'border-sky-500/40 bg-gradient-to-b from-sky-500/[0.10] to-transparent shadow-[0_30px_80px_-40px_rgba(34,184,255,0.6)] dark:border-sky-400/40 dark:from-sky-500/[0.12]'
+                                    : 'border-border bg-card/60 hover:border-sky-400/40'
                             )}
                         >
                             {plan.highlight ? (
@@ -125,25 +125,27 @@ export function KShopPricing() {
                                 </span>
                             ) : null}
 
-                            <h3 className="text-base font-semibold text-white">{plan.name}</h3>
-                            <p className="mt-1 min-h-10 text-xs leading-relaxed text-slate-400">{plan.desc}</p>
+                            <h3 className="text-base font-semibold text-foreground">{plan.name}</h3>
+                            <p className="mt-1 min-h-10 text-xs leading-relaxed text-muted-foreground">{plan.desc}</p>
 
                             <div className="mt-5 flex items-end gap-1.5">
-                                <span className="text-3xl font-semibold tracking-tight tabular-nums text-white">
+                                <span className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
                                     {plan.price === 0 ? 'Grátis' : priceLabel(plan.price)}
                                 </span>
-                                {plan.price !== 0 ? <span className="pb-1 text-xs text-slate-500">/ mês</span> : null}
+                                {plan.price !== 0 ? <span className="pb-1 text-xs text-muted-foreground">/ mês</span> : null}
                             </div>
 
-                            <div className="my-5 h-px bg-white/[0.08]" />
+                            <div className="my-5 h-px bg-border" />
 
                             <ul className="flex-1 space-y-2.5">
                                 {plan.features.map((f) => (
-                                    <li key={f} className="flex items-start gap-2 text-xs text-slate-300">
+                                    <li key={f} className="flex items-start gap-2 text-xs text-foreground/85">
                                         <Check
                                             className={cn(
                                                 'mt-0.5 size-3.5 shrink-0',
-                                                plan.highlight ? 'text-sky-300' : 'text-emerald-400'
+                                                plan.highlight
+                                                    ? 'text-sky-500 dark:text-sky-300'
+                                                    : 'text-emerald-500 dark:text-emerald-400'
                                             )}
                                         />
                                         {f}
@@ -157,7 +159,7 @@ export function KShopPricing() {
                                     'group mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-all',
                                     plan.highlight
                                         ? 'bg-gradient-to-r from-sky-500 to-cyan-400 text-[#03101f] hover:shadow-[0_12px_30px_-12px_rgba(34,184,255,0.9)]'
-                                        : 'border border-white/12 bg-white/[0.03] text-slate-200 hover:bg-white/[0.07]'
+                                        : 'border border-border bg-card/70 text-foreground/85 hover:bg-accent/70'
                                 )}
                             >
                                 {plan.cta}
@@ -167,7 +169,7 @@ export function KShopPricing() {
                     ))}
                 </div>
 
-                <p className="mt-6 text-center text-xs text-slate-500">
+                <p className="mt-6 text-center text-xs text-muted-foreground">
                     Sem taxas de adesão · Suporte em português · Dados protegidos
                 </p>
             </div>

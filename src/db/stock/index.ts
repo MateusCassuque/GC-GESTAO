@@ -16,7 +16,7 @@ import { checkPlanLimit } from '../plans'
  */
 export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>) {
     try {
-        const { name, price, stock, categoryId, storeId, middleStock, slowStock, variante: vBruto, categoryName, cost, expiryAt, description } = dataRecevid
+        const { name, price, stock, categoryId, storeId, middleStock, slowStock, variante: vBruto, categoryName, cost, expiryAt, description, type, size, color } = dataRecevid
 
 
         const plan = await checkPlanLimit(storeId)
@@ -46,7 +46,10 @@ export async function createProduct(dataRecevid: Omit<IProdutoCreate, 'images'>)
             isActive: true,
             middleStock,
             slowStock,
-            description
+            description,
+            type,
+            size,
+            color
         }
 
         const response = await prisma.$transaction(async (tx) => {
@@ -228,7 +231,11 @@ export async function listProducts(storeId: string) {
             orderBy: {
                 createdAt: 'desc'
             },
-            include: { lots: { orderBy: { createdAt: 'asc' } }, category: true }
+            include: {
+                lots: { orderBy: { createdAt: 'asc' } },
+                category: true,
+                productImages: { orderBy: { position: 'asc' } }
+            }
         })
 
         for (const p of pr) {
@@ -259,7 +266,13 @@ export async function getProductById(productId: string) {
                     orderBy: { createdAt: 'asc' },
                     include: {
                         stockHistories: { orderBy: { createdAt: 'desc' } },
-                        deliveryStocks: { orderBy: { createdAt: 'desc' }, where: { quantityRemaining: { gt: 0 } } },
+                        deliveryStocks: {
+                            orderBy: { createdAt: 'desc' },
+                            where: { quantityRemaining: { gt: 0 } },
+                            include: {
+                                deliveryMan: { select: { id: true, name: true } }
+                            }
+                        }
                     }
                 },
                 category: true,

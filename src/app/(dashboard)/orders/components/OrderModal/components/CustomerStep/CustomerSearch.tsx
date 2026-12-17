@@ -1,12 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { Check, Phone, MapPin, Search, UserPlus } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Check, MapPin, Phone, Search, UserPlus, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
 import { useForm } from 'react-hook-form'
@@ -15,184 +14,215 @@ import z from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 const schema = z.object({
-    customerId: z.string().min(3, 'Selecione ou crie um cliente')
+    customerId: z.string().min(3, 'Selecione ou crie um cliente'),
 })
 
 type schemaType = z.infer<typeof schema>
 
-export function CustomerSearch({ onShowNewCustomer, }: {
+export function CustomerSearch({ onShowNewCustomer }: {
     onShowNewCustomer: (value: boolean) => void
 }) {
     const [open, setOpen] = useState(false)
-    const { customers, setStep, isOpen, mode, editingOrder, closeModal, setDirection } = useOrderModal()
+    const { customers, setStep, isOpen, mode, editingOrder, closeModal, setDirection, isLoading } = useOrderModal()
     const { setOrderData, createOrderData } = useCreateOrderModal()
-    const [filteredCustomers, setFilteredCustomers] = useState(customers)
     const [customerSearch, setCustomerSearch] = useState('')
+
+    const initialCustomerId =
+        mode === 'edit' && editingOrder?.customer?.id
+            ? editingOrder.customer.id
+            : createOrderData?.customerId || ''
+
     const form = useForm<schemaType>({
         resolver: zodResolver(schema),
         defaultValues: {
-            customerId: createOrderData?.customerId || ''
-        }
+            customerId: initialCustomerId,
+        },
     })
 
     const nextSubmit = form.handleSubmit((data: schemaType) => {
-        setOrderData({ customerId: data.customerId })
+        setOrderData({ customerId: data.customerId, customer: undefined })
         setStep(2)
         setDirection(1)
     })
 
-    // Filtros
+    // Mantém o valor seleccionado sincronizado ao abrir/voltar ao passo
     useEffect(() => {
-        if (customerSearch) {
-            const filtered = customers.filter(c =>
-                c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-                c.user?.telefone?.includes(customerSearch)
+        if (!isOpen) return
+        form.reset({
+            customerId:
+                mode === 'edit' && editingOrder?.customer?.id
+                    ? editingOrder.customer.id
+                    : createOrderData?.customerId || '',
+        })
+    }, [isOpen, mode, editingOrder, createOrderData?.customerId, form])
+
+    const filteredCustomers = useMemo(() => {
+        const term = customerSearch.trim().toLowerCase()
+        if (!term) return customers
+
+        return customers.filter(customer => {
+            const phone = customer.user?.telefone?.toLowerCase() || ''
+            const address = customer.user?.address?.toLowerCase() || ''
+            return (
+                customer.name.toLowerCase().includes(term) ||
+                phone.includes(term) ||
+                address.includes(term)
             )
-            setFilteredCustomers(filtered)
-        } else {
-            setFilteredCustomers(customers)
-        }
+        })
     }, [customerSearch, customers])
 
-    // Reset ao abrir
-    useEffect(() => {
-        if (isOpen) {
-            if (mode === 'edit' && editingOrder) {
-                form.reset({
-                    customerId: editingOrder.customer.id,
-                })
-            } else {
-                form.reset({
-                    customerId: '',
-                })
-            }
-        }
-    }, [isOpen, mode, editingOrder, form])
-
+    const startNewCustomer = () => {
+        setOpen(false)
+        setOrderData({ customerId: '', customer: undefined })
+        onShowNewCustomer(true)
+    }
 
     return (
         <div className="space-y-4">
-            <Form {...form}>
-                <form onSubmit={nextSubmit}>
-                    <FormField
-                        control={form.control}
-                        name="customerId"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Selecionar Cliente</FormLabel>
-                                <Popover open={open} onOpenChange={setOpen}>
-                                    <PopoverTrigger asChild>
-                                        <FormControl>
-                                            <Button
-                                                variant="outline"
-                                                role="combobox"
-                                                className={cn(
-                                                    "w-full justify-between h-auto py-3",
-                                                    !field.value && "text-muted-foreground"
-                                                )}
-                                            >
-                                                {field.value
-                                                    ? customers.find((c) => c.id === field.value)?.name
-                                                    : createOrderData?.customerId ?
-                                                        (<>
-                                                            {form.setValue('customerId', createOrderData.customerId)}
-                                                            {customers.find((c) => c.id === createOrderData.customerId)?.name}
-                                                        </>)
-                                                        : "Buscar cliente..."}
-                                                <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                            </Button>
-                                        </FormControl>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-100 p-0">
-                                        <Command>
-                                            <CommandInput
-                                                placeholder="Digite nome ou telefone..."
-                                                value={customerSearch}
-                                                onValueChange={setCustomerSearch}
-                                            />
-                                            <CommandEmpty className="py-6 text-center">
-                                                <div className="space-y-3">
-                                                    <UserPlus className="h-10 w-10 mx-auto text-muted-foreground" />
-                                                    <p className="text-sm text-muted-foreground">
-                                                        Nenhum cliente encontrado
-                                                    </p>
+            <div className="space-y-4 rounded-2xl border bg-card/60 p-4 sm:p-5">
+                <Form {...form}>
+                    <form onSubmit={nextSubmit} className="space-y-2">
+                        <FormField
+                            control={form.control}
+                            name="customerId"
+                            render={({ field }) => {
+                                const selectedCustomer = customers.find((c) => c.id === field.value)
+
+                                return (
+                                    <FormItem className="space-y-2">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <FormLabel className="text-sm font-medium">Seleccionar cliente</FormLabel>
+                                            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                                <Users className="size-3.5" />
+                                                {customers.length} {customers.length === 1 ? 'cliente' : 'clientes'}
+                                            </span>
+                                        </div>
+                                        <Popover open={open} onOpenChange={setOpen}>
+                                            <PopoverTrigger asChild>
+                                                <FormControl>
                                                     <Button
                                                         type="button"
                                                         variant="outline"
-                                                        size="sm"
-                                                        onClick={() => {
-                                                            onShowNewCustomer(true)
-                                                            setOpen(false)
-                                                            setOrderData({ customerId: '' })
-                                                        }}
+                                                        role="combobox"
+                                                        aria-expanded={open}
+                                                        className={cn(
+                                                            'h-auto min-h-11 w-full justify-between rounded-xl border-border/70 bg-background px-3.5 py-2.5 text-left font-normal',
+                                                            !field.value && 'text-muted-foreground'
+                                                        )}
                                                     >
-                                                        <UserPlus className="mr-2 h-4 w-4" />
-                                                        Cadastrar novo cliente
+                                                        <span className="flex min-w-0 items-center gap-2">
+                                                            <Search className="size-4 shrink-0 text-muted-foreground" />
+                                                            <span className="truncate">
+                                                                {selectedCustomer
+                                                                    ? selectedCustomer.name
+                                                                    : field.value &&
+                                                                        editingOrder?.customer?.id === field.value
+                                                                        ? editingOrder.customer.name
+                                                                        : field.value
+                                                                            ? 'Cliente seleccionado'
+                                                                            : 'Buscar cliente por nome ou telefone...'}
+                                                            </span>
+                                                        </span>
                                                     </Button>
-                                                </div>
-                                            </CommandEmpty>
-                                            {filteredCustomers.length > 0 && (
-                                                <CommandGroup heading="Clientes">
-                                                    {filteredCustomers.map((customer) => (
-                                                        <CommandItem
-                                                            key={customer.id}
-                                                            value={customer.id}
-                                                            onSelect={() => {
-                                                                field.onChange(customer.id)
-                                                                setOpen(false)
-                                                            }}
-                                                            className="flex items-center gap-3 p-3"
-                                                        >
-                                                            <div className="flex-1">
-                                                                <p className="font-medium">{customer.name}</p>
-                                                                <p className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
-                                                                    <Phone className="h-3 w-3" />
-                                                                    {customer.user?.telefone}
-                                                                    {customer.user?.address && (
-                                                                        <>
-                                                                            <span>•</span>
-                                                                            <MapPin className="h-3 w-3" />
-                                                                            {customer.user?.address}
-                                                                        </>
-                                                                    )}
-                                                                </p>
+                                                </FormControl>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-[min(28rem,calc(100vw-2rem))] p-0" align="start">
+                                                <Command shouldFilter={false}>
+                                                    <CommandInput
+                                                        placeholder="Digite nome, telefone ou endereço..."
+                                                        value={customerSearch}
+                                                        onValueChange={setCustomerSearch}
+                                                    />
+                                                    {filteredCustomers.length === 0 ? (
+                                                        <CommandEmpty className="py-6 text-center">
+                                                            <div className="space-y-3 px-4">
+                                                                <UserPlus className="mx-auto size-8 text-muted-foreground" />
+                                                                <div className="space-y-0.5">
+                                                                    <p className="text-sm font-medium">
+                                                                        Nenhum cliente encontrado
+                                                                    </p>
+                                                                    <p className="text-xs text-muted-foreground">
+                                                                        {isLoading
+                                                                            ? 'A carregar clientes...'
+                                                                            : 'Tente outro termo ou registe um novo cliente.'}
+                                                                    </p>
+                                                                </div>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    className="rounded-lg"
+                                                                    onClick={startNewCustomer}
+                                                                >
+                                                                    <UserPlus className="size-4" />
+                                                                    Registar novo cliente
+                                                                </Button>
                                                             </div>
-                                                            {customer.id === field.value && (
-                                                                <Check className="h-4 w-4 text-primary" />
-                                                            )}
-                                                        </CommandItem>
-                                                    ))}
-                                                </CommandGroup>
-                                            )}
-                                        </Command>
-                                    </PopoverContent>
-                                </Popover>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                                                        </CommandEmpty>
+                                                    ) : null}
+                                                    {filteredCustomers.length > 0 && (
+                                                        <CommandGroup heading="Clientes">
+                                                            <div className="max-h-72 overflow-y-auto">
+                                                                {filteredCustomers.map((customer) => (
+                                                                    <CommandItem
+                                                                        key={customer.id}
+                                                                        value={customer.id}
+                                                                        onSelect={() => {
+                                                                            field.onChange(customer.id)
+                                                                            setOpen(false)
+                                                                        }}
+                                                                        className="flex items-center gap-3 px-3 py-2.5"
+                                                                    >
+                                                                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground">
+                                                                            {customer.name.slice(0, 1).toUpperCase()}
+                                                                        </div>
+                                                                        <div className="min-w-0 flex-1">
+                                                                            <p className="truncate text-sm font-medium">
+                                                                                {customer.name}
+                                                                            </p>
+                                                                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                                                                                {customer.user?.telefone ? (
+                                                                                    <span className="inline-flex items-center gap-1">
+                                                                                        <Phone className="size-3" />
+                                                                                        {customer.user.telefone}
+                                                                                    </span>
+                                                                                ) : null}
+                                                                                {customer.user?.address ? (
+                                                                                    <span className="inline-flex items-center gap-1 truncate">
+                                                                                        <MapPin className="size-3 shrink-0" />
+                                                                                        <span className="truncate">{customer.user.address}</span>
+                                                                                    </span>
+                                                                                ) : null}
+                                                                            </div>
+                                                                        </div>
+                                                                        {customer.id === field.value && (
+                                                                            <Check className="size-4 shrink-0 text-primary" />
+                                                                        )}
+                                                                    </CommandItem>
+                                                                ))}
+                                                            </div>
+                                                        </CommandGroup>
+                                                    )}
+                                                </Command>
+                                            </PopoverContent>
+                                        </Popover>
+                                        <FormMessage />
+                                    </FormItem>
+                                )
+                            }}
+                        />
+                    </form>
+                </Form>
+            </div>
 
-                    <div className="relative">
-                        <div className="absolute inset-0 flex items-center">
-                            <Separator className="w-full" />
-                        </div>
-                        <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-background px-2 text-muted-foreground">
-                                ou
-                            </span>
-                        </div>
-                    </div>
-
-                </form>
-            </Form>
             <Button
                 type="button"
                 variant="outline"
-                className="w-full"
-                onClick={() => { onShowNewCustomer(true); setOrderData({ customerId: '' }) }}
+                className="h-11 w-full justify-center rounded-xl border-dashed"
+                onClick={startNewCustomer}
             >
-                <UserPlus className="mr-2 h-4 w-4" />
-                Cadastrar Novo Cliente
+                <UserPlus className="size-4" />
+                Registar novo cliente
             </Button>
 
             <ModalFooter

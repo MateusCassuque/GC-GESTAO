@@ -5,6 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { UserSettingsCard } from './components/user-settings-card'
 import { StoreSettingsCard } from './components/store-settings-card'
 import { StoreRegistrationCard } from './components/store-registration-card'
+import { StorePlanCard } from './components/store-plan-card'
+import { PlanModal } from '../(stores)/components/OrderModal/OrderModal'
 import { useUserStore } from '@/store'
 import { UserPrivaceSettingsCard } from './components/user-settings-privace-card'
 import { Lock, Settings, Store, User } from 'lucide-react'
@@ -56,7 +58,10 @@ export default function SettingsPage() {
 
                 <TabsContent value="store">
                     {currentUser?.storeId ? (
-                        <StoreSettingsCard />
+                        <div className="space-y-6">
+                            <StoreSettingsCard />
+                            <StorePlanCard />
+                        </div>
                     ) : (
                         <StoreRegistrationCard />
                     )}
@@ -70,6 +75,8 @@ export default function SettingsPage() {
                     <UserPrivaceSettingsCard />
                 </TabsContent>
             </Tabs>
+
+            <PlanModal />
         </div>
     )
 }

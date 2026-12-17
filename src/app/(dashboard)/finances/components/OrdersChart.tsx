@@ -1,76 +1,84 @@
 "use client"
 
-import {
-    PieChart,
-    Pie,
-    Cell,
-    Tooltip,
-    ResponsiveContainer,
-    Legend
-} from "recharts"
-import { motion } from 'framer-motion'
+import { useMemo } from "react"
+import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
+import { ChartPie } from "lucide-react"
 import { useFinance } from "@/store"
-import { useEffect, useState } from "react"
 import { formatCurrency } from "@/lib/utils"
 import { SectionCard } from "@/components/layout/SectionCard"
 
-export const COLORS = ["#0088FE", "#00C49F", "#ef4444", '#16a34a']
-
-interface Props {
-    data: { category: string; value: number }[]
-}
+export const COLORS = ["#0088FE", "#00C49F", "#ef4444", "#16a34a"]
 
 export function OrdersChart() {
     const { KPI } = useFinance()
-    const [data, setData] = useState<{ name: string, value: number }[]>([])
 
+    const data = useMemo(() => {
+        if (!KPI) return []
 
-    useEffect(() => {
-        if (KPI) {
-            const ar = [
-                { name: 'Receitas', value: KPI?.balance },
-                { name: 'Entradas', value: KPI?.totalEntradas },
-                { name: 'Despesas', value: KPI?.expensesChart?.reduce((acc, d) => acc + d.value, 0) },
-                { name: 'Lucros', value: KPI?.revenue.value },
+        const despesas = (KPI.expensesChart || []).reduce(
+            (acc, item) => acc + Math.abs(Number(item.value) || 0),
+            0
+        )
 
-            ]
-
-            setData(ar)
-        }
+        return [
+            { name: 'Receitas', value: Number(KPI.balance) || 0 },
+            { name: 'Entradas', value: Number(KPI.totalEntradas) || 0 },
+            { name: 'Despesas', value: despesas },
+            { name: 'Lucros', value: Math.max(0, Number(KPI.revenue?.value) || 0) },
+        ].filter((item) => item.value > 0)
     }, [KPI])
 
     return (
-        <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
+        <SectionCard
+            title="Visão geral"
+            description="Receitas, entradas, despesas e lucro"
+            icon={ChartPie}
+            bodyClassName="flex h-80 flex-col justify-center"
         >
-            <SectionCard
-                title="Visão Geral"
-                description="Receitas, entradas, despesas e lucro"
-                bodyClassName="flex h-80 flex-col justify-center"
-            >
+            {data.length === 0 ? (
+                <div className="flex flex-col items-center justify-center gap-1.5 py-8 text-center">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                        <ChartPie className="size-5" />
+                    </span>
+                    <p className="text-sm font-medium">Sem dados para o gráfico</p>
+                    <p className="text-xs text-muted-foreground">
+                        Ainda não existem movimentos financeiros suficientes.
+                    </p>
+                </div>
+            ) : (
                 <ResponsiveContainer width="100%" height={300}>
                     <PieChart>
                         <Pie
                             data={data}
                             cx="50%"
-                            cy="50%"
-                            labelLine={true}
-                            outerRadius={100}
-                            fill="#8884d8"
+                            cy="48%"
+                            innerRadius={52}
+                            outerRadius={92}
+                            paddingAngle={2}
                             dataKey="value"
-                            label={({ value, percent }) => `${formatCurrency(value)} ${(percent * 100).toFixed(0)}%`}
+                            nameKey="name"
+                            labelLine={false}
+                            label={({ name, percent }) =>
+                                `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
+                            }
                         >
                             {data.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                             ))}
                         </Pie>
-                        <Tooltip />
-                        <Legend />
+                        <Tooltip
+                            formatter={(value) => formatCurrency(Number(value))}
+                            contentStyle={{
+                                backgroundColor: 'var(--card)',
+                                borderColor: 'var(--border)',
+                                borderRadius: 12,
+                                fontSize: 12,
+                            }}
+                        />
+                        <Legend verticalAlign="bottom" height={28} wrapperStyle={{ fontSize: 12 }} />
                     </PieChart>
                 </ResponsiveContainer>
-            </SectionCard>
-        </motion.div>
+            )}
+        </SectionCard>
     )
 }

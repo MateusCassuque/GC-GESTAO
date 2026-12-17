@@ -30,7 +30,7 @@ const faqs = [
 
 export function KShopFaq() {
     return (
-        <section className="relative border-y border-white/[0.06] bg-white/[0.015] py-20 sm:py-28">
+        <section className="relative border-y border-border bg-muted/40 py-20 sm:py-28">
             <div className="mx-auto max-w-3xl px-5 sm:px-6">
                 <SectionHeading
                     eyebrow="Dúvidas"
@@ -38,14 +38,14 @@ export function KShopFaq() {
                     description="Se não encontrar o que procura, fale com a nossa equipa — respondemos em português."
                 />
 
-                <div className="mt-10 divide-y divide-white/[0.08] overflow-hidden rounded-2xl border border-white/10 bg-[#070c19]/70">
+                <div className="mt-10 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card/70">
                     {faqs.map((f) => (
                         <details key={f.q} className="group">
-                            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-slate-200 transition-colors hover:text-white [&::-webkit-details-marker]:hidden">
+                            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-foreground/90 transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
                                 {f.q}
-                                <Plus className="size-4 shrink-0 text-slate-500 transition-transform duration-300 group-open:rotate-45" />
+                                <Plus className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-45" />
                             </summary>
-                            <p className="px-5 pb-5 text-sm leading-relaxed text-slate-400">{f.a}</p>
+                            <p className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
                         </details>
                     ))}
                 </div>

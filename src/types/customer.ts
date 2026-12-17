@@ -1,4 +1,5 @@
-import { IUser } from "./user"
+import type { IOrder } from './orders'
+import type { IUser } from './user'
 
 export interface ICustomer {
     name: string
@@ -7,6 +8,7 @@ export interface ICustomer {
     storeId: string
 
     user?: IUser
+    orders?: IOrder[]
 
     createdAt: Date
     updatedAt: Date

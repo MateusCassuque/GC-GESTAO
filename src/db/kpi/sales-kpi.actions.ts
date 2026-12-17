@@ -82,6 +82,7 @@ export async function getSalesKPIs(storeId: string, dateRange?: any) {
                     storeId
                 },
                 _sum: { total: true },
+                _count: true,
                 orderBy: {
                     _count: { salerId: 'desc' },
                 },
@@ -115,24 +116,35 @@ export async function getSalesKPIs(storeId: string, dateRange?: any) {
             }),
         ])
 
-        const saler = await prisma.user.findUnique({ where: { id: bestSaler[0].salerId || '' } })
+        const best = bestSaler[0]
+        const saler = best?.salerId
+            ? await prisma.user.findUnique({ where: { id: best.salerId } })
+            : null
+
+        const actualTotal = actual[0]?._sum.total ?? 0
+        const anteriorTotal = anterior[0]?._sum.total ?? 0
+        const geralTotal = geral[0]?._sum.total ?? 0
+        const deliveredCount = geral[0]?._count ?? 0
 
         const data = {
             totalOrders: orders,
             ordersByStatus: byStatus,
+            averageTicket: deliveredCount > 0 ? geralTotal / deliveredCount : 0,
+            totalRevenue: geralTotal,
+            deliveredOrders: deliveredCount,
             bestSaler: {
                 name: saler?.name,
                 image: saler?.image,
-                valor: bestSaler[0]._sum.total,
-                quantity: bestSaler[0]._count.salerId
+                valor: best?._sum.total ?? 0,
+                quantity: best?._count.salerId ?? 0
             },
             esteMes: {
-                valor: actual.length ? actual[0]._sum.total || 0 : 0,
-                grown: actual.length ? (((actual[0]._sum.total || 0) / (geral[0]._sum.total || 0)) * 100) : 0
+                valor: actualTotal,
+                grown: geralTotal ? ((actualTotal / geralTotal) * 100) : 0
             },
             mesAnterior: {
-                valor: anterior.length ? anterior[0]._sum.total || 0 : 0,
-                grown: anterior.length ? (((anterior[0]._sum.total || 0) / (actual[0]._sum.total || 0)) * 100) : 0
+                valor: anteriorTotal,
+                grown: actualTotal ? ((anteriorTotal / actualTotal) * 100) : 0
             },
             hoje: {
                 vendas: vendasHoje.filter(v => v.status === 'ENTREGUE').reduce((acc, vh) => acc + (vh._sum.total || 0), 0),

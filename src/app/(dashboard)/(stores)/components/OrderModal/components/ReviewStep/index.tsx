@@ -2,49 +2,39 @@
 
 import { motion } from 'framer-motion'
 import { Receipt } from 'lucide-react'
-import { Form } from '@/components/ui/form'
-import { useEffect, useState } from 'react'
 import { useStore } from '@/store'
 import { toast } from 'sonner'
-import { OrderStatus } from '@prisma/client'
 import { StoreInfo } from './StoreInfo'
 import { PlanInfo } from './PlanInfo'
 import { ModalFooterPlan } from '../ModalFooter'
 import { usePlanModal } from '@/store/plan'
+import { useRouter } from 'next/navigation'
 
-interface ReviewStepProps {
-    // total: number
-}
-
-export function ReviewStep({ }: ReviewStepProps) {
-    const { createPlan, setStep, setDirection, closeModal, createPlanData, isSaving, mode, editingPlan } = usePlanModal()
+export function ReviewStep() {
+    const { createPlan, setStep, setDirection, closeModal, createPlanData, isSaving, mode } = usePlanModal()
     const { currentStore, currentStoreSlug } = useStore()
-    const slug = currentStore?.slug || currentStoreSlug?.slug || ''
+    const router = useRouter()
+    const isUpdate = mode === 'edit'
 
     const onSubmit = async () => {
         try {
-            if (mode === 'edit' && editingPlan) {
+            if (!createPlanData?.planId) return toast.warning('Selecione um plano antes de continuar')
 
-            } else if (mode === 'create') {
-                const res = await createPlan({
-                    storeId: createPlanData?.storeId || '',
-                    planId: createPlanData?.planId || '',
-                }, slug)
+            const res = await createPlan({
+                storeId: createPlanData.storeId || currentStore?.id || currentStoreSlug?.id || '',
+                planId: createPlanData.planId,
+            })
 
-                if (res) closeModal()
+            if (res.success) {
+                closeModal()
+                if (res.paymentId) {
+                    router.push(`/payments/${res.paymentId}`)
+                }
             }
         } catch (error) {
+            console.error(error)
         }
     }
-
-    // Reset ao abrir
-    useEffect(() => {
-        if ((mode === 'edit' || mode === 'view') && editingPlan) {
-
-        } else {
-
-        }
-    }, [mode, editingPlan,])
 
     return (
         <motion.div
@@ -55,7 +45,7 @@ export function ReviewStep({ }: ReviewStepProps) {
         >
             <div className="flex flex-wrap items-center gap-2 text-lg font-medium">
                 <Receipt className="h-5 w-5" />
-                <h3>Revisar Pedido</h3>
+                <h3>{isUpdate ? 'Confirmar actualização' : 'Confirmar subscrição'}</h3>
             </div>
 
             <div className="space-y-4">
@@ -64,15 +54,19 @@ export function ReviewStep({ }: ReviewStepProps) {
                 <PlanInfo />
             </div>
 
+            <p className="rounded-xl border border-dashed bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
+                {isUpdate
+                    ? 'Será gerado um pedido de pagamento pendente. A loja fica inactiva até confirmares o pagamento na página de pagamentos.'
+                    : 'Será gerado um pedido de pagamento pendente. Confirma o pagamento para activar a loja.'}
+            </p>
 
-            {mode !== 'view' && <ModalFooterPlan
-                key={'step2'}
+            <ModalFooterPlan
                 loading={isSaving}
-                onCancel={() => { }}
-                onNext={onSubmit}
+                onCancel={closeModal}
                 onPrev={() => { setStep(1); setDirection(-1) }}
-                textButton={'Salvar'}
-            />}
+                onNext={onSubmit}
+                textButton={isUpdate ? 'Actualizar plano' : 'Confirmar plano'}
+            />
         </motion.div>
     )
 }

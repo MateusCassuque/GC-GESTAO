@@ -16,7 +16,10 @@ export async function POST(req: Request,) {
         variante,
         categoryName,
         cost,
-        expiryAt
+        expiryAt,
+        type,
+        size,
+        color
     } = await req.json()
 
     const store = await createProduct({
@@ -31,7 +34,10 @@ export async function POST(req: Request,) {
         cost,
         variante,
         expiryAt,
-        description
+        description,
+        type,
+        size,
+        color
     })
 
     if (store instanceof Error) {

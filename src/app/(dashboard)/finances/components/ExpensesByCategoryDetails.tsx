@@ -1,8 +1,11 @@
 'use client'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { motion } from 'framer-motion'
+import { PieChart } from 'lucide-react'
+import { SectionCard } from '@/components/layout/SectionCard'
+import { Badge } from '@/components/ui/badge'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { formatCurrency } from '@/lib/utils'
 
 type Category = {
     name: string
@@ -20,93 +23,99 @@ export function ExpensesByCategoryDetails({ data }: Props) {
     const totalQuantity = data.reduce((acc, item) => acc + item.quantity, 0)
 
     return (
-        <Card className="w-full rounded-2xl border bg-card shadow-sm">
-            <CardHeader>
-                <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                    Despesas por Categoria
-                </CardTitle>
-                <p className="text-sm text-muted-foreground">
-                    Lista completa de todas as categorias de despesas e seus valores
-                </p>
-            </CardHeader>
-
-            <CardContent>
+        <SectionCard
+            title="Despesas por categoria"
+            description="Lista completa das categorias de despesas e respetivos valores"
+            icon={PieChart}
+            flush
+        >
+            {data.length === 0 ? (
+                <div className="flex flex-col items-center justify-center gap-1.5 px-5 py-10 text-center">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                        <PieChart className="size-5" />
+                    </span>
+                    <p className="text-sm font-medium">Sem despesas por categoria</p>
+                    <p className="text-xs text-muted-foreground">
+                        Assim que existirem despesas registadas, o detalhe aparece aqui.
+                    </p>
+                </div>
+            ) : (
                 <div className="w-full overflow-x-auto">
-                    <table className="w-full text-sm">
-                        <thead className="text-muted-foreground">
-                            <tr className="border-b">
-                                <th className="text-left py-3">Categoria</th>
-                                <th className="text-center py-3">Quantidade</th>
-                                <th className="text-right py-3">Valor</th>
-                                <th className="text-right py-3 not-sm:hidden">% do Total</th>
-                            </tr>
-                        </thead>
+                    <Table>
+                        <TableHeader>
+                            <TableRow className="hover:bg-transparent">
+                                <TableHead className="pl-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Categoria
+                                </TableHead>
+                                <TableHead className="text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Quantidade
+                                </TableHead>
+                                <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                    Valor
+                                </TableHead>
+                                <TableHead className="hidden pr-5 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">
+                                    % do total
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
 
-                        <tbody>
+                        <TableBody>
                             {data.map((item, index) => {
-                                const percent = ((item.total / totalAmount) * 100).toFixed(1)
+                                const percent = totalAmount !== 0 ? ((item.total / totalAmount) * 100).toFixed(1) : '0.0'
 
                                 return (
                                     <motion.tr
-                                        key={item.name}
-                                        initial={{ opacity: 0, y: 10 }}
+                                        key={`${item.name}-${index}`}
+                                        initial={{ opacity: 0, y: 8 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: index * 0.05 }}
-                                        className="border-b last:border-none"
+                                        transition={{ delay: index * 0.04 }}
+                                        className="border-b transition-colors hover:bg-muted/30 last:border-none"
                                     >
-                                        <td className="py-4">
-                                            <span className="flex items-center gap-2">
+                                        <TableCell className="py-3.5 pl-5">
+                                            <span className="flex items-center gap-2.5 text-sm font-medium">
                                                 <span
-                                                    className="w-3 h-3 shrink-0 rounded-full"
+                                                    className="size-2.5 shrink-0 rounded-full"
                                                     style={{ backgroundColor: item.color }}
                                                 />
                                                 {item.name}
                                             </span>
-                                        </td>
+                                        </TableCell>
 
-                                        <td className="text-center">
-                                            <Badge variant="secondary">{item.quantity}</Badge>
-                                        </td>
+                                        <TableCell className="py-3.5 text-center">
+                                            <Badge variant="secondary" className="tabular-nums">
+                                                {item.quantity}
+                                            </Badge>
+                                        </TableCell>
 
-                                        <td className="text-right font-medium text-red-500">
+                                        <TableCell className="py-3.5 text-right font-medium tabular-nums text-rose-600 dark:text-rose-400">
                                             {formatCurrency(item.total)}
-                                        </td>
+                                        </TableCell>
 
-                                        <td className="text-right text-muted-foreground not-sm:hidden">
+                                        <TableCell className="hidden py-3.5 pr-5 text-right text-sm tabular-nums text-muted-foreground sm:table-cell">
                                             {percent}%
-                                        </td>
+                                        </TableCell>
                                     </motion.tr>
                                 )
                             })}
 
-                            {/* TOTAL */}
-                            <tr className="bg-muted/40 font-semibold">
-                                <td className="py-4">TOTAL</td>
-
-                                <td className="text-center">
-                                    <Badge className="bg-red-500 text-white">
+                            <TableRow className="bg-muted/40 font-semibold hover:bg-muted/40">
+                                <TableCell className="py-3.5 pl-5 text-sm">Total</TableCell>
+                                <TableCell className="py-3.5 text-center">
+                                    <Badge className="bg-rose-500 text-white tabular-nums hover:bg-rose-500">
                                         {totalQuantity}
                                     </Badge>
-                                </td>
-
-                                <td className="text-right text-red-600">
+                                </TableCell>
+                                <TableCell className="py-3.5 text-right tabular-nums text-rose-600 dark:text-rose-400">
                                     {formatCurrency(totalAmount)}
-                                </td>
-
-                                <td className="text-right not-sm:hidden">100%</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                                </TableCell>
+                                <TableCell className="hidden py-3.5 pr-5 text-right text-sm tabular-nums sm:table-cell">
+                                    100%
+                                </TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
                 </div>
-            </CardContent>
-        </Card>
+            )}
+        </SectionCard>
     )
-}
-
-function formatCurrency(value: number) {
-    return new Intl.NumberFormat('pt-AO', {
-        style: 'currency',
-        currency: 'AOA',
-        maximumFractionDigits: 0
-    }).format(value)
 }

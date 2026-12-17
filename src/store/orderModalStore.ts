@@ -4,6 +4,7 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import { useOrderStore } from './ordersStore'
 import { useUserStore } from './userStore'
+import { useStore } from './useStore'
 import { signIn } from 'next-auth/react'
 
 
@@ -95,6 +96,8 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
         isOpen: true,
         mode: 'create',
         editingOrder: null,
+        createOrderData: undefined,
+        product: undefined,
         error: null
     }),
 
@@ -114,7 +117,9 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
     openEditModal: (order) => set({
         isOpen: true,
         mode: 'edit',
-        editingOrder: { ...order, items: [] },
+        editingOrder: order,
+        createOrderData: undefined,
+        product: undefined,
         error: null
     }),
 
@@ -123,6 +128,7 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
         mode: 'buy',
         customerId,
         product,
+        createOrderData: undefined,
         error: null
     }),
 
@@ -130,6 +136,7 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
         isOpen: true,
         mode: 'view',
         editingOrder: order,
+        createOrderData: undefined,
         error: null
     }),
 
@@ -137,6 +144,7 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
         isOpen: true,
         mode: 'delivery',
         editingOrder: order,
+        createOrderData: undefined,
         error: null
     }),
 
@@ -252,13 +260,16 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
                 toast.success('Pedido criado com sucesso!')
                 get().closeModal()
                 set({ createOrderData: undefined })
-                useOrderStore.getState().fetchOrders(storeId)
+                useOrderStore.getState().fetchOrders(storeId, true)
+                useOrderStore.getState().fetchOrdersKPi(storeId)
             } else {
                 toast.error(response.data.error)
             }
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao criar pedido:', error)
-            const errorMessage = error.response?.data?.error || 'Erro ao criar pedido'
+            const errorMessage = axios.isAxiosError(error)
+                ? error.response?.data?.error || 'Erro ao criar pedido'
+                : 'Erro ao criar pedido'
             set({ error: errorMessage })
             toast.error(errorMessage)
         } finally {
@@ -296,9 +307,11 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
             } else {
                 toast.error(response.data.error)
             }
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao criar pedido:', error)
-            const errorMessage = error.response?.data?.error || 'Erro ao criar pedido'
+            const errorMessage = axios.isAxiosError(error)
+                ? error.response?.data?.error || 'Erro ao criar pedido'
+                : 'Erro ao criar pedido'
             set({ error: errorMessage })
             toast.error(errorMessage)
         } finally {
@@ -315,12 +328,19 @@ export const useOrderModalStore = create<OrderModalState & OrderModalActions>((s
             if (response.data.success) {
                 toast.success('Pedido atualizado com sucesso!')
                 get().closeModal()
+                const storeId = useStore.getState().currentStore?.id
+                if (storeId) {
+                    useOrderStore.getState().fetchOrders(storeId, true)
+                    useOrderStore.getState().fetchOrdersKPi(storeId)
+                }
             } else {
                 throw new Error(response.data.error || 'Erro ao atualizar pedido')
             }
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao atualizar pedido:', error)
-            const errorMessage = error.response?.data?.error || 'Erro ao atualizar pedido'
+            const errorMessage = axios.isAxiosError(error)
+                ? error.response?.data?.error || 'Erro ao atualizar pedido'
+                : 'Erro ao atualizar pedido'
             set({ error: errorMessage })
             toast.error(errorMessage)
         } finally {

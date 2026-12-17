@@ -2,20 +2,22 @@
 
 import { useEffect, useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { OrderSteps } from './components/OrderSteps'
 import { CustomerStep } from './components/CustomerStep'
 import { ProductsStep } from './components/ProductsStep'
 import { ReviewStep } from './components/ReviewStep'
-import { useOrderModal } from '@/store/orderModalStore'
+import { OrderView } from './components/OrderView'
+import { useOrderModal, useOrderModalStore } from '@/store/orderModalStore'
 import { useStore } from '@/store'
 import { motion, AnimatePresence } from 'framer-motion'
 import { DeliveryAssignment } from './components/delivery/DeliveryAssignment'
+import { PencilLine, ShoppingBag, Truck } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 const stepVariants = {
     enter: (direction: number) => ({
-        x: direction > 0 ? 300 : -300,
+        x: direction > 0 ? 24 : -24,
         opacity: 0,
     }),
     center: {
@@ -23,7 +25,7 @@ const stepVariants = {
         opacity: 1,
     },
     exit: (direction: number) => ({
-        x: direction < 0 ? 300 : -300,
+        x: direction < 0 ? 24 : -24,
         opacity: 0,
     }),
 }
@@ -33,7 +35,6 @@ interface IOrderModal {
 }
 
 export function OrderModal({ onClose }: IOrderModal) {
-    // Usando o novo store
     const {
         isOpen,
         mode,
@@ -44,119 +45,143 @@ export function OrderModal({ onClose }: IOrderModal) {
         setDirection,
         loadProducts,
         loadCustomers,
-        closeModal
+        closeModal,
     } = useOrderModal()
 
     const { currentStore } = useStore()
     const [showNewCustomer, setShowNewCustomer] = useState(false)
 
-    // Carregar customers e products
+    // Carregar clientes e produtos necessários ao formulário
     useEffect(() => {
-        if (isOpen && currentStore?.id) {
-            // loadProducts(currentStore.id)
-            loadCustomers(currentStore.id)
+        if (!isOpen || !currentStore?.id) return
+
+        loadCustomers(currentStore.id)
+        if (mode === 'create' || mode === 'edit') {
+            loadProducts(currentStore.id)
         }
-    }, [isOpen, currentStore?.id])
+    }, [isOpen, mode, currentStore?.id, loadCustomers, loadProducts])
 
     // Reset ao abrir
     useEffect(() => {
-        if (isOpen) {
-            if (mode === 'view' && editingOrder) {
-                setStep(4)
+        if (!isOpen) return
 
-            } else if (mode === 'delivery') {
-                setStep(3)
-            } else if (mode === 'edit' || mode === 'buy') {
-                setStep(2)
-            } else { setStep(1); setShowNewCustomer(false) }
+        const hasInlineCustomer = Boolean(useOrderModalStore.getState().createOrderData?.customer?.name)
 
-            setDirection(1)
+        if (mode === 'view' && editingOrder) {
+            setStep(4)
+            setShowNewCustomer(false)
+        } else if (mode === 'delivery') {
+            setStep(3)
+            setShowNewCustomer(false)
+        } else if (mode === 'edit' || mode === 'buy') {
+            setStep(2)
+            setShowNewCustomer(hasInlineCustomer)
+        } else {
+            setStep(1)
+            setShowNewCustomer(hasInlineCustomer)
         }
-    }, [isOpen, mode, editingOrder])
+        setDirection(1)
+    }, [isOpen, mode, editingOrder, setStep, setDirection])
+
+    const headerMeta =
+        mode === 'edit'
+            ? {
+                title: 'Editar pedido',
+                description: 'Actualize os produtos, a entrega e os restantes dados do pedido.',
+                icon: PencilLine,
+            }
+            : mode === 'delivery'
+                ? {
+                    title: 'Atribuir entrega',
+                    description: 'Escolha o entregador e confirme os dados de entrega do pedido.',
+                    icon: Truck,
+                }
+                : mode === 'buy'
+                    ? {
+                        title: 'Finalizar compra',
+                        description: 'Confirme o produto, o endereço de entrega e finalize a sua encomenda.',
+                        icon: ShoppingBag,
+                    }
+                    : {
+                        title: 'Novo pedido',
+                        description: 'Seleccione o cliente, adicione produtos e defina a entrega.',
+                        icon: ShoppingBag,
+                    }
+
+    const HeaderIcon = headerMeta.icon
+    const showSteps = mode !== 'view' && mode !== 'delivery'
 
     return (
-        <Dialog open={isOpen} onOpenChange={() => onClose ? onClose() : closeModal()}>
-            <DialogContent className={`sm:max-w-3xl p-0 gap-0 overflow-hidden ${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' : ''}`}>
-                {(mode != 'view' && mode != 'delivery') && <>
-                    <DialogHeader className="p-6 pb-0">
-                        <DialogTitle className="text-2xl">
-                            {mode === 'edit' ? 'Editar Pedido' : 'Novo Pedido'}
-                        </DialogTitle>
-                        <DialogDescription>
-                            Preencha as informações abaixo para {mode === 'edit' ? 'atualizar o' : 'criar um novo'} pedido
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <div className="px-6 pt-4">
-                        <OrderSteps currentStep={step} />
+        <Dialog open={isOpen} onOpenChange={() => (onClose ? onClose() : closeModal())}>
+            <DialogContent
+                className={cn(
+                    'max-h-[92vh] gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-4xl',
+                    mode === 'view' && 'sm:max-w-3xl'
+                )}
+            >
+                {mode === 'view' ? (
+                    <div className="sr-only">
+                        <DialogTitle>Detalhes do pedido</DialogTitle>
+                        <DialogDescription>Informações completas do pedido selecionado.</DialogDescription>
                     </div>
+                ) : (
+                    <>
+                        <DialogHeader className="space-y-0 border-b bg-gradient-to-b from-muted/40 to-transparent px-5 pb-4 pt-5 text-left sm:px-6">
+                            <div className="flex items-start gap-3 pr-8">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+                                    <HeaderIcon className="size-5" />
+                                </span>
+                                <div className="min-w-0">
+                                    <DialogTitle className="text-lg font-semibold leading-tight tracking-tight">
+                                        {headerMeta.title}
+                                    </DialogTitle>
+                                    <DialogDescription className="mt-1 text-sm text-muted-foreground">
+                                        {headerMeta.description}
+                                    </DialogDescription>
+                                </div>
+                            </div>
+                        </DialogHeader>
 
-                    <Separator className="mt-4" />
-                </>}
+                        {showSteps ? (
+                            <div className="border-b px-5 py-4 sm:px-6">
+                                <OrderSteps currentStep={step} />
+                            </div>
+                        ) : null}
+                    </>
+                )}
 
-                <ScrollArea className={`${mode === 'view' ? 'not-sm:max-h-[90vh] m-0' : 'max-h-[60vh]'}`}>
-                    <div className="p-4">
+                <ScrollArea className={cn('max-h-[68vh]', mode === 'view' && 'not-sm:max-h-[90vh]')}>
+                    <div className="p-4 sm:p-6">
                         <AnimatePresence mode="wait" custom={direction}>
-                            {mode === 'buy'
-                                ?
-                                <motion.div
-                                    key={step}
-                                    custom={direction}
-                                    variants={stepVariants}
-                                    initial="enter"
-                                    animate="center"
-                                    exit="exit"
-                                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                                >
-                                    {step === 0 && (
-                                        <CustomerStep
-                                            showNewCustomer={true}
-                                            onShowNewCustomer={setShowNewCustomer}
-                                        />
-                                    )}
+                            <motion.div
+                                key={`${mode}-${step}`}
+                                custom={direction}
+                                variants={stepVariants}
+                                initial="enter"
+                                animate="center"
+                                exit="exit"
+                                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                            >
+                                {step === 0 && mode === 'buy' && (
+                                    <CustomerStep
+                                        showNewCustomer
+                                        onShowNewCustomer={setShowNewCustomer}
+                                    />
+                                )}
 
-                                    {step === 2 && (
-                                        <ProductsStep />
-                                    )}
+                                {step === 1 && (
+                                    <CustomerStep
+                                        showNewCustomer={showNewCustomer}
+                                        onShowNewCustomer={setShowNewCustomer}
+                                    />
+                                )}
 
-                                    {step === 4 && (
-                                        <ReviewStep />
-                                    )}
+                                {step === 2 && <ProductsStep />}
 
-                                    {step === 3 && (
-                                        <DeliveryAssignment />
-                                    )}
-                                </motion.div>
-                                :
-                                <motion.div
-                                    key={step}
-                                    custom={direction}
-                                    variants={stepVariants}
-                                    initial="enter"
-                                    animate="center"
-                                    exit="exit"
-                                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                                >
-                                    {step === 1 && (
-                                        <CustomerStep
-                                            showNewCustomer={showNewCustomer}
-                                            onShowNewCustomer={setShowNewCustomer}
-                                        />
-                                    )}
+                                {step === 3 && <DeliveryAssignment />}
 
-                                    {step === 2 && (
-                                        <ProductsStep />
-                                    )}
-
-                                    {step === 4 && (
-                                        <ReviewStep />
-                                    )}
-
-                                    {step === 3 && (
-                                        <DeliveryAssignment />
-                                    )}
-                                </motion.div>
-                            }
+                                {step === 4 && (mode === 'view' ? <OrderView /> : <ReviewStep />)}
+                            </motion.div>
                         </AnimatePresence>
                     </div>
                 </ScrollArea>

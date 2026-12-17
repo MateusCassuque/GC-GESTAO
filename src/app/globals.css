@@ -366,6 +366,36 @@
   }
 }
 
+/* campo de estrelas (hero da home) */
+@keyframes kshop-twinkle {
+  0%,
+  100% {
+    opacity: calc(var(--star-o, 0.6) * 0.3);
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: var(--star-o, 0.6);
+    transform: scale(1.08);
+  }
+}
+
+.kshop-star {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: var(--star-o, 0.6);
+  animation: kshop-twinkle var(--star-d, 4s) ease-in-out infinite;
+  animation-delay: var(--star-delay, 0s);
+  will-change: opacity, transform;
+}
+
+.kshop-sparkle {
+  position: absolute;
+  opacity: var(--star-o, 0.7);
+  animation: kshop-twinkle var(--star-d, 6s) ease-in-out infinite;
+  animation-delay: var(--star-delay, 0s);
+  will-change: opacity, transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

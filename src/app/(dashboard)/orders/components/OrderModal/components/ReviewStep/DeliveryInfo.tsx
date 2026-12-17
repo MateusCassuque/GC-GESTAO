@@ -1,71 +1,104 @@
 'use client'
 
-import { MapPin, DollarSign, BikeIcon, MapPinned, ClockAlert, ClockFading } from 'lucide-react'
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import { Bike, Banknote, CheckCircle2, Clock, MapPin, Store } from 'lucide-react'
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
-import { Separator } from '@/components/ui/separator'
-import { formatDate } from '@/lib/utils'
+import { formatCurrency, formatDate } from '@/lib/utils'
 
-interface DeliveryInfoProps {
-    // form: any
-}
-
-export const DeliveryInfo: React.FC<DeliveryInfoProps> = () => {
-    const { mode, editingOrder, } = useOrderModal()
+export function DeliveryInfo() {
+    const { editingOrder, deliveryMans } = useOrderModal()
     const { createOrderData } = useCreateOrderModal()
-    const deliveryName = editingOrder?.delivery?.deliveryMan?.name ? editingOrder.delivery.deliveryMan.name : createOrderData?.deliveryManName
-    const deliveryAddress = editingOrder?.deliveryAddress ? editingOrder.deliveryAddress : createOrderData?.deliveryAddress
-    const horarioEntrega = createOrderData?.deliveredAt ? createOrderData?.deliveredAt : editingOrder?.delivery?.startedAt
-    const view = mode === 'view'
+
+    const local = createOrderData?.local ?? false
+    const deliveryName =
+        createOrderData?.deliveryManName ||
+        deliveryMans.find((man) => man.id === createOrderData?.deliveryManId)?.name ||
+        editingOrder?.delivery?.deliveryMan?.name
+    const deliveryAddress = createOrderData?.deliveryAddress ?? editingOrder?.deliveryAddress
+    const startedAt = createOrderData?.deliveredAt ?? editingOrder?.delivery?.startedAt
+    const completedAt = editingOrder?.delivery?.completedAt
+    const deliveryFee = createOrderData?.deliveryFee ?? editingOrder?.deliveryFee
+
+    const hasDetails = Boolean(
+        local || deliveryName || deliveryAddress || startedAt || completedAt || deliveryFee
+    )
 
     return (
-        <div className="border rounded-lg p-4 space-y-4">
-            <h4 className="font-medium flex items-center gap-2">
-                <MapPin className="h-4 w-4" />
-                Informações de Entrega
+        <div className="rounded-2xl border bg-card/60 p-4 sm:p-5">
+            <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+                    <MapPin className="size-3.5" />
+                </span>
+                Entrega
             </h4>
 
-            <Separator />
-
-            {deliveryName ? <div className="flex justify-between text-sm">
-                <p className=" flex items-center gap-2">
-                    <BikeIcon className="h-4 w-4" />
-                    Entragador
-                </p>
-                <span className="font-medium">{deliveryName}</span>
-            </div> : null
-            }
-
-            {deliveryAddress ? <div className="flex justify-between text-sm">
-                <p className=" flex items-center gap-2">
-                    <MapPinned className="h-4 w-4" />
-                    Endereço de Entrega
-                </p>
-                <span className="font-medium">{deliveryAddress}</span>
-
-            </div> : null
-            }
-
-
-            {horarioEntrega
-                ?
-                <div className="flex justify-between text-sm">
-                    <p className='flex items-center gap-2'> <ClockAlert className="h-4 w-4" /> Horário da Entrega </p>
-                    {formatDate(horarioEntrega, true)}
+            {local ? (
+                <div className="flex items-start gap-2 rounded-xl border border-dashed bg-muted/20 px-3 py-2.5 text-sm text-muted-foreground">
+                    <Store className="mt-0.5 size-4 shrink-0" />
+                    <p>Compra local — o pedido será entregue no balcão da loja.</p>
                 </div>
-                : undefined
-            }
+            ) : !hasDetails ? (
+                <p className="text-sm text-muted-foreground">Sem dados de entrega registados.</p>
+            ) : (
+                <div className="space-y-2.5 text-sm">
+                    {deliveryName ? (
+                        <div className="flex items-start justify-between gap-3">
+                            <span className="flex items-center gap-2 text-muted-foreground">
+                                <Bike className="size-4 shrink-0" />
+                                Entregador
+                            </span>
+                            <span className="text-right font-medium">{deliveryName}</span>
+                        </div>
+                    ) : null}
 
-            {editingOrder?.delivery?.completedAt
-                ?
-                <div className="flex justify-between text-sm">
-                    <p className='flex items-center gap-2'> <ClockFading className="h-4 w-4" /> Entrege Em</p>
-                    {formatDate(editingOrder.delivery.completedAt, true)}
+                    {deliveryAddress ? (
+                        <div className="flex items-start justify-between gap-3">
+                            <span className="flex items-center gap-2 text-muted-foreground">
+                                <MapPin className="size-4 shrink-0" />
+                                Endereço
+                            </span>
+                            <span className="max-w-[60%] text-right font-medium">
+                                {deliveryAddress}
+                            </span>
+                        </div>
+                    ) : null}
+
+                    {startedAt ? (
+                        <div className="flex items-start justify-between gap-3">
+                            <span className="flex items-center gap-2 text-muted-foreground">
+                                <Clock className="size-4 shrink-0" />
+                                Data prevista
+                            </span>
+                            <span className="text-right font-medium">
+                                {formatDate(startedAt, true)}
+                            </span>
+                        </div>
+                    ) : null}
+
+                    {completedAt ? (
+                        <div className="flex items-start justify-between gap-3">
+                            <span className="flex items-center gap-2 text-muted-foreground">
+                                <CheckCircle2 className="size-4 shrink-0" />
+                                Entregue em
+                            </span>
+                            <span className="text-right font-medium">
+                                {formatDate(completedAt, true)}
+                            </span>
+                        </div>
+                    ) : null}
+
+                    {deliveryFee ? (
+                        <div className="flex items-start justify-between gap-3">
+                            <span className="flex items-center gap-2 text-muted-foreground">
+                                <Banknote className="size-4 shrink-0" />
+                                Taxa de entrega
+                            </span>
+                            <span className="text-right font-medium tabular-nums">
+                                {formatCurrency(deliveryFee)}
+                            </span>
+                        </div>
+                    ) : null}
                 </div>
-                : undefined
-            }
+            )}
         </div>
     )
 }

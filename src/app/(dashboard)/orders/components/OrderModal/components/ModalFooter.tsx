@@ -3,7 +3,6 @@
 import { Button } from '@/components/ui/button'
 import { useOrderModal } from '@/store/orderModalStore'
 import { ArrowLeft, ArrowRight, Loader2, Save, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
 
 interface ModalFooterProps {
     loading: boolean
@@ -16,48 +15,79 @@ interface ModalFooterProps {
     stepSended?: number
 }
 
+/**
+ * Rodapé fixo (sticky) dos passos do formulário de pedido.
+ * O botão principal adapta o texto e o ícone ao passo/modo actual.
+ */
 export function ModalFooter({ loading, onCancel, onPrev, onNext, textButton, notSave, stepSended, notBack }: ModalFooterProps) {
-    const { step: stepModal } = useOrderModal()
-    const [step, setStep] = useState(1)
+    const { step: stepModal, mode } = useOrderModal()
+    const step = stepSended ?? stepModal
 
-
-    useEffect(() => {
-        if (stepSended) {
-            setStep(stepSended)
-        } else setStep(stepModal)
-    }, [stepModal, stepSended])
-
-    const getButtonText = () => {
-        if (step === 1) return textButton || 'Ir a Produtos'
-        if (step === 2) return textButton || 'Ir a Revisão'
-        return textButton || 'Criar Pedido'
+    const defaultNextLabel = () => {
+        if (step <= 1) return 'Continuar'
+        if (step === 2) return 'Continuar'
+        if (step === 3) return mode === 'delivery' ? 'Atribuir entregador' : 'Ir para revisão'
+        if (step >= 4) {
+            if (mode === 'edit') return 'Guardar alterações'
+            if (mode === 'buy') return 'Finalizar compra'
+            return 'Criar pedido'
+        }
+        return 'Continuar'
     }
 
-    return (
-        <div className="p-6 border-t bg-muted/10">
-            <div className={`flex ${notBack?'justify-end': 'justify-between'} gap-4`}>
-                {!notBack ? <Button
-                    type="button"
-                    variant="outline"
-                    onClick={step > 1 ? onPrev : onCancel}
-                >
-                    {(step > 1 && step <= 4 || step === 6) ? <ArrowLeft /> : undefined}
-                    {(step > 1 && step <= 4 || step === 6) ? 'Voltar' : 'Cancelar'}
-                    {(step > 1 && step <= 4 || step === 6) ? undefined : <X />}
-                </Button> : null}
+    const nextLabel = textButton || defaultNextLabel()
+    const showArrow = notSave ?? step < 4
+    const canGoBack = step > 1 && step <= 4
 
+    return (
+        <div
+            className={`sticky bottom-0 z-10 -mx-4 mt-6 flex flex-col-reverse gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:-mx-6 sm:flex-row sm:items-center sm:px-6 ${
+                notBack ? 'sm:justify-end' : 'sm:justify-between'
+            }`}
+        >
+            {!notBack ? (
                 <Button
                     type="button"
-                    // form="customer-search"
+                    variant="outline"
+                    onClick={canGoBack ? onPrev : onCancel}
                     disabled={loading}
-                    className=""
-                    onClick={(e) => { e.preventDefault(); onNext() }}
+                    className="h-10 rounded-xl px-4 sm:w-auto"
                 >
-                    {loading && 'Salvando...'}
-                    {!loading && getButtonText()}
-                    {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : notSave ? <ArrowRight /> : <Save />}
+                    {canGoBack ? (
+                        <>
+                            <ArrowLeft className="size-4" />
+                            Voltar
+                        </>
+                    ) : (
+                        <>
+                            <X className="size-4" />
+                            Cancelar
+                        </>
+                    )}
                 </Button>
-            </div>
+            ) : null}
+
+            <Button
+                type="button"
+                disabled={loading}
+                onClick={(event) => {
+                    event.preventDefault()
+                    onNext()
+                }}
+                className="h-10 min-w-32 rounded-xl px-5 sm:ml-auto"
+            >
+                {loading ? (
+                    <>
+                        <Loader2 className="size-4 animate-spin" />
+                        A processar...
+                    </>
+                ) : (
+                    <>
+                        {nextLabel}
+                        {showArrow ? <ArrowRight className="size-4" /> : <Save className="size-4" />}
+                    </>
+                )}
+            </Button>
         </div>
     )
 }

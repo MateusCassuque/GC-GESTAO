@@ -1,7 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
+    ChartColumn,
+    ChevronDown,
     Filter,
     RefreshCw,
     Search,
@@ -55,6 +58,8 @@ export default function UsersPage() {
     const [role, setRole] = useState<string>('DELIVERY')
     const [search, setSearch] = useState('')
     const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+    // O resumo começa oculto: primeiro mostramos apenas o essencial.
+    const [showSummary, setShowSummary] = useState(false)
 
     useEffect(() => {
         if (currentUser?.role === 'ADMIN') {
@@ -176,6 +181,22 @@ export default function UsersPage() {
                 }
                 actions={
                     <>
+                        <Button
+                            variant="outline"
+                            onClick={() => setShowSummary((value) => !value)}
+                            aria-expanded={showSummary}
+                            aria-controls="team-summary"
+                        >
+                            <ChartColumn className="mr-2 h-4 w-4" />
+                            {showSummary ? 'Ocultar resumo' : 'Ver resumo'}
+                            <ChevronDown
+                                className={cn(
+                                    'ml-1 h-4 w-4 transition-transform duration-300',
+                                    showSummary && 'rotate-180'
+                                )}
+                            />
+                        </Button>
+
                         <DownloadList
                             onCSV={() =>
                                 handleExport('csv', 'peaple', filteredUsers)
@@ -202,63 +223,87 @@ export default function UsersPage() {
                 }
             />
 
-            {/* ---------- visão geral ---------- */}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <TeamStatCard
-                    label="Equipa"
-                    value={metrics.total}
-                    icon={Users}
-                    accent="sky"
-                    hint={
-                        metrics.customers > 0
-                            ? `${metrics.customers} cliente${metrics.customers === 1 ? '' : 's'} fora da equipa`
-                            : 'Membros internos da loja'
-                    }
-                />
+            {/* ---------- visão geral (oculta por defeito) ---------- */}
+            <AnimatePresence initial={false}>
+                {showSummary ? (
+                    <motion.div
+                        id="team-summary"
+                        key="team-summary"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{
+                            duration: 0.35,
+                            ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="overflow-hidden"
+                    >
+                        <div className="space-y-5 pb-1">
+                            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                                <TeamStatCard
+                                    label="Equipa"
+                                    value={metrics.total}
+                                    icon={Users}
+                                    accent="sky"
+                                    hint={
+                                        metrics.customers > 0
+                                            ? `${metrics.customers} cliente${metrics.customers === 1 ? '' : 's'} fora da equipa`
+                                            : 'Membros internos da loja'
+                                    }
+                                />
 
-                <TeamStatCard
-                    label="Activos"
-                    value={metrics.active}
-                    icon={UserCheck}
-                    accent="emerald"
-                    progress={activeRate}
-                    progressLabel={`${activeRate.toLocaleString('pt-PT', {
-                        maximumFractionDigits: 0,
-                    })}% com acesso à loja`}
-                    delay={0.05}
-                />
+                                <TeamStatCard
+                                    label="Activos"
+                                    value={metrics.active}
+                                    icon={UserCheck}
+                                    accent="emerald"
+                                    progress={activeRate}
+                                    progressLabel={`${activeRate.toLocaleString(
+                                        'pt-PT',
+                                        {
+                                            maximumFractionDigits: 0,
+                                        }
+                                    )}% com acesso à loja`}
+                                    delay={0.05}
+                                />
 
-                <TeamStatCard
-                    label="Sem acesso"
-                    value={metrics.inactive}
-                    icon={UserX}
-                    accent="rose"
-                    hint={`${metrics.blocked} bloqueado${metrics.blocked === 1 ? '' : 's'} · ${metrics.banned} banido${metrics.banned === 1 ? '' : 's'}`}
-                    delay={0.1}
-                />
+                                <TeamStatCard
+                                    label="Sem acesso"
+                                    value={metrics.inactive}
+                                    icon={UserX}
+                                    accent="rose"
+                                    hint={`${metrics.blocked} bloqueado${metrics.blocked === 1 ? '' : 's'} · ${metrics.banned} banido${metrics.banned === 1 ? '' : 's'}`}
+                                    delay={0.1}
+                                />
 
-                <TeamStatCard
-                    label="Novos (30 dias)"
-                    value={metrics.fresh}
-                    icon={Sparkles}
-                    accent="violet"
-                    hint="Registos mais recentes"
-                    delay={0.15}
-                />
-            </div>
+                                <TeamStatCard
+                                    label="Novos (30 dias)"
+                                    value={metrics.fresh}
+                                    icon={Sparkles}
+                                    accent="violet"
+                                    hint="Registos mais recentes"
+                                    delay={0.15}
+                                />
+                            </div>
 
-            {/* ---------- composição e saúde ---------- */}
-            <div className="grid gap-4 xl:grid-cols-3">
-                <TeamComposition roles={roleSeries} className="xl:col-span-2" />
-                <TeamHealth
-                    total={metrics.total}
-                    active={metrics.active}
-                    blocked={metrics.blocked}
-                    banned={metrics.banned}
-                    completeProfiles={metrics.complete}
-                    newest={metrics.newest}
-                />
-            </div>
+                            <div className="grid gap-4 xl:grid-cols-3">
+                                <TeamComposition
+                                    roles={roleSeries}
+                                    className="xl:col-span-2"
+                                />
+                                <TeamHealth
+                                    total={metrics.total}
+                                    active={metrics.active}
+                                    blocked={metrics.blocked}
+                                    banned={metrics.banned}
+                                    completeProfiles={metrics.complete}
+                                    newest={metrics.newest}
+                                />
+                            </div>
+                        </div>
+                    </motion.div>
+                ) : null}
+            </AnimatePresence>
 
             {/* ---------- pesquisa e filtros ---------- */}
             <Toolbar>

@@ -15,7 +15,7 @@ export interface IUserData {
     image?: string
     address?: string
     telefone?: string
-    email: string
+    email?: string
     role: UserRole
     password?: string | null
 }
@@ -89,15 +89,85 @@ export async function createStoreUser(storeId: string, data: IUserData) {
  */
 export async function updateUser(userId: string, data: Partial<IUserData>) {
     try {
-        const usr = await prisma.user.update({
-            where: { id: userId },
-            data
+        const updateData: {
+            name?: string
+            address?: string
+            telefone?: string
+            email?: string
+            role?: UserRole
+            password?: string | null
+            image?: string
+            fileId?: string
+        } = {}
+
+        if (data.name !== undefined) updateData.name = data.name
+        if (data.address !== undefined) updateData.address = data.address
+        if (data.telefone !== undefined) updateData.telefone = data.telefone
+        if (data.image !== undefined) updateData.image = data.image
+        if (data.fileId !== undefined) updateData.fileId = data.fileId
+        if (typeof data.email === 'string' && data.email.trim()) {
+            updateData.email = data.email.trim().toLowerCase()
+        }
+        if (data.role !== undefined) updateData.role = data.role
+        if (typeof data.password === 'string' && data.password.length > 0) {
+            updateData.password = data.password
+        }
+
+        if (Object.keys(updateData).length === 0) {
+            return { success: false, error: 'Nenhum dado para actualizar' }
+        }
+
+        const usr = await prisma.$transaction(async (tx) => {
+            const updated = await tx.user.update({
+                where: { id: userId },
+                data: updateData,
+            })
+
+            if (updateData.name !== undefined) {
+                await tx.customer.updateMany({
+                    where: { userId },
+                    data: { name: updateData.name },
+                })
+                await tx.deliveryMan.updateMany({
+                    where: { userId },
+                    data: { name: updateData.name },
+                })
+            }
+
+            // Mantém os perfis específicos de função sincronizados quando a
+            // função é alterada (cliente <-> entregador).
+            if (updateData.role === 'CUSTOMER' && updated.storeId) {
+                await tx.customer.upsert({
+                    where: { userId },
+                    update: { name: updated.name },
+                    create: {
+                        name: updated.name,
+                        userId,
+                        storeId: updated.storeId,
+                    },
+                })
+            }
+
+            if (updateData.role === 'DELIVERY') {
+                await tx.deliveryMan.upsert({
+                    where: { userId },
+                    update: { name: updated.name },
+                    create: {
+                        name: updated.name,
+                        userId,
+                    },
+                })
+            }
+
+            return updated
         })
 
         return { success: true, data: usr }
     } catch (error) {
-        return { success: true, error: 'Ocorreu um erro ao actualizar o usuário' }
-
+        return {
+            success: false,
+            error: (error as Error).message || 'Ocorreu um erro ao actualizar o usuário',
+        }
     }
 }
 
@@ -133,30 +203,67 @@ export async function listStoreUsers(storeId: string, type?: string, status?: st
  */
 export async function getUserById(userId: string) {
     try {
+        const orderInclude = {
+            customer: {
+                include: {
+                    user: {
+                        select: {
+                            telefone: true,
+                            address: true,
+                        },
+                    },
+                },
+            },
+            items: {
+                include: {
+                    product: {
+                        select: { name: true, id: true },
+                    },
+                },
+            },
+            delivery: {
+                include: {
+                    deliveryMan: {
+                        select: { id: true, name: true },
+                    },
+                },
+            },
+        }
+
         const user = await prisma.user.findFirst({
             where: {
                 id: userId,
-            }, include: {
-                customer: { include: { orders: true } },
+            },
+            include: {
+                store: {
+                    select: { id: true, name: true },
+                },
+                customer: {
+                    include: {
+                        orders: {
+                            orderBy: { createdAt: 'desc' },
+                            include: orderInclude,
+                        },
+                    },
+                },
                 deliveryMan: {
                     include: {
                         deliveries: {
+                            orderBy: { createdAt: 'desc' },
                             include: {
                                 orders: {
-                                    include: {
-                                        customer: true,
-                                        items: {
-                                            include: {
-                                                product: { select: { name: true, id: true } }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+                                    include: orderInclude,
+                                },
+                            },
+                        },
+                    },
+                },
+                // Encomendas registadas por este utilizador (vendedor/equipa).
+                orders: {
+                    orderBy: { createdAt: 'desc' },
+                    include: orderInclude,
+                },
+            },
         })
         return { success: true, data: user }
 

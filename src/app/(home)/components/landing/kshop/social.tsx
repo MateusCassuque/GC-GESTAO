@@ -13,9 +13,9 @@ const stats = [
 
 export function KShopSocial() {
     return (
-        <section className="relative border-y border-white/[0.06] bg-white/[0.015]">
+        <section className="relative border-y border-border bg-muted/40">
             <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6">
-                <p className="text-center text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">
+                <p className="text-center text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
                     Lojas que já vendem com a KShop
                 </p>
 
@@ -23,7 +23,7 @@ export function KShopSocial() {
                     {stores.map((s, i) => (
                         <span
                             key={s}
-                            className="text-lg font-semibold tracking-tight text-slate-500 grayscale transition hover:text-slate-300 hover:grayscale-0"
+                            className="text-lg font-semibold tracking-tight text-muted-foreground grayscale transition hover:text-foreground hover:grayscale-0"
                             style={{ opacity: 1 - i * 0.06 }}
                         >
                             {s}
@@ -32,8 +32,8 @@ export function KShopSocial() {
                 </div>
             </div>
 
-            <div className="border-t border-white/[0.06]">
-                <div className="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-white/[0.06] sm:grid-cols-4">
+            <div className="border-t border-border">
+                <div className="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-border sm:grid-cols-4">
                     {stats.map((s, i) => (
                         <motion.div
                             key={s.label}
@@ -41,12 +41,12 @@ export function KShopSocial() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: i * 0.06, duration: 0.4 }}
-                            className="bg-[#05070f] px-5 py-8 text-center sm:py-10"
+                            className="bg-background px-5 py-8 text-center sm:py-10"
                         >
-                            <p className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                            <p className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                                 {s.value}
                             </p>
-                            <p className="mt-1 text-xs text-slate-500 sm:text-sm">{s.label}</p>
+                            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{s.label}</p>
                         </motion.div>
                     ))}
                 </div>

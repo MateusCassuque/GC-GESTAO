@@ -1,31 +1,54 @@
 'use client'
 
 import { useCreateOrderModal, useOrderModal } from '@/store/orderModalStore'
-import { User } from 'lucide-react'
+import { MapPin, Phone, UserRound } from 'lucide-react'
 
 export function CustomerInfo() {
     const { customers, mode, editingOrder } = useOrderModal()
     const { createOrderData } = useCreateOrderModal()
-    const newCustomer = ((mode === 'view' ) && editingOrder) ? editingOrder.customer : createOrderData?.customer
-    const customerId = ((mode === 'view' || mode === 'edit') && editingOrder) ? editingOrder.customer?.id : createOrderData?.customerId
 
+    const inlineCustomer = createOrderData?.customer?.name ? createOrderData.customer : undefined
+    const selectedCustomer = customers.find((customer) => customer.id === createOrderData?.customerId)
+    const orderCustomer =
+        mode === 'view' || mode === 'edit' ? editingOrder?.customer : undefined
+
+    const name = inlineCustomer?.name || selectedCustomer?.name || orderCustomer?.name
+    const phone =
+        inlineCustomer?.telefone ||
+        selectedCustomer?.user?.telefone ||
+        orderCustomer?.user?.telefone ||
+        orderCustomer?.telefone
+    const address =
+        inlineCustomer?.address ||
+        selectedCustomer?.user?.address ||
+        orderCustomer?.user?.address ||
+        orderCustomer?.address
 
     return (
-        <div className="border rounded-lg p-4">
-            <h4 className="font-medium mb-3 flex items-center gap-2">
-                <User className="h-4 w-4" />
+        <div className="rounded-2xl border bg-card/60 p-4 sm:p-5">
+            <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+                    <UserRound className="size-3.5" />
+                </span>
                 Cliente
             </h4>
-            {(newCustomer?.telefone) ? (
-                <div className="space-y-1 text-sm">
-                    <p><span className="text-muted-foreground">Nome:</span> {newCustomer.name}</p>
-                    <p><span className="text-muted-foreground">Telefone:</span> {newCustomer.telefone}</p>
-                    <p><span className="text-muted-foreground">Endereço:</span> {newCustomer.address}</p>
-                </div>
+
+            {!name ? (
+                <p className="text-sm text-muted-foreground">Nenhum cliente selecionado.</p>
             ) : (
-                <p className="text-sm">
-                    {customers.find(c => c.id === customerId)?.name}
-                </p>
+                <div className="space-y-2 text-sm">
+                    <p className="font-medium">{name}</p>
+                    <div className="space-y-1.5 text-muted-foreground">
+                        <p className="flex items-center gap-2">
+                            <Phone className="size-3.5 shrink-0" />
+                            <span>{phone || 'Sem telefone registado'}</span>
+                        </p>
+                        <p className="flex items-start gap-2">
+                            <MapPin className="mt-0.5 size-3.5 shrink-0" />
+                            <span>{address || 'Sem endereço registado'}</span>
+                        </p>
+                    </div>
+                </div>
             )}
         </div>
     )

@@ -96,8 +96,8 @@ export async function getDeliveryStockKPI(storeId: string) {
         const deliverySallesValue = dlyRes.reduce((acc, dly) => acc + (dly.salePrice || 0) * (dly._sum.quantitySold || 0), 0)
         const totalDevolvido = dlyRes.reduce((acc, dly) => acc + (dly._sum.quantityReturned || 0), 0)
 
-        const activeDeliverys = dlyRes[0]._count.deliveryManId
-        const deliveryProducts = dlyRes[0]._count.productId
+        const activeDeliverys = dlyRes[0]?._count.deliveryManId ?? 0
+        const deliveryProducts = dlyRes[0]?._count.productId ?? 0
 
         const data = {
             deliveryStock, deliveryProducts,

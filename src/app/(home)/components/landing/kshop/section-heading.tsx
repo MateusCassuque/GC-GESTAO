@@ -22,18 +22,18 @@ export function SectionHeading({
             )}
         >
             {eyebrow ? (
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-300">
+                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-600 dark:text-sky-300">
                     <span className="size-1 rounded-full bg-orange-400" />
                     {eyebrow}
                 </span>
             ) : null}
 
-            <h2 className="mt-4 text-balance text-3xl font-semibold leading-tight tracking-[-0.025em] text-white sm:text-4xl">
+            <h2 className="mt-4 text-balance text-3xl font-semibold leading-tight tracking-[-0.025em] text-foreground sm:text-4xl">
                 {title}
             </h2>
 
             {description ? (
-                <p className="mt-3 text-pretty text-sm leading-relaxed text-slate-400 sm:text-base">
+                <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
                     {description}
                 </p>
             ) : null}

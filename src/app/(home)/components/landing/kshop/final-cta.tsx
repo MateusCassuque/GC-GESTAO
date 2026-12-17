@@ -4,13 +4,13 @@ import { ArrowRight, Store } from 'lucide-react'
 export function KShopFinalCta() {
     return (
         <section className="relative px-5 py-20 sm:px-6 sm:py-28">
-            <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-white/10 bg-[#070c19] px-6 py-14 text-center sm:px-12 sm:py-20">
+            <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-card px-6 py-14 text-center sm:px-12 sm:py-20">
                 {/* brilhos */}
                 <div aria-hidden className="pointer-events-none absolute inset-0">
-                    <div className="absolute -top-32 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-sky-500/25 blur-[110px]" />
-                    <div className="absolute -bottom-24 right-0 h-56 w-72 rounded-full bg-orange-500/20 blur-[100px]" />
+                    <div className="absolute -top-32 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-sky-500/10 blur-[110px] dark:bg-sky-500/25" />
+                    <div className="absolute -bottom-24 right-0 h-56 w-72 rounded-full bg-orange-500/10 blur-[100px] dark:bg-orange-500/20" />
                     <div
-                        className="absolute inset-0 opacity-[0.15]"
+                        className="absolute inset-0 opacity-[0.10] dark:opacity-[0.15]"
                         style={{
                             backgroundImage:
                                 'linear-gradient(to right, rgba(148,163,184,0.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.2) 1px, transparent 1px)',
@@ -22,20 +22,20 @@ export function KShopFinalCta() {
                 </div>
 
                 <div className="relative">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-300">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1 text-[11px] font-medium text-muted-foreground">
                         <span className="size-1.5 rounded-full bg-orange-400" />
                         Comece hoje, venda amanhã
                     </span>
 
-                    <h2 className="mx-auto mt-5 max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-[-0.03em] text-white sm:text-5xl">
+                    <h2 className="mx-auto mt-5 max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-5xl">
                         A sua próxima venda pode estar{' '}
-                        <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent">
+                        <span className="bg-gradient-to-r from-sky-600 via-sky-500 to-blue-600 bg-clip-text text-transparent dark:from-cyan-300 dark:via-sky-400 dark:to-blue-500">
                             a um clique
                         </span>
                         .
                     </h2>
 
-                    <p className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-relaxed text-slate-400 sm:text-base">
+                    <p className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
                         Crie a sua loja online em minutos, sem custos iniciais. Junte-se aos empreendedores que já
                         estão a crescer com a KShop.
                     </p>
@@ -52,13 +52,13 @@ export function KShopFinalCta() {
 
                         <Link
                             href="/entrar"
-                            className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-white/12 bg-white/[0.03] px-6 text-sm font-medium text-slate-200 backdrop-blur transition-colors hover:bg-white/[0.07] sm:w-auto"
+                            className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-border bg-background/60 px-6 text-sm font-medium text-foreground/85 backdrop-blur transition-colors hover:bg-accent/70 sm:w-auto"
                         >
                             Já tenho conta
                         </Link>
                     </div>
 
-                    <p className="mt-5 text-xs text-slate-500">
+                    <p className="mt-5 text-xs text-muted-foreground">
                         Sem cartão de crédito · Configuração em 5 minutos · Suporte em português
                     </p>
                 </div>

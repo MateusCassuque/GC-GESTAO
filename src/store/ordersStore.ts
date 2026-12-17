@@ -12,6 +12,7 @@ interface OrderStore {
     isRefresh: boolean
     isSaving: boolean
     isLoading: boolean
+    isKpiLoading: boolean
     ordersByStatus?: {
         _count: number
         status: OrderStatus
@@ -19,19 +20,44 @@ interface OrderStore {
     KPi?: {
         totalOrders: number
         averageTicket: number
+        totalRevenue?: number
+        deliveredOrders?: number
         ordersByStatus: OrderStore['ordersByStatus'],
 
         topProducts: {
             _sum: { quantity: number },
             productId: string
         }[]
+        bestSaler?: {
+            name?: string
+            image?: string | null
+            valor: number
+            quantity: number
+        }
+        esteMes?: {
+            valor: number
+            grown: number
+        }
+        mesAnterior?: {
+            valor: number
+            grown: number
+        }
+        hoje?: {
+            vendas: number
+            vendasPendentes: number
+            byStatusHoje?: {
+                _count: number
+                status: OrderStatus
+            }[]
+        }
     }
 
     filters: {
-        status?: OrderStatus
+        status?: OrderStatus | 'all'
         deliveredAt?: string
         page?: number
         nextCursor?: string | null
+        search?: string
     }
 
     nextCursor?: string
@@ -58,12 +84,15 @@ interface OrderStore {
 
 }
 
+let ordersRequestSeq = 0
+
 export const useOrderStore = create<OrderStore>((set, get) => ({
     orders: [],
     selectedOrder: null,
     isLoading: false,
     isRefresh: false,
     isSaving: false,
+    isKpiLoading: false,
     filters: {},
     pages: 0,
 
@@ -77,6 +106,7 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
     })),
 
     fetchOrders: async (storeId, isRefresh) => {
+        const requestId = ++ordersRequestSeq
         isRefresh ? set({ isRefresh: true }) : set({ isLoading: true })
         try {
             const { filters } = get()
@@ -86,8 +116,11 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             if (filters.deliveredAt) params.append('deliveredAt', filters.deliveredAt)
             if (filters.nextCursor) params.append('cursor', filters.nextCursor)
             if (filters.page) params.append('page', filters.page.toString())
+            if (filters.search) params.append('search', filters.search)
 
             const response = await axios.get(`/api/orders?${params}`)
+            if (requestId !== ordersRequestSeq) return
+
             if (response.data.success) {
                 const data = response.data.data.orders
                 const nextCursor = response.data.data.nextCursor
@@ -95,10 +128,13 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
                 set({ orders: data, nextCursor, pages: total })
             }
         } catch (error) {
+            if (requestId !== ordersRequestSeq) return
             toast.error('Erro ao buscar pedidos')
             // console.error('Erro ao buscar pedidos:', error)
         } finally {
-            isRefresh ? set({ isRefresh: false }) : set({ isLoading: false })
+            if (requestId === ordersRequestSeq) {
+                isRefresh ? set({ isRefresh: false }) : set({ isLoading: false })
+            }
         }
     },
 
@@ -153,15 +189,9 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
     },
 
     fetchOrdersKPi: async (storeId) => {
-        set({ isLoading: true })
+        set({ isKpiLoading: true })
         try {
-            const { filters } = get()
             const params = new URLSearchParams({ storeId })
-
-            if (filters.status) params.append('status', filters.status)
-            // if (filters.dateFrom) params.append('startDate', filters.dateFrom.toISOString())
-            // if (filters.dateTo) params.append('endDate', filters.dateTo.toISOString())
-
             const response = await axios.get(`/api/orders/kpi?${params}`)
 
             if (response.data.success) {
@@ -173,7 +203,7 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             toast.error('Erro ao buscar pedidos')
             console.error('Erro ao buscar pedidos:', error)
         } finally {
-            set({ isLoading: false })
+            set({ isKpiLoading: false })
         }
     },
 
@@ -190,8 +220,10 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             if (response.data.success) {
                 // const storeId = get().orders[0]?.store?.id
                 const { currentStore } = useStore.getState()
-                const { fetchOrders } = get()
-                fetchOrders(currentStore?.id || '')
+                const { fetchOrders, fetchOrdersKPi } = get()
+                const storeId = currentStore?.id || ''
+                fetchOrders(storeId)
+                fetchOrdersKPi(storeId)
                 toast.info('Pedido atribuido com sucesso.')
                 return 'ok'
             } else {
@@ -215,8 +247,10 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             if (response.data.success) {
                 // const storeId = get().orders[0]?.store?.id
                 const { currentStore } = useStore.getState()
-                const { fetchOrders } = get()
-                fetchOrders(currentStore?.id || '')
+                const { fetchOrders, fetchOrdersKPi } = get()
+                const storeId = currentStore?.id || ''
+                fetchOrders(storeId)
+                fetchOrdersKPi(storeId)
                 toast.info('Entrega em andamento.')
                 return 'ok'
             } else {
@@ -239,9 +273,11 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
 
             if (response.data.success) {
                 const { currentStore } = useStore.getState()
-                const { fetchOrders } = get()
-                fetchOrders(currentStore?.id || '')
-                toast.error('Entrega Cancelada.')
+                const { fetchOrders, fetchOrdersKPi } = get()
+                const storeId = currentStore?.id || ''
+                fetchOrders(storeId)
+                fetchOrdersKPi(storeId)
+                toast.success('Entrega Cancelada.')
                 return 'ok'
             } else {
                 toast.error('Erro ao alterar estado.')
@@ -265,8 +301,10 @@ export const useOrderStore = create<OrderStore>((set, get) => ({
             if (response.data.success) {
                 // const storeId = get().orders[0]?.store?.id
                 const { currentStore } = useStore.getState()
-                const { fetchOrders } = get()
-                await fetchOrders(currentStore?.id || '')
+                const { fetchOrders, fetchOrdersKPi } = get()
+                const storeId = currentStore?.id || ''
+                await fetchOrders(storeId)
+                fetchOrdersKPi(storeId)
                 toast.success('Entrega Completa.')
                 return 'ok'
             } else {

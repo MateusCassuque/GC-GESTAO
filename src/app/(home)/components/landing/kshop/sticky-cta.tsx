@@ -29,10 +29,10 @@ export function KShopStickyCta() {
                     transition={{ duration: 0.25 }}
                     className="fixed inset-x-4 bottom-4 z-40 lg:hidden"
                 >
-                    <div className="flex items-center gap-3 rounded-2xl border border-white/12 bg-[#070c19]/95 p-2.5 pl-4 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+                    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card/95 p-2.5 pl-4 shadow-[0_20px_50px_-15px_rgba(2,8,23,0.3)] backdrop-blur-xl dark:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.9)]">
                         <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-white">Crie a sua loja grátis</p>
-                            <p className="text-[10px] text-slate-400">Sem cartão · Pronto em 5 minutos</p>
+                            <p className="text-xs font-semibold text-foreground">Crie a sua loja grátis</p>
+                            <p className="text-[10px] text-muted-foreground">Sem cartão · Pronto em 5 minutos</p>
                         </div>
                         <Link
                             href="/cadastrar"

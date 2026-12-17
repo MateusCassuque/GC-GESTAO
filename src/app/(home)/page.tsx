@@ -19,7 +19,7 @@ export const metadata = {
 
 export default function LandingPage() {
     return (
-        <div className="min-h-screen overflow-x-clip bg-[#05070f] text-white selection:bg-sky-400/30 selection:text-white">
+        <div className="min-h-screen overflow-x-clip bg-background text-foreground selection:bg-sky-400/30 selection:text-foreground">
             <KShopNavbar />
 
             <main>

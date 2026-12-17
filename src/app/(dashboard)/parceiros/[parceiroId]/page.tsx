@@ -1,56 +1,106 @@
 'use client'
 
-import { useEffect, } from 'react'
-import { useUsers, useUserStore } from '@/store'
-import { LogoLoading } from '@/components/layout'
+import { useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { DeliveryPage } from './deliveryPage'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowLeft, UserRoundX } from 'lucide-react'
+import { LogoLoading } from '@/components/layout'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft } from 'lucide-react'
+import { useUsers, useUserStore } from '@/store'
+import { UserActions } from '../userActions'
+import { OrderModal } from '../../orders/components/OrderModal/OrderModal'
+import { DeliveryStockModal } from '../../deliveryStock/components/deliveryStockModal'
+import { PartnerHeader } from './components/partner-header'
+import { PartnerDeliveryView } from './components/partner-delivery-view'
+import { PartnerCustomerView } from './components/partner-customer-view'
+import { PartnerSalesView } from './components/partner-sales-view'
+import { PartnerAccessView } from './components/partner-access-view'
 
-
-
-const listVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.08 } },
-}
-
-const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: 20 },
-}
-
-export default function DeliveryShowPage() {
+export default function PartnerDetailPage() {
     const { currentParceiro, loading, fetchUserById } = useUsers()
-    const { parceiroId } = useParams()
     const { currentUser } = useUserStore()
-    const { back } = useRouter()
+    const { parceiroId } = useParams()
+    const { push } = useRouter()
 
+    const targetId =
+        (typeof parceiroId === 'string' && parceiroId) ||
+        (Array.isArray(parceiroId) ? parceiroId[0] : undefined) ||
+        currentUser?.id
 
     useEffect(() => {
-        parceiroId ? fetchUserById(parceiroId.toString()) : currentUser?.id ? fetchUserById(currentUser.id) : null
-    }, [fetchUserById, parceiroId, currentUser, currentParceiro?.id])
-
+        if (targetId) fetchUserById(targetId)
+    }, [targetId, fetchUserById])
 
     if (loading) return <LogoLoading />
 
-    if (currentParceiro) return (
-        <DeliveryPage deliveryMen={currentParceiro} />
-    )
+    if (!currentParceiro) {
+        return (
+            <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center">
+                <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="surface w-full rounded-2xl p-8"
+                >
+                    <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                        <UserRoundX className="size-6" />
+                    </span>
+                    <h1 className="mt-4 text-lg font-semibold tracking-tight">
+                        Membro não encontrado
+                    </h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Este membro pode ter sido removido ou o endereço está
+                        incorrecto.
+                    </p>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="mt-5"
+                        onClick={() => push('/parceiros')}
+                    >
+                        <ArrowLeft className="size-4" />
+                        Voltar à equipa
+                    </Button>
+                </motion.div>
+            </div>
+        )
+    }
 
-    return (<div className='h-screen w-full flex flex-col items-center justify-center'>
-        <p className='text-muted-foreground'>Useuário não encontrado</p>
-        <Button 
-        className=''
-        variant={'outline'}
-        onClick={(e) => {
-            e.stopPropagation()
-            e.preventDefault()
-            back()
-        }}>
-            <ArrowLeft />
-            voltar
-        </Button>
-    </div>)
+    const user = currentParceiro
+
+    const roleContent =
+        user.role === 'DELIVERY' ? (
+            <PartnerDeliveryView user={user} />
+        ) : user.role === 'CUSTOMER' ? (
+            <PartnerCustomerView user={user} />
+        ) : user.role === 'STORE_SALES' ? (
+            <PartnerSalesView user={user} />
+        ) : (
+            <PartnerAccessView user={user} />
+        )
+
+    return (
+        <div className="mx-auto max-w-7xl space-y-6">
+            <PartnerHeader user={user} />
+
+            <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                    key={`${user.id}-${user.role}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{
+                        duration: 0.3,
+                        ease: [0.22, 1, 0.36, 1],
+                    }}
+                >
+                    {roleContent}
+                </motion.div>
+            </AnimatePresence>
+
+            <UserActions />
+            <OrderModal />
+            <DeliveryStockModal />
+        </div>
+    )
 }

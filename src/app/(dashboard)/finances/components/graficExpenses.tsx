@@ -1,45 +1,93 @@
 'use client'
 
+import { useMemo } from 'react'
 import { useFinance } from '@/store'
-import { ITransaction } from '@/types'
 import { motion } from 'framer-motion'
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
+import { BarChart3 } from 'lucide-react'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { SectionCard } from '@/components/layout/SectionCard'
+import { formatCurrency } from '@/lib/utils'
 
 export default function ExpensesGrafic() {
-  const { KPI } = useFinance()
-  const ex = KPI?.expensesChart || []
+    const { KPI } = useFinance()
 
-  const grouped = Object.values(
-    ex.reduce((acc: any, item: any) => {
-      if (!acc[item.category]) {
-        acc[item.category] = { category: item.category, total: 0 }
-      }
-      acc[item.category].total += item.value
-      return acc
-    }, {})
-  )
+    const grouped = useMemo(() => {
+        const map = new Map<string, { category: string; total: number }>()
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      <SectionCard
-        title="Despesas por Categória"
-        description="Total gasto em cada categoria"
-        bodyClassName="flex h-80 flex-col justify-center"
-      >
-        <ResponsiveContainer width="100%" height={280}>
-          <BarChart data={grouped}>
-            <XAxis dataKey="category" />
-            <YAxis />
-            <Tooltip />
-            <Bar dataKey="total" className='text-primary' fill='currentColor' radius={[8, 8, 0, 0]} barSize={50} />
-          </BarChart>
-        </ResponsiveContainer>
-      </SectionCard>
-    </motion.div>
-  )
+        for (const item of KPI?.expensesChart || []) {
+            const category = item.category || 'Outros'
+            const current = map.get(category)
+            const value = Math.abs(Number(item.value) || 0)
+
+            if (current) {
+                current.total += value
+            } else {
+                map.set(category, { category, total: value })
+            }
+        }
+
+        return Array.from(map.values())
+    }, [KPI?.expensesChart])
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        >
+            <SectionCard
+                title="Despesas por categoria"
+                description="Total gasto em cada categoria"
+                icon={BarChart3}
+                bodyClassName="flex h-80 flex-col justify-center"
+            >
+                {grouped.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center gap-1.5 py-8 text-center">
+                        <span className="flex size-10 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                            <BarChart3 className="size-5" />
+                        </span>
+                        <p className="text-sm font-medium">Sem despesas para apresentar</p>
+                        <p className="text-xs text-muted-foreground">
+                            Registe despesas para acompanhar a distribuição por categoria.
+                        </p>
+                    </div>
+                ) : (
+                    <ResponsiveContainer width="100%" height={280}>
+                        <BarChart data={grouped} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--border)" />
+                            <XAxis
+                                dataKey="category"
+                                tick={{ fontSize: 11 }}
+                                tickLine={false}
+                                axisLine={false}
+                            />
+                            <YAxis
+                                tick={{ fontSize: 11 }}
+                                tickLine={false}
+                                axisLine={false}
+                                tickFormatter={(value) => Number(value).toLocaleString('pt-PT')}
+                            />
+                            <Tooltip
+                                formatter={(value) => formatCurrency(Number(value))}
+                                cursor={{ fill: 'var(--muted)', opacity: 0.35 }}
+                                contentStyle={{
+                                    backgroundColor: 'var(--card)',
+                                    borderColor: 'var(--border)',
+                                    borderRadius: 12,
+                                    fontSize: 12,
+                                }}
+                            />
+                            <Bar
+                                dataKey="total"
+                                fill="currentColor"
+                                className="text-primary"
+                                radius={[8, 8, 0, 0]}
+                                barSize={44}
+                            />
+                        </BarChart>
+                    </ResponsiveContainer>
+                )}
+            </SectionCard>
+        </motion.div>
+    )
 }

@@ -3,10 +3,18 @@ import z from "zod"
 
 
 export const userRegisterSchema = z.object({
-    name: z.string().max(50, 'nome grande de mais').min(3, "Pelo menos 3 caracteres"),
-    email: z.string(),
-    telefone: z.string().optional(),
-    address: z.string().optional(),
+    name: z.string().trim().max(50, 'nome grande de mais').min(3, "Pelo menos 3 caracteres"),
+    // O email é opcional: se ficar vazio, o servidor gera um email temporário.
+    email: z
+        .string()
+        .trim()
+        .optional()
+        .refine(
+            (value) => !value || z.string().email().safeParse(value).success,
+            'Introduza um email válido'
+        ),
+    telefone: z.string().trim().max(30, 'telefone grande de mais').optional(),
+    address: z.string().trim().max(200, 'endereço grande de mais').optional(),
     role: z.nativeEnum(UserRole),
 })
 

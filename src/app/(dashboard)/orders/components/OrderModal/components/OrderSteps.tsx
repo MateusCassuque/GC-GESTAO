@@ -20,42 +20,58 @@ export function OrderSteps({ currentStep }: OrderStepsProps) {
     const { mode } = useOrderModal()
 
     const stepsList = useMemo(() => {
-        return mode === 'buy' ? steps.filter(st => st.label != 'Cliente') : steps
+        return mode === 'buy' ? steps.filter(step => step.number !== 1) : steps
     }, [mode])
 
     return (
-        <>
-            <div className="flex items-center justify-between">
-                {stepsList.map((step) => (
-                    <div key={step.number} className="flex items-center flex-1">
-                        <div
-                            className={cn(
-                                "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors",
-                                currentStep > step.number
-                                    ? "bg-primary text-primary-foreground"
-                                    : currentStep === step.number
-                                        ? "bg-primary text-primary-foreground ring-4 ring-primary/20"
-                                        : "bg-muted text-muted-foreground"
-                            )}
-                        >
-                            {currentStep > step.number ? <Check className="h-4 w-4" /> : step.number}
-                        </div>
-                        {step.number < steps.length && (
-                            <div
+        <ol className="flex items-start" aria-label="Progresso do pedido">
+            {stepsList.map((step, index) => {
+                const complete = currentStep > step.number
+                const active = currentStep === step.number
+                const last = index === stepsList.length - 1
+
+                return (
+                    <li
+                        key={step.number}
+                        className={cn('flex min-w-0 items-start', !last && 'flex-1')}
+                        aria-current={active ? 'step' : undefined}
+                    >
+                        <div className="flex w-12 shrink-0 flex-col items-center gap-1.5 sm:w-16">
+                            <span
                                 className={cn(
-                                    "flex-1 h-1 mx-2 rounded",
-                                    currentStep > step.number ? "bg-primary" : "bg-muted"
+                                    'flex size-8 items-center justify-center rounded-full text-xs font-semibold transition-all duration-300',
+                                    complete
+                                        ? 'bg-primary text-primary-foreground'
+                                        : active
+                                            ? 'bg-primary text-primary-foreground ring-4 ring-primary/15'
+                                            : 'bg-muted text-muted-foreground ring-1 ring-border'
                                 )}
-                            />
-                        )}
-                    </div>
-                ))}
-            </div>
-            <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-                {stepsList.map((step) => (
-                    <span key={step.number}>{step.label}</span>
-                ))}
-            </div>
-        </>
+                            >
+                                {complete ? <Check className="size-4" strokeWidth={2.5} /> : index + 1}
+                            </span>
+                            <span
+                                className={cn(
+                                    'truncate text-[11px] font-medium leading-none sm:text-xs',
+                                    active || complete ? 'text-foreground' : 'text-muted-foreground'
+                                )}
+                            >
+                                {step.label}
+                            </span>
+                        </div>
+
+                        {!last ? (
+                            <div className="mt-4 h-0.5 min-w-4 flex-1 overflow-hidden rounded-full bg-muted">
+                                <div
+                                    className={cn(
+                                        'h-full rounded-full bg-primary transition-all duration-500',
+                                        complete ? 'w-full' : 'w-0'
+                                    )}
+                                />
+                            </div>
+                        ) : null}
+                    </li>
+                )
+            })}
+        </ol>
     )
 }

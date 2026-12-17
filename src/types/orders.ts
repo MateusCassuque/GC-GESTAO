@@ -72,6 +72,7 @@ export type OrderWithRelations = {
         }
         name?: string
         productId?: string
+        lotId?: string | null
     }>
 
     delivery?: {

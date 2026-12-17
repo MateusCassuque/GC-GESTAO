@@ -16,6 +16,7 @@ interface StockState {
     currentProduct?: IProduto
 
     loading: boolean
+    productsLoading: boolean
     totalPendente: number
 
     kpi?: {
@@ -65,16 +66,17 @@ interface StockState {
 export const useStock = create<StockState>((set, get) => ({
     products: [],
     loading: false,
+    productsLoading: false,
     stockDelivery: [],
     stockDeliveryMan: [],
     totalPendente: 0,
 
     fetchProducts: async (storeId) => {
-        set({ loading: true })
+        set({ loading: true, productsLoading: true })
         try {
             const res = await axios.get(`/api/store/${storeId}/stock`)
             if (res.data.success) set({ products: res.data.data })
-        } finally { set({ loading: false }) }
+        } finally { set({ loading: false, productsLoading: false }) }
     },
 
     getProduct: async (storeId) => {
@@ -82,6 +84,8 @@ export const useStock = create<StockState>((set, get) => ({
         try {
             const res = await axios.get(`/api/stock/${storeId}`)
             if (res.data.success) set({ currentProduct: res.data.data })
+        } catch {
+            // Erro tratado visualmente pela página (produto não encontrado).
         } finally { set({ loading: false }) }
     },
 
@@ -154,8 +158,20 @@ export const useStock = create<StockState>((set, get) => ({
     toggleActive: async (id) => {
         set({ loading: true })
         try {
-            await axios.delete(`/api/stock/${id}`)
-            set(state => ({ products: state.products.filter(p => p.id !== id) }))
+            const res = await axios.delete(`/api/stock/${id}`)
+            if (res.data?.success === false) {
+                toast.error(res.data.error || 'Erro ao actualizar o estado do produto', { position: 'top-center' })
+                return
+            }
+            const nextActive = typeof res.data?.isActive === 'boolean' ? res.data.isActive : undefined
+            set(state => ({
+                products: state.products.map(p => p.id === id
+                    ? { ...p, isActive: nextActive ?? !p.isActive }
+                    : p)
+            }))
+            toast.success(nextActive === false ? 'Produto desactivado' : 'Produto activado', { position: 'top-center' })
+        } catch (er) {
+            toast.error('Erro ao actualizar o estado do produto', { position: 'top-center' })
         } finally { set({ loading: false }) }
     },
 

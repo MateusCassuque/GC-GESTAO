@@ -27,8 +27,8 @@ export function KShopHowItWorks() {
     return (
         <section id="como-funciona" className="relative scroll-mt-24 overflow-hidden py-20 sm:py-28">
             <div aria-hidden className="pointer-events-none absolute inset-0">
-                <div className="absolute left-1/2 top-0 h-px w-[60%] -translate-x-1/2 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-                <div className="absolute -left-32 top-1/3 h-72 w-72 rounded-full bg-blue-600/10 blur-[100px]" />
+                <div className="absolute left-1/2 top-0 h-px w-[60%] -translate-x-1/2 bg-gradient-to-r from-transparent via-border to-transparent" />
+                <div className="absolute -left-32 top-1/3 h-72 w-72 rounded-full bg-blue-600/[0.07] blur-[100px] dark:bg-blue-600/10" />
             </div>
 
             <div className="relative mx-auto max-w-7xl px-5 sm:px-6">
@@ -37,7 +37,7 @@ export function KShopHowItWorks() {
                     title={
                         <>
                             Da ideia à primeira venda em{' '}
-                            <span className="text-slate-500">três passos</span>
+                            <span className="text-muted-foreground/70">três passos</span>
                         </>
                     }
                     description="Não precisa de equipa técnica nem de conhecimentos avançados. Em poucos minutos a sua loja está no ar."
@@ -47,7 +47,7 @@ export function KShopHowItWorks() {
                     {/* linha de ligação */}
                     <div
                         aria-hidden
-                        className="pointer-events-none absolute left-[16.6%] right-[16.6%] top-9 hidden h-px bg-gradient-to-r from-sky-500/40 via-white/15 to-sky-500/40 md:block"
+                        className="pointer-events-none absolute left-[16.6%] right-[16.6%] top-9 hidden h-px bg-gradient-to-r from-sky-500/40 via-border to-sky-500/40 md:block"
                     />
 
                     {steps.map((s, i) => {
@@ -60,19 +60,19 @@ export function KShopHowItWorks() {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: '-60px' }}
                                 transition={{ duration: 0.45, delay: i * 0.1 }}
-                                className="relative rounded-2xl border border-white/10 bg-[#070c19]/80 p-6 backdrop-blur"
+                                className="relative rounded-2xl border border-border bg-card/70 p-6 backdrop-blur"
                             >
                                 <div className="flex items-center justify-between">
-                                    <span className="relative flex size-12 items-center justify-center rounded-xl border border-sky-400/20 bg-gradient-to-br from-sky-400/15 to-blue-700/10 text-sky-300">
+                                    <span className="relative flex size-12 items-center justify-center rounded-xl border border-sky-500/20 bg-gradient-to-br from-sky-500/15 to-blue-700/10 text-sky-600 dark:border-sky-400/20 dark:text-sky-300">
                                         <Icon className="size-5" />
                                     </span>
-                                    <span className="text-4xl font-semibold tabular-nums leading-none text-white/[0.07]">
+                                    <span className="text-4xl font-semibold tabular-nums leading-none text-foreground/[0.08]">
                                         0{i + 1}
                                     </span>
                                 </div>
 
-                                <h3 className="mt-5 text-base font-semibold tracking-tight text-white">{s.title}</h3>
-                                <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{s.desc}</p>
+                                <h3 className="mt-5 text-base font-semibold tracking-tight text-foreground">{s.title}</h3>
+                                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
                             </motion.div>
                         )
                     })}
@@ -81,10 +81,10 @@ export function KShopHowItWorks() {
                 <div className="mt-10 flex justify-center">
                     <Link
                         href="/cadastrar"
-                        className="group inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.03] px-5 py-3 text-sm font-medium text-slate-200 transition-colors hover:bg-white/[0.07]"
+                        className="group inline-flex items-center gap-2 rounded-xl border border-border bg-card/70 px-5 py-3 text-sm font-medium text-foreground/85 transition-colors hover:bg-accent/70"
                     >
                         Começar agora — é grátis
-                        <ArrowRight className="size-4 text-sky-300 transition-transform group-hover:translate-x-0.5" />
+                        <ArrowRight className="size-4 text-sky-500 transition-transform group-hover:translate-x-0.5 dark:text-sky-300" />
                     </Link>
                 </div>
             </div>

@@ -1,9 +1,8 @@
 import { create } from 'zustand'
-import { OrderWithRelations, OrderFormData, ICustomer, IDeliveryMan, IProduto, ISubscriptionCreate, ISubscription, } from '@/types'
-import { Product } from '@prisma/client'
+import { ISubscriptionCreate, ISubscription, } from '@/types'
 import axios from 'axios'
 import { toast } from 'sonner'
-import { useStore } from '../useStore'
+import { useUserStore } from '../userStore'
 
 
 // Interface para o estado do modal
@@ -26,16 +25,23 @@ interface OrderModalState {
 
 }
 
+export interface CreatePlanResult {
+    success: boolean
+    paymentId?: string
+    updated?: boolean
+}
+
 // Interface das ações
 interface OrderModalActions {
     // Controle do modal
     openCreateModal: () => void
+    openUpdateModal: () => void
     openEditModal: (plan: ISubscription) => void
     openViewModal: (order: ISubscription) => void
     closeModal: () => void
 
     // CRUD operations
-    createPlan: (data: ISubscriptionCreate, slug: string) => Promise<void | string>
+    createPlan: (data: ISubscriptionCreate) => Promise<CreatePlanResult>
 
     // Gerenciamento de estado
     setPlanData: (data: Partial<ISubscriptionCreate>) => void
@@ -65,26 +71,29 @@ export const usePlanModal = create<OrderModalState & OrderModalActions>((set, ge
         isOpen: true,
         mode: 'create',
         editingPlan: null,
+        createPlanData: undefined,
+        step: 1,
+        direction: 1,
         error: null
     }),
 
-
-    setStep(step) {
-        set({ step })
-    },
-
-    setDirection(direction) {
-        set({ direction })
-    },
-
-    setPlanData(data) {
-        set(st => ({ createPlanData: { ...st.createPlanData, ...data } }))
-    },
+    openUpdateModal: () => set({
+        isOpen: true,
+        mode: 'edit',
+        editingPlan: null,
+        createPlanData: undefined,
+        step: 1,
+        direction: 1,
+        error: null
+    }),
 
     openEditModal: (plan) => set({
         isOpen: true,
         mode: 'edit',
         editingPlan: { ...plan },
+        createPlanData: undefined,
+        step: 1,
+        direction: 1,
         error: null
     }),
 
@@ -95,7 +104,7 @@ export const usePlanModal = create<OrderModalState & OrderModalActions>((set, ge
         error: null
     }),
 
-    createPlan: async (data, slug) => {
+    createPlan: async (data) => {
         try {
             set({ isSaving: true })
             const res = await axios.post(`/api/plans`, {
@@ -103,16 +112,47 @@ export const usePlanModal = create<OrderModalState & OrderModalActions>((set, ge
                 planId: data.planId
             })
 
-            if (!res.data.error) {
-                const { fetchStore } = useStore.getState()
-                await fetchStore(slug)
-                toast.success('Subscrição registrado com sucesso')
-                return 'ok'
+            if (res.data?.success) {
+                const updated = Boolean(res.data.updated) || get().mode === 'edit'
+
+                // Fecha o modal antes de recarregar o utilizador para evitar transições
+                set({
+                    isOpen: false,
+                    createPlanData: undefined,
+                    editingPlan: null,
+                    step: 1,
+                    direction: 1,
+                    mode: 'create',
+                    error: null,
+                })
+
+                const { authenticateUser } = useUserStore.getState()
+                await authenticateUser()
+
+                toast.success(
+                    updated
+                        ? 'Plano actualizado. Confirma o pagamento para activar.'
+                        : 'Subscrição registada. Confirma o pagamento para activar.'
+                )
+                return {
+                    success: true,
+                    paymentId: res.data.paymentId as string | undefined,
+                    updated
+                }
             }
 
-            toast.success(res.data.error)
-            return
-
+            const errorMessage = res.data?.error || 'Erro ao processar o plano'
+            set({ error: errorMessage })
+            toast.error(errorMessage)
+            return { success: false }
+        } catch (error) {
+            const errorMessage =
+                (error as { response?: { data?: { error?: string } } })?.response?.data?.error ||
+                (error as Error).message ||
+                'Erro ao processar o plano'
+            set({ error: errorMessage })
+            toast.error(errorMessage)
+            return { success: false }
         } finally {
             set({ isSaving: false })
         }
@@ -130,4 +170,7 @@ export const usePlanModal = create<OrderModalState & OrderModalActions>((set, ge
 
     clearError: () => set({ error: null }),
     resetState: () => set(initialState),
+    setStep: (step) => set({ step }),
+    setDirection: (direction) => set({ direction }),
+    setPlanData: (data) => set(st => ({ createPlanData: { ...st.createPlanData, ...data } })),
 }))

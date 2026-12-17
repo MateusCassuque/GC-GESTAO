@@ -1,4 +1,5 @@
 import { UserRole, UserStatus } from "@prisma/client"
+import type { IOrder } from "./orders"
 import { IStoreShow } from "./store"
 import { IDeliveryMan } from "./delivery"
 import { ICustomer } from "./customer"
@@ -18,6 +19,10 @@ export interface IUser extends userRegister {
   deliveryMan?: IDeliveryMan | null
   deliveryManId?: string
   customer?: ICustomer | null
+
+  store?: { id: string; name: string } | null
+  /** Encomendas registadas por este utilizador (vendedor). */
+  orders?: IOrder[]
 
   createdAt: Date
   updatedAt: Date

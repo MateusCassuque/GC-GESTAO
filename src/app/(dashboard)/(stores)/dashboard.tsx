@@ -25,7 +25,7 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
 
     const { currentStore, currentStoreSlug } = useStore()
     const { currentUser } = useUserStore()
-    const { openCreateModal } = usePlanModal()
+    const { openCreateModal, openUpdateModal } = usePlanModal()
 
     const admin = currentUser?.role === 'ADMIN'
     const activeStoreId = admin && storeId ? storeId : currentStore?.id
@@ -108,7 +108,11 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
                                     e.preventDefault()
                                     openCreateModal()
                                 }}>Registrar Plano</Button>
-                                : <Button variant={'outline'} size={'sm'}>Actualizar Plano</Button>}
+                                : <Button variant={'outline'} size={'sm'} onClick={(e) => {
+                                    e.stopPropagation()
+                                    e.preventDefault()
+                                    openUpdateModal()
+                                }}>Actualizar Plano</Button>}
 
                             <Button asChild size={'sm'} variant={'outline'}>
                                 <Link href={`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`}>

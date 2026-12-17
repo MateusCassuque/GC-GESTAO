@@ -1,45 +1,134 @@
-"use client"
+'use client'
 
-import { Form, FormDescription, FormField, FormItem, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { formatCurrency } from "@/lib/utils"
-import { useStockMovement } from "@/store/stock/useStockModal"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
-import z from "zod"
-import { ModalFooter } from "../../orders/components/OrderModal/components/ModalFooter"
+import {
+    Calculator,
+    CircleDollarSign,
+    Info,
+    Megaphone,
+    Package,
+    Receipt,
+    ShoppingBag,
+    Tag,
+    Truck,
+    Wallet,
+} from 'lucide-react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import z from 'zod'
+import type { ReactNode } from 'react'
+import {
+    Form,
+    FormDescription,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from '@/components/ui/form'
+import { Label } from '@/components/ui/label'
+import { formatCurrency } from '@/lib/utils'
+import { useStockMovement } from '@/store/stock/useStockModal'
+import { FieldInput } from './product-form-field'
+import { ProductStepFooter } from './product-step-footer'
+import { computeStockThresholds } from './product-utils'
+
+const parseNumber = (value?: string) => {
+    if (!value) return 0
+    const parsed = Number.parseFloat(value.replace(',', '.'))
+    return Number.isFinite(parsed) ? parsed : 0
+}
+
+const requiredNumber = (message: string) =>
+    z
+        .string()
+        .min(1, message)
+        .refine(value => Number.isFinite(Number.parseFloat(value.replace(',', '.'))), {
+            message: 'Introduza um número válido',
+        })
+
+const optionalNumber = z
+    .string()
+    .optional()
+    .refine(
+        value =>
+            !value ||
+            (Number.isFinite(Number.parseFloat(value.replace(',', '.'))) &&
+                Number.parseFloat(value.replace(',', '.')) >= 0),
+        { message: 'Introduza um valor válido' }
+    )
 
 const schema = z.object({
-    name: z.string().min(2, 'obrigatório'),
-    custoUnit: z.string().min(1, 'Obrigatório'),
-    preco: z.string().min(1, 'Obrigatório'),
-    quantidade: z.string().min(1, 'Obrigatório'),
-    imposto: z.string().optional(),
-    marketin: z.string().optional(),
-    frete: z.string().optional(),
-    outrosCustos: z.string().optional(),
+    name: z.string().trim().min(2, 'O nome deve ter pelo menos 2 caracteres'),
+    custoUnit: requiredNumber('O custo é obrigatório').refine(
+        value => Number.parseFloat(value.replace(',', '.')) >= 0,
+        'O custo não pode ser negativo'
+    ),
+    preco: requiredNumber('O preço é obrigatório').refine(
+        value => Number.parseFloat(value.replace(',', '.')) > 0,
+        'O preço deve ser maior que zero'
+    ),
+    quantidade: requiredNumber('A quantidade é obrigatória').refine(value => {
+        const parsed = Number.parseFloat(value.replace(',', '.'))
+        return Number.isInteger(parsed) && parsed > 0
+    }, 'Indique um número inteiro positivo'),
+    imposto: optionalNumber,
+    marketin: optionalNumber,
+    frete: optionalNumber,
+    outrosCustos: optionalNumber,
 })
 
 type SchemaType = z.infer<typeof schema>
 
-export default function StepProductHelp() {
-    const { newProductData, setNewProductData, setStep, step, typeModal, closeModal, product } = useStockMovement()
-    const [UnitCost, setUnitCost] = useState(0)
-    const [totalCost, setTotalCost] = useState(0)
-    const [unitLucro, setUnitLucro] = useState(0)
-    const [totlaLucro, setTotlaLucro] = useState(0)
-    const [margin, setMargin] = useState(0)
+interface StepProductHelpProps {
+    onBack?: () => void
+    onCancel?: () => void
+    nextLabel?: string
+    hint?: ReactNode
+    topSlot?: ReactNode
+}
+
+export default function StepProductHelp({
+    onBack,
+    onCancel,
+    nextLabel,
+    hint,
+    topSlot,
+}: StepProductHelpProps) {
+    const {
+        newProductData,
+        setNewProductData,
+        setStep,
+        step,
+        typeModal,
+        setType,
+        closeModal,
+        product,
+    } = useStockMovement()
+
+    const isCreate = typeModal === 'CREATE'
 
     const form = useForm<SchemaType>({
         resolver: zodResolver(schema),
         defaultValues: {
             name: newProductData?.name || product?.name || '',
-            preco: newProductData?.price?.toFixed() || product?.price.toFixed(),
-            custoUnit: newProductData?.cost?.toFixed(),
-            quantidade: newProductData?.stock?.toFixed(),
-        }
+            preco:
+                newProductData?.price !== undefined
+                    ? String(newProductData.price)
+                    : product?.price !== undefined
+                      ? String(product.price)
+                      : '',
+            custoUnit:
+                newProductData?.cost !== undefined
+                    ? String(newProductData.cost)
+                    : '',
+            quantidade:
+                newProductData?.stock !== undefined
+                    ? String(newProductData.stock)
+                    : '',
+            imposto: '',
+            marketin: '',
+            frete: '',
+            outrosCustos: '',
+        },
     })
 
     const cost = form.watch('custoUnit')
@@ -50,237 +139,464 @@ export default function StepProductHelp() {
     const stock = form.watch('quantidade')
     const extras = form.watch('outrosCustos')
 
-    // Calcula margem sempre que algum valor muda
-    useEffect(() => {
-        const c = Number.parseFloat(cost || '0')
-        const t = Number.parseFloat(taxes || '0')
-        const f = Number.parseFloat(freight || '0')
-        const m = Number.parseFloat(marketing || '0')
-        const p = Number.parseFloat(price || '0')
-        const e = Number.parseFloat(extras || '0')
-        const qt = Number.parseFloat(stock || '1')
+    const quantityValue = parseNumber(stock)
+    const effectiveQuantity = quantityValue > 0 ? quantityValue : 1
+    const baseCost = parseNumber(cost)
+    const priceValue = parseNumber(price)
 
-        const fret = qt ? f / qt : 0
-        const imposto = qt ? t / qt : 0
-        const marketin = qt ? m / qt : 0
-        const extra = qt ? e / qt : 0
+    const unitCost =
+        baseCost +
+        (parseNumber(taxes) +
+            parseNumber(freight) +
+            parseNumber(marketing) +
+            parseNumber(extras)) /
+            effectiveQuantity
+    const totalCost = unitCost * effectiveQuantity
+    const margin =
+        priceValue > 0 ? ((priceValue - unitCost) / priceValue) * 100 : 0
+    const unitProfit = priceValue - unitCost
+    const totalProfit = unitProfit * effectiveQuantity
 
-        const unitCost = (c + fret + imposto + marketin + extra)
-        const totalCost = (unitCost * (qt || 1))
+    const marginTone =
+        priceValue <= 0
+            ? {
+                  label: 'A calcular',
+                  pill: 'bg-muted text-muted-foreground ring-border',
+                  bar: 'bg-muted-foreground/50',
+                  text: 'text-muted-foreground',
+                  message:
+                      'Introduza o preço de venda para calcular a margem do produto.',
+              }
+            : margin <= 14
+              ? {
+                    label: 'Margem crítica',
+                    pill: 'bg-rose-500/10 text-rose-600 ring-rose-500/20 dark:text-rose-400',
+                    bar: 'bg-rose-500',
+                    text: 'text-rose-600 dark:text-rose-400',
+                    message:
+                        'Margem muito baixa — reveja os custos ou aumente o preço de venda.',
+                }
+              : margin < 35
+                ? {
+                      label: 'Margem equilibrada',
+                      pill: 'bg-amber-500/10 text-amber-600 ring-amber-500/20 dark:text-amber-400',
+                      bar: 'bg-amber-500',
+                      text: 'text-amber-600 dark:text-amber-400',
+                      message:
+                          'Margem aceitável, mas ainda com espaço para melhorar.',
+                  }
+                : {
+                      label: 'Margem saudável',
+                      pill: 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400',
+                      bar: 'bg-emerald-500',
+                      text: 'text-emerald-600 dark:text-emerald-400',
+                      message: 'Boa margem — o produto mostra-se viável a este preço.',
+                  }
 
-        const margin = p > 0 ? (((p - unitCost) / p) * 100).toFixed(2) : '0'
+    const handleSubmit = form.handleSubmit(data => {
+        const parsedQuantity = Number.parseInt(data.quantidade, 10)
+        const finalUnitCost = Math.round(unitCost * 100) / 100
+        const { slowStock, middleStock } = computeStockThresholds(parsedQuantity)
 
-        const lucro = p - unitCost
-        const lucroT = (p * qt) - totalCost
-
-        setMargin(parseFloat(margin))
-        setUnitCost(unitCost)
-        setTotalCost(totalCost)
-        setUnitLucro(lucro)
-        setTotlaLucro(lucroT)
-    }, [cost, price, taxes, freight, marketing, stock, extras])
-
-    const handleSubmit = form.handleSubmit((data: SchemaType) => {
         setNewProductData({
-            name: data.name,
-            cost: UnitCost,
-            price: parseInt(data.preco),
-            stock: parseInt(data.quantidade),
+            name: data.name.trim(),
+            cost: finalUnitCost,
+            price: parseNumber(data.preco),
+            stock: parsedQuantity,
+            ...(typeModal === 'CREATE' ? { slowStock, middleStock } : {}),
         })
-        typeModal != 'CREATE' ? setStep(step + 1) : setStep(2)
+
+        if (typeModal === 'CREATE') {
+            // O registo inicial é sempre uma entrada de stock; os limites são
+            // calculados a partir da quantidade inicial.
+            setType('ENTRY')
+            setStep(2)
+        } else if (step === 2) {
+            // Novo lote num ajuste: segue directamente para a revisão.
+            setStep(4)
+        } else {
+            setStep(step + 1)
+        }
     })
 
     return (
-        <div className="">
+        <>
+            <Form {...form}>
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex-1 px-6 py-5"
+                >
+                    {topSlot}
 
-            <Form {...form}> <form onSubmit={handleSubmit}>
-                <div className="gap-4 grid sm:grid-cols-2 my-3">
-                    <div className="space-y-6">
-                        <FormField
-                            name="name"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Label>Nome do Produto <span className="text-red-500">*</span> </Label>
-                                    <Input
-                                        {...field}
-                                        type="text"
-                                        placeholder="Nome do Produto"
-                                        className="w-full"
+                    {isCreate ? (
+                        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-primary/15 bg-primary/[0.04] p-4">
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+                                <Info className="size-4" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold tracking-tight">
+                                    Passo 1 de 3 · Viabilidade do produto
+                                </p>
+                                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                                    Comece pelos números: indique o custo real, o preço de venda
+                                    e a quantidade inicial. A margem e os limites de stock são
+                                    calculados automaticamente. Depois completa os detalhes e
+                                    revê tudo antes de guardar.
+                                </p>
+                            </div>
+                        </div>
+                    ) : null}
+
+                    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+                        <div className="space-y-5">
+                            <section className="rounded-2xl border bg-card p-4 shadow-xs sm:p-5">
+                                <header className="mb-4">
+                                    <h3 className="text-sm font-semibold tracking-tight">
+                                        Dados essenciais
+                                    </h3>
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                        Nome, custo de aquisição, preço de venda e quantidade inicial.
+                                    </p>
+                                </header>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <FormField
+                                        name="name"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem className="sm:col-span-2">
+                                                <FormLabel>
+                                                    Nome do produto{' '}
+                                                    <span className="text-destructive">*</span>
+                                                </FormLabel>
+                                                <FieldInput
+                                                    {...field}
+                                                    icon={Package}
+                                                    placeholder="Ex.: Camiseta básica algodão"
+                                                    autoComplete="off"
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
 
-                        <FormField
-                            name="custoUnit"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Label>Custo de Aquisição / Produção <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        {...field}
-                                        type="number"
-                                        placeholder="Custo Unitário"
-                                        className="w-full"
+                                    <FormField
+                                        name="custoUnit"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>
+                                                    Custo de aquisição / produção{' '}
+                                                    <span className="text-destructive">*</span>
+                                                </FormLabel>
+                                                <FieldInput
+                                                    {...field}
+                                                    icon={Wallet}
+                                                    type="number"
+                                                    min={0}
+                                                    step="0.01"
+                                                    placeholder="0,00"
+                                                    suffix="AOA"
+                                                />
+                                                <FormDescription>
+                                                    Custo por unidade, sem custos adicionais.
+                                                </FormDescription>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                    <FormMessage />
-                                    {/* <FormDescription className="text-red-500">*</FormDescription> */}
-                                </FormItem>
-                            )}
-                        />
 
-                        <FormField
-                            name="quantidade"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Label>Quantidade Ínicial <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        {...field}
-                                        type="number"
-                                        placeholder="Quantidade Inicial"
-                                        className="w-full"
+                                    <FormField
+                                        name="preco"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>
+                                                    Preço de venda{' '}
+                                                    <span className="text-destructive">*</span>
+                                                </FormLabel>
+                                                <FieldInput
+                                                    {...field}
+                                                    icon={Tag}
+                                                    type="number"
+                                                    min={0}
+                                                    step="0.01"
+                                                    placeholder="0,00"
+                                                    suffix="AOA"
+                                                />
+                                                <FormDescription>
+                                                    Valor cobrado ao cliente por unidade.
+                                                </FormDescription>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                    <FormMessage />
-                                    {/* <FormDescription className="text-red-500">*</FormDescription> */}
-                                </FormItem>
-                            )}
-                        />
 
-                        <FormField
-                            name="preco"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Label>Preço de Venda <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        {...field}
-                                        type="number"
-                                        placeholder="Preço a praticar"
-                                        className="w-full"
+                                    <FormField
+                                        name="quantidade"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>
+                                                    Quantidade inicial{' '}
+                                                    <span className="text-destructive">*</span>
+                                                </FormLabel>
+                                                <FieldInput
+                                                    {...field}
+                                                    icon={ShoppingBag}
+                                                    type="number"
+                                                    min={1}
+                                                    step="1"
+                                                    placeholder="Ex.: 10"
+                                                    suffix="un."
+                                                />
+                                                <FormDescription>
+                                                    Unidades disponíveis no primeiro lote.
+                                                </FormDescription>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                    <FormMessage />
-                                    {/* <FormDescription className="text-red-500">*</FormDescription> */}
-                                </FormItem>
-                            )}
-                        />
+                                </div>
+                            </section>
 
-                        <FormField
-                            name="imposto"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Label>Impostos</Label>
+                            <section className="rounded-2xl border bg-card p-4 shadow-xs sm:p-5">
+                                <header className="mb-4 flex items-start justify-between gap-3">
+                                    <div>
+                                        <h3 className="text-sm font-semibold tracking-tight">
+                                            Custos adicionais
+                                        </h3>
+                                        <p className="mt-0.5 text-xs text-muted-foreground">
+                                            Opcional — valores totais rateados pela quantidade inicial.
+                                        </p>
+                                    </div>
+                                    <span className="rounded-full border bg-muted/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                                        Opcional
+                                    </span>
+                                </header>
 
-                                    <Input
-                                        {...field}
-                                        type="number"
-                                        placeholder="Impostos"
-                                        className="w-full"
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <FormField
+                                        name="imposto"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <Label className="text-xs font-medium text-muted-foreground">
+                                                    Impostos
+                                                </Label>
+                                                <FieldInput
+                                                    {...field}
+                                                    icon={Receipt}
+                                                    type="number"
+                                                    min={0}
+                                                    step="0.01"
+                                                    placeholder="0,00"
+                                                    suffix="AOA"
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                    <FormMessage />
-                                    <FormDescription>Despazas com impostos por unidade</FormDescription>
-                                </FormItem>
-                            )}
-                        />
 
-                        <FormField
-                            name="frete"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Label>Frete</Label>
-                                    <Input
-                                        {...field}
-                                        type="number"
-                                        placeholder="Frete por unidade"
-                                        className="w-full"
+                                    <FormField
+                                        name="frete"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <Label className="text-xs font-medium text-muted-foreground">
+                                                    Frete
+                                                </Label>
+                                                <FieldInput
+                                                    {...field}
+                                                    icon={Truck}
+                                                    type="number"
+                                                    min={0}
+                                                    step="0.01"
+                                                    placeholder="0,00"
+                                                    suffix="AOA"
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                    <FormMessage />
-                                    {/* <FormDescription>Custo do Frete</FormDescription> */}
-                                </FormItem>
-                            )}
-                        />
 
-                        <FormField
-                            name="marketin"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Label>Marketing</Label>
-                                    <Input
-                                        {...field}
-                                        type="number"
-                                        placeholder="Marketing / Publicidade"
-                                        className="w-full"
+                                    <FormField
+                                        name="marketin"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <Label className="text-xs font-medium text-muted-foreground">
+                                                    Marketing
+                                                </Label>
+                                                <FieldInput
+                                                    {...field}
+                                                    icon={Megaphone}
+                                                    type="number"
+                                                    min={0}
+                                                    step="0.01"
+                                                    placeholder="0,00"
+                                                    suffix="AOA"
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                    <FormMessage />
-                                    <FormDescription>Despezas de Marketing por unidade</FormDescription>
-                                </FormItem>
-                            )}
-                        />
 
-                        <FormField
-                            name="outrosCustos"
-                            control={form.control}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <Input
-                                        {...field}
-                                        type="number"
-                                        placeholder="Outros Custos"
-                                        className="w-full"
+                                    <FormField
+                                        name="outrosCustos"
+                                        control={form.control}
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <Label className="text-xs font-medium text-muted-foreground">
+                                                    Outros custos
+                                                </Label>
+                                                <FieldInput
+                                                    {...field}
+                                                    icon={CircleDollarSign}
+                                                    type="number"
+                                                    min={0}
+                                                    step="0.01"
+                                                    placeholder="0,00"
+                                                    suffix="AOA"
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
                                     />
-                                    <FormMessage />
-                                    <FormDescription>Custos adicionais</FormDescription>
-                                </FormItem>
-                            )}
-                        />
+                                </div>
+                            </section>
+                        </div>
+
+                        <aside className="h-fit lg:sticky lg:top-0">
+                            <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
+                                <div className="flex items-center justify-between gap-3 border-b bg-muted/25 px-4 py-3.5">
+                                    <div className="flex items-center gap-2">
+                                        <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                            <Calculator className="size-4" />
+                                        </span>
+                                        <h3 className="text-sm font-semibold tracking-tight">
+                                            Resumo financeiro
+                                        </h3>
+                                    </div>
+                                    <span
+                                        className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset ${marginTone.pill}`}
+                                    >
+                                        {marginTone.label}
+                                    </span>
+                                </div>
+
+                                <div className="space-y-4 p-4">
+                                    <div>
+                                        <div className="flex items-end justify-between gap-2">
+                                            <span className="text-xs text-muted-foreground">
+                                                Margem estimada
+                                            </span>
+                                            <span
+                                                className={`text-2xl font-semibold leading-none tracking-tight tabular-nums ${marginTone.text}`}
+                                            >
+                                                {priceValue > 0
+                                                    ? `${margin.toFixed(1)}%`
+                                                    : '—'}
+                                            </span>
+                                        </div>
+                                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                            <div
+                                                className={`h-full rounded-full transition-all duration-300 ${marginTone.bar}`}
+                                                style={{
+                                                    width: `${Math.min(100, Math.max(0, margin))}%`,
+                                                }}
+                                            />
+                                        </div>
+                                        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                                            {marginTone.message}
+                                        </p>
+                                    </div>
+
+                                    <dl className="space-y-2.5 text-sm">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <dt className="text-muted-foreground">
+                                                Custo unitário
+                                            </dt>
+                                            <dd className="font-medium tabular-nums">
+                                                {formatCurrency(unitCost)}
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-3">
+                                            <dt className="text-muted-foreground">
+                                                Custo total do lote
+                                            </dt>
+                                            <dd className="text-right">
+                                                <span className="block font-medium tabular-nums">
+                                                    {formatCurrency(totalCost)}
+                                                </span>
+                                                <span className="text-[10px] text-muted-foreground">
+                                                    {quantityValue > 0
+                                                        ? `${quantityValue} un.`
+                                                        : 'quantidade por definir'}
+                                                </span>
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-3">
+                                            <dt className="text-muted-foreground">
+                                                Preço de venda
+                                            </dt>
+                                            <dd className="font-medium tabular-nums">
+                                                {formatCurrency(priceValue)}
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-3 border-t pt-2.5">
+                                            <dt className="text-muted-foreground">
+                                                Lucro por unidade
+                                            </dt>
+                                            <dd
+                                                className={`font-semibold tabular-nums ${marginTone.text}`}
+                                            >
+                                                {formatCurrency(unitProfit)}
+                                            </dd>
+                                        </div>
+                                    </dl>
+
+                                    <div className="rounded-xl bg-muted/40 p-3 ring-1 ring-inset ring-border/70">
+                                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                                            Lucro total estimado
+                                        </p>
+                                        <p
+                                            className={`mt-1 text-lg font-semibold tabular-nums ${marginTone.text}`}
+                                        >
+                                            {formatCurrency(totalProfit)}
+                                        </p>
+                                    </div>
+
+                                    <p className="text-[11px] leading-relaxed text-muted-foreground">
+                                        Impostos, frete, marketing e outros custos entram no custo
+                                        unitário depois de divididos pela quantidade.
+                                    </p>
+                                </div>
+                            </div>
+                        </aside>
                     </div>
+                </form>
+            </Form>
 
-                    <div className="mb-10 space-y-2 rounded-lg border border-border bg-card p-4">
-                        <h3 className="text-2xl text-center font-medium" >{'Resumo'.toUpperCase()}</h3>
-                        <p className="border-b p-2 flex justify-between">Margem estimada: <span className={margin >= 10 ? "font-normal text-green-600" : "text-red-600"}>
-                            {margin}%
-                        </span></p>
-
-                        <p className="border-b p-2 flex justify-between">Custo Unitário: <span className={"font-normal"}>
-                            {formatCurrency(UnitCost)}
-                        </span></p>
-
-                        <p className="border-b p-2 flex justify-between">Custo Total: <span className={"text-red-600"}>
-                            {formatCurrency(totalCost)}
-                        </span></p>
-                        <p className="border-b p-2 flex justify-between"><span className="">Lucro unitário</span> <span className={margin >= 10 ? "font-normal text-green-600" : "text-red-600"}>{formatCurrency(unitLucro)}</span></p>
-
-
-                        {price ? <p className={`mx-auto m-4 flex flex-col justify-center items-center ${margin >= 25 ? " font-normal bg-green-600" : "bg-red-600"} border shadow-lg py-10 px-4 w-fit rounded-2xl text-white`}>
-                            <span className="">Lucro Total</span>
-                            <span className={`text-2xl `}>{formatCurrency(totlaLucro)}</span>
-                        </p> : undefined}
-
-                        {margin && <p className={` text-center ${margin <= 14 ? 'text-red-500' : (margin > 15 && margin < 35) ? 'text-orange-500' : 'text-green-500'}`}>
-                            {margin <= 14
-                                ? <span>{margin}% de margem de Lucro, muito baixa, considere recalcular</span>
-                                : (margin >= 15 && margin < 35) ? <span>{margin}% de margem de Lucro, arriscado, mas está bom</span>
-                                    : <span>{margin}% de margem de Lucro, está optímo</span>}
-                        </p>}
-                    </div>
-                </div>
-
-                <ModalFooter
-                    loading={false}
-                    stepSended={newProductData?.notLot ? 2 : 1}
-                    onCancel={closeModal}
-                    onNext={() => { handleSubmit() }}
-                    onPrev={() => { typeModal != 'CREATE' ? setStep(step - 1) : setStep(1) }}
-                    textButton="Proximo"
-                    notSave
-                />
-            </form> </Form>
-
-        </div>
+            <ProductStepFooter
+                onCancel={
+                    onCancel ?? (isCreate ? closeModal : undefined)
+                }
+                onBack={
+                    onBack ??
+                    (isCreate
+                        ? undefined
+                        : () => setStep(Math.max(1, step - 1)))
+                }
+                onNext={() => handleSubmit()}
+                nextLabel={nextLabel ?? (isCreate ? 'Continuar' : 'Próximo')}
+                hint={
+                    hint ??
+                    (isCreate
+                        ? 'Passo 1 de 3 · A entrada de stock é registada automaticamente.'
+                        : undefined)
+                }
+            />
+        </>
     )
 }
