@@ -22,15 +22,29 @@ export const sidebarItems = {
 
   DELIVERY: [
     { label: "Painel", href: "/perfil", icon: Store },
-    { label: "stock", href: `/parceiros/e-stock`, icon: Box },
-
+    { label: "Stock", href: `/parceiros/e-stock`, icon: Box },
+    { label: "Loja", href: "/store/products", icon: Store },
   ],
 
   STORE_SALES: [
     { label: "Painel", href: "/perfil", icon: Store },
-    // { label: "Encomendas", href: "/orders", icon: ShoppingCart },
-    // { label: "Pedidos", href: "/orders", icon: ShoppingCart },
+    { label: "Encomendas", href: "/orders", icon: ShoppingCart },
+    { label: "Produtos", href: "/products", icon: Box },
+    { label: "Loja", href: "/store/products", icon: Store },
+  ],
 
+  STORE_STAFF: [
+    { label: "Painel", href: "/perfil", icon: LayoutDashboard },
+    { label: "Produtos", href: "/products", icon: Box },
+    { label: "Encomendas", href: "/orders", icon: ShoppingCart },
+    { label: "Loja", href: "/store/products", icon: Store },
+  ],
+
+  STORE_STOCK: [
+    { label: "Painel", href: "/perfil", icon: LayoutDashboard },
+    { label: "Produtos", href: "/products", icon: Box },
+    { label: "Stock com entregadores", href: "/deliveryStock", icon: BikeIcon },
+    { label: "Encomendas", href: "/orders", icon: ShoppingCart },
   ],
 
   ADMIN: [

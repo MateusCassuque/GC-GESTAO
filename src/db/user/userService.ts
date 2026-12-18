@@ -1,29 +1,84 @@
 'use server'
 
-import { IUser, IUserAuth, userRegister } from "@/types"
+import { ICreateUserResult, IUser, userRegister } from "@/types"
 import { UserRole } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { CriptPassword } from "@/lib/criptPass"
+import { sendVerificationEmailToUser } from "./emailVerificationCore"
+
+const PUBLIC_REGISTER_ROLES: UserRole[] = ["STORE_OWNER", "CUSTOMER"]
 
 // Função para criar um usuário
-export async function userCreate(formData: Omit<userRegister, 'id'>): Promise<string | Error> {
+export async function userCreate(formData: Omit<userRegister, 'id'>): Promise<ICreateUserResult | Error> {
+  const email = formData.email?.trim().toLowerCase()
+  const name = formData.name?.trim()
+  const password = formData.password ?? ''
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return new Error('Indique um endereço de email válido.')
+  }
+
+  if (!name || name.length < 3) {
+    return new Error('Indique o seu nome completo.')
+  }
+
+  if (
+    password.length < 8 ||
+    !/[A-Z]/.test(password) ||
+    !/[a-z]/.test(password) ||
+    !/[0-9]/.test(password) ||
+    !/[^A-Za-z0-9]/.test(password)
+  ) {
+    return new Error('A palavra-passe não cumpre os requisitos de segurança.')
+  }
+
+  if (!PUBLIC_REGISTER_ROLES.includes(formData.role as UserRole)) {
+    return new Error('Perfil de conta inválido.')
+  }
+
   try {
-    const criptPass = CriptPassword(formData.password || '')
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    })
+
+    if (existing) {
+      return new Error('Já existe uma conta com este email. Tente iniciar sessão.')
+    }
+
+    const criptPass = CriptPassword(password)
 
     const newUser = await prisma.user.create({
       data: {
-        email: formData.email.toLowerCase(),
+        email,
         password: criptPass,
-        name: formData.name,
+        name,
         role: formData.role as UserRole,
         // status: formData.role.toLowerCase() as UserStatus,
       },
     })
 
-    return newUser.id
+    let emailSent = false
+    try {
+      const verification = await sendVerificationEmailToUser({
+        email: newUser.email,
+        name: newUser.name,
+      })
+      emailSent = verification.sent
+      if (!verification.sent) {
+        console.error('[auth] Email de confirmação não enviado:', verification.error)
+      }
+    } catch (mailError) {
+      console.error('[auth] Erro inesperado ao enviar email de confirmação:', mailError)
+    }
+
+    return { id: newUser.id, emailSent }
   } catch (error) {
     console.log(error)
-    return new Error((error as { message: string }).message || 'Erro ao registrar usuário')
+    if ((error as { code?: string }).code === 'P2002') {
+      return new Error('Já existe uma conta com este email. Tente iniciar sessão.')
+    }
+    return new Error((error as { message: string }).message || 'Erro ao registar conta')
   }
 }
 

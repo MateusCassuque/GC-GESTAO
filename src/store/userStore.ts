@@ -1,6 +1,6 @@
 // src/stores/useUserStore.ts
 import { create } from 'zustand'
-import { IUser, IUserAuth, userlogin, userRegister } from '@/types'
+import { ICreateUserResult, IUser, IUserAuth, userlogin, userRegister } from '@/types'
 import { userCreate, userIndex, deleteUser, updateUser } from '@/db/user/userService'
 import { toast } from 'sonner'
 import { authLoad, login } from '@/db/user/authService'
@@ -14,7 +14,8 @@ interface UserState {
   internalLoading: boolean
   reloading: boolean
   error: string | null
-  createUser: (formData: Omit<userRegister, 'id'>) => Promise<string | void>
+  clearError: () => void
+  createUser: (formData: Omit<userRegister, 'id'>) => Promise<ICreateUserResult | void>
   loginUser: (user: Omit<userlogin, 'id'>) => Promise<void>
   authenticateUser: (isReload?: boolean) => Promise<void>
   // fetchUserById: (id: string) => Promise<void>
@@ -32,21 +33,31 @@ export const useUserStore = create<UserState>((set) => ({
   currentUser: null,
   FindedUser: null,
 
+  // Limpar erro
+  clearError: () => set({ error: null }),
+
   // Criar usuário
   createUser: async (formData) => {
     set({ loading: true, error: null })
     try {
       const result = await userCreate(formData)
       if (result instanceof Error) {
-        toast.error('Erro tente novamente!', { position: 'top-center' })
+        set({ error: result.message })
+        toast.error(result.message || 'Erro ao criar conta.', { position: 'top-center' })
       } else {
-        toast.success('Usuário criado com sucesso!', { position: 'top-center' })
+        if (result.emailSent) {
+          toast.success('Conta criada! Enviámos um email de confirmação.', { position: 'top-center' })
+        } else {
+          toast.warning('Conta criada, mas não foi possível enviar o email de confirmação.', {
+            position: 'top-center',
+          })
+        }
         set({ loading: false })
         return result
       }
     } catch (error) {
       set({ error: (error as { message: string }).message || 'Erro desconhecido' })
-      toast.error('Erro ao criar usuário', { position: 'top-center' })
+      toast.error('Erro ao criar conta', { position: 'top-center' })
     } finally {
       set({ loading: false })
     }

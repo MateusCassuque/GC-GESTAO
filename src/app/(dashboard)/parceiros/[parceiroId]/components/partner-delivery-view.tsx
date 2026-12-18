@@ -12,7 +12,7 @@ import {
 import { SectionCard } from '@/components/layout/SectionCard'
 import { Button } from '@/components/ui/button'
 import { DeliveryStockCard } from '../../../deliveryStock/components/DeliveryCard'
-import { useStock } from '@/store'
+import { useStock, useUserStore } from '@/store'
 import { useDeliveryStock } from '@/store/stock/useDeliveryStockModal'
 import { formatCurrency } from '@/lib/utils'
 import type { IUser } from '@/types'
@@ -34,7 +34,13 @@ export function PartnerDeliveryView({ user }: PartnerDeliveryViewProps) {
         deliveryStockkpi,
     } = useStock()
     const { OpenModal } = useDeliveryStock()
+    const { currentUser } = useUserStore()
     const [stockLoading, setStockLoading] = useState(Boolean(deliveryManId))
+
+    // Apenas gestão (ADMIN/STORE_OWNER) pode atribuir stock a entregadores.
+    // O próprio entregador nunca vê este botão, evitando auto-atribuições.
+    const canAssignStock =
+        currentUser?.role === 'ADMIN' || currentUser?.role === 'STORE_OWNER'
 
     useEffect(() => {
         if (!deliveryManId) {
@@ -198,20 +204,22 @@ export function PartnerDeliveryView({ user }: PartnerDeliveryViewProps) {
                 description={`Produtos atribuídos a ${user.name}`}
                 icon={Boxes}
                 actions={
-                    <Button
-                        type="button"
-                        size="sm"
-                        disabled={!assignDeliveryManId}
-                        onClick={(event) => {
-                            event.stopPropagation()
-                            event.preventDefault()
-                            if (assignDeliveryManId) {
-                                OpenModal('ASSIGN', undefined, assignDeliveryManId)
-                            }
-                        }}
-                    >
-                        Atribuir stock
-                    </Button>
+                    canAssignStock ? (
+                        <Button
+                            type="button"
+                            size="sm"
+                            disabled={!assignDeliveryManId}
+                            onClick={(event) => {
+                                event.stopPropagation()
+                                event.preventDefault()
+                                if (assignDeliveryManId) {
+                                    OpenModal('ASSIGN', undefined, assignDeliveryManId)
+                                }
+                            }}
+                        >
+                            Atribuir stock
+                        </Button>
+                    ) : undefined
                 }
                 bodyClassName="space-y-4"
             >
@@ -294,7 +302,7 @@ export function PartnerDeliveryView({ user }: PartnerDeliveryViewProps) {
                             Atribua produtos para que este entregador possa
                             registar vendas e entregas.
                         </p>
-                        {assignDeliveryManId ? (
+                        {canAssignStock && assignDeliveryManId ? (
                             <Button
                                 type="button"
                                 size="sm"

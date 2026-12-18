@@ -1,4 +1,4 @@
-import NextAuth from "next-auth"
+import NextAuth, { CredentialsSignin } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import Google from "next-auth/providers/google"
 
@@ -7,6 +7,10 @@ import { PrismaAdapter } from "@next-auth/prisma-adapter"
 import { login } from "@/db/user/authService"
 import { prisma } from "./prisma"
 import { UserRole, UserStatus } from "@prisma/client"
+
+class EmailNotVerifiedSignin extends CredentialsSignin {
+  code = "email_not_verified"
+}
 
 const AuthAdapter = PrismaAdapter(prisma)
 
@@ -53,7 +57,14 @@ export const {
           password: credentials.password,
         })
 
-        return authLogin instanceof Error ? null : authLogin
+        if (authLogin instanceof Error) {
+          if (authLogin.message === "EMAIL_NOT_VERIFIED") {
+            throw new EmailNotVerifiedSignin()
+          }
+          return null
+        }
+
+        return authLogin
       },
     }),
 

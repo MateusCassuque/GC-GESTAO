@@ -41,6 +41,8 @@ export default async function middleware(request: NextRequest) {
     const globalRoutes = [
       '/entrar',
       '/cadastrar',
+      '/confirmacao',
+      '/confirmar-email',
       '/perfil',
       '/deliveryStock',
       '/finances',
@@ -69,6 +71,7 @@ export default async function middleware(request: NextRequest) {
       '/cadastrar',
       '/terms-and-privacy',
       '/confirmacao',
+      '/confirmar-email',
       '/placeholder.png',
       '/privacidade',
       '/termos'

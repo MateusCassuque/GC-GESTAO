@@ -41,3 +41,8 @@ export interface userlogin {
   email: string
   password?: string | null
 }
+
+export interface ICreateUserResult {
+  id: string
+  emailSent: boolean
+}

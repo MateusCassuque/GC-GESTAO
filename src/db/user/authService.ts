@@ -65,8 +65,9 @@ export async function authLoad(): Promise<Omit<IUserAuth, 'password'> | Error> {
 // Função para fazer login
 export async function login(user: Omit<userlogin, 'id'>): Promise<IUser | Error> {
   try {
+    const email = user.email.trim().toLowerCase()
     const userFinded = await prisma.user.findUnique({
-      where: { email: user.email.toLowerCase() },
+      where: { email },
     })
 
     if (!userFinded) {
@@ -76,6 +77,20 @@ export async function login(user: Omit<userlogin, 'id'>): Promise<IUser | Error>
     const passwordHash = CriptPassword(user?.password || '')
     if (userFinded.password !== passwordHash) {
       return new Error('Palavra-passe errada.')
+    }
+
+    if (!userFinded.emailVerified) {
+      // Contas novas têm sempre um token de confirmação pendente enquanto não
+      // verificam o email. Contas antigas (anteriores à confirmação por email)
+      // não têm token e continuam a poder iniciar sessão.
+      const pendingVerification = await prisma.verificationToken.findFirst({
+        where: { identifier: email },
+        select: { token: true },
+      })
+
+      if (pendingVerification) {
+        return new Error('EMAIL_NOT_VERIFIED')
+      }
     }
 
     // await prisma.userActivity.upsert({

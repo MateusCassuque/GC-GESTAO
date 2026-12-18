@@ -1,8 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
     ArrowLeft,
@@ -44,6 +43,7 @@ import { copyObjectPretty, formatCurrency, formatDate, cn } from '@/lib/utils'
 
 export default function OrderIdPage() {
     const { orderId } = useParams()
+    const router = useRouter()
     const { fetchOrderById, marcarEntrega, cancelar, isLoading, currentOrder } = useOrderStore()
     const { closeModal, openDeliveryAssignment } = useOrderModal()
     const { currentUser } = useUserStore()
@@ -52,6 +52,27 @@ export default function OrderIdPage() {
     const [showSummary, setShowSummary] = useState(true)
     const [copied, setCopied] = useState(false)
     const { openModal } = useTransactionsModal()
+
+    const role = currentUser?.role
+    const canOpenOrdersList =
+        role === 'STORE_OWNER' ||
+        role === 'STORE_STAFF' ||
+        role === 'STORE_STOCK' ||
+        role === 'STORE_SALES'
+    const fallbackHref = canOpenOrdersList ? '/orders' : '/perfil'
+    const fallbackLabel = canOpenOrdersList
+        ? 'Voltar aos pedidos'
+        : 'Voltar ao painel'
+
+    const handleBack = () => {
+        // Volta ao contexto anterior (ex.: perfil do cliente/entregador, lista
+        // de encomendas, painel) em vez de forçar sempre /orders.
+        if (typeof window !== 'undefined' && window.history.length > 1) {
+            router.back()
+            return
+        }
+        router.push(fallbackHref)
+    }
 
     const owner =
         (currentUser?.role === 'STORE_OWNER' || currentUser?.role === 'STORE_SALES') &&
@@ -95,11 +116,14 @@ export default function OrderIdPage() {
                 <p className="text-sm text-muted-foreground">
                     O pedido que procura não existe ou já não está disponível.
                 </p>
-                <Button asChild variant="outline">
-                    <Link href="/orders">
-                        <ArrowLeft className="size-4" />
-                        Voltar aos pedidos
-                    </Link>
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleBack}
+                    title={fallbackLabel}
+                >
+                    <ArrowLeft className="size-4" />
+                    {fallbackLabel}
                 </Button>
             </div>
         )
@@ -193,11 +217,15 @@ export default function OrderIdPage() {
                             )}
                             {copied ? 'Copiado' : 'Copiar resumo'}
                         </Button>
-                        <Button variant="outline" size="sm" asChild>
-                            <Link href="/orders">
-                                <ArrowLeft className="size-4" />
-                                Voltar
-                            </Link>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleBack}
+                            title={fallbackLabel}
+                        >
+                            <ArrowLeft className="size-4" />
+                            Voltar
                         </Button>
                     </>
                 }
