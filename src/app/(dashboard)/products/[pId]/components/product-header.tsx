@@ -1,18 +1,25 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import { toast } from 'sonner'
 import {
     ArrowLeft,
     Boxes,
     CalendarDays,
+    Check,
     ChevronDown,
     ChevronUp,
+    Copy,
+    ExternalLink,
     ImagePlus,
     Package,
     PackagePlus,
     PenLine,
+    Power,
+    PowerOff,
+    RefreshCw,
     SlidersHorizontal,
     Tag,
     Tags,
@@ -25,6 +32,11 @@ import { stockTone } from '../../components/product-utils'
 interface ProductHeaderProps {
     product: IProduto
     lotsCount: number
+    storefrontHref?: string | null
+    refreshing?: boolean
+    togglingActive?: boolean
+    onRefresh?: () => void
+    onToggleActive?: () => void
     onEdit: () => void
     onAdjust: () => void
     onImages: () => void
@@ -66,6 +78,11 @@ function MetaTile({
 export function ProductHeader({
     product,
     lotsCount,
+    storefrontHref,
+    refreshing = false,
+    togglingActive = false,
+    onRefresh,
+    onToggleActive,
     onEdit,
     onAdjust,
     onImages,
@@ -81,10 +98,32 @@ export function ProductHeader({
     const description = product.description?.trim() || ''
     const isLongDescription = description.length > 140
     const [showFullDescription, setShowFullDescription] = useState(false)
+    const [copied, setCopied] = useState(false)
+    const copyTimer = useRef<number | null>(null)
 
     useEffect(() => {
         setShowFullDescription(false)
+        setCopied(false)
     }, [product.id])
+
+    useEffect(
+        () => () => {
+            if (copyTimer.current) window.clearTimeout(copyTimer.current)
+        },
+        []
+    )
+
+    const handleCopyId = async () => {
+        try {
+            await navigator.clipboard.writeText(product.id)
+            setCopied(true)
+            toast.success('Referência do produto copiada')
+            if (copyTimer.current) window.clearTimeout(copyTimer.current)
+            copyTimer.current = window.setTimeout(() => setCopied(false), 1800)
+        } catch {
+            toast.error('Não foi possível copiar a referência')
+        }
+    }
 
     return (
         <motion.section
@@ -117,10 +156,31 @@ export function ProductHeader({
                         </Link>
                     </Button>
 
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                        <CalendarDays className="size-3.5" />
-                        Criado em {formatDateNotTime(product.createdAt)}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                            <CalendarDays className="size-3.5" />
+                            Criado em {formatDateNotTime(product.createdAt)}
+                        </span>
+                        {onRefresh ? (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="size-8 text-muted-foreground hover:text-foreground"
+                                onClick={onRefresh}
+                                disabled={refreshing}
+                                aria-label="Actualizar dados do produto"
+                                title="Actualizar dados do produto"
+                            >
+                                <RefreshCw
+                                    className={cn(
+                                        'size-4',
+                                        refreshing && 'animate-spin'
+                                    )}
+                                />
+                            </Button>
+                        ) : null}
+                    </div>
                 </div>
 
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
@@ -129,7 +189,7 @@ export function ProductHeader({
                             <button
                                 type="button"
                                 onClick={() => onOpenImage(cover.url, product.name)}
-                                className="group relative size-24 shrink-0 overflow-hidden rounded-2xl border bg-muted shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-28"
+                                className="group relative size-24 shrink-0 overflow-hidden rounded-2xl border bg-muted shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-32"
                                 aria-label={`Ver imagem de ${product.name}`}
                             >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -139,22 +199,37 @@ export function ProductHeader({
                                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                 />
                                 {images.length > 1 ? (
-                                    <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                                    <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur">
                                         +{images.length - 1}
                                     </span>
                                 ) : null}
                             </button>
                         ) : (
-                            <span className="flex size-24 shrink-0 items-center justify-center rounded-2xl border bg-muted/40 text-muted-foreground sm:size-28">
-                                <Package className="size-8" />
+                            <span className="flex size-24 shrink-0 items-center justify-center rounded-2xl border bg-muted/40 text-muted-foreground sm:size-32">
+                                <Package className="size-9" />
                             </span>
                         )}
 
                         <div className="min-w-0">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                                Produto · #{product.id.slice(0, 8)}
-                            </p>
-                            <h1 className="mt-1 text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+                            <div className="flex items-center gap-1.5">
+                                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                                    Produto · #{product.id.slice(0, 8)}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={handleCopyId}
+                                    className="inline-flex size-5 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    aria-label="Copiar referência do produto"
+                                    title="Copiar referência do produto"
+                                >
+                                    {copied ? (
+                                        <Check className="size-3 text-emerald-500" />
+                                    ) : (
+                                        <Copy className="size-3" />
+                                    )}
+                                </button>
+                            </div>
+                            <h1 className="mt-1 text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-[1.85rem]">
                                 {product.name}
                             </h1>
 
@@ -237,31 +312,98 @@ export function ProductHeader({
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={onEdit}
-                        >
-                            <PenLine className="size-4" />
-                            Editar
-                        </Button>
+                    <div className="flex flex-col gap-2 lg:items-end">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={onEdit}
+                            >
+                                <PenLine className="size-4" />
+                                Editar
+                            </Button>
 
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={onImages}
-                        >
-                            <ImagePlus className="size-4" />
-                            {images.length > 0 ? 'Gerir imagens' : 'Adicionar imagens'}
-                        </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={onImages}
+                            >
+                                <ImagePlus className="size-4" />
+                                {images.length > 0
+                                    ? 'Gerir imagens'
+                                    : 'Adicionar imagens'}
+                            </Button>
 
-                        <Button type="button" size="sm" onClick={onAdjust}>
-                            <PackagePlus className="size-4" />
-                            Ajustar stock
-                        </Button>
+                            <Button type="button" size="sm" onClick={onAdjust}>
+                                <PackagePlus className="size-4" />
+                                Ajustar stock
+                            </Button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                            {storefrontHref ? (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    asChild
+                                >
+                                    <a
+                                        href={storefrontHref}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        <ExternalLink className="size-4" />
+                                        Ver na loja
+                                    </a>
+                                </Button>
+                            ) : (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    disabled
+                                    title={
+                                        !product.isActive
+                                            ? 'Active o produto para o mostrar na loja'
+                                            : 'A loja ainda não tem um endereço público definido'
+                                    }
+                                >
+                                    <ExternalLink className="size-4" />
+                                    Ver na loja
+                                </Button>
+                            )}
+
+                            {onToggleActive ? (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={onToggleActive}
+                                    disabled={togglingActive}
+                                    className={cn(
+                                        product.isActive
+                                            ? 'text-rose-600 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-400'
+                                            : 'text-emerald-600 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-400'
+                                    )}
+                                >
+                                    {togglingActive ? (
+                                        <RefreshCw className="size-4 animate-spin" />
+                                    ) : product.isActive ? (
+                                        <PowerOff className="size-4" />
+                                    ) : (
+                                        <Power className="size-4" />
+                                    )}
+                                    {togglingActive
+                                        ? 'A actualizar...'
+                                        : product.isActive
+                                          ? 'Desactivar'
+                                          : 'Activar'}
+                                </Button>
+                            ) : null}
+                        </div>
                     </div>
                 </div>
 

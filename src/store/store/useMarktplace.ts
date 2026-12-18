@@ -15,10 +15,12 @@ interface IFilters {
 
 type MarktplaceState = {
     loading: boolean
+    error?: string | null
     filters: IFilters,
     products?: IProduto[]
     relacionados: IProduto[]
     currentProduct?: IProduto
+    activeProductId?: string
 
     og?: {
         title: string,
@@ -34,12 +36,18 @@ type MarktplaceState = {
     fetchMarktplace: () => Promise<void>
     fetchProduct: (id: string) => Promise<void>
     setFilters: (filters: IFilters) => void
+    resetFilters: () => void
+    clearError: () => void
     setOg: (og: MarktplaceState['og']) => void
 
 }
 
+let marketplaceRequestId = 0
+let productRequestId = 0
+
 export const useMarketplace = create<MarktplaceState>((set, get) => ({
     loading: false,
+    error: null,
     filters: {},
     relacionados: [],
 
@@ -48,13 +56,22 @@ export const useMarketplace = create<MarktplaceState>((set, get) => ({
         set((st) => ({ filters: { ...st.filters, ...filters } }))
     },
 
+    resetFilters() {
+        set({ filters: {} })
+    },
+
+    clearError() {
+        set({ error: null })
+    },
+
     setOg(og) {
         set({ og })
     },
 
     fetchMarktplace: async () => {
+        const requestId = ++marketplaceRequestId
         const { filters } = get()
-        set({ loading: true })
+        set({ loading: true, error: null })
         try {
             const params = new URLSearchParams()
 
@@ -66,23 +83,42 @@ export const useMarketplace = create<MarktplaceState>((set, get) => ({
 
             const res = await axios.get(`/api/store/products?${params}`)
 
-            if (res.data.success) {
-                set({ products: res.data.data })
+            if (requestId !== marketplaceRequestId) return
+
+            if (res.data?.success) {
+                set({ products: res.data.data ?? [], error: null })
+            } else {
+                set({ products: [], error: res.data?.error || 'Não foi possível carregar os produtos.' })
             }
-        } finally { set({ loading: false }) }
+        } catch {
+            if (requestId !== marketplaceRequestId) return
+            set({ products: [], error: 'Não foi possível carregar os produtos.' })
+        } finally {
+            if (requestId === marketplaceRequestId) set({ loading: false })
+        }
     },
 
     fetchProduct: async (id) => {
-        set({ loading: true })
+        const requestId = ++productRequestId
+        set({ loading: true, activeProductId: id, currentProduct: undefined, relacionados: [] })
         try {
             const res = await axios.get(`/api/store/products/${id}`)
 
-            if (res.data.success) {
+            if (requestId !== productRequestId) return
+
+            if (res.data?.success) {
                 set({
                     currentProduct: res.data.data.product,
-                    relacionados: res.data.data.relacionados,
+                    relacionados: res.data.data.relacionados ?? [],
                 })
+            } else {
+                set({ currentProduct: undefined, relacionados: [] })
             }
-        } finally { set({ loading: false }) }
+        } catch {
+            if (requestId !== productRequestId) return
+            set({ currentProduct: undefined, relacionados: [] })
+        } finally {
+            if (requestId === productRequestId) set({ loading: false })
+        }
     },
 }))

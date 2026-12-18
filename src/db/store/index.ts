@@ -165,7 +165,27 @@ export async function getStoreById(storeId: string): Promise<IStore | Error> {
 export async function getStoreBySlug(slug: string) {
     try {
         const loja = await prisma.store.findFirst({
-            where: { slug }, include: { balances: true, productCategories: true, products: true, subscriptions: { include: { plan: true } }, }
+            where: { slug },
+            include: {
+                balances: true,
+                productCategories: {
+                    where: { isActive: true },
+                    orderBy: { name: 'asc' },
+                },
+                products: {
+                    where: { isActive: true },
+                    orderBy: { createdAt: 'desc' },
+                    include: {
+                        productImages: { orderBy: { position: 'asc' } },
+                        category: { select: { id: true, name: true } },
+                        lots: {
+                            where: { quantity: { gt: 0 } },
+                            orderBy: { expiryAt: 'asc' },
+                        },
+                    },
+                },
+                subscriptions: { include: { plan: true } },
+            },
         })
 
         if (!loja) throw new Error('Loja 🏪 não encontrada.')

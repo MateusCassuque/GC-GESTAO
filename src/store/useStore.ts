@@ -10,6 +10,7 @@ interface StoreState {
     plans: Plan[]
     currentStore?: IStoreShow
     currentStoreSlug?: IStoreShow
+    storeError?: string
 
     currentStoreData?: Partial<IStoreCreate>
     saving: boolean
@@ -56,10 +57,20 @@ export const useStore = create<StoreState>((set, get) => ({
     },
 
     fetchStore: async (slug) => {
-        set({ loading: true })
+        set({ loading: true, storeError: undefined })
         try {
             const res = await axios.get(`/api/store/${slug}`)
-            set({ currentStoreSlug: res.data })
+            const store = res.data
+            if (store && store.id) {
+                set({ currentStoreSlug: store, storeError: undefined })
+            } else {
+                set({
+                    currentStoreSlug: undefined,
+                    storeError: store?.error || 'Loja não encontrada',
+                })
+            }
+        } catch {
+            set({ currentStoreSlug: undefined, storeError: 'Loja não encontrada' })
         } finally { set({ loading: false }) }
     },
 

@@ -14,9 +14,12 @@ interface StockState {
 
     products: IProduto[]
     currentProduct?: IProduto
+    productError?: string | null
+    activeProductId?: string
 
     loading: boolean
     productsLoading: boolean
+    productLoading: boolean
     totalPendente: number
 
     kpi?: {
@@ -63,10 +66,14 @@ interface StockState {
     createImages: (url: string, fileId: string, productid: string, position: number) => Promise<void | string>
 }
 
+let latestProductRequest = 0
+
 export const useStock = create<StockState>((set, get) => ({
     products: [],
     loading: false,
     productsLoading: false,
+    productLoading: false,
+    productError: null,
     stockDelivery: [],
     stockDeliveryMan: [],
     totalPendente: 0,
@@ -79,14 +86,43 @@ export const useStock = create<StockState>((set, get) => ({
         } finally { set({ loading: false, productsLoading: false }) }
     },
 
-    getProduct: async (storeId) => {
-        set({ loading: true })
+    getProduct: async (productId) => {
+        const requestId = ++latestProductRequest
+        set({
+            loading: true,
+            productLoading: true,
+            productError: null,
+            activeProductId: productId,
+        })
         try {
-            const res = await axios.get(`/api/stock/${storeId}`)
-            if (res.data.success) set({ currentProduct: res.data.data })
+            const res = await axios.get(`/api/stock/${productId}`)
+            if (requestId !== latestProductRequest) return
+
+            const payload = res.data
+            const product = payload?.data ?? payload
+            if (payload?.success !== false && product?.id) {
+                set({ currentProduct: product, productError: null })
+            } else {
+                set(state => ({
+                    ...(state.currentProduct?.id === productId
+                        ? {}
+                        : { currentProduct: undefined }),
+                    productError: payload?.error || 'Produto não encontrado',
+                }))
+            }
         } catch {
-            // Erro tratado visualmente pela página (produto não encontrado).
-        } finally { set({ loading: false }) }
+            if (requestId !== latestProductRequest) return
+            set(state => ({
+                ...(state.currentProduct?.id === productId
+                    ? {}
+                    : { currentProduct: undefined }),
+                productError: 'Não foi possível carregar os dados do produto',
+            }))
+        } finally {
+            if (requestId === latestProductRequest) {
+                set({ loading: false, productLoading: false })
+            }
+        }
     },
 
     fetchKPI: async (storeId) => {

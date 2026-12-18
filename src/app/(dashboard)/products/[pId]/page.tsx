@@ -1,14 +1,16 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ArrowLeft, PackageSearch } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowLeft, PackageSearch, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { LogoLoading, ShowImage } from '@/components/layout'
-import { useStock, useUserStore } from '@/store'
+import { ShowImage } from '@/components/layout'
+import { useStock, useStore, useUserStore } from '@/store'
 import { useStockMovement } from '@/store/stock/useStockModal'
 import { useImage } from '@/components/shared/useImage'
+import { cn } from '@/lib/utils'
 import StockMovementModal from '../components/StockMovementModal'
 import { ProductHeader } from './components/product-header'
 import { ProductStats } from './components/product-stats'
@@ -19,17 +21,31 @@ import { ProductDetails } from './components/product-details'
 import { ProductHealth } from './components/product-health'
 import { ProductDeliveries } from './components/product-deliveries'
 import { ProductReviews } from './components/product-reviews'
+import { ProductDetailSkeleton } from './components/product-skeleton'
 import { computeProductMetrics } from './components/product-metrics'
 
 export default function ProductIdPage() {
-    const { pId } = useParams()
-    const productId = pId?.toString() || ''
+    const params = useParams() as { pId?: string | string[] }
+    const productId = Array.isArray(params?.pId)
+        ? params.pId[0] || ''
+        : params?.pId?.toString() || ''
 
-    const { currentProduct, loading, getProduct } = useStock()
+    const {
+        currentProduct,
+        loading,
+        productLoading,
+        productError,
+        activeProductId,
+        getProduct,
+        toggleActive,
+    } = useStock()
+    const { currentStore } = useStore()
     const { currentUser } = useUserStore()
     const { OpenModal, open: modalOpen } = useStockMovement()
     const { OpenImage } = useImage()
 
+    const [refreshing, setRefreshing] = useState(false)
+    const [togglingActive, setTogglingActive] = useState(false)
     const wasModalOpen = useRef(modalOpen)
 
     useEffect(() => {
@@ -52,37 +68,100 @@ export default function ProductIdPage() {
 
     const isCurrentProduct =
         Boolean(currentProduct) && currentProduct?.id === productId
+    const isResolvingCurrent = loading || productLoading
+    const isInitialLoading =
+        activeProductId !== productId || (!isCurrentProduct && isResolvingCurrent)
 
-    if (loading && !isCurrentProduct) return <LogoLoading />
+    const handleRefresh = useCallback(async () => {
+        if (!productId) return
+        setRefreshing(true)
+        try {
+            await getProduct(productId)
+        } finally {
+            setRefreshing(false)
+        }
+    }, [productId, getProduct])
+
+    const handleToggleActive = useCallback(async () => {
+        if (!currentProduct || togglingActive) return
+        const confirmed = window.confirm(
+            `Tem certeza que deseja ${currentProduct.isActive ? 'desactivar' : 'activar'} este produto?`
+        )
+        if (!confirmed) return
+
+        setTogglingActive(true)
+        try {
+            await toggleActive(currentProduct.id)
+            await getProduct(currentProduct.id)
+        } finally {
+            setTogglingActive(false)
+        }
+    }, [currentProduct, togglingActive, toggleActive, getProduct])
+
+    if (isInitialLoading) return <ProductDetailSkeleton />
 
     if (!currentProduct || !isCurrentProduct || !metrics) {
         return (
             <div className="mx-auto flex max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
-                <span className="flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground ring-1 ring-border">
-                    <PackageSearch className="size-6" />
-                </span>
-                <h1 className="mt-4 text-xl font-semibold tracking-tight">
-                    Produto não encontrado
-                </h1>
-                <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
-                    Não foi possível carregar os dados deste produto. Ele pode ter sido
-                    removido ou o endereço está incorrecto.
-                </p>
-                <Button asChild variant="outline" className="mt-5">
-                    <Link href="/products">
-                        <ArrowLeft className="size-4" />
-                        Voltar aos produtos
-                    </Link>
-                </Button>
+                <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="surface w-full rounded-2xl p-8"
+                >
+                    <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground ring-1 ring-border">
+                        <PackageSearch className="size-6" />
+                    </span>
+                    <h1 className="mt-4 text-lg font-semibold tracking-tight">
+                        Produto não encontrado
+                    </h1>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                        {productError ||
+                            'Não foi possível carregar os dados deste produto. Ele pode ter sido removido ou o endereço está incorrecto.'}
+                    </p>
+                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                        <Button asChild variant="outline">
+                            <Link href="/products">
+                                <ArrowLeft className="size-4" />
+                                Voltar aos produtos
+                            </Link>
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={handleRefresh}
+                            disabled={refreshing || loading}
+                        >
+                            <RefreshCw
+                                className={cn(
+                                    'size-4',
+                                    (refreshing || loading) && 'animate-spin'
+                                )}
+                            />
+                            Tentar novamente
+                        </Button>
+                    </div>
+                </motion.div>
             </div>
         )
     }
+
+    const storefrontHref =
+        currentStore?.slug && currentProduct.isActive
+            ? `/store/products/${currentProduct.id}`
+            : null
+
+    const isUpdating = productLoading || refreshing
 
     return (
         <div className="mx-auto max-w-6xl space-y-5 pb-10">
             <ProductHeader
                 product={currentProduct}
                 lotsCount={metrics.lotsCount}
+                storefrontHref={storefrontHref}
+                refreshing={refreshing}
+                togglingActive={togglingActive}
+                onRefresh={handleRefresh}
+                onToggleActive={handleToggleActive}
                 onEdit={() => OpenModal('EDIT', [], currentProduct)}
                 onAdjust={() => OpenModal('AJUST', [], currentProduct)}
                 onImages={() => OpenModal('IMAGE', [], currentProduct)}
@@ -91,7 +170,12 @@ export default function ProductIdPage() {
 
             <ProductStats product={currentProduct} metrics={metrics} />
 
-            <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <div
+                className={cn(
+                    'grid gap-5 transition-opacity duration-200 xl:grid-cols-[minmax(0,1fr)_340px]',
+                    isUpdating && !refreshing && 'opacity-90'
+                )}
+            >
                 <div className="min-w-0 space-y-5">
                     <ProductGallery
                         product={currentProduct}

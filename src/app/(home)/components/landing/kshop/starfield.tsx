@@ -23,7 +23,7 @@ type Star = {
     tone: Tone
 }
 
-const STAR_COUNT = 130
+const STAR_COUNT = 150
 
 const stars: Star[] = (() => {
     const rand = mulberry32(0x4b5368)
@@ -112,10 +112,10 @@ export function KShopStarfield({ className }: { className?: string }) {
                     key={i}
                     className={cn(
                         'kshop-star',
-                        s.tone === 'soft' && 'bg-sky-600/35 dark:bg-slate-200/80',
-                        s.tone === 'accent' && 'bg-sky-500/50 dark:bg-sky-200/90',
+                        s.tone === 'soft' && 'bg-sky-700/40 dark:bg-slate-200/80',
+                        s.tone === 'accent' && 'bg-sky-500/55 dark:bg-sky-200/90',
                         s.tone === 'bright' &&
-                            'bg-sky-500/75 shadow-[0_0_8px_1px_rgba(56,189,248,0.45)] dark:bg-white dark:shadow-[0_0_10px_2px_rgba(125,211,252,0.75)]'
+                            'bg-sky-500/80 shadow-[0_0_8px_1px_rgba(56,189,248,0.45)] dark:bg-white dark:shadow-[0_0_10px_2px_rgba(125,211,252,0.75)]'
                     )}
                     style={
                         {

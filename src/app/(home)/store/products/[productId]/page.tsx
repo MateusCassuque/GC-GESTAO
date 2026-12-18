@@ -1,63 +1,94 @@
-
+import type { Metadata } from 'next'
+import { cache } from 'react'
+import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
 import ProductDetailsOG from "@/lib/getProductOG"
-import Head from "next/head"
 import { formatCurrency } from "@/lib/utils"
-import { useMarketplace } from "@/store"
 import { prisma } from "@/lib/prisma"
 
-export const metadata = {
-    title: '',
-    description: '',
+const getProductForPage = cache(async (productId: string) =>
+    prisma.product.findUnique({
+        where: { id: productId },
+        include: {
+            productImages: { orderBy: { position: 'asc' } },
+            store: { select: { name: true, slug: true, logo: true } },
+        },
+    })
+)
+
+function cleanDescription(value: string | null | undefined) {
+    if (!value) return ''
+    return value
+        .replace(/[#*_`>]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
 }
 
-export default async function ProductDetailsPage({ params }: { params: Promise<{ productId: string }> }) {
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ productId: string }>
+}): Promise<Metadata> {
     const { productId } = await params
-    const product = await prisma.product.findUnique({ where: { id: productId }, include: { productImages: true } })
+    const product = await getProductForPage(productId)
 
-    if (!product) return null
-
-    // const baseUrl = window.location.host.split('/')
-    // ${ baseUrl[0]?.startsWith('localhost:3000') ? 'http://' : 'https://' }${ baseUrl[0] }
-    // ${ baseUrl[0]?.startsWith('localhost:3000') ? 'http://' : 'https://' }${ baseUrl[0]}
-
-    const url = `https://tudo-aqui.shop/produto/${product.id}`
-    const image = product.productImages[0]?.url || '/images/kshop-mark.png' //  `https://tudo-aqui.shop/api/og?productId=${product.id}`
-
-    const og = {
-        title: `${product.name}${true ? ' - Promoção🔥' : ''} - ${formatCurrency(product.price || 0)}`,
-        description: `${product.description || ''} ${product.stock > 0 ? 'Em estoque!' : 'Esgotado!'}`,
-        url,
-        image,
-        price: product.price || 0,
-        currency: 'AOA',
-        availability: product.stock > 0 ? 'in stock' : 'out of stock',
-        product
+    if (!product) {
+        return {
+            title: 'Produto não encontrado',
+            description: 'O produto que procura não está disponível na KShop.',
+        }
     }
 
+    const host = (await headers()).get('host') || 'tudo-aqui.shop'
+    const protocol = host.includes('localhost') || host.startsWith('127.') ? 'http' : 'https'
+    const origin = `${protocol}://${host}`
+    const image = product.productImages[0]?.url || `${origin}/images/kshop-mark.png`
+    const priceLabel = formatCurrency(product.price || 0)
+    const title = `${product.name} — ${priceLabel}`
+    const description =
+        cleanDescription(product.description).slice(0, 160) ||
+        `Compre ${product.name} na ${product.store?.name || 'KShop'}. ${product.stock > 0 ? 'Disponível em stock.' : 'Actualmente esgotado.'}`
+    const url = `${origin}/store/products/${product.id}`
 
-    return (
-        <>
-            {/* Open Graph + SEO */}
-            <head>
-                <title>{og.title}</title>
-                <meta property="og:type" content="product" />
-                <meta property="og:title" content={og.title} />
-                <meta property="og:description" content={og.description} />
-                <meta property="og:image" content={og.image} />
-                <meta property="og:image:alt" content={product.name} />
-                <meta property="og:url" content={og.url} />
-                <meta property="og:site_name" content="KShop" />
-                <meta property="product:price:amount" content={formatCurrency(og.price || 0)} />
-                <meta property="product:price:currency" content={og.currency} />
-                <meta property="product:availability" content={og.availability} />
+    return {
+        title,
+        description,
+        alternates: { canonical: url },
+        openGraph: {
+            type: 'website',
+            locale: 'pt_AO',
+            siteName: product.store?.name || 'KShop',
+            title,
+            description,
+            url,
+            images: [{ url: image, alt: product.name }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: [image],
+        },
+        other: {
+            'product:price:amount': String(product.price ?? 0),
+            'product:price:currency': 'AOA',
+            'product:availability': product.stock > 0 ? 'in stock' : 'out of stock',
+        },
+    }
+}
 
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content={og.title} />
-                <meta name="twitter:description" content={og.description} />
-                <meta name="twitter:image" content={og.image} />
-            </head>
+export default async function ProductDetailsPage({
+    params,
+}: {
+    params: Promise<{ productId: string }>
+}) {
+    const { productId } = await params
+    const product = await prisma.product.findUnique({
+        where: { id: productId },
+        select: { id: true },
+    })
 
-            <ProductDetailsOG id={productId} />
-        </>
-    )
+    if (!product) notFound()
+
+    return <ProductDetailsOG id={productId} />
 }

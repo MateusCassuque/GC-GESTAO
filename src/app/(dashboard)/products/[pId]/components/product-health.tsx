@@ -7,6 +7,7 @@ import {
     PackageCheck,
     ShieldCheck,
 } from 'lucide-react'
+import { motion } from 'framer-motion'
 import { SectionCard } from '@/components/layout/SectionCard'
 import { cn } from '@/lib/utils'
 import { stockTone } from '../../components/product-utils'
@@ -83,14 +84,25 @@ export function ProductHealth({ product, metrics }: ProductHealthProps) {
 
             <div className="mt-4">
                 <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                        className={cn('h-full rounded-full transition-all duration-500', tone.bar)}
-                        style={{ width: `${percentage}%` }}
+                    <motion.div
+                        key={`${product.id}-${percentage}`}
+                        className={cn('h-full rounded-full', tone.bar)}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${percentage}%` }}
+                        transition={{
+                            duration: 0.7,
+                            ease: [0.22, 1, 0.36, 1],
+                        }}
                     />
                 </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                    {tone.description}
-                </p>
+                <div className="mt-2 flex items-start justify-between gap-3">
+                    <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        {tone.description}
+                    </p>
+                    <span className="shrink-0 text-[11px] font-medium tabular-nums text-muted-foreground">
+                        {Math.round(percentage)}% da referência
+                    </span>
+                </div>
             </div>
 
             <dl className="mt-4 divide-y border-t">

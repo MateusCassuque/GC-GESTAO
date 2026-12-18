@@ -88,8 +88,8 @@ export function KShopFooter() {
                             </li>
                             <li className="flex items-center gap-2.5">
                                 <Phone className="size-4 text-muted-foreground/70" />
-                                <a href="tel:+244900000000" className="transition-colors hover:text-foreground">
-                                    +244 900 000 000
+                                <a href="tel:+244953951694" className="transition-colors hover:text-foreground">
+                                    +244 953 951 694
                                 </a>
                             </li>
                             <li className="flex items-start gap-2.5">

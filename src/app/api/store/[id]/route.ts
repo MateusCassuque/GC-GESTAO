@@ -9,6 +9,10 @@ export async function GET(req: Request, context: any) {
     }
     const store = await getStoreBySlug(id)
 
+    if (store && 'success' in store && store.success === false) {
+        return NextResponse.json(store, { status: 404 })
+    }
+
     return NextResponse.json(store)
 }
 

@@ -50,7 +50,9 @@ export async function searchProducts({ query, minPrice, maxPrice, category, sort
             },
             include: {
                 store: true,
-                productImages: true,
+                productImages: { orderBy: { position: 'asc' } },
+                category: { select: { id: true, name: true } },
+                lots: { where: { quantity: { gt: 0 } }, orderBy: { expiryAt: 'asc' } },
                 reviews: true
             },
 
@@ -101,11 +103,11 @@ export async function GetProductId(id: string) {
         const product = await prisma.product.findUniqueOrThrow({
             where: { id },
             include: {
-                lots: true,
+                lots: { where: { quantity: { gt: 0 } }, orderBy: { expiryAt: 'asc' } },
                 store: true,
-                reviews: true,
-                productImages: true,
-                category: { select: { name: true } }
+                reviews: { orderBy: { createdAt: 'desc' } },
+                productImages: { orderBy: { position: 'asc' } },
+                category: { select: { id: true, name: true } }
             }
         })
 
@@ -119,7 +121,9 @@ export async function GetProductId(id: string) {
             },
 
             include: {
-                productImages: true,
+                productImages: { orderBy: { position: 'asc' } },
+                category: { select: { id: true, name: true } },
+                lots: { where: { quantity: { gt: 0 } }, orderBy: { expiryAt: 'asc' } },
                 store: true
             },
 

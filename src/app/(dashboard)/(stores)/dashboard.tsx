@@ -115,7 +115,7 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
                                 }}>Actualizar Plano</Button>}
 
                             <Button asChild size={'sm'} variant={'outline'}>
-                                <Link href={`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`}>
+                                <Link href={`http://${baseUrl[0]}/store/${currentStore?.slug || currentStoreSlug?.slug}`} target="_blank" rel="noopener noreferrer">
                                     Modo Cliente <Eye />
                                 </Link>
                             </Button>
@@ -127,7 +127,7 @@ export default function DashboardPage({ storeId }: { storeId?: string }) {
                                 onClick={async (e) => {
                                     e.stopPropagation()
                                     e.preventDefault()
-                                    await navigator.clipboard.writeText(`http://${currentStore?.slug || currentStoreSlug?.slug}.${baseUrl[0]}`)
+                                    await navigator.clipboard.writeText(`http://${baseUrl[0]}/store/${currentStore?.slug || currentStoreSlug?.slug}`)
                                     setCopy(true)
                                 }}
                                 className='cursor-pointer'

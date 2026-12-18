@@ -1,8 +1,14 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import {
     Boxes,
     CalendarDays,
+    Check,
+    Copy,
+    Eye,
+    EyeOff,
     FileSpreadsheet,
     Layers,
     Palette,
@@ -12,7 +18,7 @@ import {
     type LucideIcon,
 } from 'lucide-react'
 import { SectionCard } from '@/components/layout/SectionCard'
-import { formatCurrency, formatDateNotTime } from '@/lib/utils'
+import { cn, formatCurrency, formatDateNotTime } from '@/lib/utils'
 import type { IProduto } from '@/types'
 import { parseVariants } from '../../components/product-utils'
 
@@ -45,6 +51,31 @@ function DetailRow({
 
 export function ProductDetails({ product, lotsCount }: ProductDetailsProps) {
     const updatedAt = product.updatedAt || product.createdAt
+    const [copied, setCopied] = useState(false)
+    const copyTimer = useRef<number | null>(null)
+
+    useEffect(() => {
+        setCopied(false)
+    }, [product.id])
+
+    useEffect(
+        () => () => {
+            if (copyTimer.current) window.clearTimeout(copyTimer.current)
+        },
+        []
+    )
+
+    const handleCopyId = async () => {
+        try {
+            await navigator.clipboard.writeText(product.id)
+            setCopied(true)
+            toast.success('Referência copiada')
+            if (copyTimer.current) window.clearTimeout(copyTimer.current)
+            copyTimer.current = window.setTimeout(() => setCopied(false), 1800)
+        } catch {
+            toast.error('Não foi possível copiar a referência')
+        }
+    }
 
     const variantTags = Array.from(
         new Set(
@@ -78,12 +109,53 @@ export function ProductDetails({ product, lotsCount }: ProductDetailsProps) {
             icon={FileSpreadsheet}
         >
             <dl className="divide-y">
+                <DetailRow
+                    icon={product.isActive ? Eye : EyeOff}
+                    label="Na loja"
+                >
+                    <span
+                        className={cn(
+                            'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset',
+                            product.isActive
+                                ? 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400'
+                                : 'bg-muted text-muted-foreground ring-border'
+                        )}
+                    >
+                        <span
+                            className={cn(
+                                'size-1.5 rounded-full',
+                                product.isActive
+                                    ? 'bg-emerald-500'
+                                    : 'bg-muted-foreground/60'
+                            )}
+                        />
+                        {product.isActive ? 'Publicado' : 'Oculto'}
+                    </span>
+                </DetailRow>
                 <DetailRow icon={Tags} label="Categoria">
                     {product.category?.name || 'Sem categoria'}
                 </DetailRow>
                 <DetailRow icon={FileSpreadsheet} label="Referência">
-                    <span className="font-mono text-[11px]" title={product.id}>
-                        #{product.id}
+                    <span className="inline-flex items-center gap-1.5">
+                        <span
+                            className="font-mono text-[11px] tabular-nums"
+                            title={product.id}
+                        >
+                            #{product.id.slice(0, 12)}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={handleCopyId}
+                            className="inline-flex size-5 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            aria-label="Copiar referência do produto"
+                            title="Copiar referência do produto"
+                        >
+                            {copied ? (
+                                <Check className="size-3 text-emerald-500" />
+                            ) : (
+                                <Copy className="size-3" />
+                            )}
+                        </button>
                     </span>
                 </DetailRow>
                 <DetailRow icon={Boxes} label="Lotes">

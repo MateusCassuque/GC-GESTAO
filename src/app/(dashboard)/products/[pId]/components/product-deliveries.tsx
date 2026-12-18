@@ -1,6 +1,8 @@
 'use client'
 
-import { Truck, UserRound } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ChevronDown, ChevronUp, Truck, UserRound } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { SectionCard } from '@/components/layout/SectionCard'
 import { cn, formatDateNotTime } from '@/lib/utils'
 import type { ProductMetrics } from './product-metrics'
@@ -26,6 +28,22 @@ const STATUS_LABELS: Record<string, { label: string; tone: string }> = {
 
 export function ProductDeliveries({ metrics }: ProductDeliveriesProps) {
     const { couriers, deliveries } = metrics
+    const [showAll, setShowAll] = useState(false)
+
+    useEffect(() => {
+        setShowAll(false)
+    }, [deliveries.length])
+
+    const totals = deliveries.reduce(
+        (acc, delivery) => ({
+            assigned: acc.assigned + Math.max(delivery.quantityAssigned || 0, 0),
+            sold: acc.sold + Math.max(delivery.quantitySold || 0, 0),
+            remaining: acc.remaining + Math.max(delivery.quantityRemaining || 0, 0),
+        }),
+        { assigned: 0, sold: 0, remaining: 0 }
+    )
+
+    const visibleDeliveries = showAll ? deliveries : deliveries.slice(0, 5)
 
     return (
         <SectionCard
@@ -51,6 +69,43 @@ export function ProductDeliveries({ metrics }: ProductDeliveriesProps) {
                 </div>
             ) : (
                 <div className="space-y-4">
+                    <div className="grid grid-cols-3 gap-2">
+                        {[
+                            {
+                                label: 'Atribuído',
+                                value: `${totals.assigned} un.`,
+                                tone: 'text-foreground',
+                            },
+                            {
+                                label: 'Vendido',
+                                value: `${totals.sold} un.`,
+                                tone: 'text-emerald-600 dark:text-emerald-400',
+                            },
+                            {
+                                label: 'Em posse',
+                                value: `${totals.remaining} un.`,
+                                tone: 'text-violet-600 dark:text-violet-400',
+                            },
+                        ].map(item => (
+                            <div
+                                key={item.label}
+                                className="rounded-xl bg-muted/30 px-3 py-2.5 ring-1 ring-inset ring-border/60"
+                            >
+                                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                                    {item.label}
+                                </p>
+                                <p
+                                    className={cn(
+                                        'mt-1 text-sm font-semibold tabular-nums',
+                                        item.tone
+                                    )}
+                                >
+                                    {item.value}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+
                     <div className="space-y-2">
                         {couriers.map(courier => (
                             <div
@@ -108,7 +163,7 @@ export function ProductDeliveries({ metrics }: ProductDeliveriesProps) {
                             Atribuições por lote
                         </p>
                         <ul className="divide-y overflow-hidden rounded-xl border bg-background">
-                            {deliveries.map(delivery => {
+                            {visibleDeliveries.map(delivery => {
                                 const status = STATUS_LABELS[delivery.status] || {
                                     label: delivery.status,
                                     tone: 'bg-muted text-muted-foreground ring-border',
@@ -151,6 +206,29 @@ export function ProductDeliveries({ metrics }: ProductDeliveriesProps) {
                                 )
                             })}
                         </ul>
+
+                        {deliveries.length > 5 ? (
+                            <div className="flex justify-center">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setShowAll(value => !value)}
+                                >
+                                    {showAll ? (
+                                        <>
+                                            Mostrar menos
+                                            <ChevronUp className="size-3.5" />
+                                        </>
+                                    ) : (
+                                        <>
+                                            Ver as {deliveries.length} atribuições
+                                            <ChevronDown className="size-3.5" />
+                                        </>
+                                    )}
+                                </Button>
+                            </div>
+                        ) : null}
                     </div>
                 </div>
             )}
