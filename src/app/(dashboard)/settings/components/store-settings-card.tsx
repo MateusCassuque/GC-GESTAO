@@ -53,8 +53,8 @@ export function StoreSettingsCard() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Store className="h-5 w-5" />
+                <CardTitle className="flex min-w-0 flex-wrap items-center gap-2">
+                    <Store className="h-5 w-5 shrink-0" />
                     Configurações da Loja
                 </CardTitle>
                 <CardDescription>
@@ -70,9 +70,9 @@ export function StoreSettingsCard() {
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleSubmit)}>
                     <CardContent className="space-y-6">
-                        <div className="grid gap-4 md:grid-cols-2 space-y-2">
+                        <div className="grid gap-4 md:grid-cols-2">
                             {/* Informações Básicas */}
-                            <div className="space-y-4 md:col-span-2 my-10">
+                            <div className="space-y-4 md:col-span-2 my-4 sm:my-6">
                                 <h3 className="font-medium text-sm text-muted-foreground">INFORMAÇÕES DA EMPRESA</h3>
                                 <div className="grid gap-6 md:grid-cols-2">
                                     <FormField
@@ -241,7 +241,7 @@ export function StoreSettingsCard() {
                         </div>
                     </CardContent>
 
-                    <CardFooter className={`flex ${edit ? 'justify-end' : 'justify-between'} mt-10`}>
+                    <CardFooter className={`mt-4 flex flex-wrap gap-2 sm:mt-6 ${edit ? 'justify-end' : 'justify-between'}`}>
                         {edit ? <Button type="button" disabled={loading} onClick={e => {
                             e.preventDefault()
                             setEdit(!edit)

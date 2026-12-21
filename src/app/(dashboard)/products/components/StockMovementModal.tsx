@@ -262,8 +262,8 @@ export default function StockMovementModal({ onClose }: props) {
                     typeModal === 'VIEW' && 'sm:max-w-3xl max-h-[90dvh]'
                 )}
             >
-                <DialogHeader className="relative shrink-0 space-y-0 border-b bg-gradient-to-br from-primary/8 via-background to-background px-6 pb-5 pt-6 text-left">
-                    <div className="flex items-start gap-3.5 pr-8">
+                <DialogHeader className="relative shrink-0 space-y-0 border-b bg-gradient-to-br from-primary/8 via-background to-background px-4 pb-4 pt-4 text-left sm:px-6 sm:pb-5 sm:pt-6">
+                    <div className="flex min-w-0 items-start gap-3 pr-8 sm:gap-3.5">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
                             <HeaderIcon className="size-5" />
                         </span>
@@ -308,7 +308,7 @@ export default function StockMovementModal({ onClose }: props) {
                             <motion.div
                                 key="view"
                                 {...stepTransition}
-                                className="px-6 py-5"
+                                className="px-4 py-4 sm:px-6 sm:py-5"
                             >
                                 <ViewProduct />
                             </motion.div>
@@ -331,7 +331,7 @@ export default function StockMovementModal({ onClose }: props) {
                             <motion.div
                                 key="images"
                                 {...stepTransition}
-                                className="px-6 py-5"
+                                className="px-4 py-4 sm:px-6 sm:py-5"
                             >
                                 <PropertyImagesStep />
                             </motion.div>

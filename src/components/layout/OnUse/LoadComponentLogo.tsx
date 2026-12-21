@@ -14,7 +14,7 @@ export const LogoLoading: React.FC = () => {
 
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-background">
+    <div className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-background">
       <div aria-hidden className="brand-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_70%_55%_at_50%_40%,black_20%,transparent_100%)]" />
       <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 size-[34rem] -translate-x-1/2 rounded-full bg-sky-500/25 blur-[120px] dark:bg-sky-500/20" />
 

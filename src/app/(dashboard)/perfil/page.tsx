@@ -40,7 +40,7 @@ export default function HomePageProfile() {
                 currentStore?.isActive !== false ? (
                     <DashboardPage />
                 ) : (
-                    <div className="flex min-h-screen w-full items-center justify-center">
+                    <div className="flex min-h-dvh w-full items-center justify-center">
                         <Panding />
                     </div>
                 )

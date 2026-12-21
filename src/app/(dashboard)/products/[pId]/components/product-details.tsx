@@ -174,7 +174,7 @@ export function ProductDetails({ product, lotsCount }: ProductDetailsProps) {
                     <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                         Atributos
                     </p>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                         {attributes.map(attribute => {
                             const Icon = attribute.icon
                             return (

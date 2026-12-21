@@ -118,26 +118,26 @@ export const ShowUser: React.FC<UserActionsProps> = () => {
 
     return (
         <Dialog open={openModal} onOpenChange={handleCancel} modal>
-            <DialogContent className='w-full m-0 p-0'>
+            <DialogContent className='m-0 gap-0 overflow-hidden p-0 sm:max-w-lg'>
                 <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.25 }}
-                    className="mx-auto w-full rounded-xl border border-border bg-card p-6 shadow-lg"
+                    className="mx-auto w-full min-w-0 rounded-xl border border-border bg-card p-4 shadow-lg sm:p-6"
                 >
-                    <DialogHeader className='w-full border-b p-3 mb-10'>
-                        <DialogTitle>{mode === 'Edit' ? <div className='flex gap-2 items-center'><UserPen />Editar Registro 📝</div>
-                            : mode === 'create' ? <div className='flex gap-2 items-center'><UserPlus />Novo Registro</div>
-                                : mode === 'view' ? <div className="flex gap-2 items-center"><Eye />Informações do Parceiro</div>
-                                    : <div className="flex gap-2 items-center"><LockKeyhole />Definir Senha</div>
+                    <DialogHeader className='mb-4 w-full border-b p-0 pb-3 pr-8 text-left sm:mb-6'>
+                        <DialogTitle>{mode === 'Edit' ? <div className='flex flex-wrap items-center gap-2'><UserPen className="shrink-0" />Editar Registro 📝</div>
+                            : mode === 'create' ? <div className='flex flex-wrap items-center gap-2'><UserPlus className="shrink-0" />Novo Registro</div>
+                                : mode === 'view' ? <div className="flex flex-wrap items-center gap-2"><Eye className="shrink-0" />Informações do Parceiro</div>
+                                    : <div className="flex flex-wrap items-center gap-2"><LockKeyhole className="shrink-0" />Definir Senha</div>
                         }</DialogTitle>
                     </DialogHeader>
 
                     {mode != 'password'
                         ? <Form {...form}>
                             <form onSubmit={form.handleSubmit(handleSave)} >
-                                <div className="space-y-4 mt-4 max-w-md">
+                                <div className="mt-4 max-w-md space-y-4">
                                     <FormField
                                         name="name"
                                         control={form.control}
@@ -238,7 +238,7 @@ export const ShowUser: React.FC<UserActionsProps> = () => {
 
                                 </div>
 
-                                <DialogFooter className="flex justify-between mt-4">
+                                <DialogFooter className="mt-4 flex flex-wrap justify-between gap-2">
                                     {(mode === 'Edit' || mode === 'create')
                                         ? <Button
                                             type='submit'
@@ -279,7 +279,7 @@ export const ShowUser: React.FC<UserActionsProps> = () => {
                         : <Form {...formPassword}>
                             <form onSubmit={formPassword.handleSubmit(handleSavePassword)} >
                                 {modalUser?.name}
-                                <div className="space-y-4 mt-4 max-w-md">
+                                <div className="mt-4 max-w-md space-y-4">
                                     <FormField
                                         name="password"
                                         control={formPassword.control}
@@ -320,7 +320,7 @@ export const ShowUser: React.FC<UserActionsProps> = () => {
                                     />
                                 </div>
 
-                                <DialogFooter className="flex justify-between mt-4">
+                                <DialogFooter className="mt-4 flex flex-wrap justify-between gap-2">
                                     <Button
                                         type='submit'
                                         disabled={saving}>

@@ -97,8 +97,8 @@ export function StoreRegistrationCard() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Store className="h-5 w-5" />
+                <CardTitle className="flex min-w-0 flex-wrap items-center gap-2">
+                    <Store className="h-5 w-5 shrink-0" />
                     Registrar Nova Loja
                 </CardTitle>
                 <CardDescription>
@@ -107,14 +107,14 @@ export function StoreRegistrationCard() {
             </CardHeader>
 
             {/* Progress Steps */}
-            <div className="flex items-center justify-between mx-6">
+            <div className="mx-4 flex flex-wrap items-center justify-between gap-2 sm:mx-6">
                 {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="flex items-center flex-wrap">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium 
+                    <div key={i} className="flex items-center">
+                        <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-medium 
                                     ${step >= i ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                             {step > i ? <CheckCircle className="h-4 w-4" /> : i}
                         </div>
-                        {i < 3 && (<div className={`w-16 h-1 mx-2 ${step > i ? 'bg-primary' : 'bg-muted'}`} />)}</div>))}
+                        {i < 3 && (<div className={`w-6 h-1 mx-1 sm:w-16 sm:mx-2 ${step > i ? 'bg-primary' : 'bg-muted'}`} />)}</div>))}
             </div>
 
             <Form {...formStep1} key={'formStep1'}>
@@ -123,7 +123,7 @@ export function StoreRegistrationCard() {
                     {step === 1 && (
                         <>
                             <CardContent className="space-y-6">
-                                <div className="space-y-4 mx-4 mb-6">
+                                <div className="mb-4 space-y-4 sm:mb-6">
                                     <h3 className="font-medium mb-10">Informações Básicas</h3>
 
                                     <div className="grid gap-4">
@@ -188,7 +188,7 @@ export function StoreRegistrationCard() {
                                 </div>
                             </CardContent>
 
-                            <CardFooter className="flex justify-end">
+                            <CardFooter className="flex flex-wrap justify-end gap-2">
                                 <Button type="submit">
                                     Próximo
                                     <ArrowRight />
@@ -272,7 +272,7 @@ export function StoreRegistrationCard() {
                                 </div>
                             </CardContent>
 
-                            <CardFooter className="flex justify-between">
+                            <CardFooter className="flex flex-wrap justify-between gap-2">
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -331,14 +331,14 @@ export function StoreRegistrationCard() {
 
             {/* Step 3: Preferências */}
             {step === 4 && (
-                <div className="space-y-2 mx-4 mb-5 flex flex-col items-center justify-center">
+                <div className="mx-0 mb-5 flex flex-col items-center justify-center space-y-2 sm:mx-4">
                     <h3 className="font-medium">Finalizar Registro</h3>
 
                     <div className="grid gap-4">
-                        <p className="text-muted-foreground">Verifica se todas as informações estão correctas antes de salva📝</p>
+                        <p className="text-center text-muted-foreground">Verifica se todas as informações estão correctas antes de salva📝</p>
                     </div>
 
-                    <CardFooter className="flex gap-6">
+                    <CardFooter className="flex flex-wrap gap-3 sm:gap-6">
                         <Button
                             type="button"
                             variant="outline"

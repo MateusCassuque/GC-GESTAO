@@ -69,7 +69,7 @@ export function ProductDeliveries({ metrics }: ProductDeliveriesProps) {
                 </div>
             ) : (
                 <div className="space-y-4">
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3">
                         {[
                             {
                                 label: 'Atribuído',

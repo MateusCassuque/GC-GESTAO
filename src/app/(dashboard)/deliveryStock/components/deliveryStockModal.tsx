@@ -106,17 +106,17 @@ export function DeliveryStockModal() {
     return (
         <Dialog open={open} onOpenChange={closeModal}>
 
-            <DialogContent className="min-w-[35%] bg-card">
+            <DialogContent className="bg-card sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle className={`border-b p-4 mb-7`}>
+                    <DialogTitle className="mb-4 border-b pb-3">
                         {typeModal === 'ASSIGN' ? 'Atribuir Entrega'
                             : typeModal === 'TRANSFER' ? 'Transferir Stock'
                                 : 'Devolver para Loja'}
                     </DialogTitle>
                 </DialogHeader>
 
-                <div className="space-y-4">
-                    {typeModal === 'ASSIGN' ? undefined : <div className="">
+                <div className="min-w-0 space-y-4 overflow-y-auto">
+                    {typeModal === 'ASSIGN' ? undefined : <div className="min-w-0 space-y-1 text-sm break-words">
                         <p>{typeModal === 'RETURN' ? 'A devolver:' : 'A transferir:'} <strong>{deliveryStock?.product?.name}</strong></p>
                         <p>de: <strong>{deliveryStock?.deliveryMan?.name}</strong></p>
                     </div>}

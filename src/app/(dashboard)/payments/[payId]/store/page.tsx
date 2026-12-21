@@ -32,7 +32,7 @@ export default function PaymentStorePage() {
     if (isLoading) return <LogoLoading />
 
     return (
-        <div className="flex gap-6 flex-wrap h-screen w-full items-center justify-center">
+        <div className="flex min-h-dvh w-full flex-wrap items-center justify-center gap-4 p-4 sm:gap-6 sm:p-6">
             <Panding />
 
             {plan?.id ?
@@ -41,10 +41,10 @@ export default function PaymentStorePage() {
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    viewport={{ once: true }}
+                    className="w-full min-w-0 max-w-md"
                 >
-                    <Card className={` relative h-full rounded-2xl border transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 
-                    border-primary shadow-lg scale-105 bg-background`} >
+                    <Card className={`relative h-full w-full min-w-0 rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl
+                    border-primary bg-background shadow-lg sm:scale-[1.02]`} >
 
                         {/* BADGE */}
 
@@ -52,7 +52,7 @@ export default function PaymentStorePage() {
                             {active ? 'Plano Activo' : currentStore?.subscriptions?.status}
                         </div>
 
-                        <CardContent className="p-6 space-y-6">
+                        <CardContent className="space-y-6 p-4 sm:p-6">
 
                             {/* TITLE */}
                             <div className="space-y-2 text-center">

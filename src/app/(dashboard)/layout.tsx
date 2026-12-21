@@ -51,11 +51,11 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
   if (loading) return <LogoLoading />
 
   return (
-    <main className="relative min-h-screen bg-background">
+    <main className="relative min-h-dvh bg-background">
       {/* atmosfera de fundo (manchas radiais suaves) */}
       <div aria-hidden className="app-mesh pointer-events-none fixed inset-0 opacity-80" />
 
-      <div className="relative flex min-h-screen">
+      <div className="relative flex min-h-dvh">
         {/* 🧭 Sidebar fixa — largura constante em vez de % */}
         {showSidebar ? (
           <aside

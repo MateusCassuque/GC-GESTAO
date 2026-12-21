@@ -60,8 +60,8 @@ export function UserPrivaceSettingsCard() {
     return (
         <Card className='mb-15'>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <User className="h-5 w-5" />
+                <CardTitle className="flex min-w-0 flex-wrap items-center gap-2">
+                    <User className="h-5 w-5 shrink-0" />
                     Dados de Privacidade
                 </CardTitle>
                 <CardDescription className={`${currentUser?.isDefault ? 'text-orange-400 text-center p-4' : ''}`}>
@@ -70,9 +70,9 @@ export function UserPrivaceSettingsCard() {
             </CardHeader>
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleSubmit)}>
-                    <CardContent className="space-y-6 m-4">
+                    <CardContent className="space-y-4 sm:space-y-6">
                         {/* Form Fields */}
-                        <div className="grid gap-4 space-y-6">
+                        <div className="grid gap-4 space-y-4 sm:space-y-6">
 
                             {edit ? null : <div className="sm:grid sm:grid-cols-2 gap-4 not-sm:space-y-6">
                                 <FormField
@@ -129,7 +129,7 @@ export function UserPrivaceSettingsCard() {
                     </CardContent>
 
                     {!edit ?
-                        <CardFooter className="flex justify-between">
+                        <CardFooter className="flex flex-wrap justify-between gap-2">
                             <Button variant="outline" type="button" disabled={loading} onClick={(e) => {
                                 e.preventDefault()
                                 onCancel()

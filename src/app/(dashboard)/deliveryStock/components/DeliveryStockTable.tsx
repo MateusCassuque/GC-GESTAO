@@ -38,7 +38,7 @@ export function DeliveryStockTable({ stock }: Props) {
     return (
         <>
             {/* Filtros */}
-            <div className="sm:flex sm:justify-between mt-12 mb-5">
+            <div className="mb-5 mt-8 flex flex-col gap-4 sm:mt-12 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-3">
 
                     {/* <Controller
@@ -57,7 +57,7 @@ export function DeliveryStockTable({ stock }: Props) {
                     /> */}
                 </div>
 
-                <div className="sm:flex grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 sm:flex">
                     {/* Filtrar Categorias */}
 
                     {/* <Controller

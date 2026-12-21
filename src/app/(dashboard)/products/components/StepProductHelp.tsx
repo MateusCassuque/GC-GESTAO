@@ -224,7 +224,7 @@ export default function StepProductHelp({
             <Form {...form}>
                 <form
                     onSubmit={handleSubmit}
-                    className="flex-1 px-6 py-5"
+                    className="flex-1 px-4 py-4 sm:px-6 sm:py-5"
                 >
                     {topSlot}
 

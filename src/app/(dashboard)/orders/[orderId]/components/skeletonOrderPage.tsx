@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 export const SkeletonOrderPage: React.FC = () => {
     return (
         <div className="flex justify-center">
-            <div className="container p-6 h-screen max-w-2xl overflow-auto mb-10 space-y-4 rounded-3xl">
+            <div className="container min-h-dvh max-w-2xl space-y-4 overflow-auto rounded-3xl p-6 mb-10">
                 <Skeleton className='h-7 w-48 ' />
 
                 <div className="flex justify-end">

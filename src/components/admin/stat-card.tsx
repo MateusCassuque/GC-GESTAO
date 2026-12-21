@@ -84,8 +84,8 @@ export const StatCard: React.FC<StatCardProps> = ({
           <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-primary/10 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
         ) : null}
 
-        <CardContent className={cn("relative px-5 py-5", description ? 'h-fit' : '')}>
-          <div className="flex items-center gap-4">
+        <CardContent className={cn("relative px-4 py-4 sm:px-5 sm:py-5", description ? 'h-fit' : '')}>
+            <div className="flex items-center gap-3 sm:gap-4">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
               <Icon className="size-5" />
             </span>

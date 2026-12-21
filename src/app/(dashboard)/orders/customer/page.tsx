@@ -136,7 +136,7 @@ export default function CustomersOrdersPage() {
             <Toolbar>
                 <ToolbarGroup>
                     <Select onValueChange={e => { setdata(e); setDayFilter(data as "today" | "yesterday" | "tomorrow" | "future" | "nextMonth") }}>
-                        <SelectTrigger className="w-37.5">
+                        <SelectTrigger className="w-full min-w-0 sm:w-[150px]">
                             <Calendar className="h-4 w-4 mr-2" />
                             <SelectValue placeholder="Período" />
                         </SelectTrigger>
@@ -149,7 +149,7 @@ export default function CustomersOrdersPage() {
                     </Select>
 
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                        <SelectTrigger className="w-45">
+                        <SelectTrigger className="w-full min-w-0 sm:w-[180px]">
                             <Filter className="h-4 w-4 mr-2" />
                             <SelectValue placeholder="Status" />
                         </SelectTrigger>
@@ -164,7 +164,7 @@ export default function CustomersOrdersPage() {
 
                     <Input
                         type='date'
-                        className="w-37.5"
+                        className="w-full min-w-0 sm:w-[150px]"
                         onChange={(e) => {
                             e.stopPropagation()
                             e.preventDefault()
@@ -240,7 +240,7 @@ export default function CustomersOrdersPage() {
                 </motion.div>
             ) : (
                 <div className="space-y-2 not-sm:space-y-6">
-                    {filteredOrders.map((order: any) => (
+                    {filteredOrders.map((order) => (
                         <OrderCard
                             isCustomer
                             key={order.id}

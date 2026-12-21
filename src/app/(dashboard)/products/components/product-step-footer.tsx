@@ -32,7 +32,7 @@ export function ProductStepFooter({
     return (
         <div
             className={cn(
-                'sticky bottom-0 z-20 mt-auto flex flex-col gap-3 border-t bg-background/95 px-6 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:flex-row sm:items-center sm:justify-between',
+                'sticky bottom-0 z-20 mt-auto flex flex-col gap-3 border-t bg-background/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:flex-row sm:items-center sm:justify-between sm:px-6',
                 className
             )}
         >

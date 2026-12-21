@@ -363,7 +363,7 @@ export function OrderCard({ order, onView, onEdit, onDeliveryAssignment, variant
                 </CardHeader>
 
                 <CardContent className="pb-3">
-                    <div className="mb-3 flex items-center justify-between gap-2">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <span className={cn(
                             'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1',
                             status.soft

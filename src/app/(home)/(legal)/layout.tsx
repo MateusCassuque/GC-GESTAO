@@ -13,7 +13,7 @@ export default function LegalLayout({
     children: React.ReactNode
 }) {
     return (
-        <div className="relative min-h-screen overflow-hidden bg-[#05070f] text-white">
+        <div className="relative min-h-dvh overflow-hidden bg-[#05070f] text-white">
             <div aria-hidden className="brand-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_75%_60%_at_50%_0%,black_25%,transparent_100%)]" />
             <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 size-[38rem] -translate-x-1/2 rounded-full bg-sky-500/15 blur-[120px]" />
 

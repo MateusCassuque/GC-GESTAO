@@ -166,18 +166,18 @@ export const UserOrderCard: React.FC<OrderCardProps> = ({ order, onView }) => {
                 <div className={`h-1 ${status.color}`} />
 
                 <CardHeader className="pb-2">
-                    <div className="flex justify-between items-start">
-                        <div>
+                    <div className="flex flex-wrap justify-between items-start gap-3">
+                        <div className="min-w-0 flex-1">
                             <p className="font-mono text-sm text-muted-foreground">
                                 #{order.id.slice(-8)}
                             </p>
-                            <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                                <Clock className="h-3 w-3" />
+                            <p className="text-xs text-muted-foreground flex flex-wrap items-center gap-1 mt-1">
+                                <Clock className="h-3 w-3 shrink-0" />
                                 {formattedDate}
                             </p>
                         </div>
 
-                        <div className=" flex items-center gap-4">
+                        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                             <Button variant={'secondary'}
                                 onPointerLeave={(e) => {
                                     setCopy(false)
@@ -249,13 +249,13 @@ export const UserOrderCard: React.FC<OrderCardProps> = ({ order, onView }) => {
                 </CardHeader>
 
                 <CardContent className="pb-2">
-                    <div className="flex items-center gap-2 mb-3">
-                        <div className={`p-2 rounded-lg ${status.bgLight}`}>
+                    <div className="mb-3 flex items-start gap-2">
+                        <div className={`shrink-0 rounded-lg p-2 ${status.bgLight}`}>
                             <StatusIcon className={`h-4 w-4 ${status.textColor}`} />
                         </div>
-                        <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm font-medium">{status.label}</span>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="min-w-0 truncate text-sm font-medium">{status.label}</span>
                                 <Badge variant="outline" className="text-xs">
                                     {order.items?.length} {order.items?.length === 1 ? 'item' : 'itens'}
                                 </Badge>
@@ -266,29 +266,29 @@ export const UserOrderCard: React.FC<OrderCardProps> = ({ order, onView }) => {
 
                     <div className="space-y-2">
                         <div className="flex items-center gap-2 text-sm">
-                            <User className="h-4 w-4 text-muted-foreground" />
+                            <User className="h-4 w-4 shrink-0 text-muted-foreground" />
                             <span className="truncate">{order.customer?.name || 'Cliente não informado'}</span>
                         </div>
                         {order.customer?.user?.telefone && (
                             <p className="text-xs text-muted-foreground flex items-center gap-1">
-                                <Phone className="h-3 w-3" />
-                                {order.customer?.user.telefone}
+                                <Phone className="h-3 w-3 shrink-0" />
+                                <span className="truncate">{order.customer?.user.telefone}</span>
                             </p>
                         )}
 
                         {order.customer?.user?.address && (
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <MapPin className="h-4 w-4" />
+                                <MapPin className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{order.customer?.user.address}</span>
                             </div>
                         )}
                     </div>
                 </CardContent>
 
-                <CardFooter className="flex justify-between items-center pt-2 border-t">
-                    <div>
+                <CardFooter className="flex flex-wrap justify-between items-center gap-2 pt-3 border-t">
+                    <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">Total</p>
-                        <p className="text-lg font-bold">{order.total.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
+                        <p className="break-words text-lg font-bold">{order.total.toLocaleString('pt-AO', { currency: 'AOA', style: 'currency' })}</p>
                     </div>
 
                     <Button

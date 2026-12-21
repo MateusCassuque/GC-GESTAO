@@ -115,7 +115,7 @@ export function OrderModal({ onClose }: IOrderModal) {
         <Dialog open={isOpen} onOpenChange={() => (onClose ? onClose() : closeModal())}>
             <DialogContent
                 className={cn(
-                    'max-h-[92vh] gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-4xl',
+                    'max-h-[calc(100dvh-1.5rem)] gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-4xl',
                     mode === 'view' && 'sm:max-w-3xl'
                 )}
             >
@@ -150,7 +150,7 @@ export function OrderModal({ onClose }: IOrderModal) {
                     </>
                 )}
 
-                <ScrollArea className={cn('max-h-[68vh]', mode === 'view' && 'not-sm:max-h-[90vh]')}>
+                <ScrollArea className={cn('max-h-[68dvh]', mode === 'view' && 'not-sm:max-h-[90dvh]')}>
                     <div className="p-4 sm:p-6">
                         <AnimatePresence mode="wait" custom={direction}>
                             <motion.div

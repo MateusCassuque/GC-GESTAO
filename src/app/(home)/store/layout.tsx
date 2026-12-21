@@ -5,7 +5,7 @@ import StoreTopbar from "@/components/layout/OnUse/StoredropButton"
 
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
     return (
-        <main className="flex min-h-screen flex-col bg-background text-foreground">
+        <main className="flex min-h-dvh flex-col bg-background text-foreground">
             <StoreTopbar />
             <div className="flex-1">{children}</div>
 

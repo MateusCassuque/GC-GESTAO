@@ -97,7 +97,7 @@ export default function StepMovementType() {
 
     return (
         <>
-            <div className="flex-1 px-6 py-5">
+            <div className="flex-1 px-4 py-4 sm:px-6 sm:py-5">
                 <div className="mb-4 flex items-start gap-3 rounded-2xl border border-primary/15 bg-primary/[0.04] p-4">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
                         <Info className="size-4" />

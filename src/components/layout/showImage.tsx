@@ -1,26 +1,15 @@
 'use client'
 
 import Image from "next/image"
-import { X } from "lucide-react"
-import { Button } from "../ui/button"
-import { Dispatch, SetStateAction } from "react"
 import { Dialog, DialogContent } from "../ui/dialog"
 import { useImage } from "../shared/useImage"
 
-interface iShowImageProps {
-  // image: string
-  // legenda: string
-
-  // Open: boolean
-  // setOpen: Dispatch<SetStateAction<boolean>>
-}
-
-export const ShowImage: React.FC<iShowImageProps> = () => {
+export const ShowImage: React.FC = () => {
   const { open, image, legend, closeImage } = useImage()
 
   return (
     <Dialog open={open} onOpenChange={() => closeImage()}>
-      <DialogContent className="max-w-full w-screen h-screen p-0 m-0">
+      <DialogContent className="m-0 h-dvh max-h-dvh w-screen max-w-full overflow-hidden p-0">
         <div className="relative w-full h-full">
           <Image
             src={image || '/placeholder.png'}

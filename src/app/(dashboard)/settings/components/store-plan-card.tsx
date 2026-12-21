@@ -94,8 +94,8 @@ export function StorePlanCard() {
                                 ) : null}
                             </div>
 
-                            <div className="flex items-end justify-between gap-3">
-                                <h4 className="text-xl font-semibold tracking-tight">{plan.name}</h4>
+                            <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+                                <h4 className="min-w-0 break-words text-xl font-semibold tracking-tight">{plan.name}</h4>
                                 <p className="text-right text-lg font-semibold leading-none">
                                     {plan.price === 0 ? 'Grátis' : formatCurrency(plan.price)}
                                     {plan.price !== 0 ? (

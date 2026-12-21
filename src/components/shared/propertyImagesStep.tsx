@@ -123,9 +123,9 @@ export default function PropertyImagesStep() {
                 // Se existir imagens na propriedade
                 <>
 
-                    <div className="relative h-screen w-full flex items-center justify-center overflow-hidden ">
+                    <div className="relative flex min-h-[50dvh] w-full items-center justify-center overflow-hidden py-4">
                         {/* <h2 className={``}> Imagens da Propriedade {'currentCasa.titulo'}</h2> */}
-                        <div className="w-full sm:w-[55%] mx-2 my-28">
+                        <div className="mx-2 my-6 w-full min-w-0 sm:my-10 sm:w-[80%] lg:w-[55%]">
                             <Button className='my-4 w-full' onClick={() => {
                                 setIsSendImage(true)
                             }}> Adicionar Imagens <ImagePlus /> </Button>
@@ -139,14 +139,14 @@ export default function PropertyImagesStep() {
                 <>
                     <div className="relative  w-full overflow-hidden ">
                         <h2 className={`text-lg sm:text-2xl   text-start w-full`}> Adicionar Imagens</h2>
-                        <div className=" w-full my-28">
+                        <div className="my-6 w-full sm:my-10">
                             <ImageDropzone
                                 images={images}
                                 onAddImages={handleImageChange}
                                 onRemoveImage={removeImage}
                             />
 
-                            <div className="flex my-10 items-center justify-between w-full">
+                            <div className="my-6 flex w-full flex-wrap items-center justify-between gap-3 sm:my-10">
                                 {isSendImage
                                     ?
                                     <Button

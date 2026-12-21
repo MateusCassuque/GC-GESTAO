@@ -94,16 +94,16 @@ export default function StorePage() {
                                         variants={itemVariants}
                                         whileHover={{ scale: 1.02 }}
                                         transition={{ duration: 0.3 }}
-                                        className={`flex flex-col rounded-2xl border bg-card p-4 shadow-sm transition-all duration-300 hover:shadow-md md:flex-row md:items-center md:justify-between md:gap-4 ${store.isActive ? '' : 'border-destructive/40'}`}
+                                        className={`flex min-w-0 flex-col rounded-2xl border bg-card p-4 shadow-sm transition-all duration-300 hover:shadow-md md:flex-row md:items-center md:justify-between md:gap-4 ${store.isActive ? '' : 'border-destructive/40'}`}
                                     >
-                                        <div className="flex flex-col sm:flex-row sm:gap-4 flex-1">
-                                            <p className="font-medium">{store.name}</p>
-                                            <p className="text-sm text-muted-foreground">{store.email}</p>
+                                        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 flex-1">
+                                            <p className="min-w-0 break-words font-medium">{store.name}</p>
+                                            <p className="min-w-0 break-all text-sm text-muted-foreground">{store.email}</p>
                                             <p className="text-xs text-muted-foreground">
                                                 válido até {formatDate(store.subscriptions?.currentPeriodEnd || '', true)}
                                             </p>
                                         </div>
-                                        <div className="flex flex-wrap items-center gap-2 mt-2 md:mt-0">
+                                        <div className="mt-3 flex flex-wrap items-center gap-2 md:mt-0 md:shrink-0">
                                             <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                                                 {store.telefone}
                                             </span>

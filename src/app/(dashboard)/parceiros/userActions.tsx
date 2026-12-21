@@ -316,13 +316,13 @@ export const UserActions: React.FC = () => {
             }}
             modal
         >
-            <DialogContent className="max-h-[90vh] gap-0 overflow-y-auto p-0 sm:max-w-2xl">
+            <DialogContent className="gap-0 overflow-y-auto p-0 sm:max-w-2xl">
                 <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 >
-                    <DialogHeader className="flex-row items-center gap-3 border-b bg-gradient-to-b from-muted/40 to-transparent px-6 py-5 pr-14 text-left">
+                    <DialogHeader className="flex-row items-center gap-3 border-b bg-gradient-to-b from-muted/40 to-transparent px-4 py-4 pr-12 text-left sm:px-6 sm:py-5 sm:pr-14">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
                             <ModalIcon className="size-5" />
                         </span>
@@ -339,7 +339,7 @@ export const UserActions: React.FC = () => {
                     {mode !== 'password' ? (
                         <Form {...form}>
                             <form onSubmit={form.handleSubmit(handleSave)}>
-                                <div className="space-y-5 px-6 py-5">
+                                <div className="space-y-5 px-4 py-4 sm:px-6 sm:py-5">
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <FormField
                                             name="name"
@@ -532,7 +532,7 @@ export const UserActions: React.FC = () => {
                                     />
                                 </div>
 
-                                <DialogFooter className="border-t bg-muted/20 px-6 py-4">
+                                <DialogFooter className="border-t bg-muted/20 px-4 py-3 sm:px-6 sm:py-4">
                                     {mode === 'view' ? (
                                         <>
                                             <Button
@@ -626,7 +626,7 @@ export const UserActions: React.FC = () => {
                                     handleSavePassword
                                 )}
                             >
-                                <div className="space-y-4 px-6 py-5">
+                                <div className="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
                                     <FormField
                                         name="password"
                                         control={formPassword.control}
@@ -679,7 +679,7 @@ export const UserActions: React.FC = () => {
                                     </div>
                                 </div>
 
-                                <DialogFooter className="border-t bg-muted/20 px-6 py-4">
+                                <DialogFooter className="border-t bg-muted/20 px-4 py-3 sm:px-6 sm:py-4">
                                     <Button
                                         type="button"
                                         variant="outline"

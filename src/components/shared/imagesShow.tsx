@@ -139,7 +139,7 @@ export default function ImagesShow({ images, owner }: IImagesShowProps) {
 
             <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
                 {images.length ? (
-                    <DialogContent className="max-w-full w-screen h-screen p-0 m-0">
+                    <DialogContent className="m-0 h-dvh max-h-dvh w-screen max-w-full overflow-hidden p-0">
                         <div className="relative w-full h-full bg-black">
                             <Image
                                 src={images[currentImageIndex].url}
@@ -194,7 +194,7 @@ export default function ImagesShow({ images, owner }: IImagesShowProps) {
                     </DialogContent>
                 ) : (
                     <div>
-                        <DialogContent className="max-w-full w-screen h-screen p-0 m-0">
+                        <DialogContent className="m-0 h-dvh max-h-dvh w-screen max-w-full overflow-hidden p-0">
                             <div className="relative w-full h-full bg-black">
                                 <Image
                                     src='/placeholder.png'

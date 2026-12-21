@@ -32,8 +32,8 @@ export function ModalFooterPlan({ loading, onCancel, onPrev, onNext, textButton,
     }
 
     return (
-        <div className="p-6 border-t bg-muted/10">
-            <div className="flex justify-between gap-4">
+        <div className="border-t bg-muted/10 p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                 <Button
                     type="button"
                     variant="outline"

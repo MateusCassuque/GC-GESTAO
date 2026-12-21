@@ -248,9 +248,9 @@ export default function OrdersPage() {
                     ) : null}
                 </div>
 
-                <ToolbarGroup>
+                <ToolbarGroup className="w-full lg:w-auto">
                     <Select value={deliveredAt} onValueChange={handlePeriodChange}>
-                        <SelectTrigger className="w-[170px]" aria-label="Período">
+                        <SelectTrigger className="w-full min-w-0 sm:w-[170px]" aria-label="Período">
                             <Calendar className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
                             <SelectValue placeholder="Período" />
                         </SelectTrigger>
@@ -269,7 +269,7 @@ export default function OrdersPage() {
                     </Select>
 
                     <Select value={statusFilter} onValueChange={(value) => handleStatusChange(value as OrderStatus | 'all')}>
-                        <SelectTrigger className="w-[190px]" aria-label="Status do pedido">
+                        <SelectTrigger className="w-full min-w-0 sm:w-[190px]" aria-label="Status do pedido">
                             <Filter className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
                             <SelectValue placeholder="Status" />
                         </SelectTrigger>
@@ -285,7 +285,7 @@ export default function OrdersPage() {
                     <Input
                         type="date"
                         aria-label="Data do pedido"
-                        className="w-[150px]"
+                        className="w-full min-w-0 sm:w-[150px]"
                         value={isPresetPeriod(deliveredAt) ? '' : deliveredAt}
                         onChange={(e) => handleDateChange(e.target.value)}
                     />

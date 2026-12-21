@@ -264,12 +264,12 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                                 />
                             </div>
 
-                            <div className="flex flex-wrap gap-4 space-y-4">
+                            <div className="flex flex-wrap items-center gap-3 space-y-0">
 
 
-                                <div className=" flex gap-2">
+                                <div className="flex w-full flex-wrap gap-2 sm:w-auto">
                                     <Select onValueChange={e => { setdata(e); setDayFilter(data as "today" | "yesterday" | "tomorrow" | "future" | "nextMonth") }}>
-                                        <SelectTrigger className="w-37.5">
+                                        <SelectTrigger className="w-full min-w-0 sm:w-[150px]">
                                             <Calendar className="h-4 w-4 mr-2" />
                                             <SelectValue placeholder="Período" />
                                         </SelectTrigger>
@@ -282,7 +282,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                                     </Select>
 
                                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                        <SelectTrigger className="w-45">
+                                        <SelectTrigger className="w-full min-w-0 sm:w-[180px]">
                                             <Filter className="h-4 w-4 mr-2" />
                                             <SelectValue placeholder="Status" />
                                         </SelectTrigger>
@@ -300,6 +300,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                                 <div className="">
                                     <Input
                                         type='date'
+                                        className="w-full min-w-0 sm:w-auto"
                                         onChange={(e) => {
                                             e.stopPropagation()
                                             e.preventDefault()
@@ -308,7 +309,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                                     />
                                 </div>
 
-                                <Tabs value={viewMode} onValueChange={(v: any) => setViewMode(v)}>
+                                <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'grid' | 'list')}>
                                     <TabsList>
                                         <TabsTrigger value="grid">
                                             <Grid3x3 className="h-4 w-4" />
@@ -371,7 +372,7 @@ export const DeliveryPage: React.FC<props> = ({ deliveryMen }) => {
                         {[...statusType].length ? <Tabs defaultValue={status} onValueChange={setStatus}>
                             <TabsList className=''>
                                 {[...statusType].map(e => (
-                                    <TabsTrigger value={e}>{e}</TabsTrigger>
+                                    <TabsTrigger key={e} value={e}>{e}</TabsTrigger>
                                 ))}
                             </TabsList>
 

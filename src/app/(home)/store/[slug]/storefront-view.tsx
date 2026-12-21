@@ -44,7 +44,7 @@ function getTimestamp(value: Date | string | undefined) {
 
 function StorefrontSkeleton() {
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-dvh bg-background">
             <section className="relative overflow-hidden border-b border-border/60 bg-[#05070f]">
                 <div className="container mx-auto px-4 py-12 sm:py-14">
                     <div className="flex items-center gap-4 sm:gap-6">
@@ -235,7 +235,7 @@ export default function StorefrontView({ slug }: { slug: string }) {
     const hasContactDetails = Boolean(store.address || store.telefone || store.email)
 
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="min-h-dvh bg-background text-foreground">
             {/* Hero da loja */}
             <section className="relative overflow-hidden border-b border-border/60 bg-[#05070f] text-white">
                 <div

@@ -12,7 +12,7 @@ export const ViewProduct: React.FC = () => {
     return (
         <div className="">
             <div className="grid sm:grid-cols-2 gap-4 mb-15 overflow-auto">
-                <div className="bg-card shadow-xl border flex flex-col gap-4 p-6 rounded-2xl">
+                <div className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-xl sm:p-6">
                     <h3 className="text-lg font-bold">{`Produto`.toUpperCase()}</h3>
 
                     <p className=""> <strong>Nome:</strong> <span> {product?.name}</span> </p>
@@ -22,7 +22,7 @@ export const ViewProduct: React.FC = () => {
                     {product?.color ? <p className=""> <strong>Cor:</strong> <span> {product.color}</span> </p> : undefined}
                 </div>
 
-                <div className="bg-border flex flex-col gap-4 p-6 rounded-2xl ">
+                <div className="bg-border flex flex-col gap-4 rounded-2xl p-4 sm:p-6">
                     <h3 className="text-lg font-bold">{`Stock`.toUpperCase()}</h3>
 
                     <p className="border-b border-white/45"> <strong>Qt em Stock:</strong> <span> {product?.stock}</span> </p>
@@ -41,7 +41,7 @@ export const ViewProduct: React.FC = () => {
                     const totalAt = lt.deliveryStocks?.reduce((acc, d) => acc + d.quantityRemaining, 0)
                     // console.log(lt.deliveryStocks)
                     return (
-                        <div className="bg-primary/35 gap-2 py-2 px-6 rounded-2xl" key={lt.id}>
+                        <div className="gap-2 rounded-2xl bg-primary/35 px-4 py-2 sm:px-6" key={lt.id}>
                             <p className="border-b border-white/25 p-1">
                                 <span className="">Lot:</span> <strong className="">#{lt.id.substring(0, 7)}</strong>
                             </p>

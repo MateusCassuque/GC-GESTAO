@@ -21,7 +21,7 @@ export default function PaymentIDPage() {
     if (isLoading) return <LogoLoading />
 
     return (
-        <div className="flex flex-wrap h-screen w-full items-center justify-center">
+        <div className="flex min-h-dvh w-full flex-wrap items-center justify-center p-4">
             <Panding />
         </div>
     )

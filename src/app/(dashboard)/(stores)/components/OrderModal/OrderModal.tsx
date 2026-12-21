@@ -54,9 +54,9 @@ export function PlanModal({ onClose }: IOrderModal) {
 
     return (
         <Dialog open={isOpen} onOpenChange={() => onClose ? onClose() : closeModal()}>
-            <DialogContent className="sm:max-w-3xl rounded-2xl p-0 gap-0 overflow-hidden bg-card">
-                <DialogHeader className="p-6 pb-0">
-                    <DialogTitle className="text-2xl">
+            <DialogContent className="gap-0 overflow-hidden rounded-2xl bg-card p-0 sm:max-w-3xl">
+                <DialogHeader className="px-4 pb-0 pr-12 pt-5 sm:px-6 sm:pb-0 sm:pr-12 sm:pt-6">
+                    <DialogTitle className="pr-0 text-xl sm:text-2xl">
                         {isUpdate ? 'Actualizar Plano' : 'Registar Plano'}
                     </DialogTitle>
                     <DialogDescription>
@@ -66,14 +66,14 @@ export function PlanModal({ onClose }: IOrderModal) {
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="px-6 pt-4">
+                <div className="overflow-x-auto px-4 pt-4 sm:px-6">
                     <OrderSteps currentStep={step} />
                 </div>
 
                 <Separator className="mt-4" />
 
-                <ScrollArea className="max-h-[60vh]">
-                    <div className="p-4">
+                <ScrollArea className="max-h-[60dvh]">
+                    <div className="p-4 sm:p-5">
                         <AnimatePresence mode="wait" custom={direction}>
                             <motion.div
                                 key={step}

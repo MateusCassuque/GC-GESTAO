@@ -59,9 +59,9 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
     return (
         <>
             {/* Filtros */}
-            <div className="sm:flex sm:justify-between mt-12 mb-5 space-y-6">
-                <div className="flex items-center gap-4">
-                    <div className="">
+            <div className="mt-12 mb-5 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                    <div className="min-w-0 w-full sm:w-auto">
                         <Controller
                             name="name"
                             control={form.control}
@@ -71,14 +71,14 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
                                     not_edit
                                     {...field}
                                     placeholder="Filtrar por Loja"
-                                    className="sm:min-w-96"
+                                    className="w-full sm:w-96 sm:min-w-0"
                                 />
 
                             )}
                         />
                     </div>
 
-                    <div className="flex w-full gap-2 justify-end items-center">
+                    <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
                         <DownloadList
                             onCSV={() => { handleExport('csv', 'payments', FilteredTx) }}
                             onEXCEL={() => { handleExport('excel', 'payments', FilteredTx) }}
@@ -88,7 +88,7 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
 
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 space-y-2">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                     <Controller
                         name="date"
                         control={form.control}
@@ -97,7 +97,7 @@ export const PaymentsTab: React.FC<props> = ({ ledger }) => {
                                 <Label>Filtrar por Data</Label>
                                 <Input
                                     {...field}
-                                    className="w-fit"
+                                    className="w-full sm:w-auto"
                                     type="date"
                                 />
                             </div>
