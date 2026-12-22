@@ -21,10 +21,12 @@ import { SectionCard } from '@/components/layout/SectionCard'
 import { cn, formatCurrency, formatDateNotTime } from '@/lib/utils'
 import type { IProduto } from '@/types'
 import { parseVariants } from '../../components/product-utils'
+import type { ProductMetrics } from './product-metrics'
 
 interface ProductDetailsProps {
     product: IProduto
     lotsCount: number
+    metrics: ProductMetrics
 }
 
 function DetailRow({
@@ -49,8 +51,26 @@ function DetailRow({
     )
 }
 
-export function ProductDetails({ product, lotsCount }: ProductDetailsProps) {
+export function ProductDetails({
+    product,
+    lotsCount,
+    metrics,
+}: ProductDetailsProps) {
     const updatedAt = product.updatedAt || product.createdAt
+    const price = product.price || 0
+    const hasCost = metrics.hasCost
+    const margin =
+        hasCost && price > 0
+            ? ((price - metrics.averageCost) / price) * 100
+            : null
+    const marginTone =
+        margin === null
+            ? 'text-muted-foreground'
+            : margin <= 14
+              ? 'text-rose-600 dark:text-rose-400'
+              : margin < 35
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-emerald-600 dark:text-emerald-400'
     const [copied, setCopied] = useState(false)
     const copyTimer = useRef<number | null>(null)
 
@@ -215,13 +235,36 @@ export function ProductDetails({ product, lotsCount }: ProductDetailsProps) {
                 </div>
             ) : null}
 
-            <div className="mt-4 rounded-xl bg-muted/30 px-3.5 py-3 ring-1 ring-inset ring-border/60">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                    Preço de venda actual
-                </p>
-                <p className="mt-1 text-lg font-semibold tabular-nums">
-                    {formatCurrency(product.price || 0)}
-                </p>
+            <div className="mt-4 grid gap-2 min-[360px]:grid-cols-3">
+                <div className="rounded-xl bg-muted/30 px-3 py-2.5 ring-1 ring-inset ring-border/60">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        Preço de venda
+                    </p>
+                    <p className="mt-1 text-sm font-semibold tabular-nums">
+                        {formatCurrency(price)}
+                    </p>
+                </div>
+                <div className="rounded-xl bg-muted/30 px-3 py-2.5 ring-1 ring-inset ring-border/60">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        Custo unitário
+                    </p>
+                    <p className="mt-1 text-sm font-semibold tabular-nums">
+                        {hasCost ? formatCurrency(metrics.averageCost) : '—'}
+                    </p>
+                </div>
+                <div className="rounded-xl bg-muted/30 px-3 py-2.5 ring-1 ring-inset ring-border/60">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        Margem de lucro
+                    </p>
+                    <p
+                        className={cn(
+                            'mt-1 text-sm font-semibold tabular-nums',
+                            marginTone
+                        )}
+                    >
+                        {margin !== null ? `${margin.toFixed(1)}%` : '—'}
+                    </p>
+                </div>
             </div>
         </SectionCard>
     )

@@ -1,7 +1,8 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { IProduto, IProdutoCreate } from '@/types'
+import { computeProductViability } from '@/lib/product-viability'
+import { IProdutoCreate } from '@/types'
 import { StockHistoryReason, StockHistoryType } from '@prisma/client'
 import { checkPlanLimit } from '../plans'
 
@@ -117,6 +118,100 @@ export async function updateProduct(productId: string, data: Partial<IProdutoCre
 }
 
 /**
+ * Recalcular a viabilidade do produto e guardar:
+ * - novo preço de venda no produto e nos lotes
+ * - novo custo unitário em todos os lotes
+ * A margem de lucro é derivada do preço e do custo unitário guardados.
+ */
+export async function recalculateProductViability(
+    productId: string,
+    input: {
+        cost: number
+        price: number
+        quantity: number
+        taxes?: number
+        freight?: number
+        marketing?: number
+        others?: number
+    }
+) {
+    try {
+        const cost = Number(input.cost)
+        const price = Number(input.price)
+        const quantity = Number(input.quantity)
+        const taxes = Number(input.taxes ?? 0)
+        const freight = Number(input.freight ?? 0)
+        const marketing = Number(input.marketing ?? 0)
+        const others = Number(input.others ?? 0)
+
+        if (!Number.isFinite(cost) || cost < 0) {
+            throw new Error('Custo base inválido')
+        }
+        if (!Number.isFinite(price) || price <= 0) {
+            throw new Error('O preço deve ser maior que zero')
+        }
+        if (!Number.isFinite(quantity) || !Number.isInteger(quantity) || quantity <= 0) {
+            throw new Error('Quantidade inválida')
+        }
+        if (
+            [taxes, freight, marketing, others].some(
+                value => !Number.isFinite(value) || value < 0
+            )
+        ) {
+            throw new Error('Custos adicionais inválidos')
+        }
+
+        const viability = computeProductViability({
+            cost,
+            price,
+            quantity,
+            taxes,
+            freight,
+            marketing,
+            others,
+        })
+
+        const result = await prisma.$transaction(async tx => {
+            const product = await tx.product.findUnique({
+                where: { id: productId },
+                select: { id: true, lots: { select: { id: true } } },
+            })
+
+            if (!product) throw new Error('Produto não encontrado')
+
+            await tx.product.update({
+                where: { id: productId },
+                data: { price: viability.price },
+            })
+
+            if (product.lots.length > 0) {
+                await tx.lot.updateMany({
+                    where: { productId },
+                    data: {
+                        unitCost: viability.unitCost,
+                        sallerPrice: viability.price,
+                    },
+                })
+            }
+
+            return {
+                price: viability.price,
+                unitCost: viability.unitCost,
+                margin: viability.margin,
+                lotsUpdated: product.lots.length,
+            }
+        })
+
+        return { success: true, data: result }
+    } catch (error) {
+        return {
+            success: false,
+            error: (error as Error).message || 'Erro ao recalcular viabilidade',
+        }
+    }
+}
+
+/**
  * Ajustar stock manualmente
  * amount > 0 = entrada
  * amount < 0 = saída
@@ -131,7 +226,7 @@ interface ajustdata {
 
     newPrice?: number
 
-    variante?: any
+    variante?: unknown
 }
 export async function adjustStock(productId: string, quantity: number, data: ajustdata) {
     const { lotId, unitCost, expiryAt, newPrice, variante, type, imageUrl } = data

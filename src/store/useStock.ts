@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { useDashboardStore } from '@/store/stock/dashboard-store'
 import { IProduto, IProdutoCreate } from '@/types'
 import { IStockDelivery, IStockList } from '@/types/deliveryStock'
+import type { ProductViabilityInput } from '@/lib/product-viability'
 import { useUserStore } from './userStore'
 
 
@@ -54,6 +55,10 @@ interface StockState {
     getDeliveryManKPI: (id: string) => Promise<void>
 
     updateProduct: (id: string, data: Partial<IProdutoCreate>) => Promise<void | string>
+    recalculateViability: (
+        id: string,
+        data: ProductViabilityInput
+    ) => Promise<{ success: boolean; error?: string }>
     createProduct: (data: IProdutoCreate) => Promise<void | string>
     toggleActive: (id: string) => Promise<void>
 
@@ -189,6 +194,31 @@ export const useStock = create<StockState>((set, get) => ({
         } catch (er) {
             toast.error('Erro ao ajustar Stock', { position: 'top-center' })
         } finally { set({ loading: false }) }
+    },
+
+    recalculateViability: async (id, data) => {
+        set({ loading: true })
+        try {
+            const res = await axios.post(`/api/stock/${id}/viability`, data)
+            if (res.data?.success) {
+                await get().getProduct(id)
+                return { success: true }
+            }
+            return {
+                success: false,
+                error: res.data?.error || 'Não foi possível guardar a viabilidade.',
+            }
+        } catch (er) {
+            const message = axios.isAxiosError(er)
+                ? (er.response?.data as { error?: string } | undefined)?.error
+                : undefined
+            return {
+                success: false,
+                error: message || 'Erro ao guardar a viabilidade.',
+            }
+        } finally {
+            set({ loading: false })
+        }
     },
 
     toggleActive: async (id) => {

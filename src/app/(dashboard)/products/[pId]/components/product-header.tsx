@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import {
     ArrowLeft,
     Boxes,
+    Calculator,
     CalendarDays,
     Check,
     ChevronDown,
@@ -40,6 +41,7 @@ interface ProductHeaderProps {
     onEdit: () => void
     onAdjust: () => void
     onImages: () => void
+    onViability: () => void
     onOpenImage: (url: string, legend?: string) => void
 }
 
@@ -86,6 +88,7 @@ export function ProductHeader({
     onEdit,
     onAdjust,
     onImages,
+    onViability,
     onOpenImage,
 }: ProductHeaderProps) {
     const images = [...(product.productImages || [])].sort(
@@ -314,6 +317,16 @@ export function ProductHeader({
 
                     <div className="flex flex-col gap-2 lg:items-end">
                         <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={onViability}
+                            >
+                                <Calculator className="size-4" />
+                                Calcular viabilidade
+                            </Button>
+
                             <Button
                                 type="button"
                                 variant="outline"

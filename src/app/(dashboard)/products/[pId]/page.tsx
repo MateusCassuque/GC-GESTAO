@@ -23,6 +23,7 @@ import { ProductDeliveries } from './components/product-deliveries'
 import { ProductReviews } from './components/product-reviews'
 import { ProductDetailSkeleton } from './components/product-skeleton'
 import { computeProductMetrics } from './components/product-metrics'
+import { ProductViabilityModal } from './components/product-viability-modal'
 
 export default function ProductIdPage() {
     const params = useParams() as { pId?: string | string[] }
@@ -46,6 +47,7 @@ export default function ProductIdPage() {
 
     const [refreshing, setRefreshing] = useState(false)
     const [togglingActive, setTogglingActive] = useState(false)
+    const [viabilityOpen, setViabilityOpen] = useState(false)
     const wasModalOpen = useRef(modalOpen)
 
     useEffect(() => {
@@ -165,6 +167,7 @@ export default function ProductIdPage() {
                 onEdit={() => OpenModal('EDIT', [], currentProduct)}
                 onAdjust={() => OpenModal('AJUST', [], currentProduct)}
                 onImages={() => OpenModal('IMAGE', [], currentProduct)}
+                onViability={() => setViabilityOpen(true)}
                 onOpenImage={(url, legend) => OpenImage(url, legend)}
             />
 
@@ -194,6 +197,7 @@ export default function ProductIdPage() {
                     <ProductDetails
                         product={currentProduct}
                         lotsCount={metrics.lotsCount}
+                        metrics={metrics}
                     />
                     <ProductHealth product={currentProduct} metrics={metrics} />
                     <ProductDeliveries metrics={metrics} />
@@ -201,6 +205,12 @@ export default function ProductIdPage() {
             </div>
 
             <StockMovementModal />
+            <ProductViabilityModal
+                open={viabilityOpen}
+                onOpenChange={setViabilityOpen}
+                product={currentProduct}
+                metrics={metrics}
+            />
             <ShowImage />
         </div>
     )
