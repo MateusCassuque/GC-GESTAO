@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import {
     ArrowUpNarrowWideIcon,
+    Calculator,
     Eye,
     FilePen,
     ImagePlus,
@@ -35,6 +36,7 @@ interface props {
     hasActiveFilters?: boolean
     onClearFilters?: () => void
     onCreate?: () => void
+    onCalculate?: (product: IProduto) => void
 }
 
 export const ProductTable: React.FC<props> = ({
@@ -43,6 +45,7 @@ export const ProductTable: React.FC<props> = ({
     hasActiveFilters = false,
     onClearFilters,
     onCreate,
+    onCalculate,
 }) => {
     const { categories } = useCategories()
     const { toggleActive } = useStock()
@@ -244,6 +247,23 @@ export const ProductTable: React.FC<props> = ({
                                 {/* Ações */}
                                 <TableCell className="text-right">
                                     <div className="flex items-center justify-end gap-1">
+                                        {onCalculate ? (
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="size-8 hidden sm:inline-flex"
+                                                        onClick={() => onCalculate(product)}
+                                                        aria-label={`Calcular viabilidade de ${product.name}`}
+                                                    >
+                                                        <Calculator className="size-4" />
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent>Calcular viabilidade</TooltipContent>
+                                            </Tooltip>
+                                        ) : null}
+
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <Button
@@ -274,6 +294,11 @@ export const ProductTable: React.FC<props> = ({
                                                 <DropdownMenuItem onClick={() => push(`/products/${product.id}`)}>
                                                     <Eye /> Detalhes
                                                 </DropdownMenuItem>
+                                                {onCalculate ? (
+                                                    <DropdownMenuItem onClick={() => onCalculate(product)}>
+                                                        <Calculator /> Calcular viabilidade
+                                                    </DropdownMenuItem>
+                                                ) : null}
                                                 <DropdownMenuItem onClick={() => OpenModal('EDIT', [], product)}>
                                                     <FilePen /> Editar
                                                 </DropdownMenuItem>

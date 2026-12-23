@@ -25,6 +25,9 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { Toolbar, ToolbarGroup } from '@/components/layout/Toolbar'
 import { SectionCard } from '@/components/layout/SectionCard'
 import StockMovementModal from './components/StockMovementModal'
+import { ProductViabilityModal } from './components/product-viability-modal'
+import { computeProductMetrics } from './[pId]/components/product-metrics'
+import type { IProduto } from '@/types'
 import { useStockMovement } from '@/store/stock/useStockModal'
 import { DownloadList } from '@/components/shared/download'
 import { useCategories, useStock, useStore } from '@/store'
@@ -89,6 +92,7 @@ export default function StockPage() {
     const [pageSize, setPageSize] = useState(10)
     const [refreshing, setRefreshing] = useState(false)
     const [showKpi, setShowKpi] = useState<'show' | 'notShow'>('notShow')
+    const [viabilityProduct, setViabilityProduct] = useState<IProduto | null>(null)
 
     const media = useMediaQuery('(min-width:769px)')
     const wasModalOpen = useRef(false)
@@ -131,6 +135,11 @@ export default function StockPage() {
     const categoryMap = useMemo(
         () => new Map(categories.map(category => [category.id, category.name])),
         [categories]
+    )
+
+    const viabilityMetrics = useMemo(
+        () => (viabilityProduct ? computeProductMetrics(viabilityProduct) : null),
+        [viabilityProduct]
     )
 
     const lowStockCount = useMemo(
@@ -387,6 +396,7 @@ export default function StockPage() {
                     hasActiveFilters={hasActiveFilters}
                     onClearFilters={clearFilters}
                     onCreate={() => OpenModal('CREATE', categories)}
+                    onCalculate={setViabilityProduct}
                 />
 
                 {totalResults > 0 ? (
@@ -446,6 +456,17 @@ export default function StockPage() {
 
             {/* Modals */}
             <StockMovementModal />
+            {viabilityProduct && viabilityMetrics ? (
+                <ProductViabilityModal
+                    open={Boolean(viabilityProduct)}
+                    onOpenChange={open => {
+                        if (!open) setViabilityProduct(null)
+                    }}
+                    product={viabilityProduct}
+                    metrics={viabilityMetrics}
+                    onSaved={() => reloadStock()}
+                />
+            ) : null}
         </div>
     )
 }

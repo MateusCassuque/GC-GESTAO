@@ -32,14 +32,15 @@ import {
 } from '@/lib/product-viability'
 import type { IProduto } from '@/types'
 import { useStock } from '@/store'
-import { FieldInput } from '../../components/product-form-field'
-import type { ProductMetrics } from './product-metrics'
+import { FieldInput } from './product-form-field'
+import type { ProductMetrics } from '../[pId]/components/product-metrics'
 
 interface ProductViabilityModalProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     product: IProduto
     metrics: ProductMetrics
+    onSaved?: () => void | Promise<void>
 }
 
 type ViabilityFieldKey =
@@ -263,6 +264,7 @@ export function ProductViabilityModal({
     onOpenChange,
     product,
     metrics,
+    onSaved,
 }: ProductViabilityModalProps) {
     const { recalculateViability } = useStock()
     const [form, setForm] = useState<ViabilityForm>(() =>
@@ -350,6 +352,11 @@ export function ProductViabilityModal({
                 `Guardado: preço ${formatCurrency(viability.price)}, custo unitário ${formatCurrency(viability.unitCost)} e margem ${viability.margin.toFixed(1)}%.`
             )
             onOpenChange(false)
+            try {
+                await onSaved?.()
+            } catch {
+                // A listagem volta a ser actualizada no próximo carregamento.
+            }
         } finally {
             setSaving(false)
         }

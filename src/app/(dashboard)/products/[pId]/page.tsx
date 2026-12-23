@@ -23,7 +23,7 @@ import { ProductDeliveries } from './components/product-deliveries'
 import { ProductReviews } from './components/product-reviews'
 import { ProductDetailSkeleton } from './components/product-skeleton'
 import { computeProductMetrics } from './components/product-metrics'
-import { ProductViabilityModal } from './components/product-viability-modal'
+import { ProductViabilityModal } from '../components/product-viability-modal'
 
 export default function ProductIdPage() {
     const params = useParams() as { pId?: string | string[] }
